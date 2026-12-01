@@ -285,6 +285,7 @@ details.rowd .in div{display:flex;justify-content:space-between}
 .item .amt{text-align:right;font-weight:700;font-size:15px;align-self:center;grid-row:1 / span 2;grid-column:2}
 .item .amt small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .item.is-planned{opacity:.78}
+.item.is-live{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .addrow{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
 .addrow button{flex:1}
 .empty-day{padding:10px 12px;color:var(--muted);font-size:14px}
@@ -1897,19 +1898,34 @@ function SET(ws){
   return S;
 }
 var today = toISO(new Date());
+function shiftBounds(e){
+  if (!e || e.type !== 'shift' || !e.date || !e.start || !e.end) return null;
+  var p = String(e.date).split('-').map(Number);
+  var s = toMin(e.start), en = toMin(e.end);
+  if (isNaN(s) || isNaN(en)) return null;
+  var endM = en <= s ? en + 1440 : en;
+  return {
+    s: new Date(p[0], (p[1] || 1) - 1, p[2] || 1, 0, s, 0, 0).getTime(),
+    e: new Date(p[0], (p[1] || 1) - 1, p[2] || 1, 0, endM, 0, 0).getTime()
+  };
+}
 function hasEnded(e){
-  if (e.date < today) return true;
-  if (e.date > today) return false;
-  if (e.type !== 'shift' || !e.start || !e.end) return false;
-  var s = toMin(e.start), en = toMin(e.end); if (en <= s) return false;
-  var d = new Date(); return d.getHours() * 60 + d.getMinutes() >= en;
+  var b = shiftBounds(e);
+  if (b) return Date.now() >= b.e;
+  return e.date < today;
 }
-function isPlanned(e){ return !!e.planned && !hasEnded(e); }
+function hasStarted(e){
+  var b = shiftBounds(e);
+  if (b) return Date.now() >= b.s;
+  return e.date <= today;
+}
 function isLive(e){
-  if (e.type !== 'shift' || e.date !== today || !e.start || !e.end) return false;
-  var s = toMin(e.start), en = toMin(e.end); if (en <= s) return false;
-  var d = new Date(), n = d.getHours() * 60 + d.getMinutes(); return n >= s && n < en;
+  var b = shiftBounds(e);
+  if (!b) return false;
+  var now = Date.now();
+  return now >= b.s && now < b.e;
 }
+function isPlanned(e){ return !!e.planned && !hasStarted(e); }
 var view = {
   week: weekStart(today),
   wkSel: null,
@@ -2687,7 +2703,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-11-26-shiftpay-v88';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-01-shiftpay-v89';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3370,6 +3386,7 @@ function pbApplyPending(mode){
       } else if (oldShift && oldShift.pbChanged && isPend){
         chTxt = oldShift.pbChanged;
       }
+      var pbB = shiftBounds({ type: 'shift', date: d, start: s.start, end: s.end });
       state.entries.push({
         id: newId,
         date: d,
@@ -3378,7 +3395,7 @@ function pbApplyPending(mode){
         start: s.start,
         end: s.end,
         breakMin: 30,
-        planned: d >= today,
+        planned: pbB ? (Date.now() < pbB.s) : (d > today),
         driver: S0drv() && (oldShift ? !!oldShift.driver : drvYes()),
         dept: dept,
         tag: dept,
@@ -3513,7 +3530,7 @@ function renderDays(){
     list.forEach(function(e){ var x = entryHours(e, S); if (e.type === 'vacation') sum += +e.hours || 0; else sum += x.norm + x.irr + x.over; });
     var eM = list.filter(function(e){ return e.type === 'shift' && e.shift !== 'late'; })[0], eL = list.filter(function(e){ return e.type === 'shift' && e.shift === 'late'; })[0], eV = list.filter(function(e){ return e.type === 'vacation'; })[0];
     var tb = function(en, shift, tab, label){ return en ? '<button class="btn small on" data-act="edit" data-id="' + en.id + '" aria-pressed="true">✓ ' + label + '</button>' : '<button class="btn small" data-act="add" data-date="' + date + '"' + (shift ? ' data-shift="' + shift + '"' : '') + (tab ? ' data-tab="' + tab + '"' : '') + ' aria-pressed="false">+ ' + label + '</button>'; };
-    h += '<div class="day' + (date === today ? ' today' : '') + (isCancel ? ' iscancel' : (isOff ? ' isoff' : (list.length ? ' has' : ''))) + '"><div class="dayhead"><div class="d">' + (date === today ? '<i class="tarrow" aria-hidden="true">▶</i>' : '') + DAYS_LONG[d.getDay()] + '<span>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span>' + (isSun ? '<span class="tag">' + pct(S.mIrr) + ' gün</span>' : '') + (date === today ? '<span class="tag t-today">Bugün</span>' + (list.some(isLive) ? '<span class="tag t-live"><i aria-hidden="true"></i>Şu an çalışıyor</span>' : '') : '') + (isCancel ? '<span class="tag t-cancel">İptal</span>' : '') + (holOf(date) ? '<span class="tag t-hol" title="' + esc(holOf(date).nl) + '">' + esc(holOf(date).tr) + '</span>' : '') + (isOff ? '<span class="tag t-off">İzinli</span>' : '') + '</div><div class="tot num">' + (sum > 0 ? hm(sum) + ' saat' : '') + '</div></div>';
+    h += '<div class="day' + (date === today ? ' today' : '') + (isCancel ? ' iscancel' : (isOff ? ' isoff' : (list.length ? ' has' : ''))) + '"><div class="dayhead"><div class="d">' + (date === today ? '<i class="tarrow" aria-hidden="true">▶</i>' : '') + DAYS_LONG[d.getDay()] + '<span>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span>' + (isSun ? '<span class="tag">' + pct(S.mIrr) + ' gün</span>' : '') + (date === today ? '<span class="tag t-today">Bugün</span>' : '') + (list.some(isLive) ? '<span class="tag t-live"><i aria-hidden="true"></i>Şu an çalışıyor</span>' : '') + (isCancel ? '<span class="tag t-cancel">İptal</span>' : '') + (holOf(date) ? '<span class="tag t-hol" title="' + esc(holOf(date).nl) + '">' + esc(holOf(date).tr) + '</span>' : '') + (isOff ? '<span class="tag t-off">İzinli</span>' : '') + '</div><div class="tot num">' + (sum > 0 ? hm(sum) + ' saat' : '') + '</div></div>';
     if (!list.length) h += '<div class="empty-day">' + (isCancel ? 'Vardiya iptal edildi, çalışma planına girmez' : (isOff ? 'İzinli gün, çalışma planına girmez' : 'Kayıt yok')) + '</div>';
     list.forEach(function(e){ h += itemHTML(e, S); });
     h += '<div class="addrow">' + tb(eM, 'morning', '', 'Sabah') + tb(eL, 'late', '', 'Öğle') + '<button class="btn small offbtn" data-act="toggleOff" data-date="' + date + '" aria-pressed="' + isOff + '">' + (isOff ? '✓ İzinli' : 'İzinli') + '</button><button class="btn small cancelbtn" data-act="toggleCancel" data-date="' + date + '" aria-pressed="' + isCancel + '">' + (isCancel ? '✓ İptal' : 'İptal') + '</button>' + tb(eV, '', 'vac', 'Tatil') + '</div></div>';
@@ -3522,7 +3539,7 @@ function renderDays(){
 }
 function itemHTML(e, S){
   var planned = isLive(e) ? ' <span class="chip live"><i aria-hidden="true"></i>Çalışıyor</span>' : isPlanned(e) ? ' <span class="chip planned">Planlı</span>' : ' <span class="chip done">Tamamlandı</span>';
-  var cls = isPlanned(e) ? ' is-planned' : '';
+  var cls = isLive(e) ? ' is-live' : (isPlanned(e) ? ' is-planned' : '');
   if (e.type === 'shift'){
     var x = entryHours(e, S), tot = x.norm + x.irr + x.over;
     var badges = '';
@@ -4824,7 +4841,7 @@ function calDayDetailHTML(d, byD, S){
     if (e.type === 'shift'){
       var sun = dw === 0, k = sun ? 'sun' : (e.shift === 'late' ? 'late' : 'morn');
       var nm = sun ? L('Pazar vardiyası', 'Sunday shift') : (e.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'));
-      var tags = (isPlanned(e) ? '<span class="cal-tag">' + L('Planlı', 'Planned') + '</span>' : '') + ((e.pbPending || e.pbChanged) ? '<span class="cal-tag warn">' + L('Onay bekliyor', 'Awaiting approval') + '</span>' : '');
+      var tags = (isLive(e) ? '<span class="cal-tag" style="color:var(--good);border-color:var(--good)">' + L('Çalışıyor', 'Working') + '</span>' : isPlanned(e) ? '<span class="cal-tag">' + L('Planlı', 'Planned') + '</span>' : '') + ((e.pbPending || e.pbChanged) ? '<span class="cal-tag warn">' + L('Onay bekliyor', 'Awaiting approval') + '</span>' : '');
       rows += '<div class="cal-dr"><span class="cal-dk k-' + k + '"></span><span class="cal-dn"><b>' + nm + '</b>' + tags + '</span><span class="cal-dv num">' + (e.start && e.end ? esc(e.start) + '–' + esc(e.end) + ' · ' : '') + hm(tot) + ' ' + L('saat', 'h') + '</span></div>';
     } else if (e.type === 'vacation'){
       rows += '<div class="cal-dr"><span class="cal-dk k-vac"></span><span class="cal-dn"><b>' + L('Tatil / izin', 'Vacation / leave') + '</b></span><span class="cal-dv num">' + hm(+e.hours || 0) + ' ' + L('saat', 'h') + '</span></div>';
@@ -5926,7 +5943,7 @@ function onSettingInput(el){
 }
 
 /* Planlı vardiya bitince kendiliğinden sayılsın: dakikada bir kontrol, sadece durum değişince yeniden çiz */
-var endedSig = function(){ return state.entries.filter(function(e){ return e.planned && hasEnded(e); }).length + '|' + state.entries.filter(isLive).map(function(e){ return e.id + e.start + e.end; }).join(',') + '|' + toISO(new Date()); };
+var endedSig = function(){ return state.entries.filter(function(e){ return e.planned && hasStarted(e); }).length + '|' + state.entries.filter(function(e){ return e.planned && hasEnded(e); }).length + '|' + state.entries.filter(isLive).map(function(e){ return e.id + e.start + e.end; }).join(',') + '|' + toISO(new Date()); };
 var lastSig = endedSig();
 function tick(){
   var nd = toISO(new Date()); if (nd !== today) today = nd;

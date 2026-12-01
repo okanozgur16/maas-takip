@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-11-26-shiftpay-v88`
+- **Aktif Sürüm:** `2026-12-01-shiftpay-v89`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v89 Değişiklikleri (Antigravity)
+- **"Şu an çalışıyor" & Gece Yarısı (`00:00`) / Planbition Planlı Vardiya Düzeltmesi (`shiftBounds`, `hasStarted`, `hasEnded`, `isLive`, `isPlanned`, `pbApplyPending`):**
+  1. `shiftBounds(e)` ile `14:30–00:00`, `15:00–00:00`, `15:00–00:30` gibi bitişi `00:00` veya gece yarısını aşan vardiyalar (`en <= s`) artık `+1440 dk` (ertesi gün) olarak hesaplanır; eskiden `if (en <= s) return false;` yüzünden öğle/gece vardiyalarında **"Şu an çalışıyor"** rozeti hiç çıkmıyor ve vardiya bitene kadar **"Planlı"** kalıyordu.
+  2. `isPlanned(e)` artık `!hasStarted(e)` kullanır: vardiya saati geldiği anda (Planbition'dan getirilmiş olsa bile) **"Planlı"** etiketi, soluk görünüm (`.is-planned`) ve Takvim/düzenleme penceresindeki planlı işareti kalkar; yerine canlı yeşil **"Şu an çalışıyor"** / **"Çalışıyor"** (`.item.is-live`) görünür, vardiya bitince otomatik **"Tamamlandı"** olur (`endedSig` hem başlangıç hem bitiş geçişini yakalar).
+  3. `pbApplyPending()` içindeki `planned` bayrağı artık `d >= today` yerine doğrudan `Date.now() < pbB.s` ile belirlenir (başlamış/bitmiş bugünkü vardiyalara gereksiz `planned: true` basmaz).
 
 ## v88 Değişiklikleri (Antigravity)
 - **Claude Görsel, KV ve Web Erişimi Tamir Edildi (`server/shiftpay-mcp-worker.js`, `deploy-cloudflare.yml`, `robots.txt`, `_headers`):**

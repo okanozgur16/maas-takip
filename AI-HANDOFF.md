@@ -11,6 +11,13 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v89 (`2026-12-01-shiftpay-v89`) — **Antigravity** — "Şu an çalışıyor" Rozeti, Gece Yarısı (`00:00`) Vardiyaları & Planbition Planlı Durum Düzeltmesi
+- **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
+- **Çözülen 3 Kök Hata:**
+  1. **Gece Yarısı (`14:30–00:00`, `15:00–00:00`, `15:00–00:30`) `isLive` & `hasEnded` Hatası:** `en <= s` olduğunda `return false` dönülüyordu; `shiftBounds(e)` ile `en <= s ? en + 1440 : en` eklendi. Artık gece yarısı biten ve geceyi aşan vardiyalarda **"Şu an çalışıyor"** ve **"Çalışıyor"** tam zamanında çıkar, bitişte otomatik **"Tamamlandı"** olur.
+  2. **Çalışırken Hâlâ "Planlı" Gözükmesi (`isPlanned`):** `isPlanned(e)` `!hasEnded(e)` yerine `!hasStarted(e)` oldu; vardiya başladığı anda (Planbition'dan gelenler dahil) `.is-planned` solukluğu, kart/takvimdeki `Planlı` rozeti ve düzenleme kutusundaki `Planlı` işareti kalkar, canlı yeşil `.is-live` vurgusu görünür.
+  3. **Planbition İçe Aktarma (`pbApplyPending`):** `planned: d >= today` yerine `Date.now() < pbB.s` kullanılıyor; başlamış/bitmiş bugünkü vardiyalar artık `planned: true` almaz. `endedSig` hem başlangıç hem bitiş geçişinde otomatik yeniden çizer.
+
 ## v88 (`2026-11-26-shiftpay-v88`) — **Antigravity** — Claude Görsel (`dark`/`light` + Tüm Sekmeler), KV (`401` Fix) ve `robots.txt` Tam Erişim Düzeltmesi
 - **Değişen Dosyalar:** `server/shiftpay-mcp-worker.js`, `.github/workflows/deploy-cloudflare.yml`, `robots.txt`, `_headers`, `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
 - **Çözülen 4 Kök Sorun:**
