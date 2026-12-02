@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-01-shiftpay-v89`
+- **Aktif Sürüm:** `2026-12-02-shiftpay-v90`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v90 Değişiklikleri (Antigravity)
+- **Farklı Ajans/Format Bordro Güvenliği & Fark İşareti Düzeltmesi (`SLIP_ROWS`, `drvFromSlip`, `autoFromSlips`, `importFiles`):**
+  1. `SLIP_ROWS` içinde araç eki (`Bestuurdersvergoeding`/`Rijvergoeding`/`Autovergoeding`/`Chauffeurstoeslag`), sağlık sigortası (`Zorgverzekering`/`Ziektekostenverzekering`) ve su-elektrik (`Nutsvoorzieningen`) eşleşmeleri genişletildi.
+  2. `drvFromSlip()` içinde bordroda tanınmayan pozitif net ödeme satırı (`other`) varsa, farklı ajans formatı nedeniyle araç ekini yanlışlıkla silip tahmini €25 aşağı çekmesi önlendi (`e.u` zaman damgası da eklendi).
+  3. `autoFromSlips()` içinde tek bir farklı formatlı bordroda tanınmayan kesinti satırı varken global `insurance`/`utilities`/`extraIns` değerlerinin sıfırlanması ve tek seferlik `reis`/yol satırlarının tüm haftalara (`st.custom`) eklenmesi engellendi (en az 2 bordroda tekrar şartı).
+  4. `importFiles()` içindeki fark işareti (`estBank - realPay`) `slipCmpHTML()` ile tutarlı olacak şekilde `realPay - estBank` (`bordro − tahmin`) yapıldı ve birleşik hafta bordrosu (`wRes.p`) baz alındı.
 
 ## v89 Değişiklikleri (Antigravity)
 - **"Şu an çalışıyor" & Gece Yarısı (`00:00`) / Planbition Planlı Vardiya Düzeltmesi (`shiftBounds`, `hasStarted`, `hasEnded`, `isLive`, `isPlanned`, `pbApplyPending`):**

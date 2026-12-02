@@ -2703,7 +2703,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-01-shiftpay-v89';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-02-shiftpay-v90';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -5299,8 +5299,8 @@ var SLIP_ROWS = [
   ['housingGross', /^ET-uitruil huisvesting/], ['gross', /^Totaal bruto loon/],
   ['paww', /^PAWW/], ['azv', /^Premie AZV/], ['stipp', /^StiPP/], ['wia', /^WIA-hiaat/],
   ['lbT', /^Loonheffingen \(Week wit\)/], ['lbB', /^Loonheffingen \(bijz/], ['whk', /^Gediff\. premie Whk/],
-  ['netLoon', /^Netto loon/], ['housingNet', /^(Inhouding|Vergoeding) ET-uitruil huisvesting/], ['driver', /^Chauffeursvergoeding/],
-  ['utilities', /^Inhouding nutsvoorzieningen/], ['insurance', /^Inhouding verzekeringen/], ['extraIns', /^Inhoudinge aanvullende verzekering/],
+  ['netLoon', /^Netto loon/], ['housingNet', /^(Inhouding|Vergoeding) ET-uitruil huisvesting/], ['driver', /^(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)/i],
+  ['utilities', /^(Inhouding nutsvoorzieningen|Nutsvoorzieningen)/i], ['insurance', /^(Inhouding verzekeringen|Zorgverzekering|Ziektekostenverzekering)/i], ['extraIns', /^Inhoudinge aanvullende verzekering/],
   ['extraTravel', /^(Tijdelijke extra reiskosten|Paid Parking|Parkeerkosten|Parkeervergoeding|Vergoeding parkeren)/i], ['payable', /^Netto te betalen/]
 ];
 /* Gizlilik: bordrodan sadece tutar satırları alınır. Ad, adres, BSN, IBAN, doğum tarihi gibi bilgiler hiçbir zaman saklanmaz. */
@@ -5510,17 +5510,20 @@ function autoFromSlips(force){
     var capNow = Object.assign({}, DEFAULTS, st).housingGross;
     if (hg > capNow || tot < capNow) put('housingGross', Math.min(Math.max(hg, Math.min(capNow, tot)), tot), 'kiranın brüt kısmı');
   }
-  if (hasH || !prevH) put('utilities', +L.utilities || 0, 'su-elektrik ' + e2(+L.utilities || 0));
-  if ((st.insMode || 'slip') !== 'self') put('insurance', +L.insurance || 0, 'sağlık sigortası ' + e2(+L.insurance || 0));
-  if ((st.insMode || 'slip') !== 'self') put('extraIns', +L.extraIns || 0, 'ek sigorta ' + e2(+L.extraIns || 0));
+  var hasUnknownDed = (last.other || []).some(function(o){ return o && o.a < 0; });
+  var prevU = prev ? (+prev.utilities || 0) : 0, prevIns = prev ? (+prev.insurance || 0) : 0, prevExIns = prev ? (+prev.extraIns || 0) : 0;
+  var uVal = +L.utilities || 0, insVal = +L.insurance || 0, exInsVal = +L.extraIns || 0;
+  if (hasH || !prevH){ if (uVal > 0 || !hasUnknownDed || prevU === 0 || force) put('utilities', uVal, 'su-elektrik ' + e2(uVal)); }
+  if ((st.insMode || 'slip') !== 'self'){ if (insVal > 0 || !hasUnknownDed || prevIns === 0 || force) put('insurance', insVal, 'sağlık sigortası ' + e2(insVal)); }
+  if ((st.insMode || 'slip') !== 'self'){ if (exInsVal > 0 || !hasUnknownDed || prevExIns === 0 || force) put('extraIns', exInsVal, 'ek sigorta ' + e2(exInsVal)); }
   /* Son 3 bordronun hiçbirinde araç eki yoksa günlük araç eki 0 */
   /* Araç eki ve sigortayı kendin ödeme seçimi kişinin kendi tercihidir; bordro bunlara dokunmaz */
-  /* Bordroda her hafta tekrar eden, tanınmayan net satırlar */
+  /* Bordroda her hafta tekrar eden, tanınmayan net satırlar (tek seferlik / farklı ajans satırı global ayarları bozmasın diye en az 2 bordroda görülmüş olmalı) */
   var lastO = (last.other || []).filter(function(o){ return o.s === 'net' && o.a; });
   var older = keys.slice(-4, -1).map(function(w){ return (state.slips[w].other || []).map(function(o){ return o.l; }); });
   var cust = (Array.isArray(st.custom) ? st.custom : []).filter(function(c){ return !c.auto; });
   lastO.forEach(function(o){
-    var rec = older.some(function(arr){ return arr.indexOf(o.l) >= 0; }) || /reis|woon.?werk|kilomet|travel|commut/i.test(o.l); if (!rec) return;
+    var rec = older.some(function(arr){ return arr.indexOf(o.l) >= 0; }); if (!rec) return;
     if (cust.some(function(c){ return c.n === o.l; })) return;
     cust.push({ n: o.l, a: Math.abs(o.a), kind: o.a < 0 ? 'out' : 'in', auto: true });
     ch.push('“' + o.l + '” ' + (o.a < 0 ? 'kesintisi' : 'geliri'));
@@ -5545,7 +5548,8 @@ function drvFromSlip(ws){
     sh.forEach(function(e, i){ var want = i < k; if (!!e.driver !== want){ e.driver = want; changed++; } });
     return changed || msg ? msg + 'hafta ' + x.week + ': ' + n + ' gün' : '';
   }
-  if (worked){ var c = 0; sh.forEach(function(e){ if (e.driver){ e.driver = false; c++; } }); return c ? 'hafta ' + x.week + ': bordroda araç eki yok, işaretler kaldırıldı' : ''; }
+  var hasOtherNetPos = (x.other || []).some(function(o){ return o && o.s === 'net' && o.a > 0; });
+  if (worked && !hasOtherNetPos){ var c = 0, nowD = Date.now(); sh.forEach(function(e){ if (e.driver){ e.driver = false; e.u = nowD; c++; } }); return c ? 'hafta ' + x.week + ': bordroda araç eki yok, işaretler kaldırıldı' : ''; }
   return '';
 }
 async function importFiles(files){
@@ -5567,8 +5571,8 @@ async function importFiles(files){
   if (drvMsg.length) h += '<div class="sl okn"><b>Araç günleri bordroya göre düzeltildi:</b> ' + esc(drvMsg.join('; ')) + '.</div>';
   res.forEach(function(x){
     if (x.err){ h += '<div class="sl err"><b>' + esc(x.name) + '</b><br>' + esc(x.err) + '</div>'; return; }
-    var r = x.r, wRes = weekResult(r.ws, 'done'), est = wRes.est, estBank = r2(est.payable + (+(SET(r.ws).wkHomeDeduct) || 0)), pk = r2(+((r.slip.lines || {}).extraTravel) || 0), d = r2(estBank - (r.slip.payable - pk));
-    h += '<div class="sl"><b>Hafta ' + r.slip.week + '</b> · hesaba yatan <b>' + eur(r.slip.payable) + '</b>' + (pk > 0 ? ' <span class="pkc">(' + eur(pk) + ' park dahil)</span>' : '') + '<div class="w num">' + hm(r.slip.hours.norm + r.slip.hours.irr + r.slip.hours.over) + ' saat · ' + (pk > 0 ? 'park hariç ' : '') + 'uygulama tahmini ' + eur(estBank) + ' <span class="nowr">(' + sgn(d) + ')</span>' + (r.warn.length ? '<br>' + esc(r.warn.join(' ')) : '') + '</div></div>';
+    var r = x.r, wRes = weekResult(r.ws, 'done'), est = wRes.est, estBank = r2(est.payable + (+(SET(r.ws).wkHomeDeduct) || 0)), pk = parkOf(wRes.p), realPay = r2((wRes.p.bankPayable !== undefined ? wRes.p.bankPayable : wRes.p.payable) - pk), d = r2(realPay - estBank);
+    h += '<div class="sl"><b>Hafta ' + r.slip.week + '</b> · hesaba yatan <b>' + eur(wRes.p.bankPayable !== undefined ? wRes.p.bankPayable : r.slip.payable) + '</b>' + (pk > 0 ? ' <span class="pkc">(' + eur(pk) + ' park dahil)</span>' : '') + '<div class="w num">' + hm(r.slip.hours.norm + r.slip.hours.irr + r.slip.hours.over) + ' saat · ' + (pk > 0 ? 'park hariç ' : '') + 'uygulama tahmini ' + eur(estBank) + ' <span class="nowr">(' + sgn(d) + ')</span>' + (r.warn.length ? '<br>' + esc(r.warn.join(' ')) : '') + '</div></div>';
   });
   out.innerHTML = h;
 }

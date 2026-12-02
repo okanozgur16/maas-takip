@@ -11,6 +11,13 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v90 (`2026-12-02-shiftpay-v90`) — **Antigravity** — Farklı Kurum Bordro Koruması (`drvFromSlip` / `autoFromSlips`) ve Fark İşareti Düzeltmesi
+- **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
+- **Çözülen 3 Sorun:**
+  1. **Araç eki silinmesi (`drvFromSlip` & `SLIP_ROWS`):** Farklı ajans bordrolarındaki alternatif başlıklar (`Bestuurdersvergoeding`, `Rijvergoeding`, `Autovergoeding`, `Zorgverzekering` vb.) eklendi; bordroda tanınmayan pozitif net ödeme satırı (`other`) varsa `drvFromSlip()` artık vardiyalardaki `🚗` işaretlerini silip tahmini €25 düşürmüyor.
+  2. **Global ayar koruması (`autoFromSlips`):** Tek bir farklı formatlı bordro yüzünden `insurance`/`utilities`/`extraIns` sıfırlanması ve tek seferlik `reis`/yol satırlarının tüm haftalara (`st.custom`) sızması engellendi.
+  3. **Ters fark işareti (`importFiles`):** Yükleme özetindeki fark `estBank - realPay` yerine `slipCmpHTML` ile aynı yönde `realPay - estBank` (`bordro − tahmin`) yapıldı.
+
 ## v89 (`2026-12-01-shiftpay-v89`) — **Antigravity** — "Şu an çalışıyor" Rozeti, Gece Yarısı (`00:00`) Vardiyaları & Planbition Planlı Durum Düzeltmesi
 - **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
 - **Çözülen 3 Kök Hata:**
