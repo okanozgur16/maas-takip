@@ -2703,7 +2703,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-02-shiftpay-v91';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v92';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -5428,34 +5428,41 @@ function slipAutoNotes(s){
 /* Aynı haftanın yeni bordrosunu mevcut kayıtla birleştirir: son numaralı bordro haftanın toplamıdır */
 function mergeSlip(old, nw){
   if (!old || old.source === 'elle' || !old.parts) return nw;
-  var parts = old.parts.filter(function(p){ return !nw.parts.some(function(q){ return q.num === p.num; }); }).concat(nw.parts).sort(function(a, b){ return a.num - b.num; });
+  var samePart = function(p, q){ return (+p.num > 0 || +q.num > 0) ? (+p.num === +q.num) : (p.date === q.date && p.paid === q.paid); };
+  var parts = old.parts.filter(function(p){ return !nw.parts.some(function(q){ return samePart(p, q); }); }).concat(nw.parts).sort(function(a, b){ return (+a.num || 0) - (+b.num || 0); });
   var wages = function(x){ var L = x.lines || {}; return (+L.wN || 0) + (+L.wI || 0) + (+L.wO || 0) + (+L.vacPay || 0) + (+L.leer || 0); };
+  var isAddOn = function(x){
+    if (!x || !x.lines || wages(x) > 0 || (x.corr && x.corr.length)) return false;
+    var L = x.lines;
+    return (+L.extraTravel || 0) > 0 || (+L.driver || 0) > 0 || (x.other || []).some(function(o){ return o && o.s === 'net' && o.a !== 0; }) || (+x.payable || 0) > 0;
+  };
+  var alreadyHas = function(base, cand){ return (base.parts || []).some(function(q){ return (cand.parts || []).some(function(p){ return samePart(q, p); }); }); };
   var out;
-  /* Önce ek bordro (park) yüklendiyse, sonra gelen asıl bordro temel olur ve ek bordro üstüne eklenir */
-  if (wages(old) === 0 && wages(nw) > 0 && (+(old.lines || {}).extraTravel || 0) > 0 && (+old.num || 0) > (+nw.num || 0) && !(old.corr && old.corr.length)){
+  /* Önce ek bordro (park, araç eki veya ek net ödeme) yüklendiyse, sonra gelen asıl bordro temel olur ve ek bordro üstüne eklenir */
+  if (isAddOn(old) && wages(nw) > 0){
     var base = JSON.parse(JSON.stringify(nw)); base.parts = [];
     var adds0 = (old.addOn || [{ num: +old.num || 0, extraTravel: +old.lines.extraTravel || 0, driver: +old.lines.driver || 0, payable: +old.payable || 0 }]);
     base.addOn = adds0; base.parts = parts;
+    base.other = (nw.other || []).concat(old.other || []);
     adds0.forEach(function(a){ base.lines.extraTravel = Math.round(((+base.lines.extraTravel || 0) + a.extraTravel) * 100) / 100; base.lines.driver = Math.round(((+base.lines.driver || 0) + a.driver) * 100) / 100; base.payable = base.lines.payable = Math.round(((+base.payable || 0) + a.payable) * 100) / 100; });
     base.notes = (old.notes || []).concat(nw.notes || []).filter(function(x, i, a){ return a.indexOf(x) === i; });
     return base;
   }
-  var maxNum = Math.max.apply(null, old.parts.map(function(q){ return +q.num || 0; }).concat([+old.num || 0]));
-  if (wages(nw) === 0 && wages(old) > 0 && (+nw.num || 0) > maxNum && !(nw.corr && nw.corr.length) && (+(nw.lines || {}).extraTravel || 0) > 0){
-    /* Ek bordro (ör. sadece park ödemesi): haftanın asıl bordrosuna eklenir, onu ezmez */
+  if (isAddOn(nw) && wages(old) > 0 && !alreadyHas(old, nw)){
+    /* Ek bordro (ör. park, araç eki veya ek net ödeme): haftanın asıl bordrosuna eklenir, onu ezmez */
     out = JSON.parse(JSON.stringify(old));
     ['extraTravel', 'driver'].forEach(function(k){ out.lines[k] = Math.round(((+out.lines[k] || 0) + (+nw.lines[k] || 0)) * 100) / 100; });
     out.payable = out.lines.payable = Math.round(((+old.payable || 0) + (+nw.payable || 0)) * 100) / 100;
     out.other = (old.other || []).concat(nw.other || []); out.corr = (old.corr || []).concat(nw.corr || []);
     out.addOn = (old.addOn || []).concat([{ num: +nw.num || 0, extraTravel: +nw.lines.extraTravel || 0, driver: +nw.lines.driver || 0, payable: +nw.payable || 0 }]);
     out.parts = parts;
-  } else if (wages(nw) === 0 && wages(old) > 0 && (+(nw.lines || {}).extraTravel || 0) > 0 && old.parts.some(function(q){ return q.num === nw.num; })){
+  } else if (isAddOn(nw) && wages(old) > 0 && alreadyHas(old, nw)){
     /* Aynı ek bordro tekrar yüklendi: değişiklik yok */
     out = JSON.parse(JSON.stringify(old)); out.parts = parts;
   } else {
-    var main = (nw.num >= (old.num || 0)) ? nw : old; out = JSON.parse(JSON.stringify(main)); out.parts = parts;
-    /* Daha önce eklenmiş ek bordrolar (park vb.) asıl bordro yeniden yüklense de korunur */
-    var adds = (old.addOn || []).filter(function(a){ return a.num > (+out.num || 0); });
+    var main = ((+nw.num || 0) >= (+old.num || 0)) ? nw : old; out = JSON.parse(JSON.stringify(main)); out.parts = parts;
+    /* Daha önce eklenmiş ek bordrolar (park, araç eki vb.) asıl bordro yeniden yüklense de korunur */
+    var adds = (old.addOn || []).filter(function(a){ return a.num === 0 || a.num > (+out.num || 0); });
     if (adds.length){
       out.addOn = adds;
       adds.forEach(function(a){ out.lines.extraTravel = Math.round(((+out.lines.extraTravel || 0) + a.extraTravel) * 100) / 100; out.lines.driver = Math.round(((+out.lines.driver || 0) + a.driver) * 100) / 100; out.payable = out.lines.payable = Math.round(((+out.payable || 0) + a.payable) * 100) / 100; });
@@ -5480,8 +5487,11 @@ function applySlip(r){
 
 /* ---------- Bordrodan otomatik ayar ---------- */
 function autoFromSlips(force){
-  var keys = Object.keys(state.slips).filter(function(w){ var x = state.slips[w]; return x && x.source === 'pdf' && x.lines && x.hours && (x.hours.norm + x.hours.irr + x.hours.over) > 0; }).sort();
-  if (!keys.length) return [];
+  var allKeys = Object.keys(state.slips).filter(function(w){ var x = state.slips[w]; return x && x.source === 'pdf' && x.lines && x.hours && (x.hours.norm + x.hours.irr + x.hours.over) > 0; }).sort();
+  if (!allKeys.length) return [];
+  /* Kısmi (<16 sa) veya düzeltme/mahsup (corr) içeren ek bordrolar global sabit ayarları bozmasın diye mümkünse en son normal tam hafta bordrosu baz alınır */
+  var fullKeys = allKeys.filter(function(w){ var x = state.slips[w], hh = x.hours || {}; return ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 16 && !(x.corr && x.corr.length); });
+  var keys = fullKeys.length ? fullKeys : allKeys;
   var last = state.slips[keys[keys.length - 1]], L = last.lines, st = state.settings, lock = force ? {} : (st.lock || {}), ch = [];
   st.auto = st.auto || {};
   if (force) st.lock = {};

@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-02-shiftpay-v91`
+- **Aktif Sürüm:** `2026-12-03-shiftpay-v92`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v92 Değişiklikleri (Antigravity)
+- **Ek / Fazladan Bordro Birleştirme (`mergeSlip`) & Kısmi/Düzeltme Bordro Koruması (`autoFromSlips`):**
+  1. `mergeSlip()` içindeki `isAddOn()` kontrolü genişletildi: artık yalnızca park (`extraTravel > 0`) değil, sadece araç eki (`driver > 0`) veya ek net ödeme (`other` / `payable > 0`, `wages === 0`, `corr` yok) içeren ek bordrolar da (sıra veya bordro numarası ne olursa olsun) asıl bordroyu ezmek yerine üstüne eklenir; aynı ek bordro tekrar yüklenirse çift sayılmaz.
+  2. `autoFromSlips()` global ayarları (`kira`, `sigorta`, `su-elektrik`, `ücret`) güncellerken kısmi (`<16 saat`) veya `Correctie/Verrekening` (`corr`) içeren fazladan/düzeltme bordrolarını atlayıp en son normal tam hafta bordrosunu baz alır.
 
 ## v91 Değişiklikleri (Antigravity)
 - **Bordro Yüklenince "Uygulama Tahmini" Sabit Kalır (`weekResult`, `parseSlipPages`, `autoFromSlips`, `renderHero`):**

@@ -11,6 +11,12 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v92 (`2026-12-03-shiftpay-v92`) — **Antigravity** — Fazladan / Ek Bordro Birleştirme (`mergeSlip`) & Kısmi/Düzeltme Bordro Koruması (`autoFromSlips`)
+- **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
+- **Çözülen 2 Sorun:**
+  1. `mergeSlip()` artık sadece park (`extraTravel`) değil, araç eki (`driver`) veya başka ek net ödeme içeren `0 saatli` ek bordroları da asıl bordroyu ezmeden (yükleme sırası ve bordro numarasından bağımsız) üstüne ekler; aynı ek bordronun tekrar yüklenmesinde çift sayım yapmaz.
+  2. `autoFromSlips()` global sabit ayarları okurken kısmi (`<16 sa`) veya düzeltme/mahsup (`corr`) içeren ek bordroları atlayarak en son normal tam hafta bordrosunu kullanır.
+
 ## v91 (`2026-12-02-shiftpay-v91`) — **Antigravity** — Bordro Eklenince Uygulama Tahmini Kayması (`weekResult` `mine` vs `slip.hours`) & `rateFound` Koruması
 - **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
 - **Çözülen 3 Sorun:**
