@@ -11,6 +11,13 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v91 (`2026-12-02-shiftpay-v91`) — **Antigravity** — Bordro Eklenince Uygulama Tahmini Kayması (`weekResult` `mine` vs `slip.hours`) & `rateFound` Koruması
+- **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
+- **Çözülen 3 Sorun:**
+  1. `weekResult()` artık `est` ("Uygulama tahmini") değerini vardiya girilmiş haftalarda `slip.hours` (`noAutoVac: true`) yerine doğrudan kullanıcının girdiği vardiyalardan (`mine`) hesaplar; böylece bordro eklenince tahmin `€425 → €400` gibi sapıtmaz ve Ana Kart ile Bordro Karşılaştırma kartı birebir aynı tahmini gösterir.
+  2. `parseSlipPages()` PDF'te saatlik ücret okuyamadığında artık sabit `14,99` ile `state.settings.rate`'i ezmez (`rateFound: false` + `SET().rate` yedeği).
+  3. `renderHero()` ve `accuracyInfo()` fark işareti `bordro − tahmin` olarak tüm ekranlarla eşitlendi.
+
 ## v90 (`2026-12-02-shiftpay-v90`) — **Antigravity** — Farklı Kurum Bordro Koruması (`drvFromSlip` / `autoFromSlips`) ve Fark İşareti Düzeltmesi
 - **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
 - **Çözülen 3 Sorun:**

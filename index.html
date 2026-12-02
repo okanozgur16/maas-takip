@@ -2703,7 +2703,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-02-shiftpay-v90';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-02-shiftpay-v91';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2863,9 +2863,11 @@ function renderHeader(){
 }
 function weekResult(ws, mode){
   var S = SET(ws), slip = state.slips[ws], t;
+  var mine = sumEntries(weekEntries(ws, slip ? 'done' : mode), S);
   if (slip && slip.hours) t = { norm: slip.hours.norm || 0, irr: slip.hours.irr || 0, over: slip.hours.over || 0, vacH: slip.hours.vac || 0, driverDays: slip.lines ? (+slip.lines.driver || 0) / (S.driverDay || 5) : 0, count: 0, any: true , noAutoVac: true };
-  else t = sumEntries(weekEntries(ws, mode), S);
-  var est = calcPay(t, S);
+  else t = mine;
+  /* Uygulama tahmini her zaman kullanıcının girdiği vardiyalardan hesaplanır (bordro yüklenince tahmin sapıtmasın); o hafta vardiya girilmemişse bordro saatlerine düşer */
+  var est = calcPay(mine.any ? mine : t, S);
   if (!slip) return { t: t, p: est, est: est, slip: null };
   var p = est;
   if (slip.lines && slip.lines.payable === undefined && slip.lines.wN === undefined && slip.lines.netLoon === undefined){
@@ -2901,7 +2903,7 @@ function pdfSlipCount(){ return Object.keys(state.slips || {}).filter(function(w
 function slipGap(w){
   var x = state.slips[w]; if (!x) return null;
   var r = weekResult(w, 'done'); if (!r || !r.est || !r.p) return null;
-  var real = r2(r.p.payable - parkOf(r.p)), d = r2(r.est.payable - real);
+  var real = r2(r.p.payable - parkOf(r.p)), d = r2(real - r.est.payable);
   return { d: d, big: Math.abs(d) > Math.max(30, Math.abs(real) * 0.1) };
 }
 /* v44: Ayar kontrol listesi — mevcut ayarları madde madde gösterir; ✓ Evet doğru / ✗ Hayır, güncelle (ilgili Ayarlar sekmesini açar).
@@ -3163,7 +3165,7 @@ function renderHero(){
     h += '<button type="button" class="mh-pulse-badge" data-act="slipAdd" title="Bordro eklemek için dokun">🔔 ' + L('Yeni Hafta ' + isoWeek(prevW) + ' bordrosu mevcut olabilir!', 'New Week ' + isoWeek(prevW) + ' payslip may be available!') + '</button>';
   }
   if (slip){
-    var diff = r2(est.payable - (p.payable - parkOf(p)));
+    var diff = r2((p.payable - parkOf(p)) - est.payable);
     h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(diff) <= 1 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span></span>';
   }
   h += '</div>';
@@ -5366,7 +5368,8 @@ function parseSlipPages(pages){
   });
   if (L.payable === undefined) return { err: '“Netto te betalen” satırı bulunamadı.' };
   ['wN','wI','wO','leer','vacPay','vacGeld','advPay','pensComp','housingGross','gross','paww','azv','stipp','wia','lbT','lbB','whk','netLoon','housingNet','driver','utilities','insurance','extraIns','extraTravel'].forEach(function(k){ if (L[k] === undefined) L[k] = 0; });
-  var r_ = rate || 14.99, min = function(h){ return Math.round(h * 60) / 60; };
+  var defRate = (typeof SET === 'function' ? (+SET().rate || 14.99) : 14.99);
+  var r_ = rate || defRate, min = function(h){ return Math.round(h * 60) / 60; };
   var hours = { norm: min((L.wN + L.leer) / r_), irr: min(L.wI / (1.5 * r_)), over: min(L.wO / (1.85 * r_)), vac: min(L.vacPay / r_) };
   var cum = {}, vacAcc = null, paidNow = null;
   var toH = function(s){ var q = s.split(':'); return (+q[0]) + (+q[1]) / 60; };
@@ -5382,7 +5385,7 @@ function parseSlipPages(pages){
     var pm = /Te betalen\s*€\s*([\d.]+,\d\d)/.exec(l); if (pm) paidNow = slipNums(pm[1])[0];
   });
   if (hours.norm + hours.irr + hours.over === 0) warn.push('Saat satırları okunamadı veya bu bordroda saat yok.');
-  var slip = { week: wk ? +wk[1] : isoWeekOf(ws), source: 'pdf', num: nm ? +nm[1] : 0, date: dt ? dt[3] + '-' + dt[2] + '-' + dt[1] : '', rate: r_,
+  var slip = { week: wk ? +wk[1] : isoWeekOf(ws), source: 'pdf', num: nm ? +nm[1] : 0, date: dt ? dt[3] + '-' + dt[2] + '-' + dt[1] : '', rate: r_, rateFound: rate !== null,
     hours: hours, vacAccH: vacAcc, lines: L, payable: L.payable, corr: corr, other: other, parts: [{ num: nm ? +nm[1] : 0, date: dt ? dt[3] + '-' + dt[2] + '-' + dt[1] : '', paid: paidNow }] };
   return { ws: ws, slip: slip, cum: cum, warn: warn };
 }
@@ -5490,7 +5493,7 @@ function autoFromSlips(force){
     var same = typeof cur === 'number' && Math.abs(cur - v) < (k === 'vacPayPct' ? 0.0005 : 0.005);
     st[k] = v; if (!same) ch.push(label);
   }
-  if (last.rate > 0) put('rate', last.rate, 'saatlik ücret ' + e2(last.rate));
+  if (last.rate > 0 && last.rateFound !== false) put('rate', last.rate, 'saatlik ücret ' + e2(last.rate));
   /* Haftalık otomatik tatil saati oranı: son bordroların ortancası (izin alınan haftalar hariç tutulsun diye %5 üstü atılır) */
   var vr = keys.slice(-6).map(function(w){ var hh = state.slips[w].hours, wk = hh.norm + hh.irr + hh.over; return wk > 0 ? (+hh.vac || 0) / wk : null; }).filter(function(x){ return x !== null && x < 0.05; }).sort(function(a, b){ return a - b; });
   if (vr.length >= 2){ var med = vr[Math.floor(vr.length / 2)]; put('vacPayPct', Math.round(med * 10000) / 10000, 'haftalık tatil saati ödemesi %' + String(Math.round(med * 1000) / 10).replace('.', ',')); }

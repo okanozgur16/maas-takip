@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-02-shiftpay-v90`
+- **Aktif Sürüm:** `2026-12-02-shiftpay-v91`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v91 Değişiklikleri (Antigravity)
+- **Bordro Yüklenince "Uygulama Tahmini" Sabit Kalır (`weekResult`, `parseSlipPages`, `autoFromSlips`, `renderHero`):**
+  1. `weekResult()` içinde `est` ("Uygulama tahmini") artık bordro eklendiğinde kullanıcının girdiği vardiyaları (`mine`) atıp `slip.hours` + `noAutoVac: true` üzerine geçmiyor; o hafta vardiya girilmişse her zaman `mine` üzerinden hesaplanır (yalnızca hiç vardiya girilmemiş haftalarda `slip.hours` kullanılır). Böylece bordro eklemeden önceki tahmin ile ekledikten sonraki tahmin birebir tutar ve Ana Kart ile Döküm kartı çelişmez.
+  2. `parseSlipPages()` saatlik ücret satırını PDF'te bulamazsa artık sabit `14,99` yerine aktif `SET().rate` ile saat hesaplar ve `rateFound: false` işaretler; `autoFromSlips()` sahte `14,99` değeriyle kullanıcının saatlik ücret ayarını ezmez.
+  3. `renderHero()` ve `accuracyInfo()` fark işareti `bordro − tahmin` olarak `slipCmpHTML()` ve `importFiles()` ile tek yönlü hizalandı.
 
 ## v90 Değişiklikleri (Antigravity)
 - **Farklı Ajans/Format Bordro Güvenliği & Fark İşareti Düzeltmesi (`SLIP_ROWS`, `drvFromSlip`, `autoFromSlips`, `importFiles`):**
