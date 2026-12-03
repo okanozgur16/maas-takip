@@ -11,6 +11,11 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v93 (`2026-12-03-shiftpay-v93`) — **Claude Pro** — Bordrodan Kişiye Özel Öğrenme (ADV, oranlar, araç eki, ek ödeme/gider farkı)
+- Her kullanıcının kendi bordrolarından ADV zammı, tatil parası/emeklilik/prim oranları ve günlük araç eki öğrenilir; kalan tutarlı fark "Ek ödemeler / Ek giderler (bordrolarından öğrenildi)" satırı olarak sonraki tahminlere eklenir. Elle kilitlenen ayarlar korunur; tutarsız farklarda düzeltme eklenmez.
+- Yeni fonksiyonlar: `slipFullKeys`, `slipRates`, `learnFromSlips`, `calibFromSlips`, `learnedBoxHTML`; `calcPay` `calib` alanı (varsayılan 0). Bordro yeniden yüklemeden açılışta bir kez çalışır (`learnV`).
+- Not: v89 önizlemesindeki alt menü/"+"/Gece Moru değişikliği hâlâ kullanıcı onayı bekliyor, yayına alınmadı.
+
 ## v92 (`2026-12-03-shiftpay-v92`) — **Antigravity** — Fazladan / Ek Bordro Birleştirme (`mergeSlip`) & Kısmi/Düzeltme Bordro Koruması (`autoFromSlips`)
 - **Değişen Dosyalar:** `index.html`, `version.json`, `sw.js`, `README.md`, `CLAUDE.md`, `AI-CONTEXT.md`, `AI-HANDOFF.md`
 - **Çözülen 2 Sorun:**

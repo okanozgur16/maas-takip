@@ -65,10 +65,14 @@ jobs:
           print(f"[OK] V8 JS syntax check passed ({len(scripts)} inline scripts + sw.js + Workers)")
 
           # 3. Pre-Deploy Payroll Math Regression Test (calcPay via Node)
-          main_sc = max(scripts, key=len)
-          m_r2 = re.search(r'function r2\([^)]*\)\{[^}]+\}', main_sc)
-          m_tax = re.search(r'function taxNormal\([^)]*\)\{.*?\n\}', main_sc, re.S)
-          m_cp = re.search(r'function calcPay\([^)]*\)\{.*?\n\}', main_sc, re.S)
+          eng = [x for x in scripts if 'function calcPay' in x]
+          main_sc = eng[0] if eng else max(scripts, key=len)
+          m_r2 = re.search(r'(?:const r2 = [^\n]+|function r2\([^)]*\)\s*\{[^}]+\})', main_sc)
+          m_tax = re.search(r'const TAX_KNOTS = [^\n]+\nfunction taxNormal\([^)]*\)\s*\{.*?\n\}', main_sc, re.S)
+          m_cp = re.search(r'function calcPay\([^)]*\)\s*\{.*?\n\}', main_sc, re.S)
+          if not (m_r2 and m_tax and m_cp):
+              print("[FAIL] Payroll math test could not locate r2/taxNormal/calcPay in index.html", file=sys.stderr)
+              sys.exit(1)
           if m_r2 and m_tax and m_cp:
               math_harness = m_r2.group(0) + '\n' + m_tax.group(0) + '\n' + m_cp.group(0) + '''
               const S = {
@@ -79,6 +83,8 @@ jobs:
                 wkHomeDeduct: 0, vacAccPct: 0.1087, taxTable: [[0,0],[400,25],[600,90],[900,210],[1500,480]]
               };
               const res = calcPay({ any: true, norm: 36, irr: 4, over: 0, vacH: 0, driverDays: 5, noAutoVac: true }, S);
+              const resC = calcPay({ any: true, norm: 36, irr: 4, over: 0, vacH: 0, driverDays: 5, noAutoVac: true }, Object.assign({}, S, { calibAdj: -5 }));
+              if (Math.abs((res.payable - 5) - resC.payable) > 0.011) { console.error('Calibration line regression:', res.payable, resC.payable); process.exit(1); }
               if (!Number.isFinite(res.gross) || !Number.isFinite(res.payable) || res.gross <= 500 || res.payable <= 250 || res.tax < 0) {
                 console.error('Math regression failure:', res);
                 process.exit(1);

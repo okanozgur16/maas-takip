@@ -1728,12 +1728,13 @@ function calcPay(t, S) {
   const driver = t.any ? r2(t.driverDays * S.driverDay) : 0;
   const extraIns = t.any ? r2(+S.extraIns || 0) : 0;
   const customIn = t.any ? r2(+S.customIn || 0) : 0, customOut = t.any ? r2(+S.customOut || 0) : 0;
-  const payable = r2(netLoon - housingNet + driver - utilities - insurance - extraIns + customIn - customOut);
+  const calib = t.any ? r2(+S.calibAdj || 0) : 0;
+  const payable = r2(netLoon - housingNet + driver - utilities - insurance - extraIns + customIn - customOut + calib);
   const vacAccH = S.vacAccrual * (t.norm + t.irr + t.over + t.vacH);
   return Object.assign(z, {
     wN, wI, wO, wages, vacPay, vacGeld, advPay, advH, pensComp, grossPre, housingGross: hg, gross,
     paww, azv, stipp, wia, premiums: r2(paww + azv + stipp + wia), W, lbT, lbB, tax: r2(lbT + lbB), whk,
-    netLoon, housingNet, housingTotal: t.any ? S.housingTotal : 0, etB, utilities, insurance, extraIns, customIn, customOut, driver, payable, vacAccH, vacAutoH: vacAuto,
+    netLoon, housingNet, housingTotal: t.any ? S.housingTotal : 0, etB, utilities, insurance, extraIns, customIn, customOut, calib, driver, payable, vacAccH, vacAutoH: vacAuto,
     hours: t.norm + t.irr + t.over
   });
 }
@@ -1895,6 +1896,7 @@ function SET(ws){
   var wkHome = (S.housingMode === 'none' && S.homeDeductMode === 'weekly') ? r2(homeMonthlyActiveTotal(S) * 12 / 52) : 0;
   S.wkHomeDeduct = wkHome;
   S.customIn = r2(ci); S.customOut = r2(co + wkHome);
+  S.calibAdj = (S.calib && !S.calibOff && isFinite(+S.calib.a)) ? r2(+S.calib.a) : 0;
   return S;
 }
 var today = toISO(new Date());
@@ -2703,7 +2705,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v92';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v93';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3778,6 +3780,20 @@ function renderBreak(){
   if (p.driver > 0) add += row('Araç ek ödemesi', '+' + eur(p.driver), 'plus', (+S.driverDay || 0) > 0 ? Math.round(p.driver / S.driverDay) + ' gün × ' + eur(S.driverDay) : 'bordroya göre');
   if (p.extraTravel > 0) add += row('Park ödeneği (geçici ek yol masrafı)', '+' + eur(p.extraTravel), 'plus park', 'Bordroda ayrı satır');
   if (resid) add += row('Düzeltme ve mahsup', (resid > 0 ? '+' : '−') + eur(Math.abs(resid)), resid > 0 ? 'plus' : 'minus', 'Önceki haftalardan ya da borçtan');
+  /* v93: tahmin haftalarında ayarlardaki ek satırlar ve bordrodan öğrenilen fark ayrı görünür */
+  var hasNeg = resid < 0;
+  if (!slip){
+    var cIn = r2(+p.customIn || 0), cOut = r2((+p.customOut || 0) - (+S.wkHomeDeduct || 0)), cal = r2(+p.calib || 0), cb = (state.settings || {}).calib || {};
+    if (cIn >= 0.005) add += row(L('Diğer haftalık ek ödemeler', 'Other weekly extra payments'), '+' + eur(cIn), 'plus', L('Ayarlardaki ek satırlar', 'Extra lines from your settings'));
+    if (cOut >= 0.005){ add += row(L('Diğer haftalık kesintiler', 'Other weekly deductions'), '−' + eur(cOut), 'minus', L('Ayarlardaki ek satırlar', 'Extra lines from your settings')); hasNeg = true; }
+    if (Math.abs(cal) >= 0.005){
+      add += row(cal > 0 ? L('Ek ödemeler (bordrolarından öğrenildi)', 'Extra payments (learned from your payslips)') : L('Ek giderler (bordrolarından öğrenildi)', 'Extra deductions (learned from your payslips)'),
+        (cal > 0 ? '+' : '−') + eur(Math.abs(cal)), cal > 0 ? 'plus' : 'minus',
+        L('Son ' + (cb.n || 2) + ' bordronda tahminden ortalama bu kadar ' + (cal > 0 ? 'fazla' : 'az') + ' yattı' + (cb.w0 ? ' (Hf ' + cb.w0 + '–' + cb.w1 + ')' : ''), 'Your last ' + (cb.n || 2) + ' payslips paid on average this much ' + (cal > 0 ? 'more' : 'less') + ' than estimated' + (cb.w0 ? ' (Wk ' + cb.w0 + '–' + cb.w1 + ')' : '')));
+      if (cal < 0) hasNeg = true;
+    }
+    addT = r2(addT + cIn - cOut + cal);
+  }
   var kes = Math.max(0, r2(p.gross - p.netLoon)), pay = Math.max(0, p.payable), tot = Math.max(1, pay + kes + outT);
   var pctPay = Math.round((pay / tot) * 100);
   var pctOut = Math.round((outT / tot) * 100);
@@ -3816,7 +3832,7 @@ function renderBreak(){
   h += bd('Bordro kesintileri', '−' + eur(kes), 'exp', ded);
   h += '<div class="bst"><span class="l">Net maaş</span><span class="v num inc">' + eur(p.netLoon) + '</span></div>';
   h += bd('Maaştan ayrıca düşenler', '−' + eur(outT), 'exp', out);
-  if (add) h += bd('Ek ödemeler', (addT >= 0 ? '+' : '−') + eur(Math.abs(addT)), addT >= 0 ? 'inc' : 'exp', add);
+  if (add) h += bd(hasNeg ? L('Ek ödemeler & giderler', 'Extra payments & deductions') : 'Ek ödemeler', (addT >= 0 ? '+' : '−') + eur(Math.abs(addT)), addT >= 0 ? 'inc' : 'exp', add);
   h += '</div>';
   h += '<div class="bfin"><div class="row total gain"><div class="l">Hesaba yatan</div><div class="v num">' + eur(p.payable) + '</div></div><div class="bform num">Net maaş ' + eur(p.netLoon) + ' − ' + eur(outT) + (add ? (addT >= 0 ? ' + ' : ' − ') + eur(Math.abs(addT)) : '') + '</div></div>';
   if (slip && !slip.lines) h += '<p class="note" style="margin-top:12px">Bu bordro elle girildi, döküm tahmindir. PDF’ini eklersen gerçek satırlar görünür.</p>';
@@ -5486,6 +5502,131 @@ function applySlip(r){
 }
 
 /* ---------- Bordrodan otomatik ayar ---------- */
+/* v93: Bordrodan kişiye özel öğrenme — oranlar + açıklanamayan sabit fark (ek ödeme / ek gider) */
+function learnedBoxHTML(){
+  var st = state.settings || {}, n = slipFullKeys().length; if (!n) return '';
+  var S = SET(), ci = st.calibInfo || null, cb = st.calib || null, rows = '';
+  var rw = function(k, v){ rows += '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;' + (rows ? 'border-top:1px solid var(--line)' : '') + '"><span>' + k + '</span><b class="num">' + v + '</b></div>'; };
+  rw(L('ADV zammı', 'ADV allowance'), eur(S.adv) + L('/saat', '/hour'));
+  rw(L('Tatil parası', 'Holiday pay'), S.vacPct > 0 ? '%' + String(Math.round(S.vacPct * 1000) / 10).replace('.', ',') : L('her hafta ödenmiyor', 'not paid weekly'));
+  rw(L('Emeklilik (StiPP)', 'Pension (StiPP)'), S.stipp > 0 ? '%' + String(Math.round(S.stipp * 1000) / 10).replace('.', ',') : L('kesilmiyor', 'not deducted'));
+  if ((st.driverMode || 'on') !== 'off') rw(L('Araç eki', 'Vehicle allowance'), eur(S.driverDay) + L('/gün', '/day'));
+  var calTxt;
+  if (cb){
+    calTxt = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0 2px;border-top:1px solid var(--line)"><span>' +
+      (cb.a > 0 ? L('Ek ödemeler', 'Extra payments') : L('Ek giderler', 'Extra deductions')) + ' <b class="num">' + (cb.a > 0 ? '+' : '−') + eur(Math.abs(cb.a)) + L('/hafta', '/week') + '</b>' +
+      '<small class="fh" style="display:block">' + L('Son ' + cb.n + ' bordronda (Hf ' + cb.w0 + '–' + cb.w1 + ') tahminle arada hep bu fark vardı; ' + (st.calibOff ? 'şu an tahmine eklenmiyor.' : 'tahmine ayrı satır olarak ekleniyor.'), 'Your last ' + cb.n + ' payslips (Wk ' + cb.w0 + '–' + cb.w1 + ') always differed by this much; ' + (st.calibOff ? 'currently not added to the estimate.' : 'it is added to the estimate as a separate line.')) + '</small></span>' +
+      '<button type="button" class="btn small" data-act="calibToggle">' + (st.calibOff ? L('Tahmine ekle', 'Add to estimate') : L('Kapat', 'Turn off')) + '</button></div>';
+  } else if (ci && ci.pending) calTxt = '<small class="fh">' + L('Bir bordro daha yükleyince tahminle bordro arasındaki fark da öğrenilir.', 'Upload one more payslip and the remaining difference will be learned too.') + '</small>';
+  else if (ci && ci.n >= 2 && ci.ok === false && Math.abs(+ci.med || 0) >= 1.5) calTxt = '<small class="fh">' + L('Son bordrolarındaki farklar birbirini tutmuyor (tek seferlik ödemeler olabilir); bu yüzden ek düzeltme eklenmedi.', 'Differences on your recent payslips do not match each other (maybe one-off payments), so no extra correction was added.') + '</small>';
+  else calTxt = '<small class="fh">' + L('Tahminin bordrolarınla uyumlu, ek düzeltme gerekmiyor.', 'Your estimate matches your payslips; no extra correction needed.') + '</small>';
+  return '<div class="subhead">' + L('Bordrolarından öğrenilenler', 'Learned from your payslips') + '</div><div class="card" style="padding:10px 12px;margin:0 0 10px;box-shadow:none">' + rows + calTxt +
+    '<small class="fh" style="display:block;margin-top:6px">' + L('Her yeni bordroda kendiliğinden güncellenir. Elle değiştirdiğin alanlar bordroyla değişmez.', 'Updated automatically with every new payslip. Fields you change by hand are not overwritten.') + '</small></div>';
+}
+function slipFullKeys(){
+  return Object.keys(state.slips || {}).filter(function(w){
+    var x = state.slips[w], hh = (x && x.hours) || {};
+    return x && x.source === 'pdf' && x.lines && x.lines.payable !== undefined && (x.lines.wN !== undefined || x.lines.netLoon !== undefined) &&
+      ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 16 && !(x.corr && x.corr.length);
+  }).sort();
+}
+var LEARN_K = { adv: [0, 5], vacPct: [0, 0.12], pensComp: [0, 0.1], stipp: [0, 0.15], azv: [0, 0.03], paww: [0, 0.01], wia: [0, 0.03], whk: [0, 0.02] };
+function slipRates(x, S){
+  var L = x.lines || {}, hh = x.hours || {}, n = function(v){ return +v || 0; }, r = {};
+  var norm = n(hh.norm), irr = n(hh.irr), over = n(hh.over);
+  var rate = (x.rate > 0 && x.rateFound !== false) ? x.rate : S.rate;
+  var advH = S.advMode === 'cap45' ? Math.min(45, norm + irr + over) : (norm + irr);
+  r.adv = advH > 0 ? n(L.advPay) / advH : null;
+  var vg = n(L.wN) + n(L.wI) + n(L.wO) + n(L.vacPay) + n(L.advPay);
+  r.vacPct = vg > 0 ? n(L.vacGeld) / vg : null;
+  var azvBase = (norm + irr) * rate, stippBase = Math.max(0, azvBase - (+S.franchise || 0));
+  r.pensComp = stippBase > 0 ? n(L.pensComp) / stippBase : null;
+  r.stipp = stippBase > 0 ? n(L.stipp) / stippBase : null;
+  r.azv = azvBase > 0 ? n(L.azv) / azvBase : null;
+  var gross = n(L.gross);
+  r.paww = gross > 0 ? n(L.paww) / gross : null;
+  var W = gross - n(L.paww) - n(L.azv) - n(L.stipp) - n(L.wia);
+  r.wia = W > 0 ? n(L.wia) / W : null;
+  r.whk = W > 0 ? n(L.whk) / W : null;
+  Object.keys(LEARN_K).forEach(function(k){ var b = LEARN_K[k]; if (r[k] === null || !isFinite(r[k]) || r[k] < b[0] || r[k] > b[1]) r[k] = null; });
+  return r;
+}
+function learnFromSlips(st, lock, ch){
+  var fk = slipFullKeys(); if (!fk.length) return;
+  var base = Object.assign({}, DEFAULTS, SET_EXTRA, st);
+  var lastR = slipRates(state.slips[fk[fk.length - 1]], base), prevR = fk.length > 1 ? slipRates(state.slips[fk[fk.length - 2]], base) : null;
+  var premCh = false;
+  Object.keys(LEARN_K).forEach(function(k){
+    if (lock[k]) return;
+    var v = lastR[k]; if (v === null) return;
+    /* Bir satır tek bordroda yoksa sıfırlama; üst üste iki bordroda yoksa (ör. yeni başlayanda StiPP yok) 0 öğrenilir */
+    if (v === 0 && !(prevR && prevR[k] === 0)) return;
+    v = k === 'adv' ? r2(v) : Math.round(v * 1e6) / 1e6;
+    var cur = +base[k] || 0, same = k === 'adv' ? Math.abs(cur - v) < 0.005 : Math.abs(cur - v) <= Math.max(0.00002, Math.abs(cur) * 0.02);
+    st.auto = st.auto || {}; st.auto[k] = 1;
+    if (same) return;
+    st[k] = v;
+    if (k === 'adv') ch.push(L('ADV zammı ', 'ADV allowance ') + eur(v) + L('/saat', '/hour'));
+    else if (k === 'vacPct') ch.push(L('tatil parası oranı %', 'holiday pay rate ') + String(Math.round(v * 1000) / 10).replace('.', ',') + (v === 0 ? L(' (her hafta ödenmiyor)', ' (not paid weekly)') : ''));
+    else if (k === 'pensComp') ch.push(L('emeklilik telafisi oranı', 'pension compensation rate'));
+    else premCh = true;
+  });
+  if (premCh) ch.push(L('prim ve emeklilik oranları', 'premium and pension rates'));
+  /* Son 3 tam bordronun hiçbirinde araç eki (ya da tanınmayan pozitif net ek) yoksa araç eki kapanır; planlı vardiyalardaki işaretler de kalkar */
+  if (!lock.driverMode && (st.driverMode || 'on') !== 'off' && st.driverAns === 'yes'){
+    var l3 = fk.slice(-3);
+    if (l3.length === 3 && l3.every(function(w){ var x = state.slips[w]; return !(+x.lines.driver > 0) && !(x.other || []).some(function(o){ return o && o.s === 'net' && o.a > 0; }); })){
+      drvAnswer('no'); ch.push(L('araç eki kapatıldı (son 3 bordroda yok)', 'vehicle allowance turned off (not on last 3 payslips)'));
+    }
+  }
+  /* Araç eki: bordrodaki tutar mevcut günlük ücretin tam katıysa (ör. 5 × €5) dokunulmaz; değilse (ör. €12,40) çalışılan güne bölünerek öğrenilir */
+  if ((st.driverMode || 'on') !== 'off' && !lock.driverDay){
+    var per0 = +base.driverDay || 5, offD = {}, cand = [];
+    state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel')) offD[e.date] = 1; });
+    fk.slice(-3).forEach(function(w){
+      var amt = +state.slips[w].lines.driver || 0; if (amt <= 0) return;
+      var k = amt / per0; if (Math.abs(k - Math.round(k)) < 0.02 && Math.round(k) >= 1) return;
+      var we = addDays(w, 6), days = state.entries.filter(function(e){ return e && e.type === 'shift' && e.date >= w && e.date <= we && !offD[e.date]; }).length;
+      if (days > 0) cand.push(amt / days);
+    });
+    if (cand.length){
+      cand.sort(function(a, b){ return a - b; });
+      var per = r2(cand[Math.floor(cand.length / 2)]);
+      if (per >= 0.5 && per <= 40 && Math.abs(per - per0) >= 0.01){ st.driverDay = per; st.auto = st.auto || {}; st.auto.driverDay = 1; ch.push(L('araç eki ', 'vehicle allowance ') + eur(per) + L('/gün', '/day')); }
+    }
+  }
+}
+/* Her bordro kendi saatleri ve kendi oranlarıyla yeniden hesaplanır; kalan fark (vergi eğrisi, ajansa özel satırlar vb.) tutarlıysa sabit haftalık düzeltme olur */
+function calibFromSlips(ch){
+  var st = state.settings, fk = slipFullKeys().slice(-4), res = [];
+  fk.forEach(function(w){
+    var x = state.slips[w], Lx = x.lines, hh = x.hours, n = function(v){ return +v || 0; };
+    var S = SET(w), R = slipRates(x, S);
+    Object.keys(LEARN_K).forEach(function(k){ if (R[k] !== null) S[k] = R[k]; });
+    if (x.rate > 0 && x.rateFound !== false) S.rate = x.rate;
+    S.housingGross = n(Lx.housingGross); S.housingTotal = r2(n(Lx.housingGross) + n(Lx.housingNet));
+    S.utilities = n(Lx.utilities); S.insurance = n(Lx.insurance); S.extraIns = n(Lx.extraIns);
+    S.customOut = r2((+S.customOut || 0) - (+S.wkHomeDeduct || 0)); S.wkHomeDeduct = 0; S.calibAdj = 0;
+    var dd = +S.driverDay || 0;
+    var t = { norm: n(hh.norm), irr: n(hh.irr), over: n(hh.over), vacH: n(hh.vac), driverDays: dd > 0 ? n(Lx.driver) / dd : 0, count: 0, any: true, noAutoVac: true };
+    var e = calcPay(t, S), est = dd > 0 ? e.payable : r2(e.payable + n(Lx.driver));
+    res.push({ w: w, d: r2(r2(n(Lx.payable) - n(Lx.extraTravel)) - est) });
+  });
+  var old = st.calib ? +st.calib.a : 0, nn = res.length;
+  if (nn < 2){ st.calibInfo = { n: nn, pending: nn === 1, d: nn ? res[0].d : 0 }; if (!st.calib) return; st.calib = null; ch.push(L('bordro farkı düzeltmesi kaldırıldı', 'payslip difference correction removed')); return; }
+  var ds = res.map(function(r){ return r.d; }).sort(function(a, b){ return a - b; });
+  var med = nn % 2 ? ds[(nn - 1) / 2] : r2((ds[nn / 2 - 1] + ds[nn / 2]) / 2);
+  var tol = Math.max(8, Math.abs(med) * 0.5), close = res.filter(function(r){ return Math.abs(r.d - med) <= tol; });
+  var ok = close.length >= Math.ceil(nn * 2 / 3) && Math.abs(med) >= 1.5 && Math.abs(med) <= 80;
+  st.calibInfo = { n: nn, med: med, ok: ok, d: res.map(function(r){ return r.d; }) };
+  if (!ok){
+    if (st.calib){ st.calib = null; ch.push(L('bordro farkı düzeltmesi kaldırıldı (farklar tutarsız)', 'payslip difference correction removed (inconsistent)')); }
+    return;
+  }
+  var avg = r2(close.reduce(function(a, r){ return a + r.d; }, 0) / close.length);
+  st.calib = { a: avg, n: close.length, w0: isoWeek(close[0].w), w1: isoWeek(close[close.length - 1].w) };
+  if (Math.abs(avg - old) >= 0.5) ch.push((avg > 0 ? L('ek ödemeler ', 'extra payments ') + '+' : L('ek giderler ', 'extra deductions ') + '−') + eur(Math.abs(avg)) + L('/hafta (son ' + close.length + ' bordrodan öğrenildi)', '/week (learned from last ' + close.length + ' payslips)'));
+}
 function autoFromSlips(force){
   var allKeys = Object.keys(state.slips).filter(function(w){ var x = state.slips[w]; return x && x.source === 'pdf' && x.lines && x.hours && (x.hours.norm + x.hours.irr + x.hours.over) > 0; }).sort();
   if (!allKeys.length) return [];
@@ -5543,6 +5684,8 @@ function autoFromSlips(force){
   });
   st.custom = cust;
   st.autoAt = 'Hafta ' + last.week;
+  try { learnFromSlips(st, force ? {} : (st.lock || {}), ch); if (!(st.lock && st.lock.calib) || force) calibFromSlips(ch); } catch (e) { errPush && errPush('Bordrodan öğrenme: ' + (e && e.message), 'learn'); }
+  st.learnV = 1;
   return ch;
 }
 /* Bordrodaki araç ekine göre o haftanın vardiyalarını işaretle */
@@ -5578,7 +5721,9 @@ async function importFiles(files){
   ok.forEach(function(x){ applySlip(x.r); });
   var drvMsg = [];
   ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); });
+  var drvBefore = +SET().driverDay || 0;
   var autoCh = ok.length ? autoFromSlips(false) : [];
+  if (ok.length && Math.abs((+SET().driverDay || 0) - drvBefore) >= 0.01){ drvMsg = []; ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); }); }
   if (ok.length){ view.week = ok[ok.length - 1].r.ws; commit(); }
   var S = SET(), h = autoCh.length ? '<div class="sl okn"><b>Ayarların bordrona göre güncellendi:</b> ' + esc(autoCh.join(', ')) + '. Ayarlar’dan kontrol edebilirsin.</div>' : '';
   if (drvMsg.length) h += '<div class="sl okn"><b>Araç günleri bordroya göre düzeltildi:</b> ' + esc(drvMsg.join('; ')) + '.</div>';
@@ -5847,6 +5992,7 @@ function renderSettings(){
     h += '<div class="subhead">Araç eki</div><label class="check insself"><input type="checkbox" data-key="driverMode" id="s_driverMode"' + (drvOn ? ' checked' : '') + '> ' + L('Şirket aracı kullanıyorum (günlük araç eki)', 'I use a company car (daily vehicle allowance)') + '</label>';
     if (drvOn) h += '<div class="two">' + fld('driverDay', 'Araç eki (€/gün)', 'number', '0.5', Object.assign({}, DEFAULTS, st)) + '</div><small class="fh">Vardiya eklerken araç kullandıysan “Araç kullandım” kutusunu işaretle. Bordro yüklediğinde o haftanın araç günleri bordroya göre kendiliğinden düzeltilir.</small>';
     else h += '<small class="fh">Bordronda araç eki görünürse bu ayar kendiliğinden açılır.</small>';
+    h += learnedBoxHTML();
   } else if (setTabSel === 'home'){
     var hm = st.housingMode || 'company';
     h += '<div class="field"><label>1. Nerede kalıyorsun?</label><div class="radios">' + [['company', 'Şirket evi', 'Kira her hafta bordrodan kesilir'], ['monthly', 'Kira ayda bir bordrodan kesiliyor', 'Bordrodan ayda bir kez kira düşülür'], ['none', 'Kendi evim ya da özel kiradayım (Ayrı ev)', 'Bordrodan kira kesilmez; kira ve fatura ayarlarını aşağıdan seçebilirsin']].map(function(o){ return '<label class="radio' + (hm === o[0] ? ' on' : '') + '"><input type="radio" name="hmode" data-key="housingMode" value="' + o[0] + '"' + (hm === o[0] ? ' checked' : '') + '><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span></label>'; }).join('') + '</div></div>';
@@ -6525,6 +6671,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'slipDel'){ tomb('slip:' + view.week); delete state.slips[view.week]; commit(); }
   else if (a === 'resetSet'){ var keepG = state.settings.goalNet; state.settings = keepG !== undefined ? { goalNet: keepG } : {}; autoFromSlips(true); commit(); renderSettings(); }
   else if (a === 'setTab'){ setTabSel = el.getAttribute('data-v'); renderSettings(); }
+  else if (a === 'calibToggle'){ state.settings.calibOff = !state.settings.calibOff; commit(); renderSettings(); }
   else if (a === 'autoSet'){ var chs = autoFromSlips(true); commit(); renderSettings(); var ab = document.querySelector('.autobox small'); if (ab) ab.textContent = chs.length ? 'Güncellendi: ' + chs.join(', ') + '.' : 'Ayarların zaten son bordronla aynı.'; }
   else if (a === 'hexpPreset'){
     var pn = el.getAttribute('data-n') || '', pa = +(el.getAttribute('data-a') || 0);
@@ -6687,6 +6834,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   document.addEventListener('focusin', function(ev){ if (barMob() && barTyping(ev.target)){ BAR.kb = true; barSet(true); } });
   document.addEventListener('focusout', function(){ setTimeout(function(){ if (!barTyping(document.activeElement)){ BAR.kb = false; barShow(); } }, 120); });
 })();
+try { if ((state.settings.learnV || 0) < 1 && slipFullKeys().length){ var lrnCh = autoFromSlips(false); var lrnFk = slipFullKeys(); lrnFk.slice(-3).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 1; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){
   try { localStorage.setItem(LS + '-t', '1'); localOk = localStorage.getItem(LS + '-t') === '1'; localStorage.removeItem(LS + '-t'); } catch (e) { localOk = false; }

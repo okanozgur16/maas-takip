@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-03-shiftpay-v92`
+- **Aktif Sürüm:** `2026-12-03-shiftpay-v93`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v93 Değişiklikleri (Claude Pro) — Bordrodan kişiye özel öğrenme
+- **`learnFromSlips()`** (autoFromSlips sonunda): son tam haftalık bordrodan (`slipFullKeys()`: pdf, ≥16 sa, `corr` yok) `adv`, `vacPct`, `pensComp`, `stipp`, `azv`, `paww`, `wia`, `whk` oranları `slipRates()` ile okunur (`LEARN_K` sınırları). Satır tek bordroda yoksa sıfırlanmaz; üst üste 2 bordroda yoksa 0 öğrenilir (ör. biriktirilen tatil parası, StiPP'siz yeni başlayan). `st.lock` saygı görür.
+- **Araç eki:** tutar mevcut günlük ücretin tam katıysa (5×€5) dokunulmaz; değilse (ör. €12,40) çalışılan güne bölünerek `driverDay` öğrenilir ve o haftaların araç günleri yeniden düzeltilir. Son 3 tam bordroda araç eki yoksa `drvAnswer('no')`.
+- **`calibFromSlips()`:** son ≤4 tam bordro, her biri kendi saatleri + kendi oranları + kendi kira/sigorta satırlarıyla `calcPay` ile yeniden hesaplanır; kalan fark (park hariç) ortancanın ±max(€8, %50) içinde en az 2/3 bordroda tutarlıysa ve |fark| €1,5–80 ise `st.calib = {a, n, w0, w1}` olur. `SET()` → `S.calibAdj`, `calcPay` → `calib` (payable'a eklenir; varsayılan 0, CI testi aynı). Tutarsızsa düzeltme yok (`st.calibInfo`).
+- UI: Döküm'de tahmin haftalarında "Ek ödemeler / Ek giderler (bordrolarından öğrenildi)" ve ayarlardaki ek satırlar ayrı görünür (formül tutar). Ayarlar › Ücret'te "Bordrolarından öğrenilenler" kutusu + `calibToggle` (`st.calibOff`). Mevcut kullanıcılar için açılışta bir kez öğrenme (`st.learnV`).
+- Test (eski → yeni, sonraki haftanın tahmin hatası): ADV zammı+€12,40 sürücü+vergi farkı €15,78→€1,20; biriktirilen tatil parası+StiPP yok+araç yok €48,24→€0,26; varsayılan (Okan) €0,40→€0,40; tutarsız farklar değişmedi.
 
 ## v92 Değişiklikleri (Antigravity)
 - **Ek / Fazladan Bordro Birleştirme (`mergeSlip`) & Kısmi/Düzeltme Bordro Koruması (`autoFromSlips`):**
