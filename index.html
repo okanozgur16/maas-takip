@@ -1728,7 +1728,8 @@ function calcPay(t, S) {
   const driver = t.any ? r2(t.driverDays * S.driverDay) : 0;
   const extraIns = t.any ? r2(+S.extraIns || 0) : 0;
   const customIn = t.any ? r2(+S.customIn || 0) : 0, customOut = t.any ? r2(+S.customOut || 0) : 0;
-  const calib = t.any ? r2(+S.calibAdj || 0) : 0;
+  const calH = Math.min(Math.max(t.norm + t.irr + t.over, +S.calibHmin || 0), (+S.calibHmax || 0) > 0 ? +S.calibHmax : 1e9);
+  const calib = t.any ? r2((+S.calibAdj || 0) + (+S.calibSlope || 0) * (calH - (+S.calibH0 || 0))) : 0;
   const payable = r2(netLoon - housingNet + driver - utilities - insurance - extraIns + customIn - customOut + calib);
   const vacAccH = S.vacAccrual * (t.norm + t.irr + t.over + t.vacH);
   return Object.assign(z, {
@@ -1771,7 +1772,17 @@ function hm(h){ var m = Math.round(h * 60); return Math.floor(m / 60) + ':' + ('
 function pct(x){ return '%' + Math.round(x * 100); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
 function parseHM(s){ s = String(s).trim().replace(',', '.'); if (!s) return 0; if (s.indexOf(':') >= 0){ var p = s.split(':'); return (+p[0] || 0) + (+p[1] || 0) / 60; } return +s || 0; }
-function num(s){ var v = parseFloat(String(s).replace(',', '.')); return isNaN(v) ? 0 : v; }
+/* v94: TR/NL sayı yazımı — "3.750" = 3750, "1.500,50" = 1500,5, "15,40" ve "15.40" = 15,4, "0.080" = 0,08 */
+function num(s){
+  if (typeof s === 'number') return isFinite(s) ? s : 0;
+  var t = String(s == null ? '' : s).replace(/[\s€]/g, '').replace(/^\+/, ''), neg = /^-/.test(t); t = t.replace(/^-/, '');
+  if (!t) return 0;
+  var hasC = t.indexOf(',') >= 0, hasD = t.indexOf('.') >= 0;
+  if (hasC && hasD){ if (t.lastIndexOf(',') > t.lastIndexOf('.')) t = t.replace(/\./g, '').replace(',', '.'); else t = t.replace(/,/g, ''); }
+  else if (hasC){ t = (t.split(',').length > 2) ? t.replace(/,/g, '') : t.replace(',', '.'); }
+  else if (hasD && (t.split('.').length > 2 || /^[1-9]\d{0,2}\.\d{3}$/.test(t))) t = t.replace(/\./g, '');
+  var v = parseFloat(t); if (isNaN(v)) return 0; return neg ? -v : v;
+}
 function isoWeek(iso){ var d = parseISO(iso); var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
 function dlabel(iso){ var d = parseISO(iso); return (LANG === 'en' ? DAYS_EN[d.getDay()] : DAYS[d.getDay()]) + ' ' + d.getDate() + ' ' + (LANG === 'en' ? MONTHS_EN[d.getMonth()] : MONTHS[d.getMonth()]); }
 function uid(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1890,13 +1901,17 @@ function SET(ws){
   if (S.housingMode === 'none'){ S.housingTotal = 0; S.housingGross = 0; }
   else if (S.housingMode === 'monthly'){ S.housingGross = 0; S.housingTotal = rentWeek(ws || (typeof view !== 'undefined' && view ? view.week : ''), S.rentDay) ? (+S.rentMonthly || 0) : 0; }
   if (S.driverMode === 'off') S.driverDay = 0;
+  var LM = S.lineModel, lk = S.lock || {}, wsL = ws || (typeof view !== 'undefined' && view ? view.week : '');
+  if (LM && wsL){ ['utilities', 'insurance', 'extraIns'].forEach(function(k){ if (LM[k] && !lk[k]) S[k] = lineAmt(LM[k], wsL); }); }
   if (S.insMode === 'self'){ S.insurance = 0; S.extraIns = 0; }
   var ci = 0, co = 0;
-  (Array.isArray(S.custom) ? S.custom : []).forEach(function(c){ var a = Math.abs(+c.a || 0); if (c.kind === 'in') ci += a; else co += a; });
+  (Array.isArray(S.custom) ? S.custom : []).forEach(function(c){ var a = Math.abs(+c.a || 0); if (c.auto && LM && LM.other && LM.other[c.n] && wsL) a = lineAmt(LM.other[c.n], wsL); if (c.kind === 'in') ci += a; else co += a; });
   var wkHome = (S.housingMode === 'none' && S.homeDeductMode === 'weekly') ? r2(homeMonthlyActiveTotal(S) * 12 / 52) : 0;
   S.wkHomeDeduct = wkHome;
   S.customIn = r2(ci); S.customOut = r2(co + wkHome);
-  S.calibAdj = (S.calib && !S.calibOff && isFinite(+S.calib.a)) ? r2(+S.calib.a) : 0;
+  var cbOn = S.calib && !S.calibOff && isFinite(+S.calib.a);
+  S.calibAdj = cbOn ? r2(+S.calib.a) : 0;
+  S.calibSlope = cbOn && isFinite(+S.calib.b) ? +S.calib.b : 0; S.calibH0 = cbOn ? (+S.calib.h0 || 0) : 0; S.calibHmin = cbOn ? (+S.calib.hmin || 0) : 0; S.calibHmax = cbOn ? (+S.calib.hmax || 0) : 0;
   return S;
 }
 var today = toISO(new Date());
@@ -2705,7 +2720,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v93';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v94';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3789,7 +3804,7 @@ function renderBreak(){
     if (Math.abs(cal) >= 0.005){
       add += row(cal > 0 ? L('Ek ödemeler (bordrolarından öğrenildi)', 'Extra payments (learned from your payslips)') : L('Ek giderler (bordrolarından öğrenildi)', 'Extra deductions (learned from your payslips)'),
         (cal > 0 ? '+' : '−') + eur(Math.abs(cal)), cal > 0 ? 'plus' : 'minus',
-        L('Son ' + (cb.n || 2) + ' bordronda tahminden ortalama bu kadar ' + (cal > 0 ? 'fazla' : 'az') + ' yattı' + (cb.w0 ? ' (Hf ' + cb.w0 + '–' + cb.w1 + ')' : ''), 'Your last ' + (cb.n || 2) + ' payslips paid on average this much ' + (cal > 0 ? 'more' : 'less') + ' than estimated' + (cb.w0 ? ' (Wk ' + cb.w0 + '–' + cb.w1 + ')' : '')));
+        L('Son ' + (cb.n || 2) + ' bordronda tahminden ' + (cb.b ? 'bu saatlerde ' : 'ortalama ') + 'bu kadar ' + (cal > 0 ? 'fazla' : 'az') + ' yattı' + (cb.w0 ? ' (Hf ' + cb.w0 + '–' + cb.w1 + ')' : ''), 'Your last ' + (cb.n || 2) + ' payslips paid ' + (cb.b ? 'for these hours ' : 'on average ') + 'this much ' + (cal > 0 ? 'more' : 'less') + ' than estimated' + (cb.w0 ? ' (Wk ' + cb.w0 + '–' + cb.w1 + ')' : '')));
       if (cal < 0) hasNeg = true;
     }
     addT = r2(addT + cIn - cOut + cal);
@@ -3991,13 +4006,13 @@ function userGoalObj(){
       id: String((x && x.id) || uid()),
       kind: (x && x.kind === 'in') ? 'in' : 'out',
       name: rawNm,
-      amt: Math.max(0, +((x && x.amt) || 0)),
+      amt: Math.abs(+((x && x.amt) || 0)) || 0,
       freq: (x && (x.freq === 'month' || x.freq === 'once')) ? x.freq : 'week',
       until: (x && typeof x.until === 'string' && /^20[2-9]\d-\d{2}-\d{2}$/.test(x.until)) ? x.until : '',
       active: x ? x.active !== false : true
     };
   }) : [];
-  var wkS = Math.max(5, +ug.weeklySave || 150);
+  var wkS = (ug.weeklySave === undefined || ug.weeklySave === null || ug.weeklySave === '') ? 150 : Math.max(5, +ug.weeklySave || 0);
   return {
     totalCash: Math.max(0, +ug.totalCash || 0),
     saved: Math.max(0, +ug.saved || 0),
@@ -4202,6 +4217,7 @@ function ugItemWeeklyAt(it, wStartIso, wIdx){
   var validUntil = (it.until && /^20[2-9]\d-\d{2}-\d{2}$/.test(it.until)) ? it.until : '';
   if (it.freq === 'once'){
     var targetD = validUntil || today;
+    if (targetD < today) return 0; /* v94: tarihi geçmiş tek seferlik kalem zaten gerçekleşti; tekrar düşülmez */
     if (wIdx === 0 && targetD <= wEndIso) return it.amt;
     return (targetD >= wStartIso && targetD <= wEndIso) ? it.amt : 0;
   }
@@ -4443,8 +4459,9 @@ function renderSavGoalItemsHTML(ug){
             '<option value="month"' + (it.freq === 'month' ? ' selected' : '') + '>' + L('Aylık (€/ay)', 'Monthly (€/mo)') + '</option>' +
             '<option value="once"' + (it.freq === 'once' ? ' selected' : '') + '>' + L('Tek Seferlik', 'One-time') + '</option>' +
           '</select></div>' +
-        '<div class="savg-ifld c-until"><span class="savg-ilbl">' + L('Bitiş Tarihi (İsteğe Bağlı)', 'End Date (Optional)') + '</span>' +
-          '<input type="date" min="2025-01-01" max="2035-12-31" data-ugi="' + idx + '" data-f="until" value="' + esc(it.until) + '" title="' + L('Bitiş tarihi (boş bırakılırsa süresiz)', 'End date (empty = ongoing)') + '" aria-label="' + L('Bitiş tarihi', 'End date') + '"></div>' +
+        '<div class="savg-ifld c-until"><span class="savg-ilbl">' + (it.freq === 'once' ? L('Tarih (boşsa bu hafta)', 'Date (empty = this week)') : L('Bitiş Tarihi (İsteğe Bağlı)', 'End Date (Optional)')) + '</span>' +
+          '<input type="date" min="2025-01-01" max="2035-12-31" data-ugi="' + idx + '" data-f="until" value="' + esc(it.until) + '" title="' + (it.freq === 'once' ? L('Ödeme tarihi', 'Payment date') : L('Bitiş tarihi (boş bırakılırsa süresiz)', 'End date (empty = ongoing)')) + '" aria-label="' + (it.freq === 'once' ? L('Ödeme tarihi', 'Payment date') : L('Bitiş tarihi', 'End date')) + '">' +
+          (it.until && it.until < today ? '<small class="fh">' + (it.freq === 'once' ? L('Tarihi geçti, hesaba katılmıyor.', 'Date has passed; not counted.') : L('Bitti, artık hesaba katılmıyor.', 'Ended; no longer counted.')) + '</small>' : '') + '</div>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -5511,10 +5528,20 @@ function learnedBoxHTML(){
   rw(L('Tatil parası', 'Holiday pay'), S.vacPct > 0 ? '%' + String(Math.round(S.vacPct * 1000) / 10).replace('.', ',') : L('her hafta ödenmiyor', 'not paid weekly'));
   rw(L('Emeklilik (StiPP)', 'Pension (StiPP)'), S.stipp > 0 ? '%' + String(Math.round(S.stipp * 1000) / 10).replace('.', ',') : L('kesilmiyor', 'not deducted'));
   if ((st.driverMode || 'on') !== 'off') rw(L('Araç eki', 'Vehicle allowance'), eur(S.driverDay) + L('/gün', '/day'));
+  if (Math.abs((+S.mIrr || 1.5) - 1.5) >= 0.005 || Math.abs((+S.mOver || 1.85) - 1.85) >= 0.005) rw(L('Gece/Pazar · Pazar gecesi', 'Night/Sunday · Sunday night'), '%' + Math.round(S.mIrr * 100) + ' · %' + Math.round(S.mOver * 100));
+  var LMx = st.lineModel || {}, lk = st.lock || {};
+  [['insurance', L('Sağlık sigortası', 'Health insurance')], ['extraIns', L('Ek sigorta', 'Extra insurance')], ['utilities', L('Su ve elektrik', 'Utilities')]].forEach(function(p){
+    var m = LMx[p[0]]; if (!m || m.k === 'none' || lk[p[0]]) return;
+    if (p[0] !== 'utilities' && st.insMode === 'self') return;
+    rw(p[1], lineDesc(m));
+  });
+  Object.keys(LMx.other || {}).forEach(function(lb){ var m = LMx.other[lb]; rw('“' + esc(lb) + '”', (m.sign < 0 ? '−' : '+') + lineDesc(m)); });
+  var acc = slipFullKeys().slice(-4).map(function(w){ var g = slipGap(w); return g ? Math.abs(g.d) : null; }).filter(function(v){ return v !== null; });
+  if (acc.length){ var accAvg = r2(acc.reduce(function(a, b){ return a + b; }, 0) / acc.length), accMax = r2(Math.max.apply(null, acc)); rw(L('Tahmin isabeti (son ' + acc.length + ' bordro)', 'Estimate accuracy (last ' + acc.length + ' payslips)'), (accAvg <= 5 ? '✅ ' : '⚠️ ') + L('ort. ±', 'avg ±') + eur(accAvg) + L(' · en çok ', ' · max ') + eur(accMax)); }
   var calTxt;
   if (cb){
     calTxt = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0 2px;border-top:1px solid var(--line)"><span>' +
-      (cb.a > 0 ? L('Ek ödemeler', 'Extra payments') : L('Ek giderler', 'Extra deductions')) + ' <b class="num">' + (cb.a > 0 ? '+' : '−') + eur(Math.abs(cb.a)) + L('/hafta', '/week') + '</b>' +
+      (cb.a > 0 ? L('Ek ödemeler', 'Extra payments') : L('Ek giderler', 'Extra deductions')) + ' <b class="num">' + (cb.a > 0 ? '+' : '−') + eur(Math.abs(cb.a)) + L('/hafta', '/week') + '</b>' + (cb.b ? ' <small class="sub">' + L('(çalışılan saate göre değişir)', '(varies with hours worked)') + '</small>' : '') +
       '<small class="fh" style="display:block">' + L('Son ' + cb.n + ' bordronda (Hf ' + cb.w0 + '–' + cb.w1 + ') tahminle arada hep bu fark vardı; ' + (st.calibOff ? 'şu an tahmine eklenmiyor.' : 'tahmine ayrı satır olarak ekleniyor.'), 'Your last ' + cb.n + ' payslips (Wk ' + cb.w0 + '–' + cb.w1 + ') always differed by this much; ' + (st.calibOff ? 'currently not added to the estimate.' : 'it is added to the estimate as a separate line.')) + '</small></span>' +
       '<button type="button" class="btn small" data-act="calibToggle">' + (st.calibOff ? L('Tahmine ekle', 'Add to estimate') : L('Kapat', 'Turn off')) + '</button></div>';
   } else if (ci && ci.pending) calTxt = '<small class="fh">' + L('Bir bordro daha yükleyince tahminle bordro arasındaki fark da öğrenilir.', 'Upload one more payslip and the remaining difference will be learned too.') + '</small>';
@@ -5523,6 +5550,61 @@ function learnedBoxHTML(){
   return '<div class="subhead">' + L('Bordrolarından öğrenilenler', 'Learned from your payslips') + '</div><div class="card" style="padding:10px 12px;margin:0 0 10px;box-shadow:none">' + rows + calTxt +
     '<small class="fh" style="display:block;margin-top:6px">' + L('Her yeni bordroda kendiliğinden güncellenir. Elle değiştirdiğin alanlar bordroyla değişmez.', 'Updated automatically with every new payslip. Fields you change by hand are not overwritten.') + '</small></div>';
 }
+/* v94: Bordro satırı örüntüsü — her hafta / 4 haftada bir / ayda bir / yok. lineAmt(model, hafta) o haftanın beklenen tutarını verir */
+function wkDiff(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 604800000); }
+function lineAmt(m, ws){
+  if (!m || !(m.a > 0)) return 0;
+  if (m.k === 'weekly') return m.a;
+  if (m.k === 'every4'){ var d = wkDiff(m.last, ws); return ((d % 4) + 4) % 4 === 0 ? m.a : 0; }
+  if (m.k === 'monthly'){ for (var i = 0; i < 7; i++){ if (parseISO(addDays(ws, i)).getDate() === m.day) return m.a; } return 0; }
+  return 0;
+}
+function lineFit(ser){
+  var occ = ser.filter(function(x){ return x.a > 0.004; }), n = ser.length;
+  if (!occ.length) return { k: 'none', a: 0 };
+  var md = function(arr){ var q = arr.slice().sort(function(a, b){ return a - b; }), m = q.length; return m % 2 ? q[(m - 1) / 2] : (q[m / 2 - 1] + q[m / 2]) / 2; };
+  var amt = r2(md(occ.slice(-3).map(function(x){ return x.a; })));
+  /* Dönemsel mi? İlk görülmeden son bordroya kadar her hafta bordro yüklenmiş olmalı (yoksa "yok" ile "yüklenmemiş" ayırt edilemez) */
+  if (occ.length >= 2 && occ.length < n){
+    var i0 = ser.indexOf(occ[0]), cont = true;
+    for (var i = i0 + 1; i < n; i++){ if (wkDiff(ser[i - 1].w, ser[i].w) !== 1){ cont = false; break; } }
+    if (cont){
+      var gaps = []; for (var j = 1; j < occ.length; j++) gaps.push(wkDiff(occ[j - 1].w, occ[j].w));
+      var since = wkDiff(occ[occ.length - 1].w, ser[n - 1].w);
+      if (gaps.every(function(g){ return g === 4; }) && since < 4) return { k: 'every4', a: amt, last: occ[occ.length - 1].w };
+      if (gaps.every(function(g){ return g === 4 || g === 5; }) && since < 5){
+        for (var d = 1; d <= 28; d++){
+          var has = function(w){ for (var k = 0; k < 7; k++){ if (parseISO(addDays(w, k)).getDate() === d) return true; } return false; };
+          if (occ.every(function(x){ return has(x.w); }) && ser.filter(function(x){ return x.a <= 0.004 && wkDiff(occ[0].w, x.w) > 0; }).every(function(x){ return !has(x.w); })) return { k: 'monthly', a: amt, day: d };
+        }
+      }
+    }
+  }
+  /* Haftalık: son iki bordroda da var (ya da tek bordro varsa onda var) */
+  var lastTwo = ser.slice(-2);
+  if (lastTwo.every(function(x){ return x.a > 0.004; }) || (n === 1 && ser[0].a > 0.004)) return { k: 'weekly', a: amt };
+  return { k: 'none', a: 0, seen: occ.length };
+}
+function buildLineModel(fk){
+  var keys = fk.slice(-8), M = { utilities: null, insurance: null, extraIns: null, other: {} };
+  if (!keys.length) return M;
+  ['utilities', 'insurance', 'extraIns'].forEach(function(k){ M[k] = lineFit(keys.map(function(w){ return { w: w, a: Math.abs(+state.slips[w].lines[k] || 0) }; })); });
+  var labels = {};
+  keys.forEach(function(w){ (state.slips[w].other || []).forEach(function(o){ if (o && o.s === 'net' && o.a && o.l) labels[o.l] = (labels[o.l] || 0) + (o.a < 0 ? -1 : 1); }); });
+  Object.keys(labels).forEach(function(lb){
+    var ser = keys.map(function(w){ var a = 0; (state.slips[w].other || []).forEach(function(o){ if (o && o.s === 'net' && o.l === lb) a += Math.abs(+o.a || 0); }); return { w: w, a: a }; });
+    var m = lineFit(ser); m.sign = labels[lb] < 0 ? -1 : 1;
+    if (m.k !== 'none') M.other[lb] = m;
+  });
+  return M;
+}
+function lineDesc(m){
+  if (!m || m.k === 'none') return L('yok', 'none');
+  if (m.k === 'weekly') return eur(m.a) + L('/hafta', '/week');
+  if (m.k === 'every4') return eur(m.a) + L(' · 4 haftada bir', ' · every 4 weeks');
+  if (m.k === 'monthly') return eur(m.a) + L(' · ayda bir (ayın ' + m.day + '’i)', ' · monthly (day ' + m.day + ')');
+  return '';
+}
 function slipFullKeys(){
   return Object.keys(state.slips || {}).filter(function(w){
     var x = state.slips[w], hh = (x && x.hours) || {};
@@ -5530,7 +5612,7 @@ function slipFullKeys(){
       ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 16 && !(x.corr && x.corr.length);
   }).sort();
 }
-var LEARN_K = { adv: [0, 5], vacPct: [0, 0.12], pensComp: [0, 0.1], stipp: [0, 0.15], azv: [0, 0.03], paww: [0, 0.01], wia: [0, 0.03], whk: [0, 0.02] };
+var LEARN_K = { adv: [0, 5], vacPct: [0, 0.12], pensComp: [0, 0.1], stipp: [0, 0.15], azv: [0, 0.03], paww: [0, 0.01], wia: [0, 0.03], whk: [0, 0.02], mIrr: [1, 3], mOver: [1, 3] };
 function slipRates(x, S){
   var L = x.lines || {}, hh = x.hours || {}, n = function(v){ return +v || 0; }, r = {};
   var norm = n(hh.norm), irr = n(hh.irr), over = n(hh.over);
@@ -5548,6 +5630,8 @@ function slipRates(x, S){
   var W = gross - n(L.paww) - n(L.azv) - n(L.stipp) - n(L.wia);
   r.wia = W > 0 ? n(L.wia) / W : null;
   r.whk = W > 0 ? n(L.whk) / W : null;
+  r.mIrr = irr >= 1 && n(L.wI) > 0 ? n(L.wI) / (irr * rate) : null;
+  r.mOver = over >= 1 && n(L.wO) > 0 ? n(L.wO) / (over * rate) : null;
   Object.keys(LEARN_K).forEach(function(k){ var b = LEARN_K[k]; if (r[k] === null || !isFinite(r[k]) || r[k] < b[0] || r[k] > b[1]) r[k] = null; });
   return r;
 }
@@ -5561,17 +5645,34 @@ function learnFromSlips(st, lock, ch){
     var v = lastR[k]; if (v === null) return;
     /* Bir satır tek bordroda yoksa sıfırlama; üst üste iki bordroda yoksa (ör. yeni başlayanda StiPP yok) 0 öğrenilir */
     if (v === 0 && !(prevR && prevR[k] === 0)) return;
-    v = k === 'adv' ? r2(v) : Math.round(v * 1e6) / 1e6;
-    var cur = +base[k] || 0, same = k === 'adv' ? Math.abs(cur - v) < 0.005 : Math.abs(cur - v) <= Math.max(0.00002, Math.abs(cur) * 0.02);
+    v = k === 'adv' ? r2(v) : (k === 'mIrr' || k === 'mOver') ? Math.round(v * 1000) / 1000 : Math.round(v * 1e6) / 1e6;
+    var cur = +base[k] || 0, same = k === 'adv' ? Math.abs(cur - v) < 0.005 : (k === 'mIrr' || k === 'mOver') ? Math.abs(cur - v) < 0.006 : Math.abs(cur - v) <= Math.max(0.00002, Math.abs(cur) * 0.02);
     st.auto = st.auto || {}; st.auto[k] = 1;
     if (same) return;
     st[k] = v;
     if (k === 'adv') ch.push(L('ADV zammı ', 'ADV allowance ') + eur(v) + L('/saat', '/hour'));
     else if (k === 'vacPct') ch.push(L('tatil parası oranı %', 'holiday pay rate ') + String(Math.round(v * 1000) / 10).replace('.', ',') + (v === 0 ? L(' (her hafta ödenmiyor)', ' (not paid weekly)') : ''));
     else if (k === 'pensComp') ch.push(L('emeklilik telafisi oranı', 'pension compensation rate'));
+    else if (k === 'mIrr') ch.push(L('gece/Pazar çarpanı %', 'night/Sunday multiplier ') + Math.round(v * 100));
+    else if (k === 'mOver') ch.push(L('Pazar gecesi çarpanı %', 'Sunday night multiplier ') + Math.round(v * 100));
     else premCh = true;
   });
   if (premCh) ch.push(L('prim ve emeklilik oranları', 'premium and pension rates'));
+  /* v94: kesinti ve ek satırların örüntüsü (her hafta / 4 haftada bir / ayda bir) */
+  var oldM = st.lineModel || {}, M = buildLineModel(fk);
+  ['utilities', 'insurance', 'extraIns'].forEach(function(k){
+    var m = M[k], o = oldM[k];
+    if (m && (m.k === 'every4' || m.k === 'monthly') && !(o && o.k === m.k && o.a === m.a)) ch.push((k === 'insurance' ? L('sağlık sigortası', 'health insurance') : k === 'extraIns' ? L('ek sigorta', 'extra insurance') : L('su-elektrik', 'utilities')) + ' ' + lineDesc(m));
+  });
+  st.lineModel = M;
+  var cust2 = (Array.isArray(st.custom) ? st.custom : []).filter(function(c){ return !c.auto; }), had = (oldM && oldM.other) || {};
+  Object.keys(M.other).forEach(function(lb){
+    var m = M.other[lb]; if (cust2.some(function(c){ return c.n === lb; })) return;
+    cust2.push({ n: lb, a: m.a, kind: m.sign < 0 ? 'out' : 'in', auto: true });
+    if (!had[lb]) ch.push('“' + lb + '” ' + (m.sign < 0 ? L('kesintisi', 'deduction') : L('geliri', 'income')) + ' ' + lineDesc(m));
+  });
+  Object.keys(had).forEach(function(lb){ if (!M.other[lb]) ch.push('“' + lb + '” ' + L('artık bordroda yok, tahminden çıkarıldı', 'no longer on payslips, removed from estimate')); });
+  st.custom = cust2;
   /* Son 3 tam bordronun hiçbirinde araç eki (ya da tanınmayan pozitif net ek) yoksa araç eki kapanır; planlı vardiyalardaki işaretler de kalkar */
   if (!lock.driverMode && (st.driverMode || 'on') !== 'off' && st.driverAns === 'yes'){
     var l3 = fk.slice(-3);
@@ -5597,6 +5698,19 @@ function learnFromSlips(st, lock, ch){
   }
 }
 /* Her bordro kendi saatleri ve kendi oranlarıyla yeniden hesaplanır; kalan fark (vergi eğrisi, ajansa özel satırlar vb.) tutarlıysa sabit haftalık düzeltme olur */
+function calibLinear(res){
+  var n = res.length; if (n < 4) return null;
+  var mh = res.reduce(function(a, r){ return a + r.h; }, 0) / n, md = res.reduce(function(a, r){ return a + r.d; }, 0) / n;
+  var vh = res.reduce(function(a, r){ return a + (r.h - mh) * (r.h - mh); }, 0) / n; if (vh < 4) return null;
+  var fit = function(arr){ var m1 = arr.reduce(function(a, r){ return a + r.h; }, 0) / arr.length, m2 = arr.reduce(function(a, r){ return a + r.d; }, 0) / arr.length, v = arr.reduce(function(a, r){ return a + (r.h - m1) * (r.h - m1); }, 0); if (v < 1e-6) return { b: 0, a: m2, h0: m1 }; var c = arr.reduce(function(a, r){ return a + (r.h - m1) * (r.d - m2); }, 0); return { b: c / v, a: m2, h0: m1 }; };
+  var looC = 0, looL = 0;
+  res.forEach(function(r, i){ var rest = res.filter(function(_, j){ return j !== i; }); var mC = rest.reduce(function(a, x){ return a + x.d; }, 0) / rest.length, f = fit(rest); looC += Math.abs(r.d - mC); looL += Math.abs(r.d - (f.a + f.b * (r.h - f.h0))); });
+  looC /= n; looL /= n;
+  var F = fit(res);
+  if (!(looL < looC * 0.6 && looC - looL >= 1.5 && Math.abs(F.b) <= 3 && looL <= 8)) return null;
+  var hs = res.map(function(r){ return r.h; });
+  return { a: r2(F.a), b: Math.round(F.b * 10000) / 10000, h0: Math.round(F.h0 * 100) / 100, hmin: Math.min.apply(null, hs), hmax: Math.max.apply(null, hs) };
+}
 function calibFromSlips(ch){
   var st = state.settings, fk = slipFullKeys().slice(-4), res = [];
   fk.forEach(function(w){
@@ -5606,13 +5720,17 @@ function calibFromSlips(ch){
     if (x.rate > 0 && x.rateFound !== false) S.rate = x.rate;
     S.housingGross = n(Lx.housingGross); S.housingTotal = r2(n(Lx.housingGross) + n(Lx.housingNet));
     S.utilities = n(Lx.utilities); S.insurance = n(Lx.insurance); S.extraIns = n(Lx.extraIns);
-    S.customOut = r2((+S.customOut || 0) - (+S.wkHomeDeduct || 0)); S.wkHomeDeduct = 0; S.calibAdj = 0;
+    var man = (Array.isArray(st.custom) ? st.custom : []).filter(function(c){ return c && !c.auto; }), cIn = 0, cOut = 0;
+    man.forEach(function(c){ var a = Math.abs(+c.a || 0); if (c.kind === 'in') cIn += a; else cOut += a; });
+    (x.other || []).forEach(function(o){ if (!o || o.s !== 'net' || !o.a || man.some(function(c){ return c.n === o.l; })) return; if (o.a > 0) cIn += o.a; else cOut += Math.abs(o.a); });
+    S.customIn = r2(cIn); S.customOut = r2(cOut); S.wkHomeDeduct = 0; S.calibAdj = 0; S.calibSlope = 0;
     var dd = +S.driverDay || 0;
     var t = { norm: n(hh.norm), irr: n(hh.irr), over: n(hh.over), vacH: n(hh.vac), driverDays: dd > 0 ? n(Lx.driver) / dd : 0, count: 0, any: true, noAutoVac: true };
     var e = calcPay(t, S), est = dd > 0 ? e.payable : r2(e.payable + n(Lx.driver));
-    res.push({ w: w, d: r2(r2(n(Lx.payable) - n(Lx.extraTravel)) - est) });
+    res.push({ w: w, d: r2(r2(n(Lx.payable) - n(Lx.extraTravel)) - est), h: n(hh.norm) + n(hh.irr) + n(hh.over) });
   });
   var old = st.calib ? +st.calib.a : 0, nn = res.length;
+  if (nn >= 4){ /* tutarlılık testinden önce: saatle orantılı farklar sabit testte "tutarsız" görünebilir */ var lin0 = calibLinear(res); if (lin0){ st.calib = { a: lin0.a, b: lin0.b, h0: lin0.h0, hmin: lin0.hmin, hmax: lin0.hmax, n: nn, w0: isoWeek(res[0].w), w1: isoWeek(res[nn - 1].w) }; st.calibInfo = { n: nn, ok: true, lin: true, d: res.map(function(r){ return r.d; }) }; if (Math.abs(lin0.a - old) >= 0.5) ch.push(L('saate bağlı bordro farkı düzeltmesi', 'hours-based payslip difference correction')); return; } }
   if (nn < 2){ st.calibInfo = { n: nn, pending: nn === 1, d: nn ? res[0].d : 0 }; if (!st.calib) return; st.calib = null; ch.push(L('bordro farkı düzeltmesi kaldırıldı', 'payslip difference correction removed')); return; }
   var ds = res.map(function(r){ return r.d; }).sort(function(a, b){ return a - b; });
   var med = nn % 2 ? ds[(nn - 1) / 2] : r2((ds[nn / 2 - 1] + ds[nn / 2]) / 2);
@@ -5667,6 +5785,8 @@ function autoFromSlips(force){
   var hasUnknownDed = (last.other || []).some(function(o){ return o && o.a < 0; });
   var prevU = prev ? (+prev.utilities || 0) : 0, prevIns = prev ? (+prev.insurance || 0) : 0, prevExIns = prev ? (+prev.extraIns || 0) : 0;
   var uVal = +L.utilities || 0, insVal = +L.insurance || 0, exInsVal = +L.extraIns || 0;
+  /* v94: 4 haftada bir / ayda bir kesilen satırlarda ayar, son bordrodaki 0 yerine dönemsel tutarı tutar (haftası SET'te örüntüyle belirlenir) */
+  try { var LMp = buildLineModel(slipFullKeys()), perA = function(k, v){ var m = LMp[k]; return (m && (m.k === 'every4' || m.k === 'monthly')) ? m.a : v; }; uVal = perA('utilities', uVal); insVal = perA('insurance', insVal); exInsVal = perA('extraIns', exInsVal); } catch (e) {}
   if (hasH || !prevH){ if (uVal > 0 || !hasUnknownDed || prevU === 0 || force) put('utilities', uVal, 'su-elektrik ' + e2(uVal)); }
   if ((st.insMode || 'slip') !== 'self'){ if (insVal > 0 || !hasUnknownDed || prevIns === 0 || force) put('insurance', insVal, 'sağlık sigortası ' + e2(insVal)); }
   if ((st.insMode || 'slip') !== 'self'){ if (exInsVal > 0 || !hasUnknownDed || prevExIns === 0 || force) put('extraIns', exInsVal, 'ek sigorta ' + e2(exInsVal)); }
@@ -5680,7 +5800,6 @@ function autoFromSlips(force){
     var rec = older.some(function(arr){ return arr.indexOf(o.l) >= 0; }); if (!rec) return;
     if (cust.some(function(c){ return c.n === o.l; })) return;
     cust.push({ n: o.l, a: Math.abs(o.a), kind: o.a < 0 ? 'out' : 'in', auto: true });
-    ch.push('“' + o.l + '” ' + (o.a < 0 ? 'kesintisi' : 'geliri'));
   });
   st.custom = cust;
   st.autoAt = 'Hafta ' + last.week;
@@ -6356,7 +6475,7 @@ document.addEventListener('click', function(ev){
     var ugE = userGoalObj();
     var editStr = window.prompt(L('Elimdeki toplam birikim tutarını doğrudan yaz (€):', 'Enter your exact total current savings (€):'), String(ugE.saved).replace('.', ','));
     if (editStr !== null){
-      var newVal = parseFloat(String(editStr).replace(',', '.'));
+      var newVal = (editStr === null || String(editStr).trim() === '') ? NaN : num(editStr);
       if (!isNaN(newVal)){
         state.settings = state.settings || {};
         state.settings.userGoal = Object.assign({}, ugE, { saved: Math.max(0, r2(newVal)) });
@@ -6371,7 +6490,7 @@ document.addEventListener('click', function(ev){
       ? L('Bu hedef için kenara koyduğun yeni para (€)? Hedefe dahil tutar (' + eur(ug0.saved) + ') ve toplam paran (' + eur(ug0.totalCash) + ') birlikte artar.', 'New money you put aside for this goal (€)? Both the goal amount (' + eur(ug0.saved) + ') and your total money (' + eur(ug0.totalCash) + ') go up.')
       : L('Mevcut birikimine (' + eur(ug0.saved) + ') kaç € eklensin?:', 'How much (€) do you want to add to your current savings (' + eur(ug0.saved) + ')?:'), '150');
     if (addStr !== null){
-      var delta = parseFloat(String(addStr).replace(',', '.'));
+      var delta = (addStr === null || String(addStr).trim() === '') ? NaN : num(addStr);
       if (!isNaN(delta)){
         state.settings = state.settings || {};
         state.settings.userGoal = Object.assign({}, ug0, { saved: Math.max(0, r2(ug0.saved + delta)), totalCash: ug0.totalCash > 0 ? Math.max(0, r2(ug0.totalCash + delta)) : ug0.totalCash });
@@ -6749,7 +6868,7 @@ document.addEventListener('input', function(ev){
     if (itU){
       if (ugF === 'active') itU.active = !!t.checked;
       else if (ugF === 'name') itU.name = t.value.slice(0, 40);
-      else if (ugF === 'amt') itU.amt = Math.max(0, num(t.value));
+      else if (ugF === 'amt') itU.amt = Math.abs(num(t.value));
       else if (ugF === 'freq') itU.freq = (t.value === 'month' || t.value === 'once') ? t.value : 'week';
       else if (ugF === 'until'){
         /* Yıl elle yazılırken (0002 -> 0020 -> 2027) yalnızca 2024+ geçerli yıl tamamlandığında kabul et, input DOM'una dokunma! */
@@ -6780,7 +6899,7 @@ document.addEventListener('change', function(ev){
     if (itUC){
       if (ugFC === 'active') itUC.active = !!t.checked;
       else if (ugFC === 'name') itUC.name = t.value.slice(0, 40);
-      else if (ugFC === 'amt') itUC.amt = Math.max(0, num(t.value));
+      else if (ugFC === 'amt') itUC.amt = Math.abs(num(t.value));
       else if (ugFC === 'freq') itUC.freq = (t.value === 'month' || t.value === 'once') ? t.value : 'week';
       else if (ugFC === 'until'){
         if (!t.value) itUC.until = '';
@@ -6793,6 +6912,8 @@ document.addEventListener('change', function(ev){
       ugSaveObj(ugLC);
     }
     ugCommitKeep();
+    /* v94: sıklık ya da tarih değişince satır etiketleri (Tarih / Bitiş, "geçti" notu) güncellensin; yazılan alan odakta değilse */
+    if ((ugFC === 'freq' || ugFC === 'until') && $('ug_items_list')){ var aeI = document.activeElement; if (!(aeI && aeI.closest && aeI.closest('#ug_items_list') && aeI !== t)) $('ug_items_list').innerHTML = renderSavGoalItemsHTML(userGoalObj()); }
     renderSavGoalLive();
   }
 

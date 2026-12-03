@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-03-shiftpay-v93`
+- **Aktif Sürüm:** `2026-12-03-shiftpay-v94`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v94 Değişiklikleri (Claude Pro) — Akıllı bordro tahmini + Birikim denetimi
+- **Satır örüntüsü (`buildLineModel`, `lineFit`, `lineAmt`, `st.lineModel`):** son ≤8 tam bordrodan `utilities`, `insurance`, `extraIns` ve tüm net 'diğer' satırlar için tür: `weekly` (son 2 bordroda var; tutar = son 3 görülenin ortancası), `every4` (aralıklar hep 4 hf), `monthly` (ayın belirli günü; aralıklar 4–5 hf), `none` (tek seferlik/bitti). Dönemsel tespit için ilk görülmeden son bordroya kadar her hafta bordro olmalı. `SET(ws)` haftaya göre uygular (`lock` ve `insMode:self` önce gelir); otomatik 'diğer' satırlar (`custom.auto`) modelden kurulur. Dönemsel satırlarda ayar değeri son bordrodaki 0 yerine dönemsel tutarı tutar.
+- **Çarpanlar öğrenilir:** `mIrr`, `mOver` (`wI/(irr·rate)`, `wO/(over·rate)`, ≥1 sa).
+- **Kalan fark:** bordronun kendi net ek satırlarıyla hesaplanır (elle girilen aynı adlı satır öncelikli). ≥4 bordroda `calibLinear()` saate bağlı model (`calib.b/h0/hmin/hmax`, `calcPay` `calibSlope`) yalnızca bir-dışarıda-bırak testinde sabite göre ≥%40 ve ≥€1,5 daha iyiyse; önce denenir.
+- Ayarlar › Ücret kutusu: örüntüler ("€152 · 4 haftada bir"), çarpanlar ve **Tahmin isabeti (son 4 bordro)**. Tekrarlayan "“X” geliri" mesaj kirliliği kaldırıldı.
+- **Birikim:** `num()` TR/NL yazımı ("3.750"=3750, "1.500,50"=1500,5, "0.080"=0,08); Birikime Ekle/düzenle istemleri de `num()`. Tarihi geçmiş tek seferlik kalem artık bu haftadan tekrar düşülmüyor; tek seferlikte etiket "Tarih (boşsa bu hafta)" + "geçti/bitti" notu; haftalık 0 → €5 (150'ye dönmüyordu); eksili tutar mutlak değer.
+- Test (v93 → v94, sonraki haftada ≤€5 isabet): sigorta/4hf 5/9→8/9, aylık gider 7/9→8/9, değişken reis+bonus 5/9→7/9, gece %135 3/9→9/9, karma zor senaryo 1/9→7/9; varsayılan/kendi sigortası/özel ev/arkadaş senaryoları birebir aynı.
 
 ## v93 Değişiklikleri (Claude Pro) — Bordrodan kişiye özel öğrenme
 - **`learnFromSlips()`** (autoFromSlips sonunda): son tam haftalık bordrodan (`slipFullKeys()`: pdf, ≥16 sa, `corr` yok) `adv`, `vacPct`, `pensComp`, `stipp`, `azv`, `paww`, `wia`, `whk` oranları `slipRates()` ile okunur (`LEARN_K` sınırları). Satır tek bordroda yoksa sıfırlanmaz; üst üste 2 bordroda yoksa 0 öğrenilir (ör. biriktirilen tatil parası, StiPP'siz yeni başlayan). `st.lock` saygı görür.

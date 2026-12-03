@@ -11,6 +11,10 @@
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.
 - Not: `robots.txt` canlıda doğru servis ediliyor (CI doğruladı); Claude `web_fetch` aracı pages.dev'i hâlâ reddediyor (araç/Cloudflare bot tarafı), canlı kontrol için `live_site_visual_check` kullanılır.
 
+## v94 (`2026-12-03-shiftpay-v94`) — **Claude Pro** — Akıllı Bordro Tahmini (satır örüntüleri, çarpanlar, saate bağlı fark) + Birikim Hata Denetimi
+- Her bordro satırı için her hafta / 4 haftada bir / ayda bir / tek seferlik ayrımı; gece-Pazar çarpanları; saate bağlı kalan fark (kanıtlanırsa). Ayarlar kutusunda örüntüler ve tahmin isabeti.
+- Birikim: "3.750" artık 3,75 değil 3750; geçmiş tek seferlik kalem tekrar düşülmüyor; haftalık 0 → €5; etiket/not düzeltmeleri. Tüm regresyon testleri geçti.
+
 ## v93 (`2026-12-03-shiftpay-v93`) — **Claude Pro** — Bordrodan Kişiye Özel Öğrenme (ADV, oranlar, araç eki, ek ödeme/gider farkı)
 - Her kullanıcının kendi bordrolarından ADV zammı, tatil parası/emeklilik/prim oranları ve günlük araç eki öğrenilir; kalan tutarlı fark "Ek ödemeler / Ek giderler (bordrolarından öğrenildi)" satırı olarak sonraki tahminlere eklenir. Elle kilitlenen ayarlar korunur; tutarsız farklarda düzeltme eklenmez.
 - Yeni fonksiyonlar: `slipFullKeys`, `slipRates`, `learnFromSlips`, `calibFromSlips`, `learnedBoxHTML`; `calcPay` `calib` alanı (varsayılan 0). Bordro yeniden yüklemeden açılışta bir kez çalışır (`learnV`).
