@@ -1,12 +1,21 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-03-shiftpay-v94`
+- **Aktif Sürüm:** `2026-12-03-shiftpay-v95`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v95 Değişiklikleri (Claude Pro) — "Zarar verme" kuralı + A–Z tarama
+- **Geçmiş bordrolu hafta tahmini o haftanın KENDİ bordrosuyla (`slipFacts(ws, S)`):** `weekResult` ve `slipCmpHTML` bordrolu haftada saatlik ücret, `LEARN_K` oranları (ADV, tatil parası, prim/emeklilik, çarpanlar) ve şirket evi kirasını o haftanın bordrosundan alır (kilitli alanlar hariç; `corr`'lu veya <8 sa bordroda uygulanmaz). Sonradan öğrenilen/değişen ayarlar eski haftaların "bordro − tahmin" farkını artık kaydırmaz. `slipCmpHTML` önceden bu haftanın `SET()`'ini kullanıyordu → `SET(ws)`.
+- **Sebep (kullanıcı farkı +€0,64 → €4–6):** v93/94 tek tuhaf bordrodan (ör. bir hafta €22,50 araç eki) `driverDay`'i 3,75 öğreniyor ve tüm geçmiş haftaların tahmini kayıyordu. Senaryo testte birebir üretildi (v94: [6,98; 0,71; 5,83; 6,92] → v95: [0,75; −1,79; −0,39; −0,58]).
+- **`learnGuarded(st, lock, ch, oldCustom)`** (autoFromSlips sonunda, `learnFromSlips`/`calibFromSlips` yerine): 1) `learnRates` (son 2 bordro aynıysa son; farklıysa son 3'ün ortancası; ADV her zaman son bordro, tatil saati >%10 olan haftalar hariç), 2) `learnDriver` (araç eki ancak ≥2 bordroda tam kat değilse öğrenilir; öğrenilmiş değer tekrar doğrulanamazsa varsayılana döner; değişince son 4 bordrolu haftanın araç işaretleri `drvFromSlip` ile yenilenir), 3) aday A (eski v92 hesabı) ve C (satır örüntüleri `learnLines`) + her ikisinin `calibFit` düzeltme adayları **`fairScore`** ile son ≤4 bordroda karşılaştırılır; düzeltme ancak ortalama farkı ≥ max(€0,5; %15) küçültüyorsa eklenir. Seçim `st.learnPick` ('A'|'C'|'A+'|'C+'), skorlar `st.learnScore`.
+- **`fairGap(w)`:** vardiyalar bordro saatleriyle uyuşuyorsa onlardan (kullanıcının gördüğü hesap), uyuşmuyorsa bordro saatlerinden; araç eki bordrodaki gerçek tutar; `wkHomeDeduct` geri eklenir. `calibFit` sabit + saate bağlı adayları döndürür (`calibLinear` LOO aynı).
+- `lineFit` tutarı: son görülen (sigorta zammı hemen yansır); son 4'te ≥3 farklı değer varsa son 3'ün ortancası. `autoFromSlips` içinde `L = last.lines` gölgelemesi `LN` yapıldı (L() çağrıları çalışsın). Açılışta `learnV < 2` → bir kez yeniden öğrenme + son 4 haftanın araç işaretleri.
+- **A–Z tarama:** eslint (no-undef/no-shadow/redeclare) + gölgelenen fonksiyon çağrısı denetimi temiz; EN sızıntıları düzeltildi (Planbition mesajları/çakışma penceresi/bildirim, Döküm kira satırı, özel kira satırı, elle bordro mesajı, yedek uyarısı, tema düğmesi başlığı `enT`, Tür/Kesinti/Gelir, varsayılan hedef adı, PDF okuyucu hataları, "Geri dön"/"Yasal Uyarı" sözlük). Yüzde yazımı dile göre `pcs()/pcs1()` (TR %8 · EN 8%). Çevirmen `translate="no"` öğelere dokunmaz (Birikim kalem adları artık "Rent geliri" gibi bozulmuyor). Worker: 30 günden eski silinen abonelik sahip bildirimi için seçilmiyor.
+- Test: 20 senaryoda ileri tahmin ≤€5: v94 163/180 → v95 163/180 (ort. hata 3,92 → 3,85), geçmiş 4 hafta farkı tüm "tek tuhaf bordro / ADV değişimi" senaryolarında düzeldi; v94 verisinden yükseltme testi geçti; TR/EN × açık/koyu × mobil/masaüstü tüm sekme/ayar/pencere taramasında konsol hatası ve taşma yok.
 
 ## v94 Değişiklikleri (Claude Pro) — Akıllı bordro tahmini + Birikim denetimi
 - **Satır örüntüsü (`buildLineModel`, `lineFit`, `lineAmt`, `st.lineModel`):** son ≤8 tam bordrodan `utilities`, `insurance`, `extraIns` ve tüm net 'diğer' satırlar için tür: `weekly` (son 2 bordroda var; tutar = son 3 görülenin ortancası), `every4` (aralıklar hep 4 hf), `monthly` (ayın belirli günü; aralıklar 4–5 hf), `none` (tek seferlik/bitti). Dönemsel tespit için ilk görülmeden son bordroya kadar her hafta bordro olmalı. `SET(ws)` haftaya göre uygular (`lock` ve `insMode:self` önce gelir); otomatik 'diğer' satırlar (`custom.auto`) modelden kurulur. Dönemsel satırlarda ayar değeri son bordrodaki 0 yerine dönemsel tutarı tutar.

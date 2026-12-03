@@ -6,6 +6,11 @@
 
 ---
 
+## v95 (`2026-12-03-shiftpay-v95`) — **Claude Pro** — "Zarar verme" kuralı (öğrenme tahmini bozamaz) + A–Z hata/çeviri taraması
+- Geçmiş bordrolu haftalar o haftanın kendi bordro oranlarıyla hesaplanır (`slipFacts`); öğrenilen satır örüntüleri ve ek ödeme/gider düzeltmesi yalnız son bordrolardaki farkı küçültüyorsa kullanılır (`learnGuarded`, `fairScore`). Tek tuhaf bordro (ör. €22,50 araç eki) artık ayarı bozmuyor; v94'te bozulmuş ayarlar açılışta kendiliğinden düzelir (`learnV` 2).
+- A–Z tarama: statik analiz temiz, EN sızıntıları ve yüzde yazımı düzeltildi, kullanıcı adları çevrilmiyor (`translate="no"`), worker sahip aboneliği seçimi düzeltildi. Ayrıntı: `AI-CONTEXT.md` v95.
+- Not: v89 önizlemesindeki alt menü/"+"/Gece Moru değişikliği hâlâ kullanıcı onayı bekliyor, yayına alınmadı.
+
 ## v88 ek (CI) — **Claude Pro** — Ekran görüntüsü sekmeleri düzeltildi
 - Uygulama kodu tek IIFE içinde olduğundan CI'daki `setMaasSub`/`wzClose`/`setTheme`/`state` çağrıları dışarıdan çalışmıyordu; 30 görüntünün hepsi aynı ilk ekranı + açılış sihirbazını çekiyordu ve demo verisi yanlış şemayla (`state.userGoal`, `target`) yazılıyordu.
 - Düzeltme: sihirbaz `Page.addScriptToEvaluateOnNewDocument` ile yüklemeden önce ertelenir (`-wzlater`, `-wzlater-ts`); sekmeler `[data-act=maasSub]` / `[data-act=settings]` düğmelerine tıklanarak açılır (`SHOT_TAB_JS`); demo doğru şemayla (`settings.userGoal`, `targetAmt`, `items[].kind/amt/freq`) `localStorage`'a yazılıp `Page.reload` edilir. Tema `auto` olduğu için `prefers-color-scheme` emülasyonu yeterli.

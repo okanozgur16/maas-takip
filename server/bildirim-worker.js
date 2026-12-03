@@ -347,8 +347,9 @@ async function scan(env, nowMs) {
     const l = await env.KV.list({ prefix: 'u:', cursor });
     for (const k of l.keys) {
       const u = await env.KV.get(k.name, 'json'); if (!u || !u.sub) continue;
-      if (!firstSub && u.own === 1) firstSub = { key: k.name, u };
       if (nowMs - (u.up || 0) > 30 * 86400000) { await env.KV.delete(k.name); continue; }
+      /* v95: 30 günden eski (silinen) abonelik sahip bildirimi için seçilmez */
+      if (!firstSub && u.own === 1) firstSub = { key: k.name, u };
       const todo = due(u, nowMs); if (!todo.length) continue;
       u.sent = u.sent || {};
       for (const x of todo) {
