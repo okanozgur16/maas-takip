@@ -6,6 +6,9 @@
 
 ---
 
+## v100 (`2026-12-04-shiftpay-v100`) — **Claude Pro** — Bordro kontrolü yine ≤€1: öğrenilen düzeltme eski haftalara eklenmiyor + kalem kalem fark nedeni
+- Ayrıntı: `AI-CONTEXT.md` v100.
+
 ## v99 (`2026-12-04-shiftpay-v99`) — **Claude Pro** — Farkın nedeni gösteriliyor (saat farkı / ek bordro önce→sonra / mahsup / kalan)
 - Gerçek bordrolarla test edildi; ayrıntı `AI-CONTEXT.md` v99.
 

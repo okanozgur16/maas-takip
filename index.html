@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v99';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v100';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2896,7 +2896,9 @@ function renderHeader(){
 }
 function weekResult(ws, mode){
   var S = SET(ws), slip = state.slips[ws], t;
-  if (slip) S = slipFacts(ws, S);
+  /* v100: bordrolu haftada karşılaştırma öğrenilen "ek ödeme/gider düzeltmesi" olmadan yapılır (o düzeltme yalnız bordrosu gelmemiş haftaların tahmini içindir;
+     eski haftaya eklenince bordro kontrolünde sahte fark doğuruyordu) */
+  if (slip){ S = slipFacts(ws, S); S.calibAdj = 0; S.calibSlope = 0; }
   var mine = sumEntries(weekEntries(ws, slip ? 'done' : mode), S);
   if (slip && slip.hours) t = { norm: slip.hours.norm || 0, irr: slip.hours.irr || 0, over: slip.hours.over || 0, vacH: slip.hours.vac || 0, driverDays: slip.lines ? (+slip.lines.driver || 0) / (S.driverDay || 5) : 0, count: 0, any: true , noAutoVac: true };
   else t = mine;
@@ -2944,13 +2946,23 @@ function gapWhy(ws){
   if (mine.any){
     out.hEnt = mine.norm + mine.irr + mine.over;
     var t2 = { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: mine.driverDays, count: mine.count, any: true, noAutoVac: true };
-    var e2 = calcPay(t2, S); out.hPart = r2(r2(e2.payable) - r.est.payable);
+    var e2 = calcPay(t2, S); out.e2 = e2; out.hPart = r2(r2(e2.payable) - r.est.payable);
     if (Math.abs(out.hEnt - out.hSlip) < 0.02 && Math.abs(out.hPart) < 1) out.hPart = 0;
   }
   var pa = Array.isArray(x.parts) ? x.parts : [];
   if (pa.length > 1) pa.slice(1).forEach(function(q){ out.parts.push(q); });
   (x.corr || []).forEach(function(c){ var m = /(-?\d+(?:[.,]\d+)?)\s*$/.exec(String(c)); out.corr.push({ t: String(c).replace(/\s*-?\d+(?:[.,]\d+)?\s*$/, ''), a: m ? parseFloat(m[1].replace(',', '.')) : 0 }); });
-  out.rest = r2(d - out.hPart);
+  /* kalem kalem: hesaba yatanı oluşturan her satırda tahmin ↔ bordro */
+  var LX = x.lines, e = out.e2 || r.est, comp = []; /* saat farkı ayrıldıktan sonra: bordro saatleriyle yapılan tahmin ↔ bordro */
+  var add = function(k, lb, est, real2, sgnK){ var c = r2(sgnK * (real2 - est)); if (Math.abs(c) >= 0.5) comp.push({ k: k, lb: lb, est: est, real: real2, c: c }); };
+  var netC = r2(n(LX.netLoon) - n(e.netLoon));
+  if (LX.netLoon !== undefined && Math.abs(netC) >= 0.5) comp.push({ k: 'net', lb: L('Vergi/prim tahmini (net maaş)', 'Tax/premium estimate (net pay)'), c: netC });
+  if (LX.housingNet !== undefined) add('housing', L('Kira (netten kesilen)', 'Rent (from net)'), n(e.housingNet), n(LX.housingNet), -1);
+  add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(LX.driver), 1);
+  add('util', L('Su-elektrik', 'Utilities'), n(e.utilities), n(LX.utilities), -1);
+  if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance'), n(e.extraIns), n(LX.extraIns), -1); }
+  out.comp = comp;
+  out.rest = r2(d - out.hPart - comp.reduce(function(a, c){ return a + c.c; }, 0));
   return out;
 }
 function gapWhyHTML(ws){
@@ -2963,10 +2975,12 @@ function gapWhyHTML(ws){
       (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)') : L(' · fark ', ' · difference ') + sg(q.prevD) + ' → ' + sg(g.d)) : ''));
   });
   /* mahsup satırları ancak farkı gerçekten açıklıyorsa gösterilir (önceki haftanın düzeltmesi olup birbirini götürenler karıştırmasın) */
+  (g.comp || []).forEach(function(c){ li.push(c.lb + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ') + eur(c.est) + L(', bordroda ', ', payslip ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>'); });
   var cs = g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0, useC = cs && Math.abs(g.rest - cs) < Math.abs(g.rest);
   if (useC) li.push(L('Bordroda mahsup/düzeltme satırı var', 'Payslip has settlement/correction lines') + ': <b class="num">' + sg(cs) + '</b>');
   var rest = r2(g.rest - (useC ? cs : 0));
   if (Math.abs(rest) >= 1) li.push(L('Kalan ', 'Remaining ') + '<b class="num">' + sg(rest) + '</b>' + L(': vergi ya da bordroya özel bir satır (aşağıdaki Bordro kontrolünde satır satır görebilirsin)', ': tax or a payslip-specific line (see the line-by-line Payslip check below)'));
+  var cbW = (state.settings || {}).calib; if (cbW && !(state.settings || {}).calibOff && li.length) li.push(L('Bordrolarından öğrenilen sabit fark (', 'Constant difference learned from your payslips (') + sg(+cbW.a) + L('/hafta) yalnız bordrosu gelmemiş haftaların tahminine eklenir, bu karşılaştırmaya eklenmez', '/week) is only added to weeks without a payslip yet, not to this comparison'));
   if (!li.length) return '';
   return '<div class="fh why-gap" style="flex-basis:100%;margin:6px 0 0;font-size:12.5px;line-height:1.5"><b>' + L('Fark nereden geliyor?', 'Where does the difference come from?') + '</b><br>• ' + li.join('<br>• ') + '</div>';
 }
@@ -4965,7 +4979,7 @@ function renderSlipChk(){
 }
 /* v67: Bordro karşılaştırması — girdiğin vardiyalar ile gelen bordronun saat ve tutar farkları */
 function slipCmpHTML(ws, cur, S, head){
-  S = slipFacts(ws, SET(ws));
+  S = slipFacts(ws, SET(ws)); S.calibAdj = 0; S.calibSlope = 0;
   var mine = sumEntries(weekEntries(ws, 'done'), S), slip = cur.slip, p = cur.p, sh = slip.hours || null;
   var title = '<span class="sc-t">' + (head || ('🔍 ' + L('Bordro karşılaştırması', 'Payslip check'))) + '</span>';
   if (!mine.any) return '<details class="cmp"><summary>' + title + '<span class="cmp-end"><span class="cmp-tag">' + L('Vardiya yok', 'No shifts') + '</span><span class="cmp-more"><span class="mo-c">' + L('Detayları gör', 'See details') + '</span><span class="mo-o">' + L('Gizle', 'Hide') + '</span></span></span></summary><p class="cmp-msg">' + L('Bu hafta için vardiya girmediğin için bordroyu karşılaştıramıyorum. Vardiyalarını girersen eksik ya da fazla ödenen saat burada görünür.', 'No shifts are logged for this week, so the payslip can’t be checked. Log your shifts to see missing or extra paid hours here.') + '</p></details>';
@@ -5782,14 +5796,15 @@ function learnLines(st, lock, ch, fk, oldM, had){
    Böylece sonradan değişen ya da öğrenilen ayarlar eski haftalardaki "bordro − tahmin" farkını kaydırmaz (ör. +€0,64 olan hafta sonradan €5 görünmez). */
 function slipFacts(ws, S, modelLines){
   var x = state.slips && state.slips[ws];
-  if (typeof LEARN_K === 'undefined' || !LEARN_K || !x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || (x.lines.wN === undefined && x.lines.netLoon === undefined) || (x.corr && x.corr.length)) return S;
-  var hh = x.hours || {}; if (((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) < 8) return S;
-  var lk = S.lock || {}, R;
-  if (x.rate > 0 && x.rateFound !== false && !lk.rate) S.rate = x.rate;
-  try { R = slipRates(x, S); } catch (e) { return S; }
-  Object.keys(LEARN_K).forEach(function(k){ if (R[k] !== null && !lk[k]) S[k] = R[k]; });
-  var hg = +x.lines.housingGross || 0, hn = +x.lines.housingNet || 0;
-  if ((S.housingMode || 'company') === 'company' && hg + hn > 0){ if (!lk.housingTotal) S.housingTotal = r2(hg + hn); if (!lk.housingGross) S.housingGross = hg; }
+  if (typeof LEARN_K === 'undefined' || !LEARN_K || !x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || (x.lines.wN === undefined && x.lines.netLoon === undefined)) return S;
+  var hh = x.hours || {}, lk = S.lock || {}, R;
+  /* oranlar/kira: düzeltmeli (mahsup) ya da <8 saatlik bordroda alınmaz; kesinti satırları (aşağıda) her bordroda o haftanın gerçeğidir */
+  if (!(x.corr && x.corr.length) && ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 8){
+    if (x.rate > 0 && x.rateFound !== false && !lk.rate) S.rate = x.rate;
+    try { R = slipRates(x, S); Object.keys(LEARN_K).forEach(function(k){ if (R[k] !== null && !lk[k]) S[k] = R[k]; }); } catch (e) {}
+    var hg = +x.lines.housingGross || 0, hn = +x.lines.housingNet || 0;
+    if ((S.housingMode || 'company') === 'company' && hg + hn > 0){ if (!lk.housingTotal) S.housingTotal = r2(hg + hn); if (!lk.housingGross) S.housingGross = hg; }
+  }
   /* v98: kesinti/ek satırlar da o haftanın bordrosundan (sigorta, su-elektrik, ek sigorta, bordrodaki ek ödeme/kesinti satırları).
      Yeni bir bordro eklenince öğrenilen tutar/örüntü değişse bile eski haftaların "bordro − tahmin" farkı kaymaz (−€28'e fırlama buradan geliyordu).
      modelLines: öğrenilen örüntünün eski haftaları ne kadar iyi tuttuğunu ölçerken (learnGuarded) model değerleri kalır */

@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v99`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v100`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v100 Değişiklikleri (Claude Pro) — Bordro kontrolünde öğrenilen düzeltme kullanılmaz + kalem kalem fark
+- Kullanıcı hf 47/48: net maaş tahmini bordroyla +€0,24 tutarken "hesaba yatan" −€24,76 / −€10,61 çıkıyordu; fark netten sonraki kısımda ve saate göre hafif değişiyordu (hf47 24,55 · hf48 25,00) → öğrenilen saate bağlı "ek ödeme/gider düzeltmesi" (`calib`) bordrolu eski haftaların karşılaştırmasına ekleniyordu. v93 öncesi (≤€1 fark) bu düzeltme yoktu.
+- `weekResult` ve `slipCmpHTML`: bordrolu haftada `S.calibAdj = S.calibSlope = 0` (düzeltme yalnız bordrosu gelmemiş haftaların tahmininde). `learnGuarded`/`fairScore` aynı (düzeltmenin tahmin gücü yine ölçülür).
+- `slipFacts`: kesinti satırları (sigorta, ek sigorta, su-elektrik, bordro ek satırları) düzeltmeli (`corr`) ve kısa bordrolarda da o haftanın bordrosundan; oran/kira yine yalnız normal ≥8 sa bordroda.
+- `gapWhy`: saat farkı ayrıldıktan sonra bordro saatleriyle yapılan tahmin ↔ bordro kalem kalem (vergi/prim = net maaş, kira netten, araç eki, su-elektrik, sigorta, ek sigorta) "tahmin €x, bordroda €y → ±€z".
 
 ## v99 Değişiklikleri (Claude Pro) — "Fark nereden geliyor?" açıklaması + gerçek bordrolarla doğrulama
 - Kullanıcının gerçek Carriere bordroları (hf 32–45, ek bordrolar nr 12/13/15/19 dahil) uygulamanın kendi PDF okuyucusuyla yüklenip test edildi: v98'de bordro saatleriyle tüm normal haftalarda fark ≤ €0,10; ek bordrolar eklenince başka haftaların farkı ve bu haftanın tahmini değişmiyor. v97'de aynı yüklemede "Inhoudinge aanvullende verzekeringen" (€2,76, düzensiz) yüzünden eski haftalar −€2,7 kayıyordu (v98 düzeltti).
