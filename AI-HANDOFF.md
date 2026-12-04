@@ -6,6 +6,9 @@
 
 ---
 
+## v102 (`2026-12-04-shiftpay-v102`) — **Claude Pro** — Araç eki düzeltme/mahsup içinde gelse de sayılıyor (hf 48 −€24,76 → +€0,24)
+- Ayrıntı: `AI-CONTEXT.md` v102.
+
 ## v101 (`2026-12-04-shiftpay-v101`) — **Claude Pro** — Okunamayan araç eki düzeltildi (hf 48 −€24,76 → ~0)
 - Ayrıntı: `AI-CONTEXT.md` v101.
 

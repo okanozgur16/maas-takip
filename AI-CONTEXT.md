@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v101`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v102`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v102 Değişiklikleri (Claude Pro) — Araç eki "Düzeltme ve mahsup" içinde ödenince de sayılır
+- v101 iyileştirmesi kullanıcının hf 48'inde tutmadı (bordroda mahsup satırı olduğu için atlanıyordu). Ofis araç ekini her zaman "Chauffeursvergoeding" adıyla ödemiyor.
+- `weekResult`: bordroda araç eki satırı yoksa ve açıklanamayan artı tutar (`p.resid`, Döküm'de "Düzeltme ve mahsup") günlük araç ekinin tam katıysa (1–7 gün) ya da girilen araç günlerinin tutarını karşılıyorsa o kısım `p.driver` sayılır (`p.drvInResid`; Döküm'de "Araç ek ödemesi (bordroda düzeltme/mahsup içinde)"). `fairGap` aynı kuralı kullanır (öğrenme bunu sahte "ek ödeme" sanmasın). `healSlipDriver` artık mahsup satırı olan bordrolarda da çalışır. `gapWhy` `r.p.driver` kullanır.
 
 ## v101 Değişiklikleri (Claude Pro) — Okunamayan araç eki (hf 48: −€24,76)
 - Kullanıcının hf 48 bordrosunda araç eki satırı okunamamış; €25 Döküm'de "Düzeltme ve mahsup +€25" (açıklanamayan `p.resid`) olarak görünüyor, tahmin (5 gün × €5) ile −€25 fark çıkıyordu.

@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v101';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v102';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2922,6 +2922,13 @@ function weekResult(ws, mode){
       leer: n(L.leer), extraIns: n(L.extraIns), extraTravel: n(L.extraTravel)
     });
     p.resid = r2(p.payable - (p.netLoon - p.housingNet + p.driver - p.utilities - p.insurance - p.extraIns + p.extraTravel));
+    /* v102: ofis araç ekini her zaman "Chauffeursvergoeding" adıyla ödemiyor; bordroda ayrı satır yoksa ve açıklanamayan artı tutar
+       (Döküm'de "Düzeltme ve mahsup") günlük araç ekinin tam katıysa (3×5, 5×5, 5×12,20…) ya da girdiğin araç günlerini karşılıyorsa araç eki sayılır */
+    if (!(p.driver > 0) && p.resid > 0.5){
+      var perD = +S.driverDay > 0 ? +S.driverDay : 5, kD = p.resid / perD, estD = +est.driver || 0;
+      var asDrv = (kD >= 0.99 && kD <= 7.01 && Math.abs(kD - Math.round(kD)) <= 0.01) ? p.resid : (estD > 0 && p.resid >= estD - 0.01 ? estD : 0);
+      if (asDrv > 0){ p.driver = r2(asDrv); p.resid = r2(p.resid - asDrv); p.drvInResid = 1; }
+    }
   } else {
     p = Object.assign({}, est, { empty: false, payable: +slip.payable || 0 });
     if (slip.gross != null) p.gross = slip.gross;
@@ -2958,8 +2965,8 @@ function gapWhy(ws){
   var netC = r2(n(LX.netLoon) - n(e.netLoon));
   if (LX.netLoon !== undefined && Math.abs(netC) >= 0.5) comp.push({ k: 'net', lb: L('Vergi/prim tahmini (net maaş)', 'Tax/premium estimate (net pay)'), c: netC });
   if (LX.housingNet !== undefined) add('housing', L('Kira (netten kesilen)', 'Rent (from net)'), n(e.housingNet), n(LX.housingNet), -1);
-  add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(LX.driver), 1);
-  if (n(e.driver) > 0 && !(n(LX.driver) > 0)) comp.push({ k: 'drvHint', lb: L('Bordroda araç eki satırı bulunamadı; Döküm’de “Düzeltme ve mahsup” olarak görünüyorsa bordroyu yeniden yükle', 'No vehicle allowance line found on the payslip; if it shows as “Correction” in the breakdown, upload the payslip again'), c: 0 });
+  add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(r.p.driver), 1);
+  if (n(e.driver) > 0 && !(n(r.p.driver) > 0)) comp.push({ k: 'drvHint', lb: L('Bordroda araç eki satırı bulunamadı; Döküm’de “Düzeltme ve mahsup” olarak görünüyorsa bordroyu yeniden yükle', 'No vehicle allowance line found on the payslip; if it shows as “Correction” in the breakdown, upload the payslip again'), c: 0 });
   add('util', L('Su-elektrik', 'Utilities'), n(e.utilities), n(LX.utilities), -1);
   if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance'), n(e.extraIns), n(LX.extraIns), -1); }
   out.comp = comp;
@@ -3860,7 +3867,7 @@ function renderBreak(){
   if (p.extraIns > 0) out += row('Ek sigorta kesintisi', '−' + eur(p.extraIns), 'minus');
   var resid = (p.resid !== undefined && Math.abs(p.resid) >= 0.005) ? p.resid : 0;
   var addT = r2((p.driver || 0) + (p.extraTravel || 0) + resid), add = '';
-  if (p.driver > 0) add += row('Araç ek ödemesi', '+' + eur(p.driver), 'plus', (+S.driverDay || 0) > 0 ? Math.round(p.driver / S.driverDay) + ' gün × ' + eur(S.driverDay) : 'bordroya göre');
+  if (p.driver > 0) add += row(p.drvInResid ? L('Araç ek ödemesi (bordroda düzeltme/mahsup içinde)', 'Vehicle allowance (in payslip correction line)') : 'Araç ek ödemesi', '+' + eur(p.driver), 'plus', (+S.driverDay || 0) > 0 ? Math.round(p.driver / S.driverDay) + ' gün × ' + eur(S.driverDay) : 'bordroya göre');
   if (p.extraTravel > 0) add += row('Park ödeneği (geçici ek yol masrafı)', '+' + eur(p.extraTravel), 'plus park', 'Bordroda ayrı satır');
   if (resid) add += row('Düzeltme ve mahsup', (resid > 0 ? '+' : '−') + eur(Math.abs(resid)), resid > 0 ? 'plus' : 'minus', 'Önceki haftalardan ya da borçtan');
   /* v93: tahmin haftalarında ayarlardaki ek satırlar ve bordrodan öğrenilen fark ayrı görünür */
@@ -5583,7 +5590,7 @@ if (typeof module !== 'undefined') module.exports = { splitSlipPages: splitSlipP
 /* v101: önceden yüklenmiş bordroda araç eki okunamamışsa (Döküm'de "Düzeltme ve mahsup +€25" görünür, tahmin −€25 sapar) tutar araç ekine taşınır.
    Koşul: bordroda mahsup satırı yok ve açıklanamayan artı tutar günlük araç ekinin tam katı (1–7 gün) */
 function healSlipDriver(ws){
-  var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0 || (x.corr && x.corr.length)) return false;
+  var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0) return false;
   var Lx = x.lines, n = function(v){ return +v || 0; };
   var oth = (x.other || []).reduce(function(a, o){ return a + (o && o.s === 'net' ? n(o.a) : 0); }, 0);
   var res = r2(n(Lx.payable) - (n(Lx.netLoon) - n(Lx.housingNet) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel)) - oth);
@@ -5848,7 +5855,12 @@ function fairGap(w, modelLines){
   var vacE = mine.any ? (+mine.vacH || 0) + (+S.vacPayPct || 0) * (mine.norm + mine.irr + mine.over) : 0;
   var hit = mine.any && Math.abs(mine.norm - n(sh.norm)) < 0.25 && Math.abs(mine.irr - n(sh.irr)) < 0.25 && Math.abs(mine.over - n(sh.over)) < 0.25 && Math.abs(vacE - n(sh.vac)) < 1;
   var t = hit ? Object.assign({}, mine, { driverDays: 0 }) : { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: 0, count: 0, any: true, noAutoVac: true };
-  var e = calcPay(t, S), est = r2(e.payable + n(x.lines.driver) + (+S.wkHomeDeduct || 0));
+  /* araç eki bordroda ayrı satır değilse (düzeltme/mahsup içinde) weekResult ile aynı kuralla bulunur; yoksa öğrenme bunu sahte "ek ödeme" sanıyordu */
+  var dX = n(x.lines.driver);
+  if (!(dX > 0)){ var LXf = x.lines, rs = r2(n(LXf.payable) - (n(LXf.netLoon) - n(LXf.housingNet) - n(LXf.utilities) - n(LXf.insurance) - n(LXf.extraIns) + n(LXf.extraTravel))), pdf2 = +S.driverDay > 0 ? +S.driverDay : 5, kf = rs / pdf2;
+    if (rs > 0.5 && kf >= 0.99 && kf <= 7.01 && Math.abs(kf - Math.round(kf)) <= 0.01) dX = rs;
+    else if (rs > 0.5 && mine.any && mine.driverDays > 0 && rs >= r2(mine.driverDays * pdf2) - 0.01) dX = r2(mine.driverDays * pdf2); }
+  var e = calcPay(t, S), est = r2(e.payable + dX + (+S.wkHomeDeduct || 0));
   return { w: w, d: r2(r2(n(x.lines.payable) - n(x.lines.extraTravel)) - est), h: hit ? (mine.norm + mine.irr + mine.over) : hs, hit: hit };
 }
 function fairScore(stC, weeks, modelLines){
