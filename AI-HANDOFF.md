@@ -6,6 +6,9 @@
 
 ---
 
+## v96 (`2026-12-04-shiftpay-v96`) — **Claude Pro** — Haftalık hedef değişince alt kategori sekmesi kayboluyordu
+- Odaktaki kutu yeniden çizimle silinince (iOS'ta `focusout` yok) alt sekme gizli kalıyordu; bekçi + `barCheck()` ile düzeltildi. Ayrıntı: `AI-CONTEXT.md` v96.
+
 ## v95 (`2026-12-03-shiftpay-v95`) — **Claude Pro** — "Zarar verme" kuralı (öğrenme tahmini bozamaz) + A–Z hata/çeviri taraması
 - Geçmiş bordrolu haftalar o haftanın kendi bordro oranlarıyla hesaplanır (`slipFacts`); öğrenilen satır örüntüleri ve ek ödeme/gider düzeltmesi yalnız son bordrolardaki farkı küçültüyorsa kullanılır (`learnGuarded`, `fairScore`). Tek tuhaf bordro (ör. €22,50 araç eki) artık ayarı bozmuyor; v94'te bozulmuş ayarlar açılışta kendiliğinden düzelir (`learnV` 2).
 - A–Z tarama: statik analiz temiz, EN sızıntıları ve yüzde yazımı düzeltildi, kullanıcı adları çevrilmiyor (`translate="no"`), worker sahip aboneliği seçimi düzeltildi. Ayrıntı: `AI-CONTEXT.md` v95.

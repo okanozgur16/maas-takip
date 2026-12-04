@@ -2725,7 +2725,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-03-shiftpay-v95';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v96';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2877,7 +2877,7 @@ function renderSecBanner(){
   }
   el.innerHTML = '<div class="sechead-l"><div class="sechead-ic" aria-hidden="true">' + ic + '</div><div class="sechead-tx"><b>' + title + '</b><small>' + desc + '</small></div></div>';
 }
-function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); }
+function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); if (typeof barCheck === 'function') barCheck(); }
 function renderHeader(){
   var ws = view.week, we = addDays(ws, 6), a = parseISO(ws), b = parseISO(we);
   var range = a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()] : a.getDate() + ' ' + MONTHS[a.getMonth()] + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()];
@@ -7017,23 +7017,32 @@ document.addEventListener('keydown', function(ev){
   d.addEventListener('drop', function(e){ var fl = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []).filter(function(f){ return /pdf$/i.test(f.name) || f.type === 'application/pdf'; }); if (fl.length) importFiles(fl); });
 })();
 var TAB_SCROLL = {};
-var BAR = { kb: false, acc: 0, y: 0 };
+var BAR = { kb: false, acc: 0, y: 0, wt: 0 };
 function barMob(){ return window.innerWidth < 960 && !document.documentElement.classList.contains('ui-classic'); }
 function barSet(hide){ var b = $('maasSubBar'); if (b) b.classList.toggle('bar-hide', !!hide); }
 function barShow(){ BAR.acc = 0; if (!BAR.kb) barSet(false); }
+function barTypingNow(){ var a = document.activeElement; return !!(a && a.isConnected !== false && a !== document.body && barTyping(a)); }
+/* v96: sayfa kısaldıysa (kaydıracak yer kalmadıysa) gizli alt sekme geri gelir */
+function barCheck(){ try { if (!barMob()) return; if (BAR.kb && !barTypingNow()) BAR.kb = false; if (BAR.kb) return; var de = document.documentElement; if (de.scrollHeight - window.innerHeight < 80 || window.innerHeight + window.scrollY >= de.scrollHeight - 8) barShow(); } catch (e) {} }
+function barWatch(){ if (BAR.wt) return; BAR.wt = setInterval(function(){ if (!BAR.kb){ clearInterval(BAR.wt); BAR.wt = 0; return; } if (!barTypingNow()){ BAR.kb = false; clearInterval(BAR.wt); BAR.wt = 0; barShow(); } }, 400); }
 function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=file]), textarea, [contenteditable="true"]')); }
 (function(){
   BAR.y = window.scrollY;
   window.addEventListener('scroll', function(){
     var y = window.scrollY, dy = y - BAR.y; BAR.y = y;
+    if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); }
     if (!barMob() || BAR.kb) return;
     if (y < 60 || window.innerHeight + y >= document.documentElement.scrollHeight - 8){ BAR.acc = 0; barSet(false); return; }
     if ((dy > 0 && BAR.acc < 0) || (dy < 0 && BAR.acc > 0)) BAR.acc = 0;
     BAR.acc += dy;
     if (BAR.acc > 28) barSet(true); else if (BAR.acc < -28) barSet(false);
   }, { passive: true });
-  document.addEventListener('focusin', function(ev){ if (barMob() && barTyping(ev.target)){ BAR.kb = true; barSet(true); } });
-  document.addEventListener('focusout', function(){ setTimeout(function(){ if (!barTyping(document.activeElement)){ BAR.kb = false; barShow(); } }, 120); });
+  /* v96: yazarken alt sekme gizlenir. Değer değişince kart yeniden çizilip odaktaki kutu silinirse bazı telefonlarda (iOS) "focusout" gelmez;
+     bekçi her 400 ms'de bakar, yazılan kutu artık yoksa sekme geri gelir */
+  document.addEventListener('focusin', function(ev){ if (barMob() && barTyping(ev.target)){ BAR.kb = true; barSet(true); barWatch(); } });
+  document.addEventListener('focusout', function(){ setTimeout(function(){ if (!barTypingNow()){ BAR.kb = false; barShow(); } }, 120); });
+  ['touchstart', 'pointerdown'].forEach(function(evn){ document.addEventListener(evn, function(){ setTimeout(function(){ if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } }, 350); }, { passive: true }); });
+  window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
 try { if ((state.settings.learnV || 0) < 2 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 2; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });

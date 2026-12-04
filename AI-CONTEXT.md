@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-03-shiftpay-v95`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v96`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v96 Değişiklikleri (Claude Pro) — Alt sekme kaybolma hatası
+- Haftalık hedef (`goalIn`) vb. değiştirilince kart yeniden çiziliyor, odaktaki kutu silinince iOS'ta `focusout` gelmiyordu → `BAR.kb` takılı kalıp alt kategori sekmesi kalıcı gizleniyordu (kaydırma da açmıyordu).
+- Düzeltme: `barTypingNow()` (bağlı/odakta gerçek kutu var mı), `barWatch()` 400 ms bekçi, dokunma/pointerdown/resize/scroll'da kontrol, `renderAll` sonunda `barCheck()` (sayfa kısaldıysa sekme geri gelir). Odak olayı engellenerek iOS davranışı taklit edildi: v95'te sekme gizli kalıyor, v96'da geri geliyor.
 
 ## v95 Değişiklikleri (Claude Pro) — "Zarar verme" kuralı + A–Z tarama
 - **Geçmiş bordrolu hafta tahmini o haftanın KENDİ bordrosuyla (`slipFacts(ws, S)`):** `weekResult` ve `slipCmpHTML` bordrolu haftada saatlik ücret, `LEARN_K` oranları (ADV, tatil parası, prim/emeklilik, çarpanlar) ve şirket evi kirasını o haftanın bordrosundan alır (kilitli alanlar hariç; `corr`'lu veya <8 sa bordroda uygulanmaz). Sonradan öğrenilen/değişen ayarlar eski haftaların "bordro − tahmin" farkını artık kaydırmaz. `slipCmpHTML` önceden bu haftanın `SET()`'ini kullanıyordu → `SET(ws)`.
