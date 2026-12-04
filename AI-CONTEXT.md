@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v103`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v104`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v104 Değişiklikleri (Claude Pro) — Sonradan gelen ek bordro farktan ayrılır
+- Kullanıcı hf 47: +€14,39 farkın €12,38'i 04.12'de gelen ek bordro (nr 38, "Eindejaarsuitkering Ahold" yıl sonu primi €21,37 brüt) → tahmin edilemez, ayrı gösterilmeli.
+- `slipExtraFx(ws, d)`: ilk bordrodan sonraki parçaların ödenen tutarı (park/yol masrafına eşit olanlar hariç); yalnız farkı küçültüyorsa ve girilen saatler bordro saatleriyle tutuyorsa (saat düzeltmesi getiren ek bordro çıkarılmaz) uygulanır. Hero: "(+€14,39 · ek bordro hariç +€2,01)", renk ek bordro hariç farka göre (≤€3 yeşil). Bordro kontrolü durumu (✓ Uyuşuyor / Tutar farkı) ek bordro hariç farkla; tabloya "Ek bordro hariç" satırı. `slipGap`, `fairGap` (öğrenme) ve `gapWhy` (vergi satırından prim çıkarılır) aynı kuralı kullanır.
+- Araç eki iyileştirilmiş bordrolarda eski "Bu hafta araç eki yatmadı" / WKR notları açılışta temizlenir.
 
 ## v103 Değişiklikleri (Claude Pro) — Araç eki "Vergoedingen onbelast WKR" adıyla gelince çift sayılmıyor
 - Kullanıcının hf 47/48 bordrolarında €25 araç eki "Chauffeursvergoeding" değil "Vergoedingen onbelast WKR" satırıyla geliyor. Bu satır `other` (net +25) olarak kaydedildiği için tahmin hem araç eki (işaretli 5 gün × €5) hem ek gelir (+€25, v98 `slipFacts` kendi satırları / öğrenilen otomatik kalem) sayıyordu → −€24,76 / −€10,61.

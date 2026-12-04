@@ -6,6 +6,9 @@
 
 ---
 
+## v104 (`2026-12-04-shiftpay-v104`) — **Claude Pro** — Ek bordro (yıl sonu primi vb.) farktan ayrı; bordro kontrolü yine yeşil
+- Ayrıntı: `AI-CONTEXT.md` v104.
+
 ## v103 (`2026-12-04-shiftpay-v103`) — **Claude Pro** — "Vergoedingen onbelast WKR" araç eki olarak sayılıyor (çift sayım −€25 giderildi)
 - Ayrıntı: `AI-CONTEXT.md` v103.
 

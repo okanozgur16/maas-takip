@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v103';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v104';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2962,7 +2962,7 @@ function gapWhy(ws){
   /* kalem kalem: hesaba yatanı oluşturan her satırda tahmin ↔ bordro */
   var LX = x.lines, e = out.e2 || r.est, comp = []; /* saat farkı ayrıldıktan sonra: bordro saatleriyle yapılan tahmin ↔ bordro */
   var add = function(k, lb, est, real2, sgnK){ var c = r2(sgnK * (real2 - est)); if (Math.abs(c) >= 0.5) comp.push({ k: k, lb: lb, est: est, real: real2, c: c }); };
-  var netC = r2(n(LX.netLoon) - n(e.netLoon));
+  out.xfx = slipExtraFx(ws, d); var netC = r2(n(LX.netLoon) - n(e.netLoon) - out.xfx);
   if (LX.netLoon !== undefined && Math.abs(netC) >= 0.5) comp.push({ k: 'net', lb: L('Vergi/prim tahmini (net maaş)', 'Tax/premium estimate (net pay)'), c: netC });
   if (LX.housingNet !== undefined) add('housing', L('Kira (netten kesilen)', 'Rent (from net)'), n(e.housingNet), n(LX.housingNet), -1);
   add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(r.p.driver), 1);
@@ -2970,7 +2970,7 @@ function gapWhy(ws){
   add('util', L('Su-elektrik', 'Utilities'), n(e.utilities), n(LX.utilities), -1);
   if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance'), n(e.extraIns), n(LX.extraIns), -1); }
   out.comp = comp;
-  out.rest = r2(d - out.hPart - comp.reduce(function(a, c){ return a + c.c; }, 0));
+  out.rest = r2(d - out.xfx - out.hPart - comp.reduce(function(a, c){ return a + c.c; }, 0));
   return out;
 }
 function gapWhyHTML(ws){
@@ -2992,10 +2992,21 @@ function gapWhyHTML(ws){
   if (!li.length) return '';
   return '<div class="fh why-gap" style="flex-basis:100%;margin:6px 0 0;font-size:12.5px;line-height:1.5"><b>' + L('Fark nereden geliyor?', 'Where does the difference come from?') + '</b><br>• ' + li.join('<br>• ') + '</div>';
 }
+/* v104: sonradan gelen ek bordronun (yıl sonu primi, düzeltme vb.) farka etkisi. Park/yol masrafı olan ek bordro zaten farka girmez.
+   Ancak çıkarınca fark küçülüyorsa uygulanır (saat düzeltmesi getiren ek bordroda girdiğin saatler zaten tutuyorsa çıkarılmaz) */
+function slipExtraFx(ws, d){
+  var x = state.slips[ws]; if (!x || !Array.isArray(x.parts) || x.parts.length < 2) return 0;
+  var pk = +((x.lines || {}).extraTravel) || 0, fx = 0;
+  x.parts.slice().sort(function(a, b){ return (+a.num || 0) - (+b.num || 0); }).slice(1).forEach(function(q){ var pd = +q.paid || 0; if (!pd || (pk > 0 && Math.abs(pd - pk) <= 0.05)) return; fx += pd; });
+  fx = r2(fx); if (!fx || !(Math.abs(d - fx) < Math.abs(d))) return 0;
+  /* girdiğin saatler bordrodan farklıysa ek bordro büyük ihtimalle saat düzeltmesidir: çıkarılmaz, fark "Saat farkı" olarak açıklanır */
+  try { var me = sumEntries(weekEntries(ws, 'done'), SET(ws)), hh = x.hours || {}; if (me.any && Math.abs((me.norm + me.irr + me.over) - ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0))) >= 0.25) return 0; } catch (e) {}
+  return fx;
+}
 function slipGap(w){
   var x = state.slips[w]; if (!x) return null;
   var r = weekResult(w, 'done'); if (!r || !r.est || !r.p) return null;
-  var real = r2(r.p.payable - parkOf(r.p)), d = r2(real - r.est.payable);
+  var real = r2(r.p.payable - parkOf(r.p)), d = r2(real - r.est.payable); d = r2(d - slipExtraFx(w, d));
   return { d: d, big: Math.abs(d) > Math.max(30, Math.abs(real) * 0.1) };
 }
 /* v44: Ayar kontrol listesi — mevcut ayarları madde madde gösterir; ✓ Evet doğru / ✗ Hayır, güncelle (ilgili Ayarlar sekmesini açar).
@@ -3257,8 +3268,8 @@ function renderHero(){
     h += '<button type="button" class="mh-pulse-badge" data-act="slipAdd" title="Bordro eklemek için dokun">🔔 ' + L('Yeni Hafta ' + isoWeek(prevW) + ' bordrosu mevcut olabilir!', 'New Week ' + isoWeek(prevW) + ' payslip may be available!') + '</button>';
   }
   if (slip){
-    var diff = r2((p.payable - parkOf(p)) - est.payable);
-    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(diff) <= 1 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span></span>' + gapWhyHTML(view.week);
+    var diff = r2((p.payable - parkOf(p)) - est.payable), xfx = slipExtraFx(view.week, diff), dEx = r2(diff - xfx);
+    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(dEx) <= 3 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span>' + (xfx ? ' <span class="nowr">· ' + L('ek bordro hariç ', 'excl. extra payslip ') + sgn(dEx) + '</span>' : '') + '</span>' + gapWhyHTML(view.week);
   }
   h += '</div>';
   if (MH_AUTO_UI.msg && isOwner()){
@@ -5009,9 +5020,11 @@ function slipCmpHTML(ws, cur, S, head){
   var realPay = r2((p.bankPayable !== undefined ? p.bankPayable : p.payable) - parkOf(p)), dPay = r2(realPay - estBank);
   rows.push(euRow(L('Hesaba yatan (park hariç)', 'Paid out (excl. parking)'), estBank, realPay));
   var tm = mine.norm + mine.irr + mine.over, ts = sh ? (+sh.norm || 0) + (+sh.irr || 0) + (+sh.over || 0) : null, cls, tag, msg;
+  var xfx2 = slipExtraFx(ws, dPay), dAll = dPay; dPay = r2(dPay - xfx2);
+  if (xfx2) rows.push('<tr><td>' + L('Ek bordro hariç (sonradan gelen ', 'Excluding extra payslip (later ') + sgn(xfx2) + ')</td><td></td><td></td><td class="d">' + sgn(dPay) + '</td></tr>');
   if (ts !== null && tm - ts >= 0.25){ cls = 'bad'; tag = L('Saat eksik', 'Hours missing'); msg = L('Bordroda, girdiğin vardiyalardan <b>' + hm(tm - ts) + ' saat eksik</b> görünüyor. Girdiğin saatler doğruysa bordroyu veren ajansa sor.', 'The payslip shows <b>' + hm(tm - ts) + ' hours fewer</b> than your logged shifts. If your hours are right, ask the agency that issued the payslip.'); }
   else if (ts !== null && ts - tm >= 0.25){ cls = 'warn'; tag = L('Saat fazla', 'Extra hours'); msg = L('Bordroda, girdiğinden <b>' + hm(ts - tm) + ' saat fazla</b> var. Bir vardiyayı girmeyi unutmuş olabilirsin.', 'The payslip has <b>' + hm(ts - tm) + ' more hours</b> than you logged. You may have forgotten to enter a shift.'); }
-  else if (Math.abs(dPay) <= 3){ cls = 'good'; tag = L('✓ Uyuşuyor', '✓ Matches'); msg = L('Bordro, girdiğin vardiyalarla uyuşuyor.', 'The payslip matches your logged shifts.'); }
+  else if (Math.abs(dPay) <= 3){ cls = 'good'; tag = L('✓ Uyuşuyor', '✓ Matches'); msg = L('Bordro, girdiğin vardiyalarla uyuşuyor.', 'The payslip matches your logged shifts.') + (xfx2 ? ' ' + L('Sonradan gelen ek bordro (' + sgn(xfx2) + ') ayrıca yattı.', 'An extra payslip (' + sgn(xfx2) + ') was paid on top.') : ''); }
   else { cls = 'warn'; tag = L('Tutar farkı', 'Amount gap'); msg = L('Saatler uyuşuyor. Tutardaki <b>' + sgn(dPay) + '</b> fark genelde vergi tahmininden, kesintilerden ya da mahsuptan gelir.', 'Hours match. The <b>' + sgn(dPay) + '</b> difference usually comes from the tax estimate, deductions or adjustments.'); }
   return '<details class="cmp cmp-' + cls + '"><summary>' + title + '<span class="cmp-end"><span class="cmp-tag">' + tag + '</span><span class="cmp-more"><span class="mo-c">' + L('Detayları gör', 'See details') + '</span><span class="mo-o">' + L('Gizle', 'Hide') + '</span></span></span></summary><p class="cmp-msg">' + msg + '</p>' +
     '<div class="cmp-tw"><table><thead><tr><th scope="col">' + L('Kalem', 'Item') + '</th><th scope="col">' + L('Senin kaydın', 'Your log') + '</th><th scope="col">' + L('Bordro', 'Payslip') + '</th><th scope="col">' + L('Fark', 'Diff') + '</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
@@ -5866,7 +5879,8 @@ function fairGap(w, modelLines){
     if (rs > 0.5 && kf >= 0.99 && kf <= 7.01 && Math.abs(kf - Math.round(kf)) <= 0.01) dX = rs;
     else if (rs > 0.5 && mine.any && mine.driverDays > 0 && rs >= r2(mine.driverDays * pdf2) - 0.01) dX = r2(mine.driverDays * pdf2); }
   var e = calcPay(t, S), est = r2(e.payable + dX + (+S.wkHomeDeduct || 0));
-  return { w: w, d: r2(r2(n(x.lines.payable) - n(x.lines.extraTravel)) - est), h: hit ? (mine.norm + mine.irr + mine.over) : hs, hit: hit };
+  var dF = r2(r2(n(x.lines.payable) - n(x.lines.extraTravel)) - est); dF = r2(dF - slipExtraFx(w, dF));
+  return { w: w, d: dF, h: hit ? (mine.norm + mine.irr + mine.over) : hs, hit: hit };
 }
 function fairScore(stC, weeks, modelLines){
   var g = withSettings(stC, function(){ return weeks.map(function(w){ return fairGap(w, modelLines); }).filter(function(r){ return r && isFinite(r.d); }); });
@@ -7157,7 +7171,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   ['touchstart', 'pointerdown'].forEach(function(evn){ document.addEventListener(evn, function(){ setTimeout(function(){ if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } }, 350); }, { passive: true }); });
   window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
-try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
+try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
 try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){
