@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v98';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v99';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2934,6 +2934,42 @@ function weekResult(ws, mode){
 function parkOf(p){ return r2(p.extraTravel || 0); }
 /* v43: Doğruluk rehberi — ilk açılış kurulumu (konut + sigorta), 2 bordro uyarısı ve büyük tahmin farkı uyarısı */
 function pdfSlipCount(){ return Object.keys(state.slips || {}).filter(function(w){ var x = state.slips[w]; return x && x.source === 'pdf'; }).length; }
+/* v99: "Fark nerden geliyor?" — bordro − tahmin farkını parçalarına ayırır: saat farkı (girdiğin vardiya ↔ bordro saatleri),
+   sonradan eklenen ek bordrolar (önceki fark → şimdiki fark), mahsup/düzeltme satırları ve kalan (vergi/kesinti tahmini) */
+function gapWhy(ws){
+  var x = state.slips[ws]; if (!x || !x.lines || x.lines.payable === undefined) return null;
+  var r = weekResult(ws, 'done'); if (!r || !r.est || !r.p) return null;
+  var real = r2(r.p.payable - parkOf(r.p)), d = r2(real - r.est.payable), S = slipFacts(ws, SET(ws)), sh = x.hours || {}, n = function(v){ return +v || 0; };
+  var mine = sumEntries(weekEntries(ws, 'done'), S), out = { d: d, hPart: 0, hEnt: 0, hSlip: n(sh.norm) + n(sh.irr) + n(sh.over), parts: [], corr: [], rest: d };
+  if (mine.any){
+    out.hEnt = mine.norm + mine.irr + mine.over;
+    var t2 = { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: mine.driverDays, count: mine.count, any: true, noAutoVac: true };
+    var e2 = calcPay(t2, S); out.hPart = r2(r2(e2.payable) - r.est.payable);
+    if (Math.abs(out.hEnt - out.hSlip) < 0.02 && Math.abs(out.hPart) < 1) out.hPart = 0;
+  }
+  var pa = Array.isArray(x.parts) ? x.parts : [];
+  if (pa.length > 1) pa.slice(1).forEach(function(q){ out.parts.push(q); });
+  (x.corr || []).forEach(function(c){ var m = /(-?\d+(?:[.,]\d+)?)\s*$/.exec(String(c)); out.corr.push({ t: String(c).replace(/\s*-?\d+(?:[.,]\d+)?\s*$/, ''), a: m ? parseFloat(m[1].replace(',', '.')) : 0 }); });
+  out.rest = r2(d - out.hPart);
+  return out;
+}
+function gapWhyHTML(ws){
+  var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
+  var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ return '<span style="white-space:nowrap">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
+  if (g.hPart && Math.abs(g.hPart) >= 0.5) li.push(L('Saat farkı: girdiğin ', 'Hours: you entered ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ') + hm2(g.hSlip) + ' → <b class="num">' + sg(g.hPart) + '</b>');
+  g.parts.forEach(function(q){
+    var dt = /^\d{4}-\d\d-\d\d$/.test(q.date || '') ? q.date.slice(8, 10) + '.' + q.date.slice(5, 7) : '';
+    li.push(L('Sonradan ek bordro', 'Extra payslip added later') + (q.num ? ' (nr ' + q.num + (dt ? ', ' + dt : '') + ')' : (dt ? ' (' + dt + ')' : '')) + (q.paid !== undefined && q.paid !== null ? ': <b class="num">' + sg(+q.paid) + '</b>' : '') +
+      (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)') : L(' · fark ', ' · difference ') + sg(q.prevD) + ' → ' + sg(g.d)) : ''));
+  });
+  /* mahsup satırları ancak farkı gerçekten açıklıyorsa gösterilir (önceki haftanın düzeltmesi olup birbirini götürenler karıştırmasın) */
+  var cs = g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0, useC = cs && Math.abs(g.rest - cs) < Math.abs(g.rest);
+  if (useC) li.push(L('Bordroda mahsup/düzeltme satırı var', 'Payslip has settlement/correction lines') + ': <b class="num">' + sg(cs) + '</b>');
+  var rest = r2(g.rest - (useC ? cs : 0));
+  if (Math.abs(rest) >= 1) li.push(L('Kalan ', 'Remaining ') + '<b class="num">' + sg(rest) + '</b>' + L(': vergi ya da bordroya özel bir satır (aşağıdaki Bordro kontrolünde satır satır görebilirsin)', ': tax or a payslip-specific line (see the line-by-line Payslip check below)'));
+  if (!li.length) return '';
+  return '<div class="fh why-gap" style="flex-basis:100%;margin:6px 0 0;font-size:12.5px;line-height:1.5"><b>' + L('Fark nereden geliyor?', 'Where does the difference come from?') + '</b><br>• ' + li.join('<br>• ') + '</div>';
+}
 function slipGap(w){
   var x = state.slips[w]; if (!x) return null;
   var r = weekResult(w, 'done'); if (!r || !r.est || !r.p) return null;
@@ -3200,7 +3236,7 @@ function renderHero(){
   }
   if (slip){
     var diff = r2((p.payable - parkOf(p)) - est.payable);
-    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(diff) <= 1 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span></span>';
+    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(diff) <= 1 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span></span>' + gapWhyHTML(view.week);
   }
   h += '</div>';
   if (MH_AUTO_UI.msg && isOwner()){
@@ -5524,11 +5560,13 @@ function mergeSlip(old, nw){
 if (typeof module !== 'undefined') module.exports = { splitSlipPages: splitSlipPages, parseSlipPages: parseSlipPages, slipAutoNotes: slipAutoNotes, mergeSlip: mergeSlip, isoWeekOf: isoWeekOf, corrTR: corrTR };
 
 function applySlip(r){
-  var old = state.slips[r.ws];
+  var old = state.slips[r.ws], prevD;
+  if (old && old.source === 'pdf' && !(old.parts || []).some(function(q){ return q && q.num && q.num === r.slip.num; })){ try { var pg = slipGap(r.ws); if (pg) prevD = pg.d; } catch (e) {} }
   r.slip.notes = slipAutoNotes(r.slip);
   var m = mergeSlip(old, r.slip);
   if (old && old.notes && m !== r.slip){ var keep = old.notes.filter(function(x){ return !/^Bu hafta \d+ ayrı bordro/.test(x); }); m.notes = keep.concat(slipAutoNotes(m).filter(function(x){ return keep.indexOf(x) < 0 && !(keep.length && /^Bordroda düzeltme ya da/.test(x)); })); }
   m.u = Date.now();
+  if (prevD !== undefined && m !== r.slip && Array.isArray(m.parts)){ var lp = m.parts.filter(function(q){ return q && q.num === r.slip.num; }).pop(); if (lp && lp.prevD === undefined) lp.prevD = prevD; }
   state.slips[r.ws] = m; if (state.del) delete state.del['slip:' + r.ws];
   if (r.ws >= state.ytd.asOf && (r.cum.gross !== undefined || r.cum.tax !== undefined)){
     var y = state.ytd;

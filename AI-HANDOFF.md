@@ -6,6 +6,9 @@
 
 ---
 
+## v99 (`2026-12-04-shiftpay-v99`) — **Claude Pro** — Farkın nedeni gösteriliyor (saat farkı / ek bordro önce→sonra / mahsup / kalan)
+- Gerçek bordrolarla test edildi; ayrıntı `AI-CONTEXT.md` v99.
+
 ## v98 (`2026-12-04-shiftpay-v98`) — **Claude Pro** — Yeni bordro eski haftaların farkını artık kaydırmıyor
 - Geçmiş bordrolu haftalarda kesinti/ek satırlar da o haftanın bordrosundan (`slipFacts` `modelLines`); öğrenme ölçümü buna göre ayrıldı, `learnV` 3. Ayrıntı: `AI-CONTEXT.md` v98.
 

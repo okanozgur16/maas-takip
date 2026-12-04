@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v98`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v99`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v99 Değişiklikleri (Claude Pro) — "Fark nereden geliyor?" açıklaması + gerçek bordrolarla doğrulama
+- Kullanıcının gerçek Carriere bordroları (hf 32–45, ek bordrolar nr 12/13/15/19 dahil) uygulamanın kendi PDF okuyucusuyla yüklenip test edildi: v98'de bordro saatleriyle tüm normal haftalarda fark ≤ €0,10; ek bordrolar eklenince başka haftaların farkı ve bu haftanın tahmini değişmiyor. v97'de aynı yüklemede "Inhoudinge aanvullende verzekeringen" (€2,76, düzensiz) yüzünden eski haftalar −€2,7 kayıyordu (v98 düzeltti).
+- `gapWhy(ws)` / `gapWhyHTML(ws)` (hero'daki "Uygulama tahmini (fark)" altında): saat farkı (girilen vardiya ↔ bordro saatleri, aynı oranlarla hesaplanan € etkisi), sonradan eklenen ek bordrolar (nr, tarih, tutar, `prevD` → şimdiki fark; park gibi farkı değiştirmeyenler belirtilir), farkı gerçekten açıklıyorsa mahsup/düzeltme (`corr`) satırları ve kalan (vergi/bordroya özel satır).
+- `applySlip`: mevcut bordrolu haftaya yeni bir parça (ek bordro) eklenirken önceki fark `parts[].prevD` olarak saklanır (aynı bordro tekrar yüklenince yazılmaz).
 
 ## v98 Değişiklikleri (Claude Pro) — Bordro eklenince eski haftaların farkı kaymaz (kesinti satırları da haftanın kendi bordrosundan)
 - Kullanıcı: +€0,64 olan haftalar yeni bordro eklenince −€24…−€28'e çıkabiliyordu. Sebep: v95'te oranlar/kira haftanın bordrosundan alınıyordu ama sigorta, su-elektrik, ek sigorta ve bordrodaki ek ödeme/kesinti satırları hâlâ öğrenilen modelden (`lineModel` + otomatik `custom`) geliyordu; yeni bordroda bir satır değişince/eklenince tüm eski haftalara yansıyordu.
