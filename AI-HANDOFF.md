@@ -6,6 +6,9 @@
 
 ---
 
+## v103 (`2026-12-04-shiftpay-v103`) — **Claude Pro** — "Vergoedingen onbelast WKR" araç eki olarak sayılıyor (çift sayım −€25 giderildi)
+- Ayrıntı: `AI-CONTEXT.md` v103.
+
 ## v102 (`2026-12-04-shiftpay-v102`) — **Claude Pro** — Araç eki düzeltme/mahsup içinde gelse de sayılıyor (hf 48 −€24,76 → +€0,24)
 - Ayrıntı: `AI-CONTEXT.md` v102.
 

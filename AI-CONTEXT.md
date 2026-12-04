@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v102`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v103`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v103 Değişiklikleri (Claude Pro) — Araç eki "Vergoedingen onbelast WKR" adıyla gelince çift sayılmıyor
+- Kullanıcının hf 47/48 bordrolarında €25 araç eki "Chauffeursvergoeding" değil "Vergoedingen onbelast WKR" satırıyla geliyor. Bu satır `other` (net +25) olarak kaydedildiği için tahmin hem araç eki (işaretli 5 gün × €5) hem ek gelir (+€25, v98 `slipFacts` kendi satırları / öğrenilen otomatik kalem) sayıyordu → −€24,76 / −€10,61.
+- `healSlipDriver`: `lines.driver` boşsa ve net artı ek satırın adı onbelast/WKR/vergoeding/chauffeur… içerip tutarı günlük araç ekinin (ya da €5'in) tam katıysa satır araç ekine taşınır (`drvFromOther`), notlar yenilenir; açılışta tüm bordrolar + her içe aktarma, iyileşme olursa öğrenme yeniden.
+- "Fark nereden geliyor?" metinleri: "Haftalık Döküm sekmesindeki Bordro kontrolünden takip edebilirsin".
 
 ## v102 Değişiklikleri (Claude Pro) — Araç eki "Düzeltme ve mahsup" içinde ödenince de sayılır
 - v101 iyileştirmesi kullanıcının hf 48'inde tutmadı (bordroda mahsup satırı olduğu için atlanıyordu). Ofis araç ekini her zaman "Chauffeursvergoeding" adıyla ödemiyor.

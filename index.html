@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v102';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v103';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2966,7 +2966,7 @@ function gapWhy(ws){
   if (LX.netLoon !== undefined && Math.abs(netC) >= 0.5) comp.push({ k: 'net', lb: L('Vergi/prim tahmini (net maaş)', 'Tax/premium estimate (net pay)'), c: netC });
   if (LX.housingNet !== undefined) add('housing', L('Kira (netten kesilen)', 'Rent (from net)'), n(e.housingNet), n(LX.housingNet), -1);
   add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(r.p.driver), 1);
-  if (n(e.driver) > 0 && !(n(r.p.driver) > 0)) comp.push({ k: 'drvHint', lb: L('Bordroda araç eki satırı bulunamadı; Döküm’de “Düzeltme ve mahsup” olarak görünüyorsa bordroyu yeniden yükle', 'No vehicle allowance line found on the payslip; if it shows as “Correction” in the breakdown, upload the payslip again'), c: 0 });
+  if (n(e.driver) > 0 && !(n(r.p.driver) > 0)) comp.push({ k: 'drvHint', lb: L('Bordroda araç eki satırı bulunamadı; Haftalık Döküm sekmesindeki Bordro kontrolünden hangi satırda ödendiğini takip edebilirsin', 'No vehicle allowance line found on the payslip; check Payslip check on the Weekly Breakdown tab to see which line paid it'), c: 0 });
   add('util', L('Su-elektrik', 'Utilities'), n(e.utilities), n(LX.utilities), -1);
   if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance'), n(e.extraIns), n(LX.extraIns), -1); }
   out.comp = comp;
@@ -2987,7 +2987,7 @@ function gapWhyHTML(ws){
   var cs = g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0, useC = cs && Math.abs(g.rest - cs) < Math.abs(g.rest);
   if (useC) li.push(L('Bordroda mahsup/düzeltme satırı var', 'Payslip has settlement/correction lines') + ': <b class="num">' + sg(cs) + '</b>');
   var rest = r2(g.rest - (useC ? cs : 0));
-  if (Math.abs(rest) >= 1) li.push(L('Kalan ', 'Remaining ') + '<b class="num">' + sg(rest) + '</b>' + L(': vergi ya da bordroya özel bir satır (aşağıdaki Bordro kontrolünde satır satır görebilirsin)', ': tax or a payslip-specific line (see the line-by-line Payslip check below)'));
+  if (Math.abs(rest) >= 1) li.push(L('Kalan ', 'Remaining ') + '<b class="num">' + sg(rest) + '</b>' + L(': vergi ya da bordroya özel bir satır (Haftalık Döküm sekmesindeki Bordro kontrolünden satır satır takip edebilirsin)', ': tax or a payslip-specific line (follow it line by line in Payslip check on the Weekly Breakdown tab)'));
   var cbW = (state.settings || {}).calib; if (cbW && !(state.settings || {}).calibOff && li.length) li.push(L('Bordrolarından öğrenilen sabit fark (', 'Constant difference learned from your payslips (') + sg(+cbW.a) + L('/hafta) yalnız bordrosu gelmemiş haftaların tahminine eklenir, bu karşılaştırmaya eklenmez', '/week) is only added to weeks without a payslip yet, not to this comparison'));
   if (!li.length) return '';
   return '<div class="fh why-gap" style="flex-basis:100%;margin:6px 0 0;font-size:12.5px;line-height:1.5"><b>' + L('Fark nereden geliyor?', 'Where does the difference come from?') + '</b><br>• ' + li.join('<br>• ') + '</div>';
@@ -5592,6 +5592,11 @@ if (typeof module !== 'undefined') module.exports = { splitSlipPages: splitSlipP
 function healSlipDriver(ws){
   var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0) return false;
   var Lx = x.lines, n = function(v){ return +v || 0; };
+  /* v103: araç eki başka adla ayrı satırda ödenmiş olabilir (ör. "Vergoedingen onbelast WKR" +€25): günlük araç ekinin tam katıysa araç ekine taşınır,
+     yoksa hem araç eki hem "ek gelir" olarak iki kez sayılıp tahmin €25 şişiyordu */
+  var perO = +SET(ws).driverDay > 0 ? +SET(ws).driverDay : 5, isMul = function(a, p){ var k = a / p; return k >= 0.99 && k <= 7.01 && Math.abs(k - Math.round(k)) <= 0.01; };
+  var oi = (x.other || []).findIndex(function(o){ return o && o.s === 'net' && n(o.a) > 0 && /onbelast|WKR|vergoeding|chauffeur|bestuurder|rij|auto|vervoer/i.test(o.l || '') && (isMul(n(o.a), perO) || isMul(n(o.a), 5)); });
+  if (oi >= 0){ var oo = x.other[oi]; Lx.driver = r2(n(oo.a)); x.drvFromOther = oo.l; x.other = x.other.filter(function(_, i){ return i !== oi; }); x.drvHealed = 1; x.u = Date.now(); try { x.notes = slipAutoNotes(x); } catch (e) {} return true; }
   var oth = (x.other || []).reduce(function(a, o){ return a + (o && o.s === 'net' ? n(o.a) : 0); }, 0);
   var res = r2(n(Lx.payable) - (n(Lx.netLoon) - n(Lx.housingNet) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel)) - oth);
   if (!(res >= 4)) return false;
