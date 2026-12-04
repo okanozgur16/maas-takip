@@ -6,6 +6,9 @@
 
 ---
 
+## v98 (`2026-12-04-shiftpay-v98`) — **Claude Pro** — Yeni bordro eski haftaların farkını artık kaydırmıyor
+- Geçmiş bordrolu haftalarda kesinti/ek satırlar da o haftanın bordrosundan (`slipFacts` `modelLines`); öğrenme ölçümü buna göre ayrıldı, `learnV` 3. Ayrıntı: `AI-CONTEXT.md` v98.
+
 ## v97 (`2026-12-04-shiftpay-v97`) — **Claude Pro** — Alt kategori sekmesi belirgin (opak zemin, bulanıklık, kenar, alt geçiş)
 - Kaydırırken yazıların çubukla iç içe görünmesi giderildi; açık ve koyu temada test edildi. Ayrıntı: `AI-CONTEXT.md` v97.
 

@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v97';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v98';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -5742,7 +5742,7 @@ function learnLines(st, lock, ch, fk, oldM, had){
 }
 /* v95: Bordrolu geçmiş haftada tahmin, o haftanın KENDİ bordrosundaki ücret/ADV/oran/kira ile yapılır.
    Böylece sonradan değişen ya da öğrenilen ayarlar eski haftalardaki "bordro − tahmin" farkını kaydırmaz (ör. +€0,64 olan hafta sonradan €5 görünmez). */
-function slipFacts(ws, S){
+function slipFacts(ws, S, modelLines){
   var x = state.slips && state.slips[ws];
   if (typeof LEARN_K === 'undefined' || !LEARN_K || !x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || (x.lines.wN === undefined && x.lines.netLoon === undefined) || (x.corr && x.corr.length)) return S;
   var hh = x.hours || {}; if (((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) < 8) return S;
@@ -5752,14 +5752,26 @@ function slipFacts(ws, S){
   Object.keys(LEARN_K).forEach(function(k){ if (R[k] !== null && !lk[k]) S[k] = R[k]; });
   var hg = +x.lines.housingGross || 0, hn = +x.lines.housingNet || 0;
   if ((S.housingMode || 'company') === 'company' && hg + hn > 0){ if (!lk.housingTotal) S.housingTotal = r2(hg + hn); if (!lk.housingGross) S.housingGross = hg; }
+  /* v98: kesinti/ek satırlar da o haftanın bordrosundan (sigorta, su-elektrik, ek sigorta, bordrodaki ek ödeme/kesinti satırları).
+     Yeni bir bordro eklenince öğrenilen tutar/örüntü değişse bile eski haftaların "bordro − tahmin" farkı kaymaz (−€28'e fırlama buradan geliyordu).
+     modelLines: öğrenilen örüntünün eski haftaları ne kadar iyi tuttuğunu ölçerken (learnGuarded) model değerleri kalır */
+  if (!modelLines){
+    var LX = x.lines, n0 = function(v){ return +v || 0; };
+    if (S.insMode !== 'self'){ if (!lk.insurance) S.insurance = n0(LX.insurance); if (!lk.extraIns) S.extraIns = n0(LX.extraIns); }
+    if (!lk.utilities) S.utilities = n0(LX.utilities);
+    var man = (Array.isArray(S.custom) ? S.custom : []).filter(function(c){ return c && !c.auto; }), ci = 0, co = 0;
+    man.forEach(function(c){ var a = Math.abs(+c.a || 0); if (c.kind === 'in') ci += a; else co += a; });
+    (x.other || []).forEach(function(o){ if (!o || o.s !== 'net' || !(+o.a)) return; if (man.some(function(c){ return c.n === o.l; })) return; if (+o.a > 0) ci += +o.a; else co += Math.abs(+o.a); });
+    S.customIn = r2(ci); S.customOut = r2(co + (+S.wkHomeDeduct || 0));
+  }
   return S;
 }
 function withSettings(stC, fn){ var keep = state.settings; state.settings = stC; try { return fn(); } finally { state.settings = keep; } }
 /* Adil fark: girdiğin vardiyalar bordro saatleriyle uyuşuyorsa onlardan (senin gördüğün hesap), uyuşmuyorsa bordro saatlerinden.
    Araç eki o haftanın bordrosundaki gerçek tutardır (işaret farkı ayar öğrenmeyi yanıltmasın) */
-function fairGap(w){
+function fairGap(w, modelLines){
   var x = state.slips[w]; if (!x || !x.lines || x.lines.payable === undefined) return null;
-  var S = slipFacts(w, SET(w)), sh = x.hours || {}, n = function(v){ return +v || 0; };
+  var S = slipFacts(w, SET(w), modelLines), sh = x.hours || {}, n = function(v){ return +v || 0; };
   var mine = sumEntries(weekEntries(w, 'done'), S), hs = n(sh.norm) + n(sh.irr) + n(sh.over);
   var vacE = mine.any ? (+mine.vacH || 0) + (+S.vacPayPct || 0) * (mine.norm + mine.irr + mine.over) : 0;
   var hit = mine.any && Math.abs(mine.norm - n(sh.norm)) < 0.25 && Math.abs(mine.irr - n(sh.irr)) < 0.25 && Math.abs(mine.over - n(sh.over)) < 0.25 && Math.abs(vacE - n(sh.vac)) < 1;
@@ -5767,8 +5779,8 @@ function fairGap(w){
   var e = calcPay(t, S), est = r2(e.payable + n(x.lines.driver) + (+S.wkHomeDeduct || 0));
   return { w: w, d: r2(r2(n(x.lines.payable) - n(x.lines.extraTravel)) - est), h: hit ? (mine.norm + mine.irr + mine.over) : hs, hit: hit };
 }
-function fairScore(stC, weeks){
-  var g = withSettings(stC, function(){ return weeks.map(fairGap).filter(function(r){ return r && isFinite(r.d); }); });
+function fairScore(stC, weeks, modelLines){
+  var g = withSettings(stC, function(){ return weeks.map(function(w){ return fairGap(w, modelLines); }).filter(function(r){ return r && isFinite(r.d); }); });
   if (!g.length) return null;
   return { avg: r2(g.reduce(function(a, r){ return a + Math.abs(r.d); }, 0) / g.length), last: Math.abs(g[g.length - 1].d), n: g.length };
 }
@@ -5812,13 +5824,14 @@ function learnGuarded(st, lock, ch, oldCustom){
   var cl = function(o){ return JSON.parse(JSON.stringify(o)); };
   var A = cl(st); A.lineModel = null; A.calib = lock.calib ? oldCalObj : null;
   var C = cl(A), chC = []; learnLines(C, lock, chC, fk, oldM, had);
-  var scoreOf = function(s){ var t = cl(s); t.calibOff = false; return fairScore(t, wk) || { avg: 0, last: 0, n: 0 }; };
-  var sA = scoreOf(A), sC = scoreOf(C), useC = sC.avg <= sA.avg + 0.05, base = useC ? C : A, sB = useC ? sC : sA;
+  var scoreOf = function(s, mdl){ var t = cl(s); t.calibOff = false; return fairScore(t, wk, mdl) || { avg: 0, last: 0, n: 0 }; };
+  /* satır örüntüsü (A eski / C öğrenilen) model değerleriyle; ek ödeme/gider düzeltmesi ise bordronun kendi satırlarıyla (vergi vb. kalan fark) ölçülür */
+  var sA = scoreOf(A, true), sC = scoreOf(C, true), useC = sC.avg <= sA.avg + 0.05, base = useC ? C : A, sB = scoreOf(base, false);
   var fitA = lock.calib ? { vars: [], info: {} } : calibFit(A, wk), fitC = lock.calib ? { vars: [], info: {} } : calibFit(C, wk);
   var best = null, bestS = null, bestC = false, need = Math.max(0.5, sB.avg * 0.15);
   [[C, true, fitC], [A, false, fitA]].forEach(function(p){
     p[2].vars.forEach(function(cb){
-      var X = cl(p[0]); X.calib = cb; var s = scoreOf(X);
+      var X = cl(p[0]); X.calib = cb; var s = scoreOf(X, false);
       if (s.avg <= sB.avg - need && s.last <= sB.last + 1 && (!bestS || s.avg < bestS.avg - 0.01)){ best = X; bestS = s; bestC = p[1]; }
     });
   });
@@ -5895,7 +5908,7 @@ function autoFromSlips(force){
   st.custom = cust;
   st.autoAt = 'Hafta ' + last.week;
   try { learnGuarded(st, force ? {} : (st.lock || {}), ch, oldCustom); } catch (e) { st.lineModel = null; st.calib = null; if (typeof errPush === 'function') errPush('Bordrodan öğrenme: ' + (e && e.message), 'learn'); }
-  st.learnV = 2;
+  st.learnV = 3;
   return ch;
 }
 /* Bordrodaki araç ekine göre o haftanın vardiyalarını işaretle */
@@ -7055,7 +7068,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   ['touchstart', 'pointerdown'].forEach(function(evn){ document.addEventListener(evn, function(){ setTimeout(function(){ if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } }, 350); }, { passive: true }); });
   window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
-try { if ((state.settings.learnV || 0) < 2 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 2; saveLocal(); } } catch (e) {}
+try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){
   try { localStorage.setItem(LS + '-t', '1'); localOk = localStorage.getItem(LS + '-t') === '1'; localStorage.removeItem(LS + '-t'); } catch (e) { localOk = false; }

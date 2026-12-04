@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v97`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v98`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v98 Değişiklikleri (Claude Pro) — Bordro eklenince eski haftaların farkı kaymaz (kesinti satırları da haftanın kendi bordrosundan)
+- Kullanıcı: +€0,64 olan haftalar yeni bordro eklenince −€24…−€28'e çıkabiliyordu. Sebep: v95'te oranlar/kira haftanın bordrosundan alınıyordu ama sigorta, su-elektrik, ek sigorta ve bordrodaki ek ödeme/kesinti satırları hâlâ öğrenilen modelden (`lineModel` + otomatik `custom`) geliyordu; yeni bordroda bir satır değişince/eklenince tüm eski haftalara yansıyordu.
+- `slipFacts(ws, S, modelLines)`: `modelLines` verilmezse sigorta/ek sigorta (insMode≠self), su-elektrik ve `customIn/customOut` (elle eklenenler + bordronun kendi `net` ek satırları, `wkHomeDeduct` korunur) o haftanın bordrosundan. Kilitli alanlar korunur.
+- `learnGuarded`: A/C (satır örüntüsü) seçimi `fairScore(..., true)` model değerleriyle; ek ödeme/gider düzeltmesi (`calibFit`, aday karşılaştırması) bordronun kendi satırlarıyla (yalnız vergi vb. kalan fark) ölçülür. `learnV` 3 → açılışta bir kez yeniden öğrenme.
+- Test: sigorta zammı senaryosunda geçmiş fark [−3,36…] → [0,75 · 0,71 · −0,39 · −0,58]; değişken reis+bonus ort. 2,47 → 0,44; ileri tahmin ≤€5: 163 → 164/180.
 
 ## v97 Değişiklikleri (Claude Pro) — Alt sekme belirginleştirildi
 - Mobil yüzen alt çubuk: zemin %86 → %97 opak + `backdrop-filter: blur(22px) saturate(1.5)`, vurgu renkli ince kenar, daha güçlü gölge; koyu temada biraz açık (yükseltilmiş) yüzey. Kaydırırken arkadaki yazılar artık içinden görünmüyor.
