@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v100';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v101';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2959,6 +2959,7 @@ function gapWhy(ws){
   if (LX.netLoon !== undefined && Math.abs(netC) >= 0.5) comp.push({ k: 'net', lb: L('Vergi/prim tahmini (net maaş)', 'Tax/premium estimate (net pay)'), c: netC });
   if (LX.housingNet !== undefined) add('housing', L('Kira (netten kesilen)', 'Rent (from net)'), n(e.housingNet), n(LX.housingNet), -1);
   add('driver', L('Araç eki', 'Vehicle allowance'), n(e.driver), n(LX.driver), 1);
+  if (n(e.driver) > 0 && !(n(LX.driver) > 0)) comp.push({ k: 'drvHint', lb: L('Bordroda araç eki satırı bulunamadı; Döküm’de “Düzeltme ve mahsup” olarak görünüyorsa bordroyu yeniden yükle', 'No vehicle allowance line found on the payslip; if it shows as “Correction” in the breakdown, upload the payslip again'), c: 0 });
   add('util', L('Su-elektrik', 'Utilities'), n(e.utilities), n(LX.utilities), -1);
   if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance'), n(e.extraIns), n(LX.extraIns), -1); }
   out.comp = comp;
@@ -2975,7 +2976,7 @@ function gapWhyHTML(ws){
       (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)') : L(' · fark ', ' · difference ') + sg(q.prevD) + ' → ' + sg(g.d)) : ''));
   });
   /* mahsup satırları ancak farkı gerçekten açıklıyorsa gösterilir (önceki haftanın düzeltmesi olup birbirini götürenler karıştırmasın) */
-  (g.comp || []).forEach(function(c){ li.push(c.lb + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ') + eur(c.est) + L(', bordroda ', ', payslip ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>'); });
+  (g.comp || []).forEach(function(c){ if (c.k === 'drvHint'){ li.push(c.lb); return; } li.push(c.lb + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ') + eur(c.est) + L(', bordroda ', ', payslip ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>'); });
   var cs = g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0, useC = cs && Math.abs(g.rest - cs) < Math.abs(g.rest);
   if (useC) li.push(L('Bordroda mahsup/düzeltme satırı var', 'Payslip has settlement/correction lines') + ': <b class="num">' + sg(cs) + '</b>');
   var rest = r2(g.rest - (useC ? cs : 0));
@@ -5467,6 +5468,12 @@ function parseSlipPages(pages){
       }
     }
   });
+  /* v101: araç eki satırı satır başında değilse (PDF satırları birleşmiş) ya da yalnız üstteki declaratie bölümündeyse de okunur */
+  if (!(L.driver > 0)){
+    var drvRe = /(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$/i, dv = null;
+    p1.slice(ti + 1).concat(p1.slice(0, ti)).some(function(l){ var m = drvRe.exec(l); if (!m) return false; var ns = slipNums(m[0]); if (ns.length && ns[ns.length - 1] > 0){ dv = ns[ns.length - 1]; return true; } return false; });
+    if (dv) L.driver = dv;
+  }
   if (L.payable === undefined) return { err: '“Netto te betalen” satırı bulunamadı.' };
   ['wN','wI','wO','leer','vacPay','vacGeld','advPay','pensComp','housingGross','gross','paww','azv','stipp','wia','lbT','lbB','whk','netLoon','housingNet','driver','utilities','insurance','extraIns','extraTravel'].forEach(function(k){ if (L[k] === undefined) L[k] = 0; });
   var defRate = (typeof SET === 'function' ? (+SET().rate || 14.99) : 14.99);
@@ -5573,6 +5580,18 @@ function mergeSlip(old, nw){
 }
 if (typeof module !== 'undefined') module.exports = { splitSlipPages: splitSlipPages, parseSlipPages: parseSlipPages, slipAutoNotes: slipAutoNotes, mergeSlip: mergeSlip, isoWeekOf: isoWeekOf, corrTR: corrTR };
 
+/* v101: önceden yüklenmiş bordroda araç eki okunamamışsa (Döküm'de "Düzeltme ve mahsup +€25" görünür, tahmin −€25 sapar) tutar araç ekine taşınır.
+   Koşul: bordroda mahsup satırı yok ve açıklanamayan artı tutar günlük araç ekinin tam katı (1–7 gün) */
+function healSlipDriver(ws){
+  var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0 || (x.corr && x.corr.length)) return false;
+  var Lx = x.lines, n = function(v){ return +v || 0; };
+  var oth = (x.other || []).reduce(function(a, o){ return a + (o && o.s === 'net' ? n(o.a) : 0); }, 0);
+  var res = r2(n(Lx.payable) - (n(Lx.netLoon) - n(Lx.housingNet) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel)) - oth);
+  if (!(res >= 4)) return false;
+  var per = +SET(ws).driverDay || 0; if (!(per > 0)) per = 5;
+  var k = res / per; if (k < 0.99 || k > 7.01 || Math.abs(k - Math.round(k)) > 0.01){ k = res / 5; if (k < 0.99 || k > 7.01 || Math.abs(k - Math.round(k)) > 0.01) return false; }
+  Lx.driver = res; x.drvHealed = 1; x.u = Date.now(); return true;
+}
 function applySlip(r){
   var old = state.slips[r.ws], prevD;
   if (old && old.source === 'pdf' && !(old.parts || []).some(function(q){ return q && q.num && q.num === r.slip.num; })){ try { var pg = slipGap(r.ws); if (pg) prevD = pg.d; } catch (e) {} }
@@ -5994,7 +6013,7 @@ async function importFiles(files){
     catch (e) { errPush('PDF açılamadı: ' + (e && e.message), 'pdf'); res.push({ name: f.name, err: 'PDF okunamadı: ' + (e && e.message ? e.message : 'bilinmeyen hata') + '. Dosyayı elle yazabilir ya da bana gönderebilirsin.' }); }
   }
   var ok = res.filter(function(x){ return x.r; }).sort(function(a, b){ return a.r.ws.localeCompare(b.r.ws) || ((+a.r.slip.num || 0) - (+b.r.slip.num || 0)); });
-  ok.forEach(function(x){ applySlip(x.r); });
+  ok.forEach(function(x){ applySlip(x.r); try { healSlipDriver(x.r.ws); } catch (e) {} });
   var drvMsg = [];
   ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); });
   var drvBefore = +SET().driverDay || 0;
@@ -7121,6 +7140,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   ['touchstart', 'pointerdown'].forEach(function(evn){ document.addEventListener(evn, function(){ setTimeout(function(){ if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } }, 350); }, { passive: true }); });
   window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
+try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
 try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){

@@ -6,6 +6,9 @@
 
 ---
 
+## v101 (`2026-12-04-shiftpay-v101`) — **Claude Pro** — Okunamayan araç eki düzeltildi (hf 48 −€24,76 → ~0)
+- Ayrıntı: `AI-CONTEXT.md` v101.
+
 ## v100 (`2026-12-04-shiftpay-v100`) — **Claude Pro** — Bordro kontrolü yine ≤€1: öğrenilen düzeltme eski haftalara eklenmiyor + kalem kalem fark nedeni
 - Ayrıntı: `AI-CONTEXT.md` v100.
 

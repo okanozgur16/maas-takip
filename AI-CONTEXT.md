@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v100`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v101`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v101 Değişiklikleri (Claude Pro) — Okunamayan araç eki (hf 48: −€24,76)
+- Kullanıcının hf 48 bordrosunda araç eki satırı okunamamış; €25 Döküm'de "Düzeltme ve mahsup +€25" (açıklanamayan `p.resid`) olarak görünüyor, tahmin (5 gün × €5) ile −€25 fark çıkıyordu.
+- Okuyucu: `L.driver` boşsa araç eki adı satır başında olmasa da (birleşmiş PDF satırı) ya da yalnız üstteki declaratie bölümünde geçse de okunur.
+- `healSlipDriver(ws)`: kayıtlı bordroda araç eki 0, mahsup satırı yok ve açıklanamayan artı tutar günlük araç ekinin tam katıysa (1–7 gün) tutar `lines.driver`'a taşınır (`drvHealed`); açılışta tüm bordrolar + her içe aktarmada; iyileşen olursa `learnV` sıfırlanıp öğrenme yeniden çalışır.
+- `gapWhy`: tahminde araç eki var ama bordroda yoksa yeniden yükleme ipucu.
 
 ## v100 Değişiklikleri (Claude Pro) — Bordro kontrolünde öğrenilen düzeltme kullanılmaz + kalem kalem fark
 - Kullanıcı hf 47/48: net maaş tahmini bordroyla +€0,24 tutarken "hesaba yatan" −€24,76 / −€10,61 çıkıyordu; fark netten sonraki kısımda ve saate göre hafif değişiyordu (hf47 24,55 · hf48 25,00) → öğrenilen saate bağlı "ek ödeme/gider düzeltmesi" (`calib`) bordrolu eski haftaların karşılaştırmasına ekleniyordu. v93 öncesi (≤€1 fark) bu düzeltme yoktu.
