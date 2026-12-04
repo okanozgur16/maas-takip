@@ -6,6 +6,9 @@
 
 ---
 
+## v97 (`2026-12-04-shiftpay-v97`) — **Claude Pro** — Alt kategori sekmesi belirgin (opak zemin, bulanıklık, kenar, alt geçiş)
+- Kaydırırken yazıların çubukla iç içe görünmesi giderildi; açık ve koyu temada test edildi. Ayrıntı: `AI-CONTEXT.md` v97.
+
 ## v96 (`2026-12-04-shiftpay-v96`) — **Claude Pro** — Haftalık hedef değişince alt kategori sekmesi kayboluyordu
 - Odaktaki kutu yeniden çizimle silinince (iOS'ta `focusout` yok) alt sekme gizli kalıyordu; bekçi + `barCheck()` ile düzeltildi. Ayrıntı: `AI-CONTEXT.md` v96.
 

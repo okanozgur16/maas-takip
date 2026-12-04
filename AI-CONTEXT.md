@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v96`
+- **Aktif Sürüm:** `2026-12-04-shiftpay-v97`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v97 Değişiklikleri (Claude Pro) — Alt sekme belirginleştirildi
+- Mobil yüzen alt çubuk: zemin %86 → %97 opak + `backdrop-filter: blur(22px) saturate(1.5)`, vurgu renkli ince kenar, daha güçlü gölge; koyu temada biraz açık (yükseltilmiş) yüzey. Kaydırırken arkadaki yazılar artık içinden görünmüyor.
+- `body::after`: alt kenarda zemine doğru yumuşak geçiş (z-index 17, çubuk 18); çubuk gizliyken veya pencere açıkken kaybolur (`:has`).
 
 ## v96 Değişiklikleri (Claude Pro) — Alt sekme kaybolma hatası
 - Haftalık hedef (`goalIn`) vb. değiştirilince kart yeniden çiziliyor, odaktaki kutu silinince iOS'ta `focusout` gelmiyordu → `BAR.kb` takılı kalıp alt kategori sekmesi kalıcı gizleniyordu (kaydırma da açmıyordu).

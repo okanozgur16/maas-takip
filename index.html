@@ -1283,11 +1283,22 @@ details.chk-drawer .chk-body{padding:10px 13px 12px;border-top:1px solid var(--l
     padding:5px !important;border-radius:22px;
     border:1px solid color-mix(in srgb,var(--line) 85%,transparent) !important;
     border-top:1px solid color-mix(in srgb,var(--line) 85%,transparent) !important;
-    background:color-mix(in srgb,var(--surface) 86%,transparent) !important;
-    box-shadow:0 10px 28px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08) !important;
+    background:color-mix(in srgb,var(--surface) 97%,transparent) !important;
+    backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+    border-color:color-mix(in srgb,var(--accent) 30%,var(--line)) !important;
+    box-shadow:0 14px 34px rgba(0,0,0,.26),0 3px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.06) !important;
     transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
     will-change:transform;
   }
+  /* v97: çubuğun arkasında yazılar karışmasın — alt kenarda zemine doğru yumuşak geçiş (çubuk gizlenince kaybolur) */
+  html:not(.ui-classic) body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom, 0px));background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 82%,transparent) 55%,var(--bg));pointer-events:none;z-index:17;transition:opacity .25s ease}
+  html:not(.ui-classic) body:has(.maassubbar.bar-hide)::after,html:not(.ui-classic) body:has(.overlay:not([hidden]))::after{opacity:0}
+  html[data-theme="dark"]:not(.ui-classic) .maassubbar{background:color-mix(in srgb,var(--surface) 92%,#fff 8%) !important;box-shadow:0 14px 36px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08) !important}
+}
+@media (max-width:959px) and (prefers-color-scheme:dark){
+  html:not([data-theme="light"]):not(.ui-classic) .maassubbar{background:color-mix(in srgb,var(--surface) 92%,#fff 8%) !important;box-shadow:0 14px 36px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08) !important}
+}
+@media (max-width:959px){
   html:not(.ui-classic) .maassubbar.bar-hide{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px)));opacity:0;pointer-events:none}
   html:not(.ui-classic) .maassubtabs{gap:4px !important}
   html:not(.ui-classic) .maassubtabs button{min-height:46px !important;padding:3px 4px 9px !important;border-radius:17px !important;position:relative;-webkit-tap-highlight-color:transparent;transition:background .18s ease,color .18s ease}
@@ -2725,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v96';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v97';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
