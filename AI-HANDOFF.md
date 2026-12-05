@@ -6,6 +6,9 @@
 
 ---
 
+## v105 (`2026-12-05-shiftpay-v105`) — **Claude Pro** — "Araç kullanmıyorum" diyenin vardiyaları artık araçlı gelmiyor
+- Ayrıntı: `AI-CONTEXT.md` v105.
+
 ## v104 (`2026-12-04-shiftpay-v104`) — **Claude Pro** — Ek bordro (yıl sonu primi vb.) farktan ayrı; bordro kontrolü yine yeşil
 - Ayrıntı: `AI-CONTEXT.md` v104.
 

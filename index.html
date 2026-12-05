@@ -2736,7 +2736,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-04-shiftpay-v104';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-05-shiftpay-v105';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2924,7 +2924,7 @@ function weekResult(ws, mode){
     p.resid = r2(p.payable - (p.netLoon - p.housingNet + p.driver - p.utilities - p.insurance - p.extraIns + p.extraTravel));
     /* v102: ofis araç ekini her zaman "Chauffeursvergoeding" adıyla ödemiyor; bordroda ayrı satır yoksa ve açıklanamayan artı tutar
        (Döküm'de "Düzeltme ve mahsup") günlük araç ekinin tam katıysa (3×5, 5×5, 5×12,20…) ya da girdiğin araç günlerini karşılıyorsa araç eki sayılır */
-    if (!(p.driver > 0) && p.resid > 0.5){
+    if (!(p.driver > 0) && p.resid > 0.5 && S.driverAns !== 'no'){
       var perD = +S.driverDay > 0 ? +S.driverDay : 5, kD = p.resid / perD, estD = +est.driver || 0;
       var asDrv = (kD >= 0.99 && kD <= 7.01 && Math.abs(kD - Math.round(kD)) <= 0.01) ? p.resid : (estD > 0 && p.resid >= estD - 0.01 ? estD : 0);
       if (asDrv > 0){ p.driver = r2(asDrv); p.resid = r2(p.resid - asDrv); p.drvInResid = 1; }
@@ -5196,7 +5196,9 @@ function drvAnswer(v){
   st.driverAns = yes ? 'yes' : 'no';
   if (yes){ if (st.driverMode === 'off') st.driverMode = 'on'; if (!(+st.driverDay > 0)) st.driverDay = DEFAULTS.driverDay; }
   else st.driverMode = 'off';
-  state.entries.forEach(function(e){ if (e.type === 'shift' && isPlanned(e) && !!e.driver !== yes){ e.driver = yes; e.u = now; } });
+  /* v105: "kullanmıyorum" denince geçmiş dahil tüm vardiyalardan araç işareti kalkar; "kullanıyorum" yalnız planlı vardiyaları işaretler */
+  state.entries.forEach(function(e){ if (e.type === 'shift' && (yes ? isPlanned(e) : true) && !!e.driver !== yes){ e.driver = yes; e.u = now; } });
+  if (!yes) drvUnheal();
   chkMark(['d']);
 }
 /* v47: Tatil aralığı — ofise bildirilen şekilde HER HAFTA için ayrı tatil saati (örn. 1. hafta 25, 2. hafta 30).
@@ -5600,9 +5602,23 @@ function mergeSlip(old, nw){
 }
 if (typeof module !== 'undefined') module.exports = { splitSlipPages: splitSlipPages, parseSlipPages: parseSlipPages, slipAutoNotes: slipAutoNotes, mergeSlip: mergeSlip, isoWeekOf: isoWeekOf, corrTR: corrTR };
 
+/* v105: araç kullanmayan kişide tahminle araç ekine taşınan tutarlar eski yerine (ek satır / düzeltme) döner */
+function drvUnheal(){
+  var ch = 0;
+  Object.keys(state.slips || {}).forEach(function(w){
+    var x = state.slips[w]; if (!x || !x.drvHealed || !x.lines) return;
+    var a = +x.lines.driver || 0;
+    if (x.drvFromOther && a > 0){ x.other = (x.other || []).concat([{ l: x.drvFromOther, a: a, s: 'net' }]); }
+    x.lines.driver = 0; delete x.drvHealed; delete x.drvFromOther; x.u = Date.now();
+    try { x.notes = slipAutoNotes(x); } catch (e) {}
+    ch++;
+  });
+  return ch;
+}
 /* v101: önceden yüklenmiş bordroda araç eki okunamamışsa (Döküm'de "Düzeltme ve mahsup +€25" görünür, tahmin −€25 sapar) tutar araç ekine taşınır.
    Koşul: bordroda mahsup satırı yok ve açıklanamayan artı tutar günlük araç ekinin tam katı (1–7 gün) */
 function healSlipDriver(ws){
+  if ((state.settings || {}).driverAns === 'no') return false;
   var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0) return false;
   var Lx = x.lines, n = function(v){ return +v || 0; };
   /* v103: araç eki başka adla ayrı satırda ödenmiş olabilir (ör. "Vergoedingen onbelast WKR" +€25): günlük araç ekinin tam katıysa araç ekine taşınır,
@@ -5875,7 +5891,7 @@ function fairGap(w, modelLines){
   var t = hit ? Object.assign({}, mine, { driverDays: 0 }) : { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: 0, count: 0, any: true, noAutoVac: true };
   /* araç eki bordroda ayrı satır değilse (düzeltme/mahsup içinde) weekResult ile aynı kuralla bulunur; yoksa öğrenme bunu sahte "ek ödeme" sanıyordu */
   var dX = n(x.lines.driver);
-  if (!(dX > 0)){ var LXf = x.lines, rs = r2(n(LXf.payable) - (n(LXf.netLoon) - n(LXf.housingNet) - n(LXf.utilities) - n(LXf.insurance) - n(LXf.extraIns) + n(LXf.extraTravel))), pdf2 = +S.driverDay > 0 ? +S.driverDay : 5, kf = rs / pdf2;
+  if (!(dX > 0) && S.driverAns !== 'no'){ var LXf = x.lines, rs = r2(n(LXf.payable) - (n(LXf.netLoon) - n(LXf.housingNet) - n(LXf.utilities) - n(LXf.insurance) - n(LXf.extraIns) + n(LXf.extraTravel))), pdf2 = +S.driverDay > 0 ? +S.driverDay : 5, kf = rs / pdf2;
     if (rs > 0.5 && kf >= 0.99 && kf <= 7.01 && Math.abs(kf - Math.round(kf)) <= 0.01) dX = rs;
     else if (rs > 0.5 && mine.any && mine.driverDays > 0 && rs >= r2(mine.driverDays * pdf2) - 0.01) dX = r2(mine.driverDays * pdf2); }
   var e = calcPay(t, S), est = r2(e.payable + dX + (+S.wkHomeDeduct || 0));
@@ -6021,8 +6037,10 @@ function drvFromSlip(ws){
   var we = addDays(ws, 6), drvOffD = {}; state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel')) drvOffD[e.date] = 1; });
   var sh = state.entries.filter(function(e){ return e.type === 'shift' && e.date >= ws && e.date <= we && !drvOffD[e.date]; }).sort(function(a, b){ return (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')); });
   var st = state.settings, msg = '';
+  /* v105: kişi "araç kullanmıyorum" dediyse bordrodan araç açılmaz/işaretlenmez */
+  if (st.driverAns === 'no'){ var cN = 0, nowN = Date.now(); sh.forEach(function(e){ if (e.driver){ e.driver = false; e.u = nowN; cN++; } }); return ''; }
   if (amt > 0){
-    if ((st.driverMode || 'on') === 'off'){ st.driverMode = 'on'; st.driverAns = 'yes'; msg = 'araç eki ayarın açıldı; '; }
+    if ((st.driverMode || 'on') === 'off'){ if (x.drvHealed) return ''; st.driverMode = 'on'; st.driverAns = 'yes'; msg = 'araç eki ayarın açıldı; '; }
     var per = +SET().driverDay || 0; if (per <= 0){ per = 5; st.driverDay = 5; }
     var n = Math.round(amt / per);
     if (!sh.length) return msg ? 'araç eki ayarın açıldı' : '';
@@ -6659,6 +6677,7 @@ document.addEventListener('click', function(ev){
             return true;
           });
           var ne = Object.assign({}, pe, { id: uid(), date: newD, planned: newD >= today, pbPending: false, pbChanged: '', userEdited: true, planbition: false, u: nowU });
+          if (!drvYes()) ne.driver = false;
           state.entries.push(ne);
         }
       });
@@ -6942,7 +6961,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'wzLater'){ try { sessionStorage.setItem(LS + '-wzlater', '1'); if (hasData()) localStorage.setItem(LS + '-wzlater-ts', String(Date.now())); } catch (e) {} wzClose(); }
   else if (a === 'wzClose'){ wzClose(); }
   else if (a === 'drvAns'){ drvAnswer(el.getAttribute('data-v')); renderHero(); }
-  else if (a === 'chkYes'){ chkMark([el.getAttribute('data-v')]); renderHero(); }
+  else if (a === 'chkYes'){ var cv = el.getAttribute('data-v'); if (cv === 'd' && (state.settings.driverAns === 'yes' || state.settings.driverAns === 'no')){ drvAnswer(state.settings.driverAns); commit(); } else chkMark([cv]); renderHero(); }
   else if (a === 'hAskNo'){ state.settings.hAskDone = state.settings.hAsk; commit(); renderHero(); }
   else if (a === 'hAskYes'){
     var sY = state.settings; sY.hAskDone = sY.hAsk; sY.housingMode = 'none'; sY.lock = sY.lock || {}; sY.lock.housingMode = 1; if (!sY.lock.utilities) sY.utilities = 0;
@@ -7171,6 +7190,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   ['touchstart', 'pointerdown'].forEach(function(evn){ document.addEventListener(evn, function(){ setTimeout(function(){ if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } }, 350); }, { passive: true }); });
   window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
+try { if (state.settings.driverAns === 'no'){ var nUn = drvUnheal(), nFl = 0, nowF = Date.now(); state.entries.forEach(function(e){ if (e.type === 'shift' && e.driver){ e.driver = false; e.u = nowF; nFl++; } }); if (nUn || nFl){ state.settings.learnV = 0; saveLocal(); } } } catch (e) {}
 try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
 try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });

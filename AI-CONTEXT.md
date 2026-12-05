@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-04-shiftpay-v104`
+- **Aktif Sürüm:** `2026-12-05-shiftpay-v105`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v105 Değişiklikleri (Claude Pro) — "Araç kullanmıyorum" cevabına her yerde uyulur
+- Kullanıcının arkadaşı araç kullanmadığı hâlde vardiyaları araçlı geliyordu: `drvFromSlip` bordroda araç eki görünce (v101–v104 tahmini araç eki dahil: "Vergoedingen onbelast WKR", düzeltme içindeki 5'in katı tutar) aracı kendiliğinden açıp `driverAns='yes'` yapıyor ve vardiyaları işaretliyordu; "Evet, doğru" yalnız onay işaretliyordu; `drvAnswer('no')` yalnız planlı vardiyaları temizliyordu; "Geçen haftayı kopyala" işaretleri kopyalıyordu.
+- `driverAns === 'no'` iken: `drvFromSlip` aracı açmaz ve haftanın işaretlerini kaldırır; `healSlipDriver`, `weekResult` ve `fairGap`'teki tahmini araç eki kuralları çalışmaz; açılışta `drvUnheal()` (tahminle taşınan tutar ek satıra/düzeltmeye geri döner) + tüm vardiyalardan araç işareti kalkar + öğrenme yeniden.
+- `drvAnswer('no')` geçmiş dahil tüm vardiyaları temizler; kontrol listesinde araç satırına "Evet, doğru" cevabı yeniden uygular; tahmini (`drvHealed`) tutar araç ayarı kapalıyken aracı açamaz; kopyalanan vardiya araç kapalıysa işaretsiz.
 
 ## v104 Değişiklikleri (Claude Pro) — Sonradan gelen ek bordro farktan ayrılır
 - Kullanıcı hf 47: +€14,39 farkın €12,38'i 04.12'de gelen ek bordro (nr 38, "Eindejaarsuitkering Ahold" yıl sonu primi €21,37 brüt) → tahmin edilemez, ayrı gösterilmeli.
