@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-05-shiftpay-v105`
+- **Aktif Sürüm:** `2026-12-05-shiftpay-v106`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v106 Değişiklikleri (Claude Pro) — "Yapılan" vardiya bitince sayılır; açılışta "Yapılan" görünümü
+- `isPlanned(e)`: saatli planlı vardiya başladığında değil BİTTİĞİNDE (`hasEnded`, çıkış saati değişirse yeni saat) planlıdan çıkar; saatsiz kayıtlar eskisi gibi (`hasStarted`). "Çalışıyor" rozeti (`isLive`) aynı.
+- `weekEntries(ws, 'done')`: planlı işaretli olmasa da bitmemiş saatli vardiya "Yapılan"a girmez (bugün eklenen vardiya mesai bitince yansır). `tick` (30 sn) bitişte yeniden çizer.
+- Açılışta `state.ui.mode = 'done'`; arka planda ≥10 dk kalıp geri açılınca da "Yapılan"a döner (Planlı dahil yalnız o oturumda kalır).
 
 ## v105 Değişiklikleri (Claude Pro) — "Araç kullanmıyorum" cevabına her yerde uyulur
 - Kullanıcının arkadaşı araç kullanmadığı hâlde vardiyaları araçlı geliyordu: `drvFromSlip` bordroda araç eki görünce (v101–v104 tahmini araç eki dahil: "Vergoedingen onbelast WKR", düzeltme içindeki 5'in katı tutar) aracı kendiliğinden açıp `driverAns='yes'` yapıyor ve vardiyaları işaretliyordu; "Evet, doğru" yalnız onay işaretliyordu; `drvAnswer('no')` yalnız planlı vardiyaları temizliyordu; "Geçen haftayı kopyala" işaretleri kopyalıyordu.

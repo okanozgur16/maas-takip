@@ -6,6 +6,9 @@
 
 ---
 
+## v106 (`2026-12-05-shiftpay-v106`) — **Claude Pro** — Vardiya bitince "Yapılan"a yansır; uygulama her açılışta "Yapılan" ile başlar
+- Ayrıntı: `AI-CONTEXT.md` v106.
+
 ## v105 (`2026-12-05-shiftpay-v105`) — **Claude Pro** — "Araç kullanmıyorum" diyenin vardiyaları artık araçlı gelmiyor
 - Ayrıntı: `AI-CONTEXT.md` v105.
 

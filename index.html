@@ -1956,7 +1956,8 @@ function isLive(e){
   var now = Date.now();
   return now >= b.s && now < b.e;
 }
-function isPlanned(e){ return !!e.planned && !hasStarted(e); }
+/* v106: planlı vardiya "Yapılan"a başladığı an değil, BİTİNCE geçer (çıkış saati değişirse yeni saate göre). Saatsiz kayıtlar eskisi gibi */
+function isPlanned(e){ if (!e || !e.planned) return false; return shiftBounds(e) ? !hasEnded(e) : !hasStarted(e); }
 var view = {
   week: weekStart(today),
   wkSel: null,
@@ -2736,7 +2737,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-05-shiftpay-v105';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-05-shiftpay-v106';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -2815,7 +2816,7 @@ function commit(){
 function weekEntries(ws, mode){
   var end = addDays(ws, 6), offD = {};
   state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel') && e.date >= ws && e.date <= end) offD[e.date] = 1; });
-  return state.entries.filter(function(e){ return e && e.type !== 'off' && e.type !== 'cancel' && e.date >= ws && e.date <= end && !offD[e.date] && (mode === 'all' || !isPlanned(e)); });
+  return state.entries.filter(function(e){ return e && e.type !== 'off' && e.type !== 'cancel' && e.date >= ws && e.date <= end && !offD[e.date] && (mode === 'all' || (!isPlanned(e) && !(e.type === 'shift' && shiftBounds(e) && !hasEnded(e)))); }); /* v106: "Yapılan" yalnız bitmiş vardiyalar */
 }
 function entryWage(e, S){
   var h = entryHours(e, S);
@@ -7191,6 +7192,10 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
   window.addEventListener('resize', function(){ if (!barMob()){ BAR.kb = false; barSet(false); } else if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); } });
 })();
 try { if (state.settings.driverAns === 'no'){ var nUn = drvUnheal(), nFl = 0, nowF = Date.now(); state.entries.forEach(function(e){ if (e.type === 'shift' && e.driver){ e.driver = false; e.u = nowF; nFl++; } }); if (nUn || nFl){ state.settings.learnV = 0; saveLocal(); } } } catch (e) {}
+/* v106: uygulama her açılışta "Yapılan" ile başlar (Planlı dahil yalnız o oturumda kalır) */
+try { if (state.ui && state.ui.mode && state.ui.mode !== 'done') state.ui.mode = 'done'; } catch (e) {}
+/* telefon uygulamayı kapatmadan arka planda tutup geri açtıysa (10 dk+) da "Yapılan"a döner */
+var HID_AT = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden){ HID_AT = Date.now(); return; } if (HID_AT && Date.now() - HID_AT >= 600000 && state.ui && state.ui.mode && state.ui.mode !== 'done'){ state.ui.mode = 'done'; try { renderAll(); } catch (e) {} } HID_AT = 0; });
 try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
 try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
