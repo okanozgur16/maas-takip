@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-06-shiftpay-v107`
+- **Aktif Sürüm:** `2026-12-06-shiftpay-v108`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v108 Değişiklikleri (Claude Pro) — 2 bordroyla "ek ödeme" düzeltmesi öğrenilmez
+- Arkadaş 2 bordro yükleyip "Bordroya göre ayarla" deyince o haftanın tahmini yükseldi: `calibFit` 2 bordroda da sabit fark öğreniyordu (ilk haftalardaki tek seferlik ödeme/vergi farkı iki bordroda da varsa "ek ödemeler +€x/hafta" olarak tüm bordrosuz haftalara ekleniyordu).
+- `calibFit`: en az 3 tam bordro (`nn < 3` → `pending`, `need`); öğrenilenler kutusunda "N bordro daha yükleyince…". `learnV` 4 → herkes açılışta bir kez yeniden öğrenir (2 bordrodan öğrenilmiş düzeltme silinir). Sentetik testte sonuç aynı (164/180).
 
 ## v107 Değişiklikleri (Claude Pro) — "Vardiyan 1 saat sonra başlıyor" bildirimi doğru zamanda / doğru süreyle
 - Cron saatte bir (`0 * * * *`) çalıştığı için 14:30 vardiyası bildirimi 14:00'te "1 saat sonra" diye gidiyordu. Worker cron'u `*/15 * * * *` (workflow da aynısını yazar); bildirim artık ~60 dk önce (13:30) gider. Planbition taraması kendi 55 dk sınırıyla aynı kalır.

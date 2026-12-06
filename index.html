@@ -2737,7 +2737,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-06-shiftpay-v107';
+var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-06-shiftpay-v108';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -5679,7 +5679,7 @@ function learnedBoxHTML(){
       (cb.a > 0 ? L('Ek ödemeler', 'Extra payments') : L('Ek giderler', 'Extra deductions')) + ' <b class="num">' + (cb.a > 0 ? '+' : '−') + eur(Math.abs(cb.a)) + L('/hafta', '/week') + '</b>' + (cb.b ? ' <small class="sub">' + L('(çalışılan saate göre değişir)', '(varies with hours worked)') + '</small>' : '') +
       '<small class="fh" style="display:block">' + L('Son ' + cb.n + ' bordronda (Hf ' + cb.w0 + '–' + cb.w1 + ') tahminle arada hep bu fark vardı; ' + (st.calibOff ? 'şu an tahmine eklenmiyor.' : 'tahmine ayrı satır olarak ekleniyor.'), 'Your last ' + cb.n + ' payslips (Wk ' + cb.w0 + '–' + cb.w1 + ') always differed by this much; ' + (st.calibOff ? 'currently not added to the estimate.' : 'it is added to the estimate as a separate line.')) + '</small></span>' +
       '<button type="button" class="btn small" data-act="calibToggle">' + (st.calibOff ? L('Tahmine ekle', 'Add to estimate') : L('Kapat', 'Turn off')) + '</button></div>';
-  } else if (ci && ci.pending) calTxt = '<small class="fh">' + L('Bir bordro daha yükleyince tahminle bordro arasındaki fark da öğrenilir.', 'Upload one more payslip and the remaining difference will be learned too.') + '</small>';
+  } else if (ci && ci.pending) calTxt = '<small class="fh">' + L((ci.need || 1) + ' bordro daha yükleyince tahminle bordro arasındaki sabit fark da öğrenilir (en az 3 bordro).', 'Upload ' + (ci.need || 1) + ' more payslip(s) and the remaining constant difference will be learned too (at least 3 payslips).') + '</small>';
   else if (ci && ci.guard) calTxt = '<small class="fh">' + L('Bordrolarında küçük bir fark bulundu ama eklemek tahmini iyileştirmediği için eklenmedi.', 'A small difference was found on your payslips, but adding it did not improve the estimate, so it was not added.') + '</small>';
   else if (ci && ci.n >= 2 && ci.ok === false && Math.abs(+ci.med || 0) >= 1.5) calTxt = '<small class="fh">' + L('Son bordrolarındaki farklar birbirini tutmuyor (tek seferlik ödemeler olabilir); bu yüzden ek düzeltme eklenmedi.', 'Differences on your recent payslips do not match each other (maybe one-off payments), so no extra correction was added.') + '</small>';
   else calTxt = '<small class="fh">' + L('Tahminin bordrolarınla uyumlu, ek düzeltme gerekmiyor.', 'Your estimate matches your payslips; no extra correction needed.') + '</small>';
@@ -5923,7 +5923,8 @@ function calibFit(stC, weeks){
   var keepC = stC.calib, keepO = stC.calibOff; stC.calib = null; stC.calibOff = false;
   var res; try { res = withSettings(stC, function(){ return weeks.map(fairGap).filter(function(r){ return r && isFinite(r.d); }); }); } finally { stC.calib = keepC; stC.calibOff = keepO; }
   var nn = res.length, ds = res.map(function(r){ return r.d; }), vars = [];
-  if (nn < 2) return { vars: vars, info: { n: nn, pending: nn === 1, d: ds } };
+  /* v108: 2 bordrodan öğrenilen sabit fark (ör. ilk haftalardaki tek seferlik ödeme) sonraki haftaları şişiriyordu → en az 3 tam bordro */
+  if (nn < 3) return { vars: vars, info: { n: nn, pending: nn >= 1, need: 3 - nn, d: ds } };
   if (nn >= 4){ var lin = calibLinear(res); if (lin) vars.push({ a: lin.a, b: lin.b, h0: lin.h0, hmin: lin.hmin, hmax: lin.hmax, n: nn, w0: isoWeek(res[0].w), w1: isoWeek(res[nn - 1].w) }); }
   var med = r2(medOf(ds)), tol = Math.max(8, Math.abs(med) * 0.5), close = res.filter(function(r){ return Math.abs(r.d - med) <= tol; });
   var ok = close.length >= Math.ceil(nn * 2 / 3) && Math.abs(med) >= 1.5 && Math.abs(med) <= 80;
@@ -6028,7 +6029,7 @@ function autoFromSlips(force){
   st.custom = cust;
   st.autoAt = 'Hafta ' + last.week;
   try { learnGuarded(st, force ? {} : (st.lock || {}), ch, oldCustom); } catch (e) { st.lineModel = null; st.calib = null; if (typeof errPush === 'function') errPush('Bordrodan öğrenme: ' + (e && e.message), 'learn'); }
-  st.learnV = 3;
+  st.learnV = 4;
   return ch;
 }
 /* Bordrodaki araç ekine göre o haftanın vardiyalarını işaretle */
@@ -7197,7 +7198,7 @@ try { if (state.ui && state.ui.mode && state.ui.mode !== 'done') state.ui.mode =
 /* telefon uygulamayı kapatmadan arka planda tutup geri açtıysa (10 dk+) da "Yapılan"a döner */
 var HID_AT = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden){ HID_AT = Date.now(); return; } if (HID_AT && Date.now() - HID_AT >= 600000 && state.ui && state.ui.mode && state.ui.mode !== 'done'){ state.ui.mode = 'done'; try { renderAll(); } catch (e) {} } HID_AT = 0; });
 try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
-try { if ((state.settings.learnV || 0) < 3 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 3; saveLocal(); } } catch (e) {}
+try { if ((state.settings.learnV || 0) < 4 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 4; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){
   try { localStorage.setItem(LS + '-t', '1'); localOk = localStorage.getItem(LS + '-t') === '1'; localStorage.removeItem(LS + '-t'); } catch (e) { localOk = false; }

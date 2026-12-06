@@ -6,6 +6,9 @@
 
 ---
 
+## v108 (`2026-12-06-shiftpay-v108`) — **Claude Pro** — Ek ödeme/gider düzeltmesi en az 3 bordroyla (2 bordroda tahmin şişiyordu)
+- Ayrıntı: `AI-CONTEXT.md` v108.
+
 ## v107 (`2026-12-06-shiftpay-v107`) — **Claude Pro** — Vardiya bildirimi 15 dk'lık kontrolle ~1 saat önce, süre doğru yazılıyor
 - Ayrıntı: `AI-CONTEXT.md` v107.
 
