@@ -77,8 +77,8 @@ const addDaysISO = (iso, n) => { const p = iso.split('-').map(Number); const d =
 
 /* ---------- Metinler ---------- */
 const TXT = {
-  tr: { v: () => ['Tatilin bitti', 'Güncel tatil saatlerin ve doğru hesaplamalar için yeni gelecek bordronu ekle.'], a: ['Vardiyanı ayarla', 'Bugün için vardiya girilmemiş. Vardiyanı ayarla ki tahmin doğru çıksın.'], b: t => ['Vardiyan 1 saat sonra başlıyor', 'Planlanan vardiyan ' + t + ' gibi başlıyor. Saat değiştiyse uygulamada güncelle.'], e: t => ['Bu saatte mi çıktın?', 'Vardiyan ' + t + ' gibi bitiyordu. Gerçek çıkış saatini güncelle, tahmin doğru çıksın.'], t: ['Deneme bildirimi', 'ShiftPay bildirimleri aktif!'] },
-  en: { v: () => ['Your holiday is over', 'Add your next payslip for up-to-date holiday hours and accurate figures.'], a: ['Set your shift', 'No shift is set for today. Set it so your estimate stays accurate.'], b: t => ['Your shift starts in 1 hour', 'Your planned shift starts around ' + t + '. If the time changed, update it in the app.'], e: t => ['Did you leave at this time?', 'Your shift was due to end around ' + t + '. Update the real finishing time so your estimate stays accurate.'], t: ['Test notification', 'ShiftPay notifications are working!'] }
+  tr: { v: () => ['Tatilin bitti', 'Güncel tatil saatlerin ve doğru hesaplamalar için yeni gelecek bordronu ekle.'], a: ['Vardiyanı ayarla', 'Bugün için vardiya girilmemiş. Vardiyanı ayarla ki tahmin doğru çıksın.'], b: (t, m) => ['Vardiyan ' + (m >= 50 ? '1 saat' : m + ' dk') + ' sonra başlıyor', 'Planlanan vardiyan ' + t + ' gibi başlıyor. Saat değiştiyse uygulamada güncelle.'], e: t => ['Bu saatte mi çıktın?', 'Vardiyan ' + t + ' gibi bitiyordu. Gerçek çıkış saatini güncelle, tahmin doğru çıksın.'], t: ['Deneme bildirimi', 'ShiftPay bildirimleri aktif!'] },
+  en: { v: () => ['Your holiday is over', 'Add your next payslip for up-to-date holiday hours and accurate figures.'], a: ['Set your shift', 'No shift is set for today. Set it so your estimate stays accurate.'], b: (t, m) => ['Your shift starts in ' + (m >= 50 ? '1 hour' : m + ' min'), 'Your planned shift starts around ' + t + '. If the time changed, update it in the app.'], e: t => ['Did you leave at this time?', 'Your shift was due to end around ' + t + '. Update the real finishing time so your estimate stays accurate.'], t: ['Test notification', 'ShiftPay notifications are working!'] }
 };
 
 /* ---------- Karar ---------- */
@@ -93,7 +93,7 @@ function due(u, nowMs) {
   for (const p of u.plan) {
     if (u.rel && p.b) {
       const bf = addMin(p.b, -60);
-      if (now >= bf && now < p.b && !sent['b' + p.b]) out.push({ k: 'b' + p.b, kind: 'b', t: p.b.slice(11) });
+      if (now >= bf && now < p.b && !sent['b' + p.b]) out.push({ k: 'b' + p.b, kind: 'b', t: p.b.slice(11), m: Math.max(1, Math.round((Date.parse(p.b + ':00Z') - Date.parse(now + ':00Z')) / 60000)) });
     }
     if (!p.e) continue;
     const from = addMin(p.e, u.rel ? 60 : 10), to = addMin(p.e, 240);
@@ -353,7 +353,7 @@ async function scan(env, nowMs) {
       const todo = due(u, nowMs); if (!todo.length) continue;
       u.sent = u.sent || {};
       for (const x of todo) {
-        const T = TXT[u.lang], m = x.kind === 'a' ? T.a : T[x.kind](x.t);
+        const T = TXT[u.lang], m = x.kind === 'a' ? T.a : T[x.kind](x.t, x.m);
         let st = 0; try { st = await sendPush(u.sub, { title: m[0], body: m[1], tag: 'shift-' + x.kind }, env); } catch (e) {}
         if (st === 404 || st === 410) { await env.KV.delete(k.name); u.sent = null; break; }
         if (st >= 200 && st < 300) { u.sent[x.k] = 1; n++; }

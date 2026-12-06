@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-05-shiftpay-v106`
+- **Aktif Sürüm:** `2026-12-06-shiftpay-v107`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v107 Değişiklikleri (Claude Pro) — "Vardiyan 1 saat sonra başlıyor" bildirimi doğru zamanda / doğru süreyle
+- Cron saatte bir (`0 * * * *`) çalıştığı için 14:30 vardiyası bildirimi 14:00'te "1 saat sonra" diye gidiyordu. Worker cron'u `*/15 * * * *` (workflow da aynısını yazar); bildirim artık ~60 dk önce (13:30) gider. Planbition taraması kendi 55 dk sınırıyla aynı kalır.
+- `due()` `b` bildirimine kalan dakika (`m`) ekler; metin `m >= 50 ? '1 saat' : m + ' dk'` (EN: '1 hour' / 'N min').
 
 ## v106 Değişiklikleri (Claude Pro) — "Yapılan" vardiya bitince sayılır; açılışta "Yapılan" görünümü
 - `isPlanned(e)`: saatli planlı vardiya başladığında değil BİTTİĞİNDE (`hasEnded`, çıkış saati değişirse yeni saat) planlıdan çıkar; saatsiz kayıtlar eskisi gibi (`hasStarted`). "Çalışıyor" rozeti (`isLive`) aynı.

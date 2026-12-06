@@ -6,6 +6,9 @@
 
 ---
 
+## v107 (`2026-12-06-shiftpay-v107`) — **Claude Pro** — Vardiya bildirimi 15 dk'lık kontrolle ~1 saat önce, süre doğru yazılıyor
+- Ayrıntı: `AI-CONTEXT.md` v107.
+
 ## v106 (`2026-12-05-shiftpay-v106`) — **Claude Pro** — Vardiya bitince "Yapılan"a yansır; uygulama her açılışta "Yapılan" ile başlar
 - Ayrıntı: `AI-CONTEXT.md` v106.
 
