@@ -169,13 +169,13 @@ jobs:
             cat /tmp/cf_worker_out.json || true
             exit 1
           fi
-          # Ensure summer-mode-6176 Cron schedule is hourly (0 * * * *) to stay well within free KV limits
+          # v107: summer-mode-6176 Cron every 15 min (*/15) — ~96 list + ~96*N reads/day, writes only when a push is sent; well within free KV limits
           SCHED_HTTP=$(curl -sS -o /tmp/cf_sched.json -w "%{http_code}" \
             -X PUT "https://api.cloudflare.com/client/v4/accounts/3bf7fc774af3ec087fc3d01b6856c0bd/workers/scripts/summer-mode-6176/schedules" \
             -H "Authorization: Bearer $CF_TOKEN" \
             -H "Content-Type: application/json" \
             --data '[{"cron":"*/15 * * * *"}]')
-          echo "Cloudflare Worker summer-mode-6176 schedule (0 * * * *) HTTP status: $SCHED_HTTP"
+          echo "Cloudflare Worker summer-mode-6176 schedule (*/15 * * * *) HTTP status: $SCHED_HTTP"
 
       - name: Publish ShiftPay Remote MCP Worker (shiftpay-mcp — 24/7 Phone & Web Connector)
         env:
