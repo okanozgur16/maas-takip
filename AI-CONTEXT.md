@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-06-shiftpay-v108`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v109`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v109 Değişiklikleri (Claude Pro) — Yeni uygulama ikonu
+- Ana ekran / masaüstü ikonu uygulamadaki şimşek logoyla aynı: mor-mavi-turkuaz geçişli zemin, beyaz şimşek. `icon-192/512.png` artık `purpose:any` (yuvarlak köşeli, şeffaf kenar — Windows/Chrome masaüstü), yeni `icon-maskable-192/512.png` (`purpose:maskable`, tam zemin — Android), `apple-touch-icon.png` tam zemin (iOS).
+- Manifest ve `<link>` ikon adreslerine `?v=2` eklendi (tarayıcılar değişikliği fark etsin). Bildirim `badge` artık `badge-96.png` (şeffaf beyaz şimşek; Android durum çubuğunda kare yerine şimşek). Workflow `dist` listesi ve `sw.js` FILES yeni PNG'lerle güncellendi.
 
 ## v108 Değişiklikleri (Claude Pro) — 2 bordroyla "ek ödeme" düzeltmesi öğrenilmez
 - Arkadaş 2 bordro yükleyip "Bordroya göre ayarla" deyince o haftanın tahmini yükseldi: `calibFit` 2 bordroda da sabit fark öğreniyordu (ilk haftalardaki tek seferlik ödeme/vergi farkı iki bordroda da varsa "ek ödemeler +€x/hafta" olarak tüm bordrosuz haftalara ekleniyordu).

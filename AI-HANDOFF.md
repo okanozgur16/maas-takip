@@ -6,6 +6,9 @@
 
 ---
 
+## v109 (`2026-12-09-shiftpay-v109`) — **Claude Pro** — Yeni uygulama ikonu (şimşek logo, maskable + badge)
+- Ayrıntı: `AI-CONTEXT.md` v109.
+
 ## v108 (`2026-12-06-shiftpay-v108`) — **Claude Pro** — Ek ödeme/gider düzeltmesi en az 3 bordroyla (2 bordroda tahmin şişiyordu)
 - Ayrıntı: `AI-CONTEXT.md` v108.
 
