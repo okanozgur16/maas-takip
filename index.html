@@ -1421,6 +1421,51 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .sc-sub b{color:var(--ink);font-variant-numeric:tabular-nums}
 .cmp-warn .cmp-tag{background:color-mix(in srgb,var(--c150) 18%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--c150) 45%,var(--line))}
 .cmp .cmp-src{font-size:12px;color:var(--muted);margin-top:8px}
+/* v110: Yenilikler & Sorun bildir */
+.hl-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+@media (max-width:520px){.hl-btns{flex-direction:column;align-items:stretch}.hl-btns .btn{text-align:center}}
+.hl-rep{font-weight:600}
+#ovRel .sheet,#ovRep .sheet{max-width:480px}
+.rel-hero{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,#4f46e5 16%,var(--surface)),color-mix(in srgb,#0ea5e9 12%,var(--surface)));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line))}
+.rel-badge{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(135deg,#4f46e5,#2563eb 55%,#0ea5e9);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.rel-k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rel-v{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.rel-d{font-size:12.5px;color:var(--muted)}
+.rel-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.rel-list li{position:relative;padding-left:22px;font-size:14px;line-height:1.45}
+.rel-list li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#0ea5e9)}
+.rel-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rel-acts .btn{flex:1 1 auto}
+.rel-ver{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.rel-ver>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700}
+.rel-ver>summary::-webkit-details-marker{display:none}
+.rel-ver>summary::after{content:"▾";margin-left:6px;color:var(--muted);transition:transform .15s}
+.rel-ver[open]>summary::after{transform:rotate(180deg)}
+.rel-ver[open]>summary{margin-bottom:10px}
+.rel-vn{font-family:var(--display)}
+.rel-vd{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.rel-new{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.rel-rep{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:13px;color:var(--muted)}
+.rep-f{display:grid;gap:5px;font-size:13px;font-weight:600}
+.rep-f textarea,.rep-f input{width:100%;box-sizing:border-box;font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--text);resize:vertical}
+.rep-chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.4}
+.rep-chk input{margin-top:2px;flex-shrink:0}
+.rep-err{margin:0;color:var(--bad);font-size:13px;font-weight:600}
+.rep-ok{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--good) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 35%,var(--line))}
+.rep-okic{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--good);color:#fff;font-weight:800;font-size:18px}
+.rep-inbox{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.rep-ih{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rep-it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;background:var(--surface)}
+.rep-it.done{opacity:.6}
+.rep-meta{display:flex;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.rep-dn{color:var(--good);font-weight:700}
+.rep-tx{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.rep-tech summary{cursor:pointer;font-size:12px;color:var(--accent)}
+.rep-tech pre{margin:6px 0 0;font-size:11.5px;white-space:pre-wrap;word-break:break-word;background:var(--surface2);padding:8px;border-radius:8px}
+.rep-ac{display:flex;gap:6px}
+.app-footer .foot-ver{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.foot-link{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer}
+.foot-link:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1466,6 +1511,7 @@ details.savg-how>summary::-webkit-details-marker{display:none}
         <p class="note legal-disclaimer">ShiftPay bağımsız ve açık kaynaklı bir çalışan aracıdır; hiçbir ajans, istihdam bürosu veya işveren ile resmi bağlantısı yoktur. Kişisel kimlik verileri (BSN, IBAN, ad, adres) asla kaydedilmez; tüm veriler %100 kendi cihazınızda işlenir.</p>
       </div>
     </details>
+    <div class="foot-ver" id="footVer"></div>
   </footer>
 </div>
 
@@ -1522,6 +1568,20 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 </div>
 
 <!-- Ayarlar -->
+<!-- v110: Yenilikler -->
+<div class="overlay" id="ovRel" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="relTitle">
+    <div class="sh-head"><h2 id="relTitle">Yenilikler</h2><button class="icon" data-act="relClose" aria-label="Kapat">✕</button></div>
+    <div class="sh-body" id="relBody"></div>
+  </div>
+</div>
+<!-- v110: Sorun bildir -->
+<div class="overlay" id="ovRep" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle">
+    <div class="sh-head"><h2 id="repTitle">Sorun bildir</h2><button class="icon" data-act="closeRep" aria-label="Kapat">✕</button></div>
+    <div class="sh-body" id="repBody"></div>
+  </div>
+</div>
 <div class="wz-bd" id="wz" hidden><div class="wz" id="wzBox" role="dialog" aria-modal="true" aria-labelledby="wzTitle"></div></div>
 
 <div class="overlay" id="ov2" hidden>
@@ -2624,7 +2684,7 @@ function renderHelloLocal(el){
   var tipsOpen = READ_OPEN;
   var bd = lastBkDays(), needBk = hasData() && !bkSnoozed() && (bd < 0 || bd >= 7) && !(syncOn() && sync.last && Date.now() - sync.last < 7 * 86400000);
   if (!localOk){ el.innerHTML = '<div class="hl-top"><div class="hl-av" aria-hidden="true">!</div><div class="hl-tx"><div class="hl-hi">Kayıt yapılamıyor</div><div class="hl-st bad"><i></i>Girdiklerin bu sayfayı kapatınca silinir</div></div></div><p class="hl-warn">Tarayıcın bu siteye veri kaydetmeye izin vermiyor. Gizli/özel sekmedeysen normal sekmede aç; tarayıcı ayarlarında bu site için çerez ve site verilerine izin ver.</p>'; el.classList.add('warn'); el.hidden = false; return; }
-  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button></div>';
+  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + '</button></div></div>';
   if (needBk) h += '<div class="hl-bk"><span>' + L('Telefonun değişirse ya da tarayıcı verileri silinirse kayıtların kaybolmasın diye yedek indir', 'Download a backup so your records are not lost if you change phones or browser data is cleared') + (syncReady() && !syncOn() ? L(' ya da Eşitleme’yi aç', ' or turn on Sync') : '') + '.</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-act="bkDownload">Yedeği indir</button><button class="btn small" data-act="bkSnooze">' + L('Sonra', 'Later') + '</button></div></div>';
   h += '<div class="hl-tips" id="helloTipsBox"' + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS
     + '<h4>🔒 Verilerin nasıl korunuyor?</h4><ul>'
@@ -2737,10 +2797,11 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v109';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v110';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
+    try { ERR_RECENT.push({ t: new Date().toISOString().slice(5, 16).replace('T', ' '), msg: msg.slice(0, 160), at: where }); if (ERR_RECENT.length > 8) ERR_RECENT.shift(); } catch (eR) {}
     var k = msg + '|' + where; if (errSent[k]) return; errSent[k] = 1;
     errQ.push({ t: new Date().toISOString().slice(0, 16), msg: msg, at: where, v: APP_VER, ua: (/Mobile|Android|iPhone/.test(navigator.userAgent) ? 'mobil' : 'masaüstü') + ' ' + ((navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/\d+/) || [''])[0]) });
     clearTimeout(errTimer); errTimer = setTimeout(errFlush, 3000);
@@ -6630,6 +6691,146 @@ function buildAiContinuationPrompt(){
   ].join('\n');
 }
 
+/* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
+var REL = [
+  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.'],
+    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.'] },
+  { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
+    en: ['The payslip difference now explains its cause: hours, extra payslips added later, corrections.', 'The car allowance is recognised even when it is paid as a correction or as “WKR”.', 'Extra payslips uploaded later no longer shift the difference of other weeks.', '“I don\'t drive” is respected everywhere; shifts no longer come with a car allowance.', 'A shift counts as done only once it ends; changing the end time updates it.', 'The app always opens on the “Done” view.', 'Shift reminders arrive about 1 hour before and show the right time left.', 'The bottom tab bar on phones is clearer and no longer disappears after editing the goal.', 'The fixed payslip adjustment is learned only after 3 payslips, so estimates stay realistic.'] },
+  { n: '1.8', d: '2026-12-03', tr: ['“Şu an çalışıyor” rozeti; gece yarısını geçen vardiyalar düzeltildi.', 'Uygulama bordrolarından sana özel oranları, araç ekini ve ek ödemeleri öğreniyor; tahmin bordroya çok yaklaştı.', 'Aynı haftaya gelen ek bordrolar birleştiriliyor.', 'Yeni bordro eklemek geçmiş haftaların tahminini bozmuyor.'],
+    en: ['“Working now” badge; shifts past midnight fixed.', 'The app learns your own rates, car allowance and extra payments from your payslips; estimates are now very close.', 'Extra payslips for the same week are merged.', 'Adding a payslip no longer changes the estimate of past weeks.'] },
+  { n: '1.7', d: '2026-11-26', tr: ['Telefonda sabit alt sekme çubuğu; kaydırınca ve yazarken gizleniyor.', 'Birikimde son tarihe göre hesap: hedefe yetişmek için haftada ne kadar gerektiği.', 'İzinli ve iptal günler vardiyayı silmiyor, geri alınabiliyor.', 'Yıl toplamları ve çok haftalık tatil desteği.'],
+    en: ['Fixed bottom tab bar on phones; it hides while scrolling and typing.', 'Savings by deadline: how much you need per week to make it.', 'Days off and cancelled days no longer delete the shift and can be undone.', 'Year totals and holidays spanning several weeks.'] },
+  { n: '1.6', d: '2026-11-25', tr: ['Açılır takvim ve gün detayı.', 'Bordro kontrolü kartı Haftalık Döküm’de.', 'İlk açılış sihirbazı: birkaç soruyla ayarlar ve ilk bordro.', 'Şirket aracı sorusu; Planbition araç işareti düzeltildi.', '“Ana ekrana ekle” düğmesi her cihazda çalışıyor.'],
+    en: ['Pop-up calendar with day details.', 'Payslip check card in the Weekly Breakdown.', 'Setup wizard: a few questions plus your first payslip.', 'Company car question; the Planbition car mark is fixed.', '“Add to Home Screen” works on every device.'] },
+  { n: '1.5', d: '2026-11-23', tr: ['Birikim & Hedef: birden fazla birikim, hedef halkası ve büyüme grafiği.', 'Canlı döviz kuru (EUR, USD, GBP → TRY).', 'Aylık Özet’te kira ve giderler ayrı, elinde kalan net tutar görünüyor.', 'Haftalık Döküm’de maaş dağılım halkası.', 'Bilgisayarda sol menülü yeni görünüm.'],
+    en: ['Savings & Goal: several savings, a goal ring and a growth chart.', 'Live exchange rates (EUR, USD, GBP to TRY).', 'The Monthly Summary shows rent and expenses separately and what you have left.', 'Pay breakdown ring in the Weekly Breakdown.', 'New side menu layout on computers.'] },
+  { n: '1.4', d: '2026-11-21', tr: ['İlk kurulumda konut ve sigorta soruları.', 'Ayar kontrol listesi ve “son bordromdan getir”.', 'Tatil girişi; tatil bitince hatırlatma ve bildirim.', 'Kayıtlı şifreler cihazında şifreli saklanıyor.'],
+    en: ['Housing and insurance questions on first setup.', 'Settings checklist and “fill from my last payslip”.', 'Holiday entry, with a reminder and a notification when it ends.', 'Saved passwords are stored encrypted on your device.'] },
+  { n: '1.3', d: '2026-11-20', tr: ['Tam ekran Ayarlar; Geri ve Kapat düğmeleri.', 'Ayar değişince onay ve tek dokunuşla eski haline alma.', 'Haftalık alt sınır göstergesi; Aylık Özet’te bordro durum rozetleri.', 'Planbition’da değişen ve onay bekleyen vardiya rozeti; çift vardiya hatası giderildi.'],
+    en: ['Full-screen Settings with Back and Close buttons.', 'Confirmation when settings change, with one-tap undo.', 'Weekly minimum indicator; payslip status badges in the Monthly Summary.', 'Badge for changed or pending shifts in Planbition; the duplicate shift bug is fixed.'] },
+  { n: '1.2', d: '2026-11-18', tr: ['Yeni ad ve logo: ShiftPay.', 'Açık ve koyu tema.', '3 sekmeli yeni tasarım: Haftalık Plan, Haftalık Döküm, Aylık, Yıllık & Birikim.', 'Vardiyaları Planbition’dan getirme.', 'Kendi kirasını ödeyenler için kira ve fatura seçenekleri.'],
+    en: ['New name and logo: ShiftPay.', 'Light and dark theme.', 'New 3-tab design: Weekly Plan, Weekly Breakdown, Monthly, Yearly & Savings.', 'Fetch your shifts from Planbition.', 'Rent and bill options for people who pay their own rent.'] },
+  { n: '1.1', d: '2026-11-15', tr: ['Cihazlar arası şifreli eşitleme.', 'İngilizce dil seçeneği.', 'Dengeli haftalık hedef planı ve kullanım rehberi (“Burayı oku”).', 'Vardiya hatırlatma bildirimleri.'],
+    en: ['Encrypted sync between devices.', 'English language option.', 'Balanced weekly goal plan and a user guide (“Read this”).', 'Shift reminder notifications.'] },
+  { n: '1.0', d: '2026-11-14', tr: ['İlk sürüm: vardiya girişi ve haftalık net maaş tahmini.', 'Bordro PDF’ini okuyup tahminle karşılaştırma; ayrı park bordrosu birleştirme.', 'myHolland’dan bordro indirme rehberi.', 'Veriler hesap açmadan cihazında saklanıyor; uygulama kendini otomatik güncelliyor.'],
+    en: ['First release: shift entry and a weekly net pay estimate.', 'Reads payslip PDFs and compares them with the estimate; merges separate parking payslips.', 'Guide for downloading payslips from myHolland.', 'Data is stored on your device without an account; the app updates itself.'] }
+];
+var REL_UI = { all: false }, REP = { sent: false, busy: false, err: '', draft: '', name: null, tech: true, inbox: null, ibusy: false, imsg: '' };
+function relSeen(){ try { return localStorage.getItem(LS + '-relseen') || ''; } catch (e) { return ''; } }
+function relMark(){ try { localStorage.setItem(LS + '-relseen', REL[0].n); } catch (e) {} }
+function relDate(d){
+  var p = String(d || '').split('-'); if (p.length !== 3) return '';
+  var M = LANG === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return (+p[2]) + ' ' + M[(+p[1]) - 1] + ' ' + p[0];
+}
+function relList(r){ return '<ul class="rel-list">' + (LANG === 'en' ? r.en : r.tr).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+function relRender(){
+  var b = $('relBody'); if (!b) return;
+  var r = REL[0], h = '';
+  if (!REL_UI.all){
+    $('relTitle').textContent = L('Yenilikler', 'What’s new');
+    h += '<div class="rel-hero"><div class="rel-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><div class="rel-k">' + L('Uygulama güncellendi', 'The app was updated') + '</div><div class="rel-v">' + L('Sürüm ', 'Version ') + r.n + '</div><div class="rel-d">' + relDate(r.d) + '</div></div></div>';
+    h += relList(r);
+    h += '<div class="rel-acts"><button type="button" class="btn primary" data-act="relClose">' + L('Tamam', 'Got it') + '</button><button type="button" class="btn" data-act="relAll">' + L('Tüm güncelleme notları', 'All release notes') + '</button></div>';
+  } else {
+    $('relTitle').textContent = L('Güncelleme notları', 'Release notes');
+    REL.forEach(function(x, i){
+      h += '<details class="rel-ver"' + (i === 0 ? ' open' : '') + '><summary><span class="rel-vn">' + L('Sürüm ', 'Version ') + x.n + '</span>' + (i === 0 ? '<span class="rel-new">' + L('Güncel', 'Current') + '</span>' : '') + '<span class="rel-vd">' + relDate(x.d) + '</span></summary>' + relList(x) + '</details>';
+    });
+  }
+  h += '<div class="rel-rep"><span>' + L('Bir sorun mu fark ettin ya da bir önerin mi var?', 'Noticed a problem or have a suggestion?') + '</span><button type="button" class="btn small" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + '</button></div>';
+  b.innerHTML = h; b.scrollTop = 0;
+}
+function relOpen(all){ REL_UI.all = !!all; relRender(); $('ovRel').hidden = false; }
+function relClose(){ if ($('ovRel')) $('ovRel').hidden = true; relMark(); }
+function relBoot(){
+  footVerRender();
+  var s = relSeen(); if (s === REL[0].n) return;
+  if (!s && !hasData()){ relMark(); return; }
+  var tries = 0;
+  (function tryShow(){
+    var wz = $('wz');
+    if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 40) setTimeout(tryShow, 3000); return; }
+    relOpen(false);
+  })();
+}
+function footVerRender(){ var f = $('footVer'); if (!f) return; f.innerHTML = '<button type="button" class="foot-link" data-act="relAllOpen">' + L('Sürüm ', 'Version ') + REL[0].n + ' · ' + L('Güncelleme notları', 'Release notes') + '</button><span aria-hidden="true">·</span><button type="button" class="foot-link" data-act="repOpen">' + L('Sorun bildir', 'Report a problem') + '</button>'; }
+/* Sorun bildir: metin + isteğe bağlı ad + teknik bilgi (sürüm, cihaz, son hata mesajları). Maaş, bordro ve kişisel veri gönderilmez. */
+function repTechInfo(){
+  var ua = navigator.userAgent || '', br = (ua.match(/(Edg|Chrome|Firefox|Version)\/\d+/) || [''])[0].replace('Version', 'Safari');
+  var dev = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'Other';
+  var lines = [APP_VER, dev + ' ' + br + ' · ' + (window.innerWidth || 0) + 'px' + ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? ' · app' : ' · browser'), 'lang ' + LANG + ' · theme ' + (document.documentElement.getAttribute('data-theme') || 'auto') + ' · ui ' + (document.documentElement.classList.contains('ui-classic') ? 'classic' : 'v2') + ' · sync ' + ((typeof syncOn === 'function' && syncOn()) ? 'on' : 'off')];
+  ERR_RECENT.slice(-5).forEach(function(e){ lines.push('err ' + e.t + ' ' + e.msg + (e.at ? ' @' + e.at : '')); });
+  return lines.join('\n').slice(0, 2400);
+}
+function repSaveDraft(){ var t = $('repText'), n = $('repName'), c = $('repTech'); if (t) REP.draft = t.value; if (n) REP.name = n.value; if (c) REP.tech = c.checked; }
+function repTime(ms){ try { return new Date(ms).toLocaleString(LANG === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function repRender(){
+  var b = $('repBody'); if (!b) return;
+  $('repTitle').textContent = L('Sorun bildir', 'Report a problem');
+  var h = '';
+  if (REP.sent){
+    h += '<div class="rep-ok"><div class="rep-okic" aria-hidden="true">✓</div><div><b>' + L('Teşekkürler, bildirimin iletildi.', 'Thanks, your report was sent.') + '</b><p class="note" style="margin:4px 0 0">' + L('Okunup düzeltilince güncelleme notlarında görürsün.', 'Once it is read and fixed, you will see it in the release notes.') + '</p></div></div>'
+      + '<div class="rel-acts"><button type="button" class="btn primary" data-act="closeRep">' + L('Kapat', 'Close') + '</button><button type="button" class="btn" data-act="repNew">' + L('Yeni bildirim yaz', 'Write another report') + '</button></div>';
+  } else {
+    var nm = REP.name !== null ? REP.name : String((state.settings && state.settings.myName) || '');
+    h += '<p class="note" style="margin:0">' + L('Ne oldu, hangi ekranda ve ne yaparken oldu? Kısaca yaz. Önerilerini de yazabilirsin.', 'What happened, on which screen and while doing what? Keep it short. Suggestions are welcome too.') + '</p>'
+      + '<label class="rep-f"><span>' + L('Mesajın', 'Your message') + '</span><textarea id="repText" rows="5" maxlength="2000" placeholder="' + esc(L('Örn: Bordro ekleyince Haftalık Döküm’de fark yanlış görünüyor.', 'E.g. After adding a payslip, the difference in the Weekly Breakdown looks wrong.')) + '">' + esc(REP.draft) + '</textarea></label>'
+      + '<label class="rep-f"><span>' + L('Adın (isteğe bağlı)', 'Your name (optional)') + '</span><input id="repName" type="text" maxlength="60" autocomplete="given-name" value="' + esc(nm) + '"></label>'
+      + '<label class="rep-chk"><input id="repTech" type="checkbox"' + (REP.tech ? ' checked' : '') + '><span>' + L('Teknik bilgileri ekle (uygulama sürümü, cihaz türü, son hata mesajları). Maaş, bordro ve kişisel bilgilerin gönderilmez.', 'Add technical info (app version, device type, recent error messages). Your pay, payslips and personal details are not sent.') + '</span></label>'
+      + (REP.err ? '<p class="rep-err">' + esc(REP.err) + '</p>' : '')
+      + '<div class="rel-acts"><button type="button" class="btn primary" data-act="repSend"' + (REP.busy ? ' disabled' : '') + '>' + (REP.busy ? L('Gönderiliyor…', 'Sending…') : L('Gönder', 'Send')) + '</button><button type="button" class="btn" data-act="closeRep">' + L('Vazgeç', 'Cancel') + '</button></div>';
+  }
+  if (isOwner()) h += repInboxHTML();
+  b.innerHTML = h;
+}
+function repOpen(){ REP.err = ''; if (REP.sent && !REP.draft) REP.sent = false; repRender(); $('ovRep').hidden = false; if (isOwner()) repInboxLoad(); var t = $('repText'); if (t && !REP.sent && window.matchMedia && matchMedia('(pointer:fine)').matches) t.focus(); }
+function repClose(){ repSaveDraft(); if ($('ovRep')) $('ovRep').hidden = true; if (REP.sent) REP.sent = false; }
+function repSend(){
+  repSaveDraft();
+  var t = String(REP.draft || '').trim();
+  if (t.length < 3){ REP.err = L('Lütfen ne olduğunu birkaç kelimeyle yaz.', 'Please describe what happened in a few words.'); repRender(); return; }
+  if (REP.busy) return;
+  REP.busy = true; REP.err = ''; repRender();
+  var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '' };
+  ntfPost('/api/report', body).then(function(j){
+    REP.busy = false;
+    if (j && j.ok){ REP.sent = true; REP.draft = ''; }
+    else REP.err = (j && j.http === 429) ? L('Kısa sürede çok fazla bildirim gönderildi. Biraz sonra tekrar dene.', 'Too many reports in a short time. Try again a bit later.') : L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.');
+    repRender();
+  }).catch(function(){ REP.busy = false; REP.err = L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.'); repRender(); });
+}
+/* Sahip: gelen bildirimler (yalnızca sunucudaki gizli anahtarla okunur) */
+function repInboxHTML(){
+  var h = '<div class="rep-inbox"><div class="rep-ih"><b>📥 ' + L('Gelen bildirimler', 'Incoming reports') + '</b><button type="button" class="btn small" data-act="repInbox"' + (REP.ibusy ? ' disabled' : '') + '>' + (REP.ibusy ? L('Yükleniyor…', 'Loading…') : L('Yenile', 'Refresh')) + '</button></div>';
+  if (!ownerTokGet()) return h + '<p class="note">' + L('Okumak için yetki anahtarı gerekli.', 'The access key is needed to read them.') + ' <button type="button" class="btn small" data-act="repTok">🔑 ' + L('Anahtarı gir', 'Enter key') + '</button></p></div>';
+  if (REP.imsg) h += '<p class="rep-err">' + esc(REP.imsg) + '</p>';
+  var list = REP.inbox;
+  if (!list) return h + '</div>';
+  if (!list.length) return h + '<p class="note">' + L('Henüz bildirim yok.', 'No reports yet.') + '</p></div>';
+  list.forEach(function(r){
+    h += '<div class="rep-it' + (r.done ? ' done' : '') + '"><div class="rep-meta"><span>' + esc(repTime(r.t)) + '</span>' + (r.name ? '<span translate="no">· ' + esc(r.name) + '</span>' : '') + (r.ver ? '<span translate="no">· ' + esc(String(r.ver).replace(/^.*shiftpay-/, '')) + '</span>' : '') + (r.done ? '<span class="rep-dn">✓ ' + L('Çözüldü', 'Resolved') + '</span>' : '') + '</div>'
+      + '<div class="rep-tx" translate="no">' + esc(r.text) + '</div>'
+      + (r.tech ? '<details class="rep-tech"><summary>' + L('Teknik bilgi', 'Technical info') + '</summary><pre translate="no">' + esc(r.tech) + '</pre></details>' : '')
+      + '<div class="rep-ac"><button type="button" class="btn small" data-act="repDone" data-id="' + esc(r.id) + '" data-v="' + (r.done ? 0 : 1) + '">' + (r.done ? L('Geri aç', 'Reopen') : L('Çözüldü', 'Resolved')) + '</button><button type="button" class="btn small" data-act="repDel" data-id="' + esc(r.id) + '">' + L('Sil', 'Delete') + '</button></div></div>';
+  });
+  return h + '</div>';
+}
+function repInboxLoad(){
+  if (!isOwner() || !ownerTokGet() || REP.ibusy) { repRender(); return; }
+  REP.ibusy = true; REP.imsg = ''; repSaveDraft(); repRender();
+  ntfPost('/api/reports', { ownerToken: ownerTokGet() }).then(function(j){
+    REP.ibusy = false;
+    if (j && j.ok) REP.inbox = j.items || []; else REP.imsg = (j && j.http === 403) ? L('Yetki anahtarı kabul edilmedi.', 'The access key was not accepted.') : L('Bildirimler alınamadı.', 'Could not load the reports.');
+    repSaveDraft(); repRender();
+  }).catch(function(){ REP.ibusy = false; REP.imsg = L('Bildirimler alınamadı.', 'Could not load the reports.'); repSaveDraft(); repRender(); });
+}
+function repInboxAct(id, done, del){
+  if (!isOwner() || !ownerTokGet()) return;
+  ntfPost('/api/report-done', { ownerToken: ownerTokGet(), id: id, done: done ? 1 : 0, del: del ? 1 : 0 }).then(function(){ repInboxLoad(); }).catch(function(){ repInboxLoad(); });
+}
+
 /* ---------- Olaylar ---------- */
 document.addEventListener('click', function(ev){
   var el = ev.target.closest('[data-act]');
@@ -6640,6 +6841,8 @@ document.addEventListener('click', function(ev){
     if (ev.target.id === 'ov3') $('ov3').hidden = true;
     if (ev.target.id === 'ov4') $('ov4').hidden = true;
     if (ev.target.id === 'ov5') $('ov5').hidden = true;
+    if (ev.target.id === 'ovRel') relClose();
+    if (ev.target.id === 'ovRep') repClose();
     if (ev.target.id === 'ovPbConf') pbApplyPending('cancel');
     return;
   }
@@ -6824,6 +7027,17 @@ document.addEventListener('click', function(ev){
   else if (a === 'today'){ view.week = weekStart(today); renderAll(); }
   else if (a === 'weekPick'){ renderWeekPick(); $('ov4').hidden = false; var sr = $('wpBody').querySelector('.wprow.sel'); if (sr) setTimeout(function(){ sr.scrollIntoView({ block: 'center' }); }, 30); }
   else if (a === 'closeWp'){ $('ov4').hidden = true; }
+  else if (a === 'relClose'){ relClose(); }
+  else if (a === 'relAll'){ REL_UI.all = true; relRender(); }
+  else if (a === 'relAllOpen'){ relOpen(true); }
+  else if (a === 'repOpen'){ if ($('ovRel') && !$('ovRel').hidden) relClose(); repOpen(); }
+  else if (a === 'closeRep'){ repClose(); }
+  else if (a === 'repSend'){ repSend(); }
+  else if (a === 'repNew'){ REP.sent = false; REP.draft = ''; repRender(); }
+  else if (a === 'repInbox'){ repInboxLoad(); }
+  else if (a === 'repTok'){ repSaveDraft(); ownerTokPrompt(); repInboxLoad(); }
+  else if (a === 'repDone'){ repSaveDraft(); repInboxAct(el.getAttribute('data-id'), el.getAttribute('data-v') === '1', false); }
+  else if (a === 'repDel'){ repSaveDraft(); if (window.confirm(L('Bu bildirim silinsin mi?', 'Delete this report?'))) repInboxAct(el.getAttribute('data-id'), false, true); }
   else if (a === 'openWn'){ renderWeekNets(); $('ov5').hidden = false; $('wnBody').scrollTop = 0; }
   else if (a === 'closeWn'){ $('ov5').hidden = true; }
   else if (a === 'goWeek'){ view.week = el.getAttribute('data-w'); $('ov4').hidden = true; $('ov5').hidden = true; if (view.maasSub === 'yr') setMaasSub('wk'); renderAll(); window.scrollTo({ top: 0 }); }
@@ -7154,6 +7368,8 @@ document.addEventListener('keydown', function(ev){
     if ($('ovSetConfirm') && !$('ovSetConfirm').hidden){ $('ovSetConfirm').hidden = true; return; }
     if ($('ov2') && !$('ov2').hidden){ var csB2 = document.querySelector('#ov2 [data-act="closeSet"]'); if (csB2) csB2.click(); else $('ov2').hidden = true; return; }
     if ($('wz') && !$('wz').hidden){ try { sessionStorage.setItem(LS + '-wzlater', '1'); if (hasData()) localStorage.setItem(LS + '-wzlater-ts', String(Date.now())); } catch (e) {} wzClose(); return; }
+    if ($('ovRep') && !$('ovRep').hidden){ repClose(); return; }
+    if ($('ovRel') && !$('ovRel').hidden){ relClose(); return; }
     closeSheet(); $('ov3').hidden = true; $('ov4').hidden = true; $('ov5').hidden = true;
     if ($('ovPbConf') && !$('ovPbConf').hidden) pbApplyPending('cancel');
   }
@@ -7207,6 +7423,11 @@ if (STANDALONE){
   renderPwaBanner();
   syncBoot();
   wzBoot();
+  try { relBoot(); } catch (eRb) {}
+  try {
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox && isOwner()) repOpen(); });
+    if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); setTimeout(function(){ if (isOwner()) repOpen(); }, 1800); }
+  } catch (eIb) {}
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
   /* Güncelleme kontrolü: sunucudaki sürüm farklıysa (tarayıcı eski dosyayı önbellekten verdiyse) sayfa bir kez yeni sürümle açılır */

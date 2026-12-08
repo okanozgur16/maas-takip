@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-09-shiftpay-v109`  
+> **Aktif Sürüm:** `2026-12-09-shiftpay-v110`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -66,3 +66,5 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 4. **Hesaplama ve Veri Bütünlüğü:**
    - `calcPay()`, `taxNormal()`, `weekResult()`, `parkOf()`, `mergeStates()` (bordro `slip.u` zaman damgası ve `state.del` tombstone koruması) ve `ugAvgPayInfo()` (otopark hariç + özel kira/sigorta düşülmüş net maaş ortalaması) mantığını bozma.
    - Açık/Koyu tema (`data-theme="light"|"dark"`), Kategori/Sıralamalı görünüm (`UI_VER`) ve Masaüstü (`>=960px` sol menü) / Mobil (`390px` 3 sütunlu sekme barı) uyumunu koru.
+5. **Güncelleme Notları (`REL`):**
+   - Kullanıcının fark edeceği her değişiklikte `index.html` içindeki `REL` dizisinin en üstüne yeni sürüm (`2.1`, `2.2`…) ya da aynı günse `REL[0]`'a madde ekle (TR + EN, sade dil). Açılışta "Yenilikler" penceresi bunu bir kez gösterir. Sahibe özel özellikler ve "AI/Claude/Antigravity" kelimeleri notlara yazılmaz.

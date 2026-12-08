@@ -6,6 +6,9 @@
 
 ---
 
+## v110 (`2026-12-09-shiftpay-v110`) — **Claude Pro** — Güncelleme notları (Yenilikler, sürüm 2.0) + Sorun bildir (sahip kutusu + push)
+- Ayrıntı: `AI-CONTEXT.md` v110. Her kullanıcıya görünen güncellemede `REL` dizisine not eklemeyi unutma.
+
 ## v109 (`2026-12-09-shiftpay-v109`) — **Claude Pro** — Yeni uygulama ikonu (şimşek logo, maskable + badge)
 - Ayrıntı: `AI-CONTEXT.md` v109.
 

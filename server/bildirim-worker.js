@@ -3,6 +3,7 @@
    1. Vardiya & tatil bitişi bildirimleri (/api/sync, /api/test, /api/off)
    2. Planbition canlı vardiya ve bölüm çekme + onay bekleyen vardiya bildirimi (/api/planbition)
    3. myHolland canlı PDF bordro çekme (/api/myholland-slips, yalnızca OWNER_TOKEN ile)
+   3b. Sorun bildirimleri (/api/report herkes; /api/reports ve /api/report-done yalnızca OWNER_TOKEN ile)
    4. Arka plan zamanlayıcı (Cron): vardiya hatırlatmalarını, tatil bitişini ve Planbition değişikliklerini kontrol edip telefona Push bildirim gönderir. */
 
 const VAPID_PUBLIC = 'BNC8z6r6nw5KHuX-BHUvS_UtDme9G0J8InlDAtPo8mq38-Uz0ugRnoEia5FSJ5POcQOuuKW3IBDUl45T-WVCd_Y';
@@ -10,6 +11,8 @@ const SUBJECT = 'https://shiftpay-app.pages.dev/';
 const PUSH_HOSTS = [/(^|\.)push\.apple\.com$/, /(^|\.)googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/];
 const MAX_USERS = 300;
 const RL = new Map();
+const RLR = new Map(); /* v110: sorun bildirimi için ayrı, daha sıkı sınır (IP başına saatte 6) */
+const MAX_REPORTS = 300;
 const PB_API = 'https://planbition.herokuapp.com';
 const enc = new TextEncoder();
 
@@ -202,7 +205,7 @@ async function handle(req, env) {
   const origin = req.headers.get('Origin');
   if (origin && !isAllowedOrigin(origin, env)) return json({ ok: false }, 403, env, req);
   /* v42: bildirim kayıt uçları yalnızca izinli bir web sayfasından (Origin başlığı ile) çağrılabilir + isolate başına basit hız sınırı */
-  if (req.method === 'POST' && /^\/api\/(sync|off|test)$/.test(new URL(req.url).pathname)) {
+  if (req.method === 'POST' && /^\/api\/(sync|off|test|report)$/.test(new URL(req.url).pathname)) {
     if (!origin) return json({ ok: false }, 403, env, req);
     const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now();
     RL.set(ip, (RL.get(ip) || []).filter(x => now - x < 60000).concat(now));
@@ -319,6 +322,54 @@ async function handle(req, env) {
     }
   }
 
+  /* 3. v110: Sorun bildirimleri (herkes gönderir, yalnızca sahip okur) */
+  if (url.pathname === '/api/report') {
+    const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now();
+    RLR.set(ip, (RLR.get(ip) || []).filter(x => now - x < 3600000).concat(now));
+    if (RLR.get(ip).length > 6) return json({ ok: false }, 429, env, req);
+    if (RLR.size > 500) RLR.clear();
+    const clean = (v, n) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, n);
+    const text = clean(b && b.text, 2000);
+    if (text.length < 3) return json({ ok: false }, 400, env, req);
+    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0 };
+    const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
+    if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
+    const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+    await env.KV.put('r:' + id, JSON.stringify(r), { expirationTtl: 180 * 86400 });
+    try {
+      let ok = await env.KV.get('own:sub'), u = ok ? await env.KV.get(ok, 'json') : null;
+      if (!u || !u.sub || u.own !== 1) {
+        u = null; let cursor;
+        do {
+          const ul = await env.KV.list({ prefix: 'u:', cursor });
+          for (const k of ul.keys) { const x = await env.KV.get(k.name, 'json'); if (x && x.sub && x.own === 1) { u = x; await env.KV.put('own:sub', k.name); break; } }
+          cursor = (u || ul.list_complete) ? null : ul.cursor;
+        } while (cursor);
+      }
+      if (u && u.sub) {
+        const en = u.lang === 'en';
+        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + text.slice(0, 140), tag: 'report' }, env);
+      }
+    } catch (e) {}
+    return json({ ok: true }, 200, env, req);
+  }
+  if (url.pathname === '/api/reports') {
+    if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
+    const items = []; let cursor;
+    do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) items.push(Object.assign({ id: k.name.slice(2) }, x)); } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
+    items.sort((a, c) => c.t - a.t);
+    return json({ ok: true, items }, 200, env, req);
+  }
+  if (url.pathname === '/api/report-done') {
+    if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
+    const id = typeof b.id === 'string' && /^[a-z0-9]{6,24}$/.test(b.id) ? b.id : '';
+    if (!id) return json({ ok: false }, 400, env, req);
+    if (b.del) { await env.KV.delete('r:' + id); return json({ ok: true }, 200, env, req); }
+    const x = await env.KV.get('r:' + id, 'json'); if (!x) return json({ ok: false }, 404, env, req);
+    x.done = b.done ? 1 : 0; await env.KV.put('r:' + id, JSON.stringify(x), { expirationTtl: 180 * 86400 });
+    return json({ ok: true }, 200, env, req);
+  }
+
   /* 4. Vardiya Bildirimleri Endpoint'leri */
   if (!b || !okId(b.id)) return json({ ok: false }, 400, env, req);
   const key = 'u:' + b.id;
@@ -329,6 +380,7 @@ async function handle(req, env) {
     if (!old) { const l = await env.KV.list({ prefix: 'u:', limit: MAX_USERS + 1 }); if (l.keys.length >= MAX_USERS) return json({ ok: false, full: true }, 503, env, req); }
     const sent = old && old.sent ? old.sent : {};
     await env.KV.put(key, JSON.stringify(Object.assign(c, { sent, up: Date.now() })));
+    if (c.own === 1) { try { if ((await env.KV.get('own:sub')) !== key) await env.KV.put('own:sub', key); } catch (e) {} }
     return json({ ok: true }, 200, env, req);
   }
   if (url.pathname === '/api/test') {

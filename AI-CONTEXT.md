@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v109`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v110`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v110 Değişiklikleri (Claude Pro) — Güncelleme notları (Yenilikler) + Sorun bildir
+- **Güncelleme notları:** `index.html` içinde `REL` dizisi (en yeni en üstte, `{ n, d, tr[], en[] }`). Kullanıcıya görünen sürüm numarası `REL[0].n` (şu an **2.0**; iç sürüm `vNN` ayrı devam eder). Açılışta `relBoot()`: `localStorage maas-takip-v1-relseen` ≠ `REL[0].n` ise (ve kullanıcının verisi varsa) "Yenilikler" penceresi bir kez çıkar; yeni kullanıcıda sessizce işaretlenir. Alt bilgide "Sürüm X · Güncelleme notları · Sorun bildir". **KURAL:** Kullanıcının fark edeceği her güncellemede `REL`'e yeni sürüm ekle (2.1, 2.2…) ya da aynı gün içindeyse `REL[0]`'a madde ekle; sade dil, TR+EN, sahibe özel özellikler (PC planı, otomatik bordro, devam köprüsü) ve "AI/Claude" kelimeleri ASLA yazılmaz.
+- **Sorun bildir:** Selamlama kartında "Burayı oku" yanında `💬 Sorun bildir` (`.hl-btns`), Yenilikler penceresinde ve alt bilgide de var. `#ovRep`: mesaj + isteğe bağlı ad + "teknik bilgi ekle" (sürüm, cihaz/tarayıcı, dil/tema/görünüm/eşitleme durumu, son 5 hata `ERR_RECENT`; maaş/bordro/kişisel veri yok). Worker `POST /api/report` (Origin zorunlu, IP başına saatte 6, en fazla 300 kayıt, 180 gün TTL, KV `r:<id>`) ve sahibe push (`own:sub` işaretçisi, `/api/sync` sırasında `own===1` ise yazılır). Sahip aynı pencerede `📥 Gelen bildirimler` görür: `POST /api/reports` ve `/api/report-done` (`done`/`del`) yalnızca `OWNER_TOKEN` ile. Push'a dokununca `sw.js` `?inbox=1` / `postMessage({inbox:1})` ile kutuyu açar.
 
 ## v109 Değişiklikleri (Claude Pro) — Yeni uygulama ikonu
 - Ana ekran / masaüstü ikonu uygulamadaki şimşek logoyla aynı: mor-mavi-turkuaz geçişli zemin, beyaz şimşek. `icon-192/512.png` artık `purpose:any` (yuvarlak köşeli, şeffaf kenar — Windows/Chrome masaüstü), yeni `icon-maskable-192/512.png` (`purpose:maskable`, tam zemin — Android), `apple-touch-icon.png` tam zemin (iOS).
