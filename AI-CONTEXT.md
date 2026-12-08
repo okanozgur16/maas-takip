@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v110`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v111`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v111 Değişiklikleri (Claude Pro) — Sahibe "yeni geri bildirim var" penceresi
+- Sahip (`isOwner()` + yetki anahtarı) uygulamayı açınca `repOwnerBoot()` → `/api/reports`; `localStorage maas-takip-v1-repseen` zamanından yeni ve çözülmemiş bildirim varsa `#ovRepNew` penceresi (sayı + son 3 önizleme, `Oku` / `Sonra`). `Oku` gelen kutusunu açıp en alta kaydırır ve görüldü işaretler; `Sonra` o oturumda tekrar sormaz. Uygulama 10 dk+ arka planda kalıp dönünce tekrar bakar.
+- Selamlama kartındaki `💬 Sorun bildir` düğmesinde sahibe çözülmemiş bildirim sayısı rozeti (`.rep-cnt`). Sadece sahibe özel olduğu için `REL` notlarına yazılmadı.
 
 ## v110 Değişiklikleri (Claude Pro) — Güncelleme notları (Yenilikler) + Sorun bildir
 - **Güncelleme notları:** `index.html` içinde `REL` dizisi (en yeni en üstte, `{ n, d, tr[], en[] }`). Kullanıcıya görünen sürüm numarası `REL[0].n` (şu an **2.0**; iç sürüm `vNN` ayrı devam eder). Açılışta `relBoot()`: `localStorage maas-takip-v1-relseen` ≠ `REL[0].n` ise (ve kullanıcının verisi varsa) "Yenilikler" penceresi bir kez çıkar; yeni kullanıcıda sessizce işaretlenir. Alt bilgide "Sürüm X · Güncelleme notları · Sorun bildir". **KURAL:** Kullanıcının fark edeceği her güncellemede `REL`'e yeni sürüm ekle (2.1, 2.2…) ya da aynı gün içindeyse `REL[0]`'a madde ekle; sade dil, TR+EN, sahibe özel özellikler (PC planı, otomatik bordro, devam köprüsü) ve "AI/Claude" kelimeleri ASLA yazılmaz.

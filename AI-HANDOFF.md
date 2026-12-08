@@ -6,6 +6,9 @@
 
 ---
 
+## v111 (`2026-12-09-shiftpay-v111`) — **Claude Pro** — Sahibe açılışta "yeni geri bildirim" penceresi + çözülmemiş sayı rozeti
+- Ayrıntı: `AI-CONTEXT.md` v111.
+
 ## v110 (`2026-12-09-shiftpay-v110`) — **Claude Pro** — Güncelleme notları (Yenilikler, sürüm 2.0) + Sorun bildir (sahip kutusu + push)
 - Ayrıntı: `AI-CONTEXT.md` v110. Her kullanıcıya görünen güncellemede `REL` dizisine not eklemeyi unutma.
 

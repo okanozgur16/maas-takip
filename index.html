@@ -1466,6 +1466,8 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .app-footer .foot-ver{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .foot-link{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer}
 .foot-link:hover{text-decoration:underline}
+.rep-cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1;vertical-align:1px}
+#ovRepNew .sheet{max-width:480px}
 </style>
 </head>
 <body>
@@ -1573,6 +1575,13 @@ details.savg-how>summary::-webkit-details-marker{display:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="relTitle">
     <div class="sh-head"><h2 id="relTitle">Yenilikler</h2><button class="icon" data-act="relClose" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="relBody"></div>
+  </div>
+</div>
+<!-- v111: Sahip — yeni geri bildirim -->
+<div class="overlay" id="ovRepNew" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repNewTitle">
+    <div class="sh-head"><h2 id="repNewTitle">Yeni geri bildirim</h2><button class="icon" data-act="repNewLater" aria-label="Kapat">✕</button></div>
+    <div class="sh-body" id="repNewBody"></div>
   </div>
 </div>
 <!-- v110: Sorun bildir -->
@@ -2684,7 +2693,7 @@ function renderHelloLocal(el){
   var tipsOpen = READ_OPEN;
   var bd = lastBkDays(), needBk = hasData() && !bkSnoozed() && (bd < 0 || bd >= 7) && !(syncOn() && sync.last && Date.now() - sync.last < 7 * 86400000);
   if (!localOk){ el.innerHTML = '<div class="hl-top"><div class="hl-av" aria-hidden="true">!</div><div class="hl-tx"><div class="hl-hi">Kayıt yapılamıyor</div><div class="hl-st bad"><i></i>Girdiklerin bu sayfayı kapatınca silinir</div></div></div><p class="hl-warn">Tarayıcın bu siteye veri kaydetmeye izin vermiyor. Gizli/özel sekmedeysen normal sekmede aç; tarayıcı ayarlarında bu site için çerez ve site verilerine izin ver.</p>'; el.classList.add('warn'); el.hidden = false; return; }
-  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + '</button></div></div>';
+  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + ((typeof REPN !== 'undefined' && REPN && REPN.open) ? ' <span class="rep-cnt">' + REPN.open + '</span>' : '') + '</button></div></div>';
   if (needBk) h += '<div class="hl-bk"><span>' + L('Telefonun değişirse ya da tarayıcı verileri silinirse kayıtların kaybolmasın diye yedek indir', 'Download a backup so your records are not lost if you change phones or browser data is cleared') + (syncReady() && !syncOn() ? L(' ya da Eşitleme’yi aç', ' or turn on Sync') : '') + '.</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-act="bkDownload">Yedeği indir</button><button class="btn small" data-act="bkSnooze">' + L('Sonra', 'Later') + '</button></div></div>';
   h += '<div class="hl-tips" id="helloTipsBox"' + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS
     + '<h4>🔒 Verilerin nasıl korunuyor?</h4><ul>'
@@ -2797,7 +2806,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v110';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v111';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6817,14 +6826,56 @@ function repInboxHTML(){
   });
   return h + '</div>';
 }
+function repFocusInbox(){ if (!REP.focusInbox) return; REP.focusInbox = false; var ib = document.querySelector('#repBody .rep-inbox'); if (ib) try { ib.scrollIntoView({ block: 'start' }); } catch (e) {} }
 function repInboxLoad(){
   if (!isOwner() || !ownerTokGet() || REP.ibusy) { repRender(); return; }
   REP.ibusy = true; REP.imsg = ''; repSaveDraft(); repRender();
   ntfPost('/api/reports', { ownerToken: ownerTokGet() }).then(function(j){
     REP.ibusy = false;
-    if (j && j.ok) REP.inbox = j.items || []; else REP.imsg = (j && j.http === 403) ? L('Yetki anahtarı kabul edilmedi.', 'The access key was not accepted.') : L('Bildirimler alınamadı.', 'Could not load the reports.');
+    if (j && j.ok){ REP.inbox = j.items || []; repSeenMark(REP.inbox); repCount(REP.inbox); setTimeout(repFocusInbox, 30); } else REP.imsg = (j && j.http === 403) ? L('Yetki anahtarı kabul edilmedi.', 'The access key was not accepted.') : L('Bildirimler alınamadı.', 'Could not load the reports.');
     repSaveDraft(); repRender();
   }).catch(function(){ REP.ibusy = false; REP.imsg = L('Bildirimler alınamadı.', 'Could not load the reports.'); repSaveDraft(); repRender(); });
+}
+/* Sahip: uygulama açılınca yeni (okunmamış, çözülmemiş) geri bildirim varsa bir kez haber ver */
+var REPN = { t: 0, open: 0, fresh: [], later: false };
+function repSeenTs(){ try { return +localStorage.getItem(LS + '-repseen') || 0; } catch (e) { return 0; } }
+function repSeenMark(items){ var m = repSeenTs(); (items || []).forEach(function(r){ if (r && r.t > m) m = r.t; }); try { localStorage.setItem(LS + '-repseen', String(m)); } catch (e) {} REPN.fresh = []; }
+function repCount(items){ var o = (items || []).filter(function(r){ return r && !r.done; }).length; if (o !== REPN.open){ REPN.open = o; try { renderHello(); } catch (e) {} } }
+function repOwnerCheck(show){
+  if (!isOwner() || !ownerTokGet()) return;
+  REPN.t = Date.now();
+  ntfPost('/api/reports', { ownerToken: ownerTokGet() }).then(function(j){
+    if (!j || !j.ok) return;
+    var items = j.items || [], seen = repSeenTs();
+    if (!REP.ibusy) REP.inbox = items;
+    REPN.fresh = items.filter(function(r){ return r && !r.done && r.t > seen; });
+    repCount(items);
+    if (show && REPN.fresh.length && !REPN.later) repNewShow();
+  }).catch(function(){});
+}
+function repNewShow(){
+  var tries = 0;
+  (function tryShow(){
+    if (!REPN.fresh.length || ($('ovRep') && !$('ovRep').hidden)) return;
+    var wz = $('wz');
+    if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 40) setTimeout(tryShow, 3000); return; }
+    var f = REPN.fresh, n = f.length, h = '';
+    h += '<div class="rel-hero"><div class="rel-badge" aria-hidden="true" style="font-size:22px">📥</div><div><div class="rel-k">' + L('Sadece sana görünür', 'Only visible to you') + '</div><div class="rel-v">' + (n === 1 ? L('1 yeni geri bildirim', '1 new report') : L(n + ' yeni geri bildirim', n + ' new reports')) + '</div><div class="rel-d">' + L('Toplam çözülmemiş: ', 'Unresolved in total: ') + REPN.open + '</div></div></div>';
+    f.slice(0, 3).forEach(function(r){
+      var tx = String(r.text || ''); if (tx.length > 140) tx = tx.slice(0, 140) + '…';
+      h += '<div class="rep-it"><div class="rep-meta"><span>' + esc(repTime(r.t)) + '</span>' + (r.name ? '<span translate="no">· ' + esc(r.name) + '</span>' : '') + '</div><div class="rep-tx" translate="no">' + esc(tx) + '</div></div>';
+    });
+    if (n > 3) h += '<p class="note" style="margin:0">' + L('ve ' + (n - 3) + ' bildirim daha', 'and ' + (n - 3) + ' more') + '</p>';
+    h += '<div class="rel-acts"><button type="button" class="btn primary" data-act="repNewRead">' + L('Oku', 'Read') + '</button><button type="button" class="btn" data-act="repNewLater">' + L('Sonra', 'Later') + '</button></div>';
+    $('repNewBody').innerHTML = h; $('repNewTitle').textContent = L('Yeni geri bildirim', 'New feedback');
+    $('ovRepNew').hidden = false;
+  })();
+}
+function repNewClose(later){ if ($('ovRepNew')) $('ovRepNew').hidden = true; if (later) REPN.later = true; }
+function repOwnerBoot(){
+  var n = 0;
+  (function w(){ if (isOwner() && ownerTokGet()) repOwnerCheck(true); else if (++n < 10) setTimeout(w, 1500); })();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - REPN.t > 600000) repOwnerCheck(true); });
 }
 function repInboxAct(id, done, del){
   if (!isOwner() || !ownerTokGet()) return;
@@ -6842,6 +6893,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.id === 'ov4') $('ov4').hidden = true;
     if (ev.target.id === 'ov5') $('ov5').hidden = true;
     if (ev.target.id === 'ovRel') relClose();
+    if (ev.target.id === 'ovRepNew') repNewClose(true);
     if (ev.target.id === 'ovRep') repClose();
     if (ev.target.id === 'ovPbConf') pbApplyPending('cancel');
     return;
@@ -7027,6 +7079,8 @@ document.addEventListener('click', function(ev){
   else if (a === 'today'){ view.week = weekStart(today); renderAll(); }
   else if (a === 'weekPick'){ renderWeekPick(); $('ov4').hidden = false; var sr = $('wpBody').querySelector('.wprow.sel'); if (sr) setTimeout(function(){ sr.scrollIntoView({ block: 'center' }); }, 30); }
   else if (a === 'closeWp'){ $('ov4').hidden = true; }
+  else if (a === 'repNewRead'){ repNewClose(false); REP.focusInbox = true; repOpen(); }
+  else if (a === 'repNewLater'){ repNewClose(true); }
   else if (a === 'relClose'){ relClose(); }
   else if (a === 'relAll'){ REL_UI.all = true; relRender(); }
   else if (a === 'relAllOpen'){ relOpen(true); }
@@ -7368,6 +7422,7 @@ document.addEventListener('keydown', function(ev){
     if ($('ovSetConfirm') && !$('ovSetConfirm').hidden){ $('ovSetConfirm').hidden = true; return; }
     if ($('ov2') && !$('ov2').hidden){ var csB2 = document.querySelector('#ov2 [data-act="closeSet"]'); if (csB2) csB2.click(); else $('ov2').hidden = true; return; }
     if ($('wz') && !$('wz').hidden){ try { sessionStorage.setItem(LS + '-wzlater', '1'); if (hasData()) localStorage.setItem(LS + '-wzlater-ts', String(Date.now())); } catch (e) {} wzClose(); return; }
+    if ($('ovRepNew') && !$('ovRepNew').hidden){ repNewClose(true); return; }
     if ($('ovRep') && !$('ovRep').hidden){ repClose(); return; }
     if ($('ovRel') && !$('ovRel').hidden){ relClose(); return; }
     closeSheet(); $('ov3').hidden = true; $('ov4').hidden = true; $('ov5').hidden = true;
@@ -7424,9 +7479,10 @@ if (STANDALONE){
   syncBoot();
   wzBoot();
   try { relBoot(); } catch (eRb) {}
+  try { repOwnerBoot(); } catch (eRo) {}
   try {
-    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox && isOwner()) repOpen(); });
-    if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); setTimeout(function(){ if (isOwner()) repOpen(); }, 1800); }
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox && isOwner()){ REP.focusInbox = true; repOpen(); } });
+    if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); setTimeout(function(){ if (isOwner()){ REP.focusInbox = true; repOpen(); } }, 1800); }
   } catch (eIb) {}
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
