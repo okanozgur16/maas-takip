@@ -3,6 +3,7 @@
    1. Vardiya & tatil bitişi bildirimleri (/api/sync, /api/test, /api/off)
    2. Planbition canlı vardiya ve bölüm çekme + onay bekleyen vardiya bildirimi (/api/planbition)
    3. myHolland canlı PDF bordro çekme (/api/myholland-slips, yalnızca OWNER_TOKEN ile)
+   3c. Herkese duyuru (/api/ann herkes okur; /api/announce yalnızca OWNER_TOKEN ile)
    3b. Sorun bildirimleri (/api/report herkes; /api/reports ve /api/report-done yalnızca OWNER_TOKEN ile)
    4. Arka plan zamanlayıcı (Cron): vardiya hatırlatmalarını, tatil bitişini ve Planbition değişikliklerini kontrol edip telefona Push bildirim gönderir. */
 
@@ -205,7 +206,7 @@ async function handle(req, env) {
   const origin = req.headers.get('Origin');
   if (origin && !isAllowedOrigin(origin, env)) return json({ ok: false }, 403, env, req);
   /* v42: bildirim kayıt uçları yalnızca izinli bir web sayfasından (Origin başlığı ile) çağrılabilir + isolate başına basit hız sınırı */
-  if (req.method === 'POST' && /^\/api\/(sync|off|test|report)$/.test(new URL(req.url).pathname)) {
+  if (req.method === 'POST' && /^\/api\/(sync|off|test|report|ann)$/.test(new URL(req.url).pathname)) {
     if (!origin) return json({ ok: false }, 403, env, req);
     const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now();
     RL.set(ip, (RL.get(ip) || []).filter(x => now - x < 60000).concat(now));
@@ -368,6 +369,20 @@ async function handle(req, env) {
     const x = await env.KV.get('r:' + id, 'json'); if (!x) return json({ ok: false }, 404, env, req);
     x.done = b.done ? 1 : 0; await env.KV.put('r:' + id, JSON.stringify(x), { expirationTtl: 180 * 86400 });
     return json({ ok: true }, 200, env, req);
+  }
+
+  /* 3c. v112: Sahip duyurusu (herkes okur, yalnızca OWNER_TOKEN yazar/kaldırır) */
+  if (url.pathname === '/api/ann') {
+    const a = await env.KV.get('ann', { type: 'json', cacheTtl: 60 });
+    return json({ ok: true, ann: a || null }, 200, env, req);
+  }
+  if (url.pathname === '/api/announce') {
+    if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
+    const text = (typeof b.text === 'string' ? b.text : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 1500);
+    if (!text) { await env.KV.delete('ann'); return json({ ok: true, ann: null }, 200, env, req); }
+    const a = { id: Date.now().toString(36), t: Date.now(), text };
+    await env.KV.put('ann', JSON.stringify(a));
+    return json({ ok: true, ann: a }, 200, env, req);
   }
 
   /* 4. Vardiya Bildirimleri Endpoint'leri */

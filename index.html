@@ -1467,7 +1467,11 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .foot-link{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer}
 .foot-link:hover{text-decoration:underline}
 .rep-cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1;vertical-align:1px}
-#ovRepNew .sheet{max-width:480px}
+#ovRepNew .sheet,#ovAnn .sheet{max-width:480px}
+.ann-tx{font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.ann-cur{display:grid;gap:6px}
+.ann-ok{margin:0;color:var(--good);font-size:13px;font-weight:600}
+.hl-ann{font-weight:600}
 </style>
 </head>
 <body>
@@ -1575,6 +1579,13 @@ details.savg-how>summary::-webkit-details-marker{display:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="relTitle">
     <div class="sh-head"><h2 id="relTitle">Yenilikler</h2><button class="icon" data-act="relClose" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="relBody"></div>
+  </div>
+</div>
+<!-- v112: Duyuru (herkes görür, sahip yazar) -->
+<div class="overlay" id="ovAnn" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="annTitle">
+    <div class="sh-head"><h2 id="annTitle">Duyuru</h2><button class="icon" data-act="annClose" aria-label="Kapat">✕</button></div>
+    <div class="sh-body" id="annBody"></div>
   </div>
 </div>
 <!-- v111: Sahip — yeni geri bildirim -->
@@ -2693,7 +2704,7 @@ function renderHelloLocal(el){
   var tipsOpen = READ_OPEN;
   var bd = lastBkDays(), needBk = hasData() && !bkSnoozed() && (bd < 0 || bd >= 7) && !(syncOn() && sync.last && Date.now() - sync.last < 7 * 86400000);
   if (!localOk){ el.innerHTML = '<div class="hl-top"><div class="hl-av" aria-hidden="true">!</div><div class="hl-tx"><div class="hl-hi">Kayıt yapılamıyor</div><div class="hl-st bad"><i></i>Girdiklerin bu sayfayı kapatınca silinir</div></div></div><p class="hl-warn">Tarayıcın bu siteye veri kaydetmeye izin vermiyor. Gizli/özel sekmedeysen normal sekmede aç; tarayıcı ayarlarında bu site için çerez ve site verilerine izin ver.</p>'; el.classList.add('warn'); el.hidden = false; return; }
-  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + ((typeof REPN !== 'undefined' && REPN && REPN.open) ? ' <span class="rep-cnt">' + REPN.open + '</span>' : '') + '</button></div></div>';
+  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + ((typeof REPN !== 'undefined' && REPN && REPN.open) ? ' <span class="rep-cnt">' + REPN.open + '</span>' : '') + '</button>' + (isOwner() ? '<button class="btn small hl-ann" data-act="annEdit">📢 ' + L('Duyuru', 'Announce') + '</button>' : '') + '</div></div>';
   if (needBk) h += '<div class="hl-bk"><span>' + L('Telefonun değişirse ya da tarayıcı verileri silinirse kayıtların kaybolmasın diye yedek indir', 'Download a backup so your records are not lost if you change phones or browser data is cleared') + (syncReady() && !syncOn() ? L(' ya da Eşitleme’yi aç', ' or turn on Sync') : '') + '.</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-act="bkDownload">Yedeği indir</button><button class="btn small" data-act="bkSnooze">' + L('Sonra', 'Later') + '</button></div></div>';
   h += '<div class="hl-tips" id="helloTipsBox"' + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS
     + '<h4>🔒 Verilerin nasıl korunuyor?</h4><ul>'
@@ -2806,7 +2817,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v111';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v112';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6702,8 +6713,8 @@ function buildAiContinuationPrompt(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.'],
-    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.'] },
+  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.'],
+    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.'] },
   { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
     en: ['The payslip difference now explains its cause: hours, extra payslips added later, corrections.', 'The car allowance is recognised even when it is paid as a correction or as “WKR”.', 'Extra payslips uploaded later no longer shift the difference of other weeks.', '“I don\'t drive” is respected everywhere; shifts no longer come with a car allowance.', 'A shift counts as done only once it ends; changing the end time updates it.', 'The app always opens on the “Done” view.', 'Shift reminders arrive about 1 hour before and show the right time left.', 'The bottom tab bar on phones is clearer and no longer disappears after editing the goal.', 'The fixed payslip adjustment is learned only after 3 payslips, so estimates stay realistic.'] },
   { n: '1.8', d: '2026-12-03', tr: ['“Şu an çalışıyor” rozeti; gece yarısını geçen vardiyalar düzeltildi.', 'Uygulama bordrolarından sana özel oranları, araç ekini ve ek ödemeleri öğreniyor; tahmin bordroya çok yaklaştı.', 'Aynı haftaya gelen ek bordrolar birleştiriliyor.', 'Yeni bordro eklemek geçmiş haftaların tahminini bozmuyor.'],
@@ -6812,7 +6823,7 @@ function repSend(){
 }
 /* Sahip: gelen bildirimler (yalnızca sunucudaki gizli anahtarla okunur) */
 function repInboxHTML(){
-  var h = '<div class="rep-inbox"><div class="rep-ih"><b>📥 ' + L('Gelen bildirimler', 'Incoming reports') + '</b><button type="button" class="btn small" data-act="repInbox"' + (REP.ibusy ? ' disabled' : '') + '>' + (REP.ibusy ? L('Yükleniyor…', 'Loading…') : L('Yenile', 'Refresh')) + '</button></div>';
+  var h = '<div class="rep-inbox"><button type="button" class="btn small" data-act="annEdit" style="justify-self:start">📢 ' + L('Herkese duyuru yaz', 'Write an announcement') + '</button><div class="rep-ih"><b>📥 ' + L('Gelen bildirimler', 'Incoming reports') + '</b><button type="button" class="btn small" data-act="repInbox"' + (REP.ibusy ? ' disabled' : '') + '>' + (REP.ibusy ? L('Yükleniyor…', 'Loading…') : L('Yenile', 'Refresh')) + '</button></div>';
   if (!ownerTokGet()) return h + '<p class="note">' + L('Okumak için yetki anahtarı gerekli.', 'The access key is needed to read them.') + ' <button type="button" class="btn small" data-act="repTok">🔑 ' + L('Anahtarı gir', 'Enter key') + '</button></p></div>';
   if (REP.imsg) h += '<p class="rep-err">' + esc(REP.imsg) + '</p>';
   var list = REP.inbox;
@@ -6882,6 +6893,70 @@ function repInboxAct(id, done, del){
   ntfPost('/api/report-done', { ownerToken: ownerTokGet(), id: id, done: done ? 1 : 0, del: del ? 1 : 0 }).then(function(){ repInboxLoad(); }).catch(function(){ repInboxLoad(); });
 }
 
+/* ---------- v112: Herkese duyuru (yalnızca sahip yazar; herkes bir kez görür) ---------- */
+var ANN = { cur: null, loaded: false, busy: false, msg: '', ok: false, draft: '', mode: '', showing: '' };
+function annSeen(){ try { return localStorage.getItem(LS + '-annseen') || ''; } catch (e) { return ''; } }
+function annMark(id){ try { localStorage.setItem(LS + '-annseen', id || ''); } catch (e) {} }
+function annDate(t){ try { return new Date(t).toLocaleString(LANG === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function annBoot(){
+  if (navigator.onLine === false) return;
+  ntfPost('/api/ann', {}).then(function(j){
+    var a = j && j.ok ? j.ann : null; ANN.cur = a; ANN.loaded = true;
+    if (!a || !a.id || a.id === annSeen()) return;
+    var tries = 0;
+    (function tryShow(){
+      var wz = $('wz');
+      if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 60) setTimeout(tryShow, 2500); return; }
+      annShow(a);
+    })();
+  }).catch(function(){});
+}
+function annShow(a){
+  ANN.mode = 'show'; ANN.showing = a.id;
+  $('annTitle').textContent = L('Duyuru', 'Announcement');
+  $('annBody').innerHTML = '<div class="rel-hero"><div class="rel-badge" aria-hidden="true" style="font-size:22px">📢</div><div><div class="rel-k">' + L('Okan’dan bir not', 'A note from Okan') + '</div><div class="rel-d">' + esc(annDate(a.t)) + '</div></div></div>'
+    + '<div class="ann-tx" translate="no">' + esc(a.text) + '</div>'
+    + '<div class="rel-acts"><button type="button" class="btn primary" data-act="annClose">' + L('Tamam, okudum', 'OK, got it') + '</button></div>';
+  $('ovAnn').hidden = false;
+}
+function annClose(){ if ($('ovAnn')) $('ovAnn').hidden = true; if (ANN.mode === 'show' && ANN.showing) annMark(ANN.showing); if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; } ANN.mode = ''; ANN.showing = ''; }
+function annEditRender(){
+  var a = ANN.cur, h = '';
+  $('annTitle').textContent = L('Herkese duyuru', 'Announcement to everyone');
+  h += '<p class="note" style="margin:0">' + L('Yazdığın not, uygulamayı açan herkese bir kez gösterilir. Yeni bir not yazana kadar tekrar çıkmaz.', 'Your note is shown once to everyone who opens the app. It does not appear again until you write a new one.') + '</p>';
+  h += '<div class="ann-cur"><div class="rep-meta"><b>' + L('Şu an yayında', 'Live now') + '</b>' + (a ? '<span>· ' + esc(annDate(a.t)) + '</span>' : '') + '</div>' + (a ? '<div class="ann-tx" translate="no">' + esc(a.text) + '</div>' : '<p class="note" style="margin:0">' + (ANN.loaded ? L('Yayında duyuru yok.', 'No announcement is live.') : L('Yükleniyor…', 'Loading…')) + '</p>') + '</div>';
+  h += '<label class="rep-f"><span>' + L('Yeni duyuru', 'New announcement') + '</span><textarea id="annText" rows="5" maxlength="1500" placeholder="' + esc(L('Örn: Bu hafta bordrolar Perşembe gelecek. Sorun olursa “Sorun bildir”den yazın.', 'E.g. Payslips arrive on Thursday this week. If anything is wrong, use “Report a problem”.')) + '">' + esc(ANN.draft) + '</textarea></label>';
+  if (ANN.msg) h += '<p class="' + (ANN.ok ? 'ann-ok' : 'rep-err') + '">' + esc(ANN.msg) + '</p>';
+  h += '<div class="rel-acts"><button type="button" class="btn primary" data-act="annPublish"' + (ANN.busy ? ' disabled' : '') + '>' + (ANN.busy ? L('Yayınlanıyor…', 'Publishing…') : L('Herkese yayınla', 'Publish to everyone')) + '</button>'
+    + (a ? '<button type="button" class="btn" data-act="annClear"' + (ANN.busy ? ' disabled' : '') + '>' + L('Duyuruyu kaldır', 'Remove announcement') + '</button>' : '') + '</div>';
+  if (!ownerTokGet()) h += '<p class="note">' + L('Yayınlamak için yetki anahtarı gerekli.', 'The access key is needed to publish.') + ' <button type="button" class="btn small" data-act="annTok">🔑 ' + L('Anahtarı gir', 'Enter key') + '</button></p>';
+  $('annBody').innerHTML = h;
+}
+function annEdit(){
+  if (!isOwner()) return;
+  if ($('ovRep') && !$('ovRep').hidden) repClose();
+  ANN.mode = 'edit'; ANN.msg = ''; ANN.ok = false; annEditRender(); $('ovAnn').hidden = false;
+  ntfPost('/api/ann', {}).then(function(j){ if (j && j.ok){ ANN.cur = j.ann || null; ANN.loaded = true; } if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; annEditRender(); } }).catch(function(){});
+}
+function annPublish(clear){
+  if (!isOwner() || ANN.busy) return;
+  var t = $('annText'); if (t) ANN.draft = t.value;
+  var text = clear ? '' : String(ANN.draft || '').trim();
+  if (!clear && text.length < 2){ ANN.msg = L('Önce duyuru metnini yaz.', 'Write the announcement first.'); ANN.ok = false; annEditRender(); return; }
+  if (!ownerTokGet()){ ANN.msg = L('Yetki anahtarı gerekli.', 'The access key is needed.'); ANN.ok = false; annEditRender(); return; }
+  if (clear && !window.confirm(L('Yayındaki duyuru kaldırılsın mı?', 'Remove the live announcement?'))) return;
+  ANN.busy = true; ANN.msg = ''; annEditRender();
+  ntfPost('/api/announce', { ownerToken: ownerTokGet(), text: text }).then(function(j){
+    ANN.busy = false;
+    if (j && j.ok){
+      ANN.cur = j.ann || null; ANN.ok = true;
+      if (ANN.cur){ annMark(ANN.cur.id); ANN.draft = ''; ANN.msg = L('✓ Yayınlandı. Uygulamayı açan herkes bir kez görecek.', '✓ Published. Everyone who opens the app will see it once.'); }
+      else ANN.msg = L('✓ Duyuru kaldırıldı.', '✓ Announcement removed.');
+    } else { ANN.ok = false; ANN.msg = (j && j.http === 403) ? L('Yetki anahtarı kabul edilmedi.', 'The access key was not accepted.') : L('Yayınlanamadı. Bağlantını kontrol edip tekrar dene.', 'Could not publish. Check your connection and try again.'); }
+    annEditRender();
+  }).catch(function(){ ANN.busy = false; ANN.ok = false; ANN.msg = L('Yayınlanamadı. Bağlantını kontrol edip tekrar dene.', 'Could not publish. Check your connection and try again.'); annEditRender(); });
+}
+
 /* ---------- Olaylar ---------- */
 document.addEventListener('click', function(ev){
   var el = ev.target.closest('[data-act]');
@@ -6894,6 +6969,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.id === 'ov5') $('ov5').hidden = true;
     if (ev.target.id === 'ovRel') relClose();
     if (ev.target.id === 'ovRepNew') repNewClose(true);
+    if (ev.target.id === 'ovAnn' && ANN.mode === 'edit') annClose();
     if (ev.target.id === 'ovRep') repClose();
     if (ev.target.id === 'ovPbConf') pbApplyPending('cancel');
     return;
@@ -7079,6 +7155,11 @@ document.addEventListener('click', function(ev){
   else if (a === 'today'){ view.week = weekStart(today); renderAll(); }
   else if (a === 'weekPick'){ renderWeekPick(); $('ov4').hidden = false; var sr = $('wpBody').querySelector('.wprow.sel'); if (sr) setTimeout(function(){ sr.scrollIntoView({ block: 'center' }); }, 30); }
   else if (a === 'closeWp'){ $('ov4').hidden = true; }
+  else if (a === 'annClose'){ annClose(); }
+  else if (a === 'annEdit'){ annEdit(); }
+  else if (a === 'annPublish'){ annPublish(false); }
+  else if (a === 'annClear'){ annPublish(true); }
+  else if (a === 'annTok'){ var at = $('annText'); if (at) ANN.draft = at.value; ownerTokPrompt(); annEditRender(); }
   else if (a === 'repNewRead'){ repNewClose(false); REP.focusInbox = true; repOpen(); }
   else if (a === 'repNewLater'){ repNewClose(true); }
   else if (a === 'relClose'){ relClose(); }
@@ -7422,6 +7503,7 @@ document.addEventListener('keydown', function(ev){
     if ($('ovSetConfirm') && !$('ovSetConfirm').hidden){ $('ovSetConfirm').hidden = true; return; }
     if ($('ov2') && !$('ov2').hidden){ var csB2 = document.querySelector('#ov2 [data-act="closeSet"]'); if (csB2) csB2.click(); else $('ov2').hidden = true; return; }
     if ($('wz') && !$('wz').hidden){ try { sessionStorage.setItem(LS + '-wzlater', '1'); if (hasData()) localStorage.setItem(LS + '-wzlater-ts', String(Date.now())); } catch (e) {} wzClose(); return; }
+    if ($('ovAnn') && !$('ovAnn').hidden){ annClose(); return; }
     if ($('ovRepNew') && !$('ovRepNew').hidden){ repNewClose(true); return; }
     if ($('ovRep') && !$('ovRep').hidden){ repClose(); return; }
     if ($('ovRel') && !$('ovRel').hidden){ relClose(); return; }
@@ -7480,6 +7562,7 @@ if (STANDALONE){
   wzBoot();
   try { relBoot(); } catch (eRb) {}
   try { repOwnerBoot(); } catch (eRo) {}
+  try { annBoot(); } catch (eAn) {}
   try {
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox && isOwner()){ REP.focusInbox = true; repOpen(); } });
     if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); setTimeout(function(){ if (isOwner()){ REP.focusInbox = true; repOpen(); } }, 1800); }

@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v111`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v112`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v112 Değişiklikleri (Claude Pro) — Herkese duyuru
+- Sahip, selamlama kartındaki `📢 Duyuru` düğmesinden (ya da Sorun bildir › gelen kutusu üstündeki `📢 Herkese duyuru yaz`) not yazar → Worker `POST /api/announce` (`OWNER_TOKEN`; boş metin = kaldır) KV `ann = { id, t, text≤1500 }`. Herkes açılışta `annBoot()` → `POST /api/ann` (Origin zorunlu, `cacheTtl 60`); `ann.id` ≠ `localStorage maas-takip-v1-annseen` ise `#ovAnn` "Duyuru · Okan’dan bir not" penceresi bir kez çıkar (diğer pencereler/sihirbaz kapanınca), "Tamam, okudum" ile görüldü işaretlenir. Yeni duyuru = yeni `id` → herkese tekrar bir kez gösterilir. Sahip yayınlayınca kendi cihazında görüldü sayılır.
+- `REL[0]` (2.0) notlarına "Duyurular" maddesi eklendi.
 
 ## v111 Değişiklikleri (Claude Pro) — Sahibe "yeni geri bildirim var" penceresi
 - Sahip (`isOwner()` + yetki anahtarı) uygulamayı açınca `repOwnerBoot()` → `/api/reports`; `localStorage maas-takip-v1-repseen` zamanından yeni ve çözülmemiş bildirim varsa `#ovRepNew` penceresi (sayı + son 3 önizleme, `Oku` / `Sonra`). `Oku` gelen kutusunu açıp en alta kaydırır ve görüldü işaretler; `Sonra` o oturumda tekrar sormaz. Uygulama 10 dk+ arka planda kalıp dönünce tekrar bakar.

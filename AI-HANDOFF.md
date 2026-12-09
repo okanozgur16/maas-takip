@@ -6,6 +6,9 @@
 
 ---
 
+## v112 (`2026-12-09-shiftpay-v112`) — **Claude Pro** — Herkese duyuru (sahip yazar, herkes açılışta bir kez görür)
+- Ayrıntı: `AI-CONTEXT.md` v112.
+
 ## v111 (`2026-12-09-shiftpay-v111`) — **Claude Pro** — Sahibe açılışta "yeni geri bildirim" penceresi + çözülmemiş sayı rozeti
 - Ayrıntı: `AI-CONTEXT.md` v111.
 
