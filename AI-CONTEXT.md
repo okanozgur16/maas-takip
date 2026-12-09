@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v117`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v118`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v118 Değişiklikleri (Claude Pro) — "Gönderilecekler" sade önizleme
+- `repSentPreview()` yeniden: üstte ek çipleri (✉️ mesaj/ad, 🖼 fotoğraf, 🧮 hafta, 📱 sürüm+cihaz); hesaplama konusunda `repDayCards(ws)` gün gün kartlar (vardiya türü, saat aralığı, ücretli saat, %150/%185, 🚗 araç +€, planlı, ≈ brüt tutar = saat × ücret × çarpan + ADV) ve özet (toplam saat, tahmini hesaba yatan, bordroda yatan, fark). Ham `calc`, `calcj` ve teknik bilgi aynen gönderilir; sadece kapalı "Teknik ayrıntıyı göster" bölümünde.
+- **Sıradaki iş (kullanıcı onayladı, kota yenilenince):** fotoğraflarda kişisel bilgi bulunan satırları OCR kutularıyla otomatik siyahla kapatıp ekleme ("2 satır gizlendi", büyütüp kontrol) — reddetmek yerine; 3 yerine 6 ekran görüntüsü / uzun kaydırmalı görüntü desteği.
 
 ## v117 Değişiklikleri (Claude Pro) — Bildirim saklama süresi, arşiv, fotoğraf büyütme, cihazda kişisel bilgi taraması (OCR)
 - **Saklama:** Worker `REP_TTL` 8 gün (yedek), `REP_KEEP_MS` 7 gün. Saatte bir (cron dakikası < 15) `repSweep()` 7 günü geçen açık bildirimleri `repArchive(…, 'expired')` ile arşive taşır. "Çözüldü" (`done`) / "Sil" (`deleted`) da `repArchive`: `r:` + `ri:*` silinir, `ra:<id>` = `{ t, text, name, cat, ver, imgs, hadCalc, status, at }` (365 gün). `/api/reports` → `{ items, archive }`; `/api/report-done { purge: 1 }` arşiv kaydını kalıcı siler. Eski "Geri aç" kaldırıldı.

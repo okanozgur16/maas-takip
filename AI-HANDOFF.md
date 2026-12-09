@@ -6,6 +6,9 @@
 
 ---
 
+## v118 (`2026-12-09-shiftpay-v118`) — **Claude Pro** — Sorun bildir "Gönderilecekler" gün gün sade kartlar (ham veri kapalı bölümde)
+- Ayrıntı ve **sıradaki iş** (fotoğrafta özel satırları otomatik karartma + 6 görüntü): `AI-CONTEXT.md` v118.
+
 ## v117 (`2026-12-09-shiftpay-v117`) — **Claude Pro** — Bildirimler 7 gün + arşiv sekmesi, fotoğraf büyütme, fotoğrafta kişisel bilgi taraması (cihazda OCR, `lib/ocr/`)
 - Ayrıntı: `AI-CONTEXT.md` v117.
 

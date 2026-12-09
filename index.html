@@ -1487,6 +1487,25 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rep-prev-h b{color:var(--text);font-weight:600}
 .rep-prev pre{max-height:170px;overflow:auto}
 .rep-calc-btn{margin:2px 0 10px}
+.rp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rp-chip{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
+.rp-calc{display:grid;gap:8px;margin-top:4px}
+.rp-calc-h{font-size:12.5px;font-weight:700;color:var(--muted)}
+.rd-wrap{display:grid;gap:6px}
+.rd{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.rd.empty{opacity:.6}
+.rd-d{font-weight:700;font-size:13px;line-height:1.25}.rd-d small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.rd-b{display:grid;gap:6px;min-width:0}
+.rd-r{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:baseline}
+.rd-sh{font-size:13px;font-weight:600}
+.rd-amt{grid-row:1 / span 2;grid-column:2;align-self:center;font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap}
+.rd-meta{font-size:12px;color:var(--muted)}
+.rd-amt small{display:block;text-align:right;font-size:10.5px;font-weight:600;color:var(--muted)}
+.rd-tag{font-size:12.5px;color:var(--muted);font-weight:600}
+.rd-sum{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface2));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));font-size:12.5px;color:var(--muted)}
+.rd-sum b{color:var(--text)}
+.rd-ok b{color:var(--good)}.rd-bad b{color:var(--bad)}.rd-muted{color:var(--muted)}
+.rp-raw summary{font-size:11.5px;color:var(--muted)}
 .rep-lock{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
 .rep-tabs{display:flex;gap:6px;padding:3px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .rep-tab{flex:1;font:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer}
@@ -2900,7 +2919,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v117';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v118';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7119,15 +7138,43 @@ function repCalcBlock(){
   h += '<p class="rep-tip' + (noSlip ? ' strong' : '') + '">📄 ' + (noSlip ? L('Bu haftanın bordrosu uygulamada yok. ', 'This week’s payslip is not in the app. ') : '') + L('İstersen bordronun <b>sadece tutarların olduğu kısmının</b> ekran görüntüsünü aşağıdan ekle. Adın, adresin, BSN ve IBAN numaran görünmesin; görünüyorsa kırp ya da karala.', 'If you like, add a screenshot of <b>only the amounts part</b> of your payslip below. Your name, address, BSN and IBAN must not be visible; crop or cover them.') + '</p></div>';
   return h;
 }
+/* v118: Gönderilecekleri sade gösterir — gün gün vardiya kartları + haftalık özet + kısa ek listesi.
+   Ham teknik veri (calc, calcj, teknik bilgi) yine gönderilir; sadece kapalı "Teknik ayrıntı" bölümünde durur. */
+function repDayCards(ws){
+  var S = SET(ws), h = '', totH = 0;
+  var advAll = S.advMode !== 'non185';
+  for (var k = 0; k < 7; k++){
+    var d = addDays(ws, k), dt = parseISO(d), dn = (LANG === 'en' ? DAYS_LONG_EN : DAYS_LONG)[dt.getDay()];
+    var ents = (state.entries || []).filter(function(e){ return e && e.date === d; });
+    var rows = ents.map(function(e){
+      if (e.type === 'off') return '<span class="rd-tag">🌙 ' + L('İzinli', 'Day off') + '</span>';
+      if (e.type === 'cancel') return '<span class="rd-tag">✖ ' + L('İptal', 'Cancelled') + '</span>';
+      if (e.type === 'vacation') return '<span class="rd-tag">🏖 ' + L('Tatil', 'Holiday') + ' · ' + hm(+e.hours || 0) + ' ' + L('sa', 'h') + '</span>';
+      var x = entryHours(e, S), hrs = x.norm + x.irr + x.over; totH += hrs;
+      var g = S.rate * (x.norm * S.mNormal + x.irr * S.mIrr + x.over * S.mOver) + (+S.adv || 0) * (advAll ? hrs : x.norm + x.irr);
+      var lab = e.type === 'manual' ? L('Elle girilen saat', 'Manual hours') : (e.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'));
+      return '<span class="rd-sh">' + lab + (e.start && e.end ? ' · ' + esc(e.start) + '–' + esc(e.end) : '') + '</span>'
+        + '<span class="rd-meta">' + hm(hrs) + ' ' + L('sa', 'h') + (x.irr ? ' · %150: ' + hm(x.irr) : '') + (x.over ? ' · %185: ' + hm(x.over) : '') + (e.driver ? ' · 🚗 ' + L('araç', 'car') + ' +' + eur(+S.driverDay || 0) : '') + (isPlanned(e) ? ' · ' + L('planlı', 'planned') : '') + '</span>'
+        + '<span class="rd-amt">≈ ' + eur(g) + '<small>' + L('brüt', 'gross') + '</small></span>';
+    });
+    h += '<div class="rd' + (ents.length ? '' : ' empty') + '"><span class="rd-d">' + dn + ' <small>' + dt.getDate() + '.' + (dt.getMonth() + 1) + '</small></span><div class="rd-b">' + (rows.length ? rows.map(function(r){ return '<div class="rd-r">' + r + '</div>'; }).join('') : '<span class="rd-tag">' + L('Kayıt yok', 'Nothing logged') + '</span>') + '</div></div>';
+  }
+  var r = weekResult(ws, 'done'), x = state.slips[ws], est = r.est || {};
+  var sum = '<div class="rd-sum"><span>' + L('Toplam', 'Total') + ' <b>' + hm(totH) + ' ' + L('sa', 'h') + '</b></span><span>' + L('Tahmini hesaba yatan', 'Estimated pay-out') + ' <b>≈ ' + eur((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)) + '</b></span>';
+  if (x){ var bank = (r.p.bankPayable !== undefined ? r.p.bankPayable : r.p.payable) - parkOf(r.p), df = bank - ((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)); sum += '<span>' + L('Bordroda yatan', 'Paid on payslip') + ' <b>' + eur(bank) + '</b></span><span class="' + (Math.abs(df) > 1 ? 'rd-bad' : 'rd-ok') + '">' + L('Fark', 'Gap') + ' <b>' + (df > 0 ? '+' : '') + eur(df) + '</b></span>'; }
+  else sum += '<span class="rd-muted">' + L('Bu haftanın bordrosu uygulamada yok', 'No payslip in the app for this week') + '</span>';
+  return '<div class="rd-wrap">' + h + sum + '</div></div>';
+}
 function repSentPreview(){
-  var items = [], pre = [];
-  items.push(L('Mesajın', 'Your message') + (REP.name ? ' · ' + L('adın', 'your name') : ''));
-  if (REP.imgs.length) items.push(REP.imgs.length + ' ' + L('fotoğraf', 'photo(s)'));
-  var calcOn = REP.cat === 'calc' && REP.calcOn && REP.week;
-  if (calcOn){ items.push(L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('rakamları', 'figures')); pre.push(['🧮 ' + L('Bordro ve tahmin rakamları', 'Payslip and estimate figures'), repCalcPack(REP.week), repCalcJSON(REP.week)]); }
-  if (REP.tech){ items.push(L('teknik bilgi', 'technical info')); pre.push(['⚙️ ' + L('Teknik bilgi', 'Technical info'), repTechInfo()]); }
-  return '<div class="rep-prev"><div class="rep-prev-h">📤 ' + L('Gönderilecekler: ', 'What will be sent: ') + '<b>' + esc(items.join(', ')) + '</b></div>'
-    + pre.map(function(x){ return '<details class="rep-tech" open><summary>' + x[0] + '</summary><pre translate="no">' + esc(x[1]) + '</pre>' + (x[2] ? '<details class="rep-tech rep-mach"><summary>' + L('Hesabı birebir tekrar etmek için gönderilen teknik hali (ayarların, bu ve çevre haftaların vardiyaları, son 6 bordronun tutarları)', 'Technical form sent to repeat the calculation exactly (your settings, shifts around this week, amounts of your last 6 payslips)') + '</summary><pre translate="no">' + esc(x[2]) + '</pre></details>' : '') + '</details>'; }).join('')
+  var calcOn = REP.cat === 'calc' && REP.calcOn && REP.week, chips = [], tech = [];
+  chips.push('✉️ ' + L('Mesajın', 'Your message') + (REP.name ? ' + ' + L('adın', 'your name') : ''));
+  if (REP.imgs.length) chips.push('🖼 ' + REP.imgs.length + ' ' + L('fotoğraf', 'photo(s)'));
+  if (calcOn) chips.push('🧮 ' + L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('vardiya ve tutarları', 'shifts and amounts'));
+  if (REP.tech){ var ua = navigator.userAgent || ''; chips.push('📱 ' + L('Uygulama sürümü ve cihaz türü', 'App version and device type') + ' (' + (/iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : L('diğer', 'other')) + ')'); tech.push(repTechInfo()); }
+  if (calcOn){ tech.unshift(repCalcPack(REP.week)); tech.push(repCalcJSON(REP.week)); }
+  return '<div class="rep-prev"><div class="rep-prev-h">📤 ' + L('Gönderilecekler', 'What will be sent') + '</div><div class="rp-chips">' + chips.map(function(c){ return '<span class="rp-chip">' + esc(c) + '</span>'; }).join('') + '</div>'
+    + (calcOn ? '<div class="rp-calc"><div class="rp-calc-h">' + L('Hafta ', 'Week ') + isoWeek(REP.week) + ' · ' + L('kontrol için gönderilecek bilgiler', 'what will be sent for the check') + '</div>' + repDayCards(REP.week) + '</div>' : '')
+    + (tech.length ? '<details class="rep-tech rp-raw"><summary>' + L('Teknik ayrıntıyı göster', 'Show technical details') + '</summary>' + tech.map(function(t){ return '<pre translate="no">' + esc(t) + '</pre>'; }).join('') + '</details>' : '')
     + '<small class="rep-hint">' + (calcOn ? L('🔒 Bordro rakamların ve ayarların Okan’ın ekranında bile gösterilmez; yalnızca hesaplama hatasını bulmak için kullanılır. ', '🔒 Your payslip figures and settings are not shown even on Okan’s screen; they are only used to find the calculation error. ') : L('Bunları sadece Okan görür. ', 'Only Okan sees these. ')) + L('Fotoğraflar, rakamlar ve teknik bilgi sorun düzeltilince hemen, düzeltilmezse 1 hafta sonra kendiliğinden silinir. Mesajın, neyin düzeltildiği bilinsin diye kısa bir kayıt olarak kalır.', 'Photos, figures and technical info are deleted as soon as the problem is fixed, or automatically after 1 week if it is not. Your message stays as a short record of what was fixed.') + '</small></div>';
 }
 /* Sahip: gelen bildirimler (yalnızca sunucudaki gizli anahtarla okunur) */
