@@ -6,6 +6,9 @@
 
 ---
 
+## v122 (`2026-12-09-shiftpay-v122`) — **Claude Pro** — Sorun bildire bordro PDF'i (dosya gönderilmez; sayfalar resme çevrilip kişisel satırlar karartılır)
+- Ayrıntı: `AI-CONTEXT.md` v122.
+
 ## v121 (`2026-12-09-shiftpay-v121`) — **Claude Pro** — Parça 2: fotoğrafta kişisel satırları otomatik karartma, 6 görsel/uzun ekran görüntüsü, bölüm adı gönderilmez, okunur hafta listesi; sahibe doğrudan gelen kutusu; alt sekme kaybolma düzeltmesi; Yenilikler 2.2
 - Ayrıntı: `AI-CONTEXT.md` v121.
 

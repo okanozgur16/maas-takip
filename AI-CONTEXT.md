@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v121`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v122`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v122 Değişiklikleri (Claude Pro) — Sorun bildire bordro PDF'i
+- `#repFile` artık PDF de kabul eder. `repPdfAdd(f)`: PDF dosyası GÖNDERİLMEZ; `loadPdfJs()` ile her sayfa (en çok kalan fotoğraf hakkı kadar, ~1080 px genişlik) tuvale çizilir, `getTextContent()` parçaları satırlara gruplanır (y ±3), her satır `piiFind` ile taranır → satır kutusu siyahla kapatılır; "De heer/Dhr./Mevr." parçasından sonraki en çok 3 satırda aynı sütundaki parçalar (adres) da kapatılır. Tüm metinde bulunup yeri bulunamayan bilgi olursa PDF eklenmez. Sayfalar JPEG olarak fotoğraf gibi eklenir (🔒 rozet, büyütme). OCR'ye göre kesin konum; gerçek bordroda ad/adres, personel no+doğum tarihi satırı, IBAN satırı ve iletişim kişisi kapandı (bazı yan sütun satırları da fazladan kapanabilir).
 
 ## v121 Değişiklikleri (Claude Pro) — PARÇA 2 tamamlandı + alt sekme + sahibe doğrudan gelen kutusu
 - **Fotoğrafta otomatik karartma:** `piiScan()` OCR satır kutularıyla (`recognize(…, {}, { text, blocks })`) her satırı `piiFind` ile tarar; "De heer/Dhr./Mevr./Naam" satırından sonraki en çok 3 yakın satır (adres bloğu) da işaretlenir. `repRedact()` işaretli satırları gönderilecek görüntüde siyah kutuyla kapatır (okunan→gönderilen ölçek). Tüm metinde bulunup satırda yeri bulunamayan bilgi (`missed`) varsa fotoğraf eklenmez. Küçük resimde "🔒 N" rozeti, bilgi kutusu `REP.info` ("N satır … siyahla kapatıldı, büyütüp kontrol et"). Gerçek bordroda ad/adres/doğum tarihi/personel no satırları kapandı, tutar tablosu açık kaldı (test).
