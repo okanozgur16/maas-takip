@@ -2943,7 +2943,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v123';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v124';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3023,7 +3023,7 @@ function commit(){
 function weekEntries(ws, mode){
   var end = addDays(ws, 6), offD = {};
   state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel') && e.date >= ws && e.date <= end) offD[e.date] = 1; });
-  return state.entries.filter(function(e){ return e && e.type !== 'off' && e.type !== 'cancel' && e.date >= ws && e.date <= end && !offD[e.date] && (mode === 'all' || (!isPlanned(e) && !(e.type === 'shift' && shiftBounds(e) && !hasEnded(e)))); }); /* v106: "Yapılan" yalnız bitmiş vardiyalar */
+  return state.entries.filter(function(e){ return e && e.type !== 'off' && e.type !== 'cancel' && e.date >= ws && e.date <= end && !offD[e.date] && (mode === 'all' || (!isPlanned(e) && (mode === 'fixed' || !(e.type === 'shift' && shiftBounds(e) && !hasEnded(e))))); }); /* v106: "Yapılan" yalnız bitmiş vardiyalar; v124: 'fixed' = planlı olmayan tüm vardiyalar (bugün girilip henüz bitmemiş olanlar dahil) */
 }
 function entryWage(e, S){
   var h = entryHours(e, S);
@@ -3897,7 +3897,7 @@ function renderGoal(){
   });
   state.entries.forEach(function(e){ if (plannedMap[e.date] && (e.type === 'off' || e.type === 'cancel')) delete plannedMap[e.date]; });
   var planMode = Object.keys(plannedMap).length > 0;
-  if (planMode){ cur = weekResult(view.week, 'done'); t = cur.t; p = cur.p; }
+  if (planMode){ cur = weekResult(view.week, 'fixed'); t = cur.t; p = cur.p; } /* v124: planlı olmayan ama henüz bitmemiş (bugün) vardiya hedeften düşmesin */
   var g = S.goalNet, r = hoursToGoal(t, g, S);
   var net = netWithExtra(t, 0, S), plus1 = netWithExtra(t, 1, S) - net;
   var ratio = Math.max(0, Math.min(1, net / g));
@@ -3919,7 +3919,7 @@ function renderGoal(){
   }
   var tab = '';
   if (r.need > 0 && addDays(view.week, 6) >= today){
-    var wEnts = weekEntries(view.week, planMode ? 'done' : mode), lastE = null;
+    var wEnts = weekEntries(view.week, planMode ? 'fixed' : mode), lastE = null;
     wEnts.filter(function(e){ return e.type === 'shift'; }).forEach(function(e){ if (!lastE || e.date >= lastE.date) lastE = e; });
     var gs = lastE ? lastE.shift : (state.ui.lastShift || 'late');
     var fromD = view.week > today ? view.week : today, freeDays = [], capN = 0, capI = 0, capO = 0, sunFree = false, fN = 0, fI = 0, fO = 0, fdays = [];
@@ -3955,7 +3955,20 @@ function renderGoal(){
       fdays.forEach(initDay);
       var compsOf = function(hm2){ var a = { norm: 0, irr: 0, over: 0 }; fdays.forEach(function(x){ var c = x.cls(hm2[x.d] || 0); a.norm += c.norm; a.irr += c.irr; a.over += c.over; }); return a; };
       var drvN = 0; fdays.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; });
-      var netH = function(hm2){ var a = compsOf(hm2); return calcPay(Object.assign({}, t, { norm: t.norm + a.norm, irr: t.irr + a.irr, over: t.over + a.over, driverDays: (t.driverDays || 0) + drvN, any: true }), S).payable; };
+      var netH = function(hm2){ var a = compsOf(hm2);
+        /* v124: haftalık fazla mesai eşiği (otWeekH) eklenen günlere de sumEntries ile aynı sırayla (en son günden geriye) uygulanır — üstteki "Planlı dahil" tutarıyla aynı sonuç */
+        var otW = +S.otWeekH || 0, tT = t.norm + t.irr + t.over, aT = a.norm + a.irr + a.over, exA = otW > 0 ? Math.min(aT, tT + aT - Math.max(otW, tT)) : 0;
+        if (exA > 1e-9){
+          a = { norm: 0, irr: 0, over: 0 };
+          fdays.slice().sort(function(u, v){ return u.d < v.d ? 1 : -1; }).forEach(function(x){
+            var c = x.cls(hm2[x.d] || 0), n = c.norm, i = c.irr, o = c.over, m;
+            m = Math.min(o, exA); exA -= m;
+            m = Math.min(i, exA); i -= m; o += m; exA -= m;
+            m = Math.min(n, exA); n -= m; o += m; exA -= m;
+            a.norm += n; a.irr += i; a.over += o;
+          });
+        }
+        return calcPay(Object.assign({}, t, { norm: t.norm + a.norm, irr: t.irr + a.irr, over: t.over + a.over, driverDays: (t.driverDays || 0) + drvN, any: true }), S).payable; };
       var hmap = {}, baseNet = netH(hmap), reached = baseNet >= g, atBase = reached, planNet = 0, hP = {}, shortS = 0;
       var rowH = function(x, h, ref){
         var en = toStr(toMin(x.baseEnd) + h * 60), c = x.cls(h), hrs = c.norm + c.irr + c.over, ch = '';
@@ -6905,6 +6918,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.3', d: '2026-12-10', tr: ['Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık hesaba katılıyor. Önceden “Planladığın saatlerle” tutarı o günü atlayıp hedefe olduğundan fazla eksik gösteriyordu; şimdi üstteki “Planlı dahil” tutarıyla aynı.', 'Haftalık Hedef kartında: önerilen uzatmalar haftada 45 saati aşarsa o saatler de %185 fazla mesai olarak hesaplanıyor.'],
+    en: ['In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted. Before, the "with your planned hours" amount skipped that day and showed a bigger gap to your goal; now it matches the "Incl. planned" amount at the top.', 'On the Weekly Goal card: if the suggested extensions take the week above 45 hours, those hours are counted as 185% overtime as well.'] },
   { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir penceresinde: bordro PDF’ini de ekleyebilirsin. PDF dosyasının kendisi gönderilmez; sayfaları telefonunda resme çevrilir ve adın, adresin, doğum tarihin, IBAN gibi bilgilerin olduğu satırlar siyahla kapatılır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.', 'Haftalık Plan’da, gün başlığında: “Şu an çalışıyor” rozeti görünürken günün toplam saati artık alta kaymıyor, sağ üstte kalıyor.'],
     en: ['In the Report a problem window: each photo you add is first read on your phone; lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Tap the photo to zoom in and check.', 'In the Report a problem window: you can now add up to 6 photos; long (scrolling) screenshots stay readable.', 'In the Report a problem window: you can also add your payslip PDF. The PDF file itself is not sent; its pages are turned into images on your phone and lines with your name, address, date of birth, IBAN and similar are covered in black.', 'In Report a problem › Pay calculation / payslip gap: the week list is clearer and shows each week’s dates and whether its payslip is added. The name of your department is no longer sent with your shifts.', 'Bottom tab bar on phones: fixed the bar disappearing and not coming back after closing a window.', 'In the Weekly Plan, in the day header: while the “Working now” badge is shown, the day’s total hours no longer drop below it and stay at the top right.'] },
   { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],

@@ -6,6 +6,9 @@
 
 ---
 
+## v124 (`2026-12-10-shiftpay-v124`) — **Claude Pro** — Haftalık Hedef, bugünkü bitmemiş (planlı olmayan) vardiyayı da sayıyor; 45 saat eşiği hedef önerisinde de uygulanıyor
+- Ayrıntı: `AI-CONTEXT.md` v124.
+
 ## v123 (`2026-12-09-shiftpay-v123`) — **Claude Pro** — Gün başlığında "Şu an çalışıyor" varken saat toplamı alta kaymıyor
 - Ayrıntı: `AI-CONTEXT.md` v123.
 

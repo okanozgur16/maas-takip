@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v123`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v124`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v124 Değişiklikleri (Claude Pro) — Haftalık Hedef "Planladığın saatlerle" tutarı "Planlı dahil" ile aynı
+- Sorun bildirimi: hedef kartı bugüne girilmiş, planlı olmayan ama henüz bitmemiş vardiyayı hiç saymıyordu (planMode `weekResult('done')` onu dışlıyor, plannedMap de yalnız planlıları alıyordu) → tahmin ~€93 düşük.
+- `weekEntries(ws,'fixed')`: planlı olmayan tüm vardiyalar (bitmemiş olanlar dahil). `renderGoal` planMode'da `cur`/`wEnts` artık `'fixed'` kullanır.
+- `renderGoal.netH`: haftalık `otWeekH` eşiği eklenen günlere sumEntries ile aynı sırayla (en son günden geriye; over→irr→norm) uygulanır. Test: Okan'ın senaryosunda eski €317,03 → yeni €410,26 (= üstteki Planlı dahil); 50:30 saatlik haftada hedef = başlık €655,01.
 
 ## v123 Değişiklikleri (Claude Pro) — Gün başlığında saat toplamı alta kaymasın
 - Kullanıcı bildirimi (iOS 390px, ekran görüntüsüyle): bugünün başlığında "Şu an çalışıyor" rozeti varken sağdaki "7:30 saat" alt satıra iniyordu. Sebep: mobil media query'de `.dayhead { flex-wrap: wrap }`. Artık `nowrap` + `align-items: flex-start`, `.d` esner (rozet kendi içinde satır kırar), `.tot` hep sağ üstte. Masaüstü etkilenmez. REL 2.2'ye madde eklendi.
