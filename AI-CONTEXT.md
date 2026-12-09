@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v114`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v115`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v115 Değişiklikleri (Claude Pro) — Hesaplama bildirimi (rakamlar + önizleme), kazara kapanma düzeltmesi
+- Sorun bildirde konu çipleri (`REP.cat`: `calc` 🧮 / `bug` 🐞 / `idea` 💡). `calc` seçilince hafta seçimi (`repWeeks()`, son 10 hafta) + "Bu haftanın bordro ve tahmin rakamlarını ekle" (`REP.calcOn`, varsayılan açık) + ekran görüntüsü ipucu (bordro yoksa vurgulu). `repCalcPack(ws)`: vardiya saatleri, bordro saat/satırları (`other` yalnızca `slipSafe` geçenler), `weekResult` tahmini, bordro−tahmin farkı ve hesap ayarları; ad/BSN/IBAN yok, ≤5000 karakter. Formun altında `repSentPreview()` "📤 Gönderilecekler" + rakamlar ve teknik bilgi açık `<pre>` olarak görünür. Worker `r.cat`, `r.calc` (≤5000) saklar; sahip kutusunda 🧮 ve "Bordro ve tahmin rakamları" açılır. Bordro kontrolünde (fark ≠ uyuşuyor) "🧮 Fark yanlış mı? Bildir" (`data-act="repCalc" data-w`).
+- Kullanıcı bildirimi açınca pencere kazara kapanmış: v113'teki aşağı kaydırarak kapatma (`sheetSwipe`, `.sh-grab`) ve 4 `.ovx` pencerede arka plana dokunarak kapatma kaldırıldı; yalnızca ✕, düğmeler ve masaüstünde Esc kapatır.
 
 ## v114 Değişiklikleri (Claude Pro) — Sorun bildirine fotoğraf / ekran görüntüsü
 - Formda en çok 3 görsel (`#repFile`, `<label for>` ile iOS uyumlu). `repImgShrink()` tarayıcıda JPEG'e küçültür (en çok 1280 px, q .72; büyükse 1024/800) → ~100-300 KB. Uyarı: görüntüde ad/IBAN/bordro varsa kırp.

@@ -344,7 +344,7 @@ async function handle(req, env) {
     const text = clean(b && b.text, 2000);
     if (text.length < 3) return json({ ok: false }, 400, env, req);
     const imgs = Math.max(0, Math.min(3, parseInt(b.imgs, 10) || 0));
-    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs };
+    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000) };
     if (imgs) { const kb = crypto.getRandomValues(new Uint8Array(16)); r.k = Array.from(kb, x => (x % 36).toString(36)).join(''); }
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
     if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
@@ -362,7 +362,7 @@ async function handle(req, env) {
       }
       if (u && u.sub) {
         const en = u.lang === 'en';
-        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' }, env);
+        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (r.cat === 'calc' ? '🧮 ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' }, env);
       }
     } catch (e) {}
     return json(imgs ? { ok: true, id, k: r.k } : { ok: true, id }, 200, env, req);

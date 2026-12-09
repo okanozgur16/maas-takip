@@ -6,6 +6,9 @@
 
 ---
 
+## v115 (`2026-12-09-shiftpay-v115`) — **Claude Pro** — Hesaplama sorunu bildirimi (haftanın rakamları + gönderilecekler önizlemesi + Bordro kontrolü kısayolu); kaydırarak/arka plana dokunarak kapanma kaldırıldı
+- Ayrıntı: `AI-CONTEXT.md` v115.
+
 ## v114 (`2026-12-09-shiftpay-v114`) — **Claude Pro** — Sorun bildirine fotoğraf/ekran görüntüsü (en çok 3, cihazda küçültülür)
 - Ayrıntı: `AI-CONTEXT.md` v114.
 
