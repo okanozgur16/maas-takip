@@ -6,6 +6,9 @@
 
 ---
 
+## v123 (`2026-12-09-shiftpay-v123`) — **Claude Pro** — Gün başlığında "Şu an çalışıyor" varken saat toplamı alta kaymıyor
+- Ayrıntı: `AI-CONTEXT.md` v123.
+
 ## v122 (`2026-12-09-shiftpay-v122`) — **Claude Pro** — Sorun bildire bordro PDF'i (dosya gönderilmez; sayfalar resme çevrilip kişisel satırlar karartılır)
 - Ayrıntı: `AI-CONTEXT.md` v122.
 

@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v122`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v123`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v123 Değişiklikleri (Claude Pro) — Gün başlığında saat toplamı alta kaymasın
+- Kullanıcı bildirimi (iOS 390px, ekran görüntüsüyle): bugünün başlığında "Şu an çalışıyor" rozeti varken sağdaki "7:30 saat" alt satıra iniyordu. Sebep: mobil media query'de `.dayhead { flex-wrap: wrap }`. Artık `nowrap` + `align-items: flex-start`, `.d` esner (rozet kendi içinde satır kırar), `.tot` hep sağ üstte. Masaüstü etkilenmez. REL 2.2'ye madde eklendi.
 
 ## v122 Değişiklikleri (Claude Pro) — Sorun bildire bordro PDF'i
 - `#repFile` artık PDF de kabul eder. `repPdfAdd(f)`: PDF dosyası GÖNDERİLMEZ; `loadPdfJs()` ile her sayfa (en çok kalan fotoğraf hakkı kadar, ~1080 px genişlik) tuvale çizilir, `getTextContent()` parçaları satırlara gruplanır (y ±3), her satır `piiFind` ile taranır → satır kutusu siyahla kapatılır; "De heer/Dhr./Mevr." parçasından sonraki en çok 3 satırda aynı sütundaki parçalar (adres) da kapatılır. Tüm metinde bulunup yeri bulunamayan bilgi olursa PDF eklenmez. Sayfalar JPEG olarak fotoğraf gibi eklenir (🔒 rozet, büyütme). OCR'ye göre kesin konum; gerçek bordroda ad/adres, personel no+doğum tarihi satırı, IBAN satırı ve iletişim kişisi kapandı (bazı yan sütun satırları da fazladan kapanabilir).
