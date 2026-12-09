@@ -1820,7 +1820,7 @@ body:has(.ovx:not([hidden])){overflow:hidden}
 const DEFAULTS = {
   rate: 14.99, breakMin: 30, cutoff: '22:00',
   mNormal: 1.0, mIrr: 1.5, mOver: 1.85,
-  adv: 1.35, advMode: 'non185',
+  adv: 1.35, advMode: 'non185', otWeekH: 45,
   vacPct: 0.08, vacAccrual: 0.1049777, vacPayPct: 0.0182, pensComp: 0.012209,
   stipp: 0.075, franchise: 192.94, paww: 0.001, azv: 0.007, wia: 0.00824, whk: 0.00405,
   bTaxRate: 0.3875, bShare: 0.7516,
@@ -1861,14 +1861,29 @@ function entryHours(e, S) {
   return { norm: 0, irr: 0, over: 0 };
 }
 function sumEntries(list, S) {
-  const t = { norm: 0, irr: 0, over: 0, vacH: 0, driverDays: 0, count: 0 };
+  const t = { norm: 0, irr: 0, over: 0, vacH: 0, driverDays: 0, count: 0 }, seq = [];
   for (const e of list) {
     const h = entryHours(e, S);
     t.norm += h.norm; t.irr += h.irr; t.over += h.over;
+    if (h.norm + h.irr + h.over > 0) seq.push({ k: (e.date || '') + ' ' + (e.start || '99:99'), h: h });
     if (e.type === 'vacation') t.vacH += +e.hours || 0;
     if (e.type === 'shift' && e.driver) t.driverDays += 1;
     if (e.type === 'manual') t.driverDays += +e.driverDays || 0;
     if (e.type === 'shift') t.count += 1;
+  }
+  /* v120: Haftalık fazla mesai — haftada otWeekH (varsayılan 45, bordrolardan öğrenilir; 0 = kapalı) saati aşan saatler
+     haftanın en son saatlerinden başlayarak %185 (fazla mesai) sayılır. Geç vardiyada son saatler gece saatleri olduğundan
+     önce %185, sonra %150, en son %100 saatlerden alınır. Bordroda 45 saati aşan hafta "Loon overwerkuren 185%" olarak geliyor. */
+  const ot = +S.otWeekH || 0;
+  let ex = ot > 0 ? (t.norm + t.irr + t.over) - ot : 0;
+  if (ex > 1e-9) {
+    seq.sort((a, b) => (a.k < b.k ? 1 : a.k > b.k ? -1 : 0));
+    for (const a of seq) {
+      if (ex <= 1e-9) break;
+      let u = Math.min(ex, a.h.over); ex -= u;
+      u = Math.min(ex, a.h.irr); t.irr -= u; t.over += u; ex -= u;
+      u = Math.min(ex, a.h.norm); t.norm -= u; t.over += u; ex -= u;
+    }
   }
   t.any = (t.norm + t.irr + t.over + t.vacH) > 0;
   return t;
@@ -2923,7 +2938,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v119';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v120';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6218,7 +6233,33 @@ function autoFromSlips(force){
   st.autoAt = 'Hafta ' + last.week;
   try { learnGuarded(st, force ? {} : (st.lock || {}), ch, oldCustom); } catch (e) { st.lineModel = null; st.calib = null; if (typeof errPush === 'function') errPush('Bordrodan öğrenme: ' + (e && e.message), 'learn'); }
   st.learnV = 4;
+  try { otLearn(ch); } catch (e) {}
   return ch;
+}
+/* v120: Fazla mesai sınırını bordrolardan öğren. Saatleri bordroyla tutan haftalarda bordrodaki %185 saat, vardiyalardan
+   hesaplanan %185'ten fazlaysa sınır = toplam − fark (38–60 sa arasıysa); sınırı aşıp hiç fazla mesai ödenmeyen hafta varsa kapat (0). Son kanıt geçerli. */
+function otLearn(ch){
+  var st = state.settings || {}; if (st.lock && st.lock.otWeekH) return false;
+  var cand = null;
+  Object.keys(state.slips || {}).sort().forEach(function(w){
+    var x = state.slips[w], hh = x && x.hours; if (!hh || x.source !== 'pdf' || (x.corr && x.corr.length)) return;
+    var S = Object.assign({}, SET(w), { otWeekH: 0 }), me = sumEntries(weekEntries(w, 'done'), S);
+    var mt = me.norm + me.irr + me.over, tt = (+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0);
+    if (!me.any || tt < 16 || Math.abs(mt - tt) > 0.3) return;
+    var extra = (+hh.over || 0) - me.over, lim = cand === null ? (st.otWeekH !== undefined ? +st.otWeekH : DEFAULTS.otWeekH) : cand;
+    if (extra > 0.2){
+      /* Bordrodaki %185 saati veren sınırı ara (Pazar gecesi gibi zaten %185 olan saatlerle çakışabilir); 45'e en yakın eşleşen seçilir */
+      var best = null;
+      for (var c = 38; c <= 60; c += 0.25){ var o = sumEntries(weekEntries(w, 'done'), Object.assign({}, S, { otWeekH: c })).over; if (Math.abs(o - (+hh.over || 0)) <= 0.1 && (best === null || Math.abs(c - 45) < Math.abs(best - 45))) best = c; }
+      if (best !== null) cand = best;
+    }
+    else if (Math.abs(extra) <= 0.2 && lim > 0 && tt > lim + 0.3) cand = 0;
+  });
+  var cur = st.otWeekH !== undefined ? +st.otWeekH : DEFAULTS.otWeekH;
+  if (cand === null || Math.abs(cand - cur) < 0.01) return false;
+  st.otWeekH = cand;
+  if (ch) ch.push(cand ? L('haftalık fazla mesai sınırı ' + cand + ' saat', 'weekly overtime limit ' + cand + ' hours') : L('haftalık fazla mesai yok', 'no weekly overtime'));
+  return true;
 }
 /* Bordrodaki araç ekine göre o haftanın vardiyalarını işaretle */
 function drvFromSlip(ws){
@@ -6859,6 +6900,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],
+    en: ['In the Weekly Plan and Weekly Breakdown: work above 45 hours a week is now counted as 185% overtime, just like on the payslip. In long weeks (e.g. 51 hours) the estimate is much closer to the payslip.', 'This limit is learned from your payslips automatically; if your payslips never show overtime, the app turns it off by itself.'] },
   { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin; istersen fotoğraf ya da ekran görüntüsü de ekleyebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.', 'Hesaplama farkını bildirirken o haftanın bordro ve tahmin rakamları (adın, BSN ve IBAN olmadan) eklenebiliyor; ne gönderileceğini önceden görürsün. Haftalık Döküm’deki Bordro kontrolünde “Fark yanlış mı? Bildir” kısayolu var.', 'Bu pencereler yanlışlıkla kapanmıyor, sadece ✕ ya da düğmeyle kapanıyor; ilk kurulum soruları bitmeden araya girmiyor.', 'Eklediğin fotoğraf önce telefonunda kontrol edilir: adın, adresin, BSN ya da IBAN görünüyorsa eklenmez. Fotoğraflar ve rakamlar sorun çözülünce hemen, çözülmezse 1 hafta sonra silinir.'],
     en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen; you can also attach a photo or screenshot.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.', 'When reporting a pay gap you can attach that week’s payslip and estimate figures (without your name, BSN or IBAN) and see exactly what will be sent. The payslip check in the Weekly Breakdown has a “Gap looks wrong? Report it” shortcut.', 'These windows no longer close by accident, only with ✕ or a button; they wait until the first setup questions are done.', 'Each photo you add is first checked on your phone: if your name, address, BSN or IBAN is visible, it is not added. Photos and figures are deleted as soon as the problem is solved, or after 1 week.'] },
   { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
@@ -7975,6 +8018,7 @@ try { if (state.ui && state.ui.mode && state.ui.mode !== 'done') state.ui.mode =
 /* telefon uygulamayı kapatmadan arka planda tutup geri açtıysa (10 dk+) da "Yapılan"a döner */
 var HID_AT = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden){ HID_AT = Date.now(); return; } if (HID_AT && Date.now() - HID_AT >= 600000 && state.ui && state.ui.mode && state.ui.mode !== 'done'){ state.ui.mode = 'done'; try { renderAll(); } catch (e) {} } HID_AT = 0; });
 try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
+try { if (otLearn()) saveLocal(); } catch (eOt) {}
 try { if ((state.settings.learnV || 0) < 4 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 4; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){

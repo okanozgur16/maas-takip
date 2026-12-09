@@ -6,6 +6,9 @@
 
 ---
 
+## v120 (`2026-12-09-shiftpay-v120`) — **Claude Pro** — Haftada 45 saati aşan saatler %185 fazla mesai (`otWeekH`, bordrodan öğrenilir) + Yenilikler 2.1
+- Ayrıntı: `AI-CONTEXT.md` v120.
+
 ## v119 (`2026-12-09-shiftpay-v119`) — **Claude Pro** — Önizlemeye "Hesap ayarların" kartı ve çipleri
 - Ayrıntı: `AI-CONTEXT.md` v119. Bordrosuz haftadaki eksi özet bilerek böyle (dokunma). **Parça 2** (fotoğrafta özel satırları karartma, 6 görüntü, `tag` bölüm bilgisini göndermeme) yalnızca kullanıcı isteyince.
 

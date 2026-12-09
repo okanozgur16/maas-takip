@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v119`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v120`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v120 Değişiklikleri (Claude Pro) — Haftalık 45 saat fazla mesai (%185)
+- Kullanıcı bildirimi (Hafta 49, 51:15 saat): bordroda "Loon overwerkuren 6:15 à 185%" vardı, uygulama bu saatleri %150 sayıyordu → ~13,8 € fark; ADV de 45 saat yerine 49:15 üzerinden hesaplanıyordu. Kural: haftada `otWeekH` (DEFAULTS 45; 0 = kapalı) saati aşan saatler haftanın EN SON saatlerinden başlayarak %185 olur (önce zaten %185 olanlar, sonra %150, sonra %100). `sumEntries()` içinde uygulanır (yalnız haftalık listelerle çağrılıyor). ADV `non185` olduğu için kendiliğinden 45 saate iner. Hafta 45 (47:05 → 2:05 fazla mesai) de aynı kuralı doğruluyor.
+- `otLearn(ch)`: saatleri bordroyla tutan (±0,3 sa) tam PDF haftalarında, bordrodaki %185 saati veren sınırı 38–60 arasında 0,25'lik adımlarla arar (45'e en yakın); sınırı aşan ama fazla mesai ödenmeyen hafta varsa 0 (kapalı). `autoFromSlips` sonunda ve açılışta çalışır; `lock.otWeekH` saygı görür.
+- Test: kullanıcının paketi `calc_replay` ile Hafta 49 +13,78 → −0,65 €, Hafta 48 değişmedi; sentetik 180 vaka 164/180 aynı, ort. hata 3,86 → 3,83. Yenilikler `REL` 2.1 (ekran adıyla başlayan yeni yazım düzeninde).
 
 ## v119 Değişiklikleri (Claude Pro) — Önizlemede hesap ayarları da görünür
 - "Gönderilecekler" çiplerine "⚙️ Hesap ayarların (saat ücreti, konut, sigorta, araç eki)" ve "🧾 Son 6 bordronun tutarları" eklendi; gün kartlarının altında "⚙️ Hesap ayarların" kartı (saat ücreti, ADV, konut, su/elektrik, sigorta, araç eki, mola). Gönderilen veri değişmedi.
