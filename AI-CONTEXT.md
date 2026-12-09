@@ -15,7 +15,7 @@
   1. Fotoğraflarda kişisel bilgi bulunan satırları OCR kutularıyla otomatik siyahla kapatıp ekle (reddetmek yerine), "N satır gizlendi" + büyütüp kontrol; genel olarak gizlilik esas.
   2. 3 yerine 6 ekran görüntüsü / uzun kaydırmalı görüntü desteği.
   3. `calcj` vardiyalarından Planbition bölüm bilgisi (`tag` alanı) çıkarılsın — bölüm bilgisi gönderilmeyecek.
-  4. (Öneri, kullanıcıya sorulacak) Hesaplama bildiriminde hafta seçimi varsayılanı en son bordrolu hafta olabilir.
+  4. **KARAR:** Hafta seçimi varsayılanı en son (güncel) hafta kalır, bordrolu hafta varsayılan YAPILMAZ. Kişi listeden kendi haftasını seçer; liste okunur ve anlaşılır olmalı ("Hafta 49 · 30 Kas–6 Ara · ✓ bordro var" / "bordro yok" gibi net etiketler).
 
 ## v118 Değişiklikleri (Claude Pro) — "Gönderilecekler" sade önizleme
 - `repSentPreview()` yeniden: üstte ek çipleri (✉️ mesaj/ad, 🖼 fotoğraf, 🧮 hafta, 📱 sürüm+cihaz); hesaplama konusunda `repDayCards(ws)` gün gün kartlar (vardiya türü, saat aralığı, ücretli saat, %150/%185, 🚗 araç +€, planlı, ≈ brüt tutar = saat × ücret × çarpan + ADV) ve özet (toplam saat, tahmini hesaba yatan, bordroda yatan, fark). Ham `calc`, `calcj` ve teknik bilgi aynen gönderilir; sadece kapalı "Teknik ayrıntıyı göster" bölümünde.
