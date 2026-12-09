@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v112`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v113`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v113 Değişiklikleri (Claude Pro) — Pencereler: kaydırarak kapatma, sıralı gösterim, bildirimden gelen kutusu
+- `#ovRel`, `#ovRep`, `#ovRepNew`, `#ovAnn` artık `.overlay.ovx`: koyu + bulanık arka plan (`--ovo`), üstte tutamak (`.sh-grab`), yapışkan başlık, 38px belirgin `✕`, açılış (aşağıdan kayma / masaüstünde pop) ve kapanış animasyonu (`ovShow(id)` / `ovHide(id)`), açıkken arka plandaki animasyonlar durur ve sayfa kaymaz. Telefonda (`<640px`) `sheetSwipe(id, close)`: başlıktan ya da içerik en üstteyken aşağı çekince (>110px ya da hızlı >45px) kapanır, azsa geri yaylanır.
+- Açılış pencereleri kuyruğu `popPush(key, prio, fn)` / `popTick()`: Yenilikler (1) → Duyuru (2) → sahibe yeni geri bildirim (3); başka pencere, Ayarlar, bordro ekleme ya da kurulum sihirbazı (`WZ.on`/`WZ.waiting`) açıkken ve sihirbaz kararını vermeden (`WZ.decided`, en çok 20 sn) gösterilmez; vazgeçmeden 1,5 sn'de bir dener. Yeni kullanıcı da Yenilikler'i sihirbazdan sonra görür (eski "veri yoksa sessizce işaretle" kaldırıldı). Önceden Yenilikler 0. sn'de açılıp sihirbazın açılmasını engelleyebiliyordu.
+- Sorun bildirimi push'una dokununca: `sw.js` `sp-flags` önbelleğine `./__inbox` bayrağı bırakır + açık pencereye `postMessage` / yoksa `?inbox=1`; sayfa `inboxFlagCheck()` (açılış, `visibilitychange`, `focus`) ve `repOpenInbox()` ile sahip kimliği + anahtar yüklenene kadar (~12 sn) bekleyip gelen kutusunu açar. Eskiden `isOwner()` henüz hazır değilken mesaj boşa gidiyordu. `activate` artık `sp-flags` önbelleğini silmez.
 
 ## v112 Değişiklikleri (Claude Pro) — Herkese duyuru
 - Sahip, selamlama kartındaki `📢 Duyuru` düğmesinden (ya da Sorun bildir › gelen kutusu üstündeki `📢 Herkese duyuru yaz`) not yazar → Worker `POST /api/announce` (`OWNER_TOKEN`; boş metin = kaldır) KV `ann = { id, t, text≤1500 }`. Herkes açılışta `annBoot()` → `POST /api/ann` (Origin zorunlu, `cacheTtl 60`); `ann.id` ≠ `localStorage maas-takip-v1-annseen` ise `#ovAnn` "Duyuru · Okan’dan bir not" penceresi bir kez çıkar (diğer pencereler/sihirbaz kapanınca), "Tamam, okudum" ile görüldü işaretlenir. Yeni duyuru = yeni `id` → herkese tekrar bir kez gösterilir. Sahip yayınlayınca kendi cihazında görüldü sayılır.

@@ -6,6 +6,9 @@
 
 ---
 
+## v113 (`2026-12-09-shiftpay-v113`) — **Claude Pro** — Pencereler kaydırarak kapanır + sıralı açılış (sihirbazla çakışmaz) + bildirimden gelen kutusu kesin açılır
+- Ayrıntı: `AI-CONTEXT.md` v113.
+
 ## v112 (`2026-12-09-shiftpay-v112`) — **Claude Pro** — Herkese duyuru (sahip yazar, herkes açılışta bir kez görür)
 - Ayrıntı: `AI-CONTEXT.md` v112.
 

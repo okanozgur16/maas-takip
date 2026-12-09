@@ -1468,6 +1468,33 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .foot-link:hover{text-decoration:underline}
 .rep-cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1;vertical-align:1px}
 #ovRepNew .sheet,#ovAnn .sheet{max-width:480px}
+/* v113: Yenilikler / Sorun bildir / Duyuru pencereleri — net arka plan, belirgin X, açılış-kapanış animasyonu, kaydırarak kapatma */
+.ovx{background:rgba(6,8,18,calc(.62 * var(--ovo,1)));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:40;overscroll-behavior:contain}
+.ovx .sheet{position:relative;max-height:88dvh;overscroll-behavior:contain;box-shadow:0 -10px 40px rgba(0,0,0,.35);border-top:1px solid var(--line);will-change:transform}
+.ovx .sh-grab{flex-shrink:0;width:44px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--muted) 55%,transparent);margin:9px auto 0}
+.ovx .sh-head{position:sticky;top:0;z-index:3;background:var(--surface);padding:8px 14px 8px 18px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.ovx .sh-head .icon{width:38px;height:38px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:17px;font-weight:800;line-height:1;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ovx .sh-head .icon:hover,.ovx .sh-head .icon:active{background:color-mix(in srgb,var(--bad) 14%,var(--surface2));border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.ovx .sh-body{padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.ovx:not([hidden]){animation:ovxIn .2s ease both}
+.ovx:not([hidden]) .sheet{animation:ovxUp .3s cubic-bezier(.2,.85,.25,1) both}
+.ovx.ov-out{animation:ovxOut .2s ease forwards}
+.ovx.ov-out .sheet{animation:ovxDown .2s ease-in forwards}
+@keyframes ovxIn{from{opacity:0}to{opacity:1}}
+@keyframes ovxOut{to{opacity:0}}
+@keyframes ovxUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ovxDown{to{transform:translateY(105%)}}
+@media (min-width:640px){
+  .ovx .sh-grab{display:none}
+  .ovx .sheet{border-top:0;box-shadow:0 24px 60px rgba(0,0,0,.4);max-height:86dvh}
+  .ovx:not([hidden]) .sheet{animation:ovxPop .22s cubic-bezier(.2,.85,.25,1) both}
+  .ovx.ov-out .sheet{animation:ovxPopOut .18s ease-in forwards}
+}
+@keyframes ovxPop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes ovxPopOut{to{transform:translateY(10px) scale(.97);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ovx:not([hidden]),.ovx:not([hidden]) .sheet,.ovx.ov-out,.ovx.ov-out .sheet{animation:none!important}}
+body:has(.overlay:not([hidden])) .app *,body:has(.wz-bd:not([hidden])) .app *{animation-play-state:paused!important}
+body:has(.ovx:not([hidden])){overflow:hidden}
 .ann-tx{font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
 .ann-cur{display:grid;gap:6px}
 .ann-ok{margin:0;color:var(--good);font-size:13px;font-weight:600}
@@ -1575,29 +1602,33 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 
 <!-- Ayarlar -->
 <!-- v110: Yenilikler -->
-<div class="overlay" id="ovRel" hidden>
+<div class="overlay ovx" id="ovRel" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="relTitle">
+    <div class="sh-grab" aria-hidden="true"></div>
     <div class="sh-head"><h2 id="relTitle">Yenilikler</h2><button class="icon" data-act="relClose" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="relBody"></div>
   </div>
 </div>
 <!-- v112: Duyuru (herkes görür, sahip yazar) -->
-<div class="overlay" id="ovAnn" hidden>
+<div class="overlay ovx" id="ovAnn" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="annTitle">
+    <div class="sh-grab" aria-hidden="true"></div>
     <div class="sh-head"><h2 id="annTitle">Duyuru</h2><button class="icon" data-act="annClose" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="annBody"></div>
   </div>
 </div>
 <!-- v111: Sahip — yeni geri bildirim -->
-<div class="overlay" id="ovRepNew" hidden>
+<div class="overlay ovx" id="ovRepNew" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repNewTitle">
+    <div class="sh-grab" aria-hidden="true"></div>
     <div class="sh-head"><h2 id="repNewTitle">Yeni geri bildirim</h2><button class="icon" data-act="repNewLater" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="repNewBody"></div>
   </div>
 </div>
 <!-- v110: Sorun bildir -->
-<div class="overlay" id="ovRep" hidden>
+<div class="overlay ovx" id="ovRep" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle">
+    <div class="sh-grab" aria-hidden="true"></div>
     <div class="sh-head"><h2 id="repTitle">Sorun bildir</h2><button class="icon" data-act="closeRep" aria-label="Kapat">✕</button></div>
     <div class="sh-body" id="repBody"></div>
   </div>
@@ -2817,7 +2848,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v112';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v113';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3262,15 +3293,16 @@ function wzSettingsDone(){
 }
 function wzMaybeOpen(tries){
   try {
-    if (!STANDALONE || WZ.on || wzSnoozed()) return;
+    if (!STANDALONE || WZ.on || wzSnoozed()){ WZ.decided = true; return; }
     var busy = (typeof sync !== 'undefined' && sync.busy);
     if (busy && (tries || 0) < 6){ setTimeout(function(){ wzMaybeOpen((tries || 0) + 1); }, 1000); return; }
+    WZ.decided = true;
     var open = false; document.querySelectorAll('.overlay').forEach(function(o){ if (!o.hidden) open = true; });
     if (open) return;
     var steps = wzSteps(); if (!steps.length) return;
     WZ.total = steps.length; WZ.skipPay = false; WZ.finished = false;
     wzRender();
-  } catch (e) {}
+  } catch (e) { WZ.decided = true; }
 }
 function wzBoot(){
   setTimeout(function(){ wzMaybeOpen(0); }, 1600);
@@ -6711,10 +6743,76 @@ function buildAiContinuationPrompt(){
   ].join('\n');
 }
 
+/* ---------- v113: Ortak pencere yardımcıları (aç/kapat animasyonu, telefonda aşağı kaydırarak kapatma) ve sıralı gösterim kuyruğu ---------- */
+var OVX_CLOSE_T = 0;
+function ovShow(id){
+  var o = $(id); if (!o) return;
+  clearTimeout(o.__hideT); o.classList.remove('ov-out'); o.style.removeProperty('--ovo');
+  var sh = o.querySelector('.sheet'); if (sh){ sh.style.transform = ''; sh.style.transition = ''; sh.scrollTop = 0; }
+  o.hidden = false;
+}
+function ovHide(id){
+  var o = $(id); if (!o || o.hidden) return;
+  OVX_CLOSE_T = Date.now();
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = function(){ o.hidden = true; o.classList.remove('ov-out'); o.style.removeProperty('--ovo'); var sh = o.querySelector('.sheet'); if (sh){ sh.style.transform = ''; sh.style.transition = ''; } setTimeout(popTick, 700); };
+  if (reduce || document.hidden){ done(); return; }
+  o.classList.add('ov-out'); clearTimeout(o.__hideT); o.__hideT = setTimeout(done, 200);
+}
+function sheetSwipe(id, close){
+  var o = $(id), sh = o && o.querySelector('.sheet'); if (!sh) return;
+  var y0 = 0, dy = 0, t0 = 0, on = false, drag = false;
+  sh.addEventListener('touchstart', function(e){
+    on = false; if (window.innerWidth >= 640 || e.touches.length !== 1 || o.classList.contains('ov-out')) return;
+    var tg = e.target;
+    if (tg.closest && tg.closest('textarea,input,select,pre')) return;
+    if (sh.scrollTop > 2 && !(tg.closest && tg.closest('.sh-head,.sh-grab'))) return;
+    on = true; drag = false; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+  }, { passive: true });
+  sh.addEventListener('touchmove', function(e){
+    if (!on) return;
+    dy = e.touches[0].clientY - y0;
+    if (!drag){ if (dy > 6) { drag = true; sh.style.transition = 'none'; } else { if (dy < -6) on = false; return; } }
+    if (e.cancelable) e.preventDefault();
+    var d = Math.max(0, dy);
+    sh.style.transform = 'translateY(' + d + 'px)';
+    o.style.setProperty('--ovo', String(Math.max(0.15, 1 - d / 420)));
+  }, { passive: false });
+  var end = function(){
+    if (!on) return; on = false; if (!drag) return; drag = false;
+    var v = dy / Math.max(1, Date.now() - t0);
+    if (dy > 110 || (dy > 45 && v > 0.55)) close();
+    else { sh.style.transition = 'transform .24s cubic-bezier(.2,.85,.25,1)'; sh.style.transform = ''; o.style.removeProperty('--ovo'); }
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+}
+/* Açılışta çıkan pencereler (Yenilikler, Duyuru, sahibe yeni geri bildirim) kurulum sihirbazıyla ve birbirleriyle çakışmasın:
+   sıraya girer, ekranda başka pencere/sihirbaz yokken ve sihirbaz kararını verdikten sonra tek tek gösterilir; vazgeçilmez. */
+var POPQ = [], POPQ_T = 0, BOOT_T = Date.now();
+function popReady(){
+  if (document.hidden || sheetOpen()) return false;
+  var wz = $('wz'); if (wz && !wz.hidden) return false;
+  if (typeof WZ !== 'undefined'){ if (WZ.on || WZ.waiting) return false; if (!WZ.decided && Date.now() - BOOT_T < 20000) return false; }
+  if (Date.now() - OVX_CLOSE_T < 650) return false;
+  return true;
+}
+function popPush(key, prio, fn){
+  for (var i = 0; i < POPQ.length; i++) if (POPQ[i].key === key){ POPQ[i].fn = fn; return; }
+  POPQ.push({ key: key, prio: prio, fn: fn }); POPQ.sort(function(a, b){ return a.prio - b.prio; });
+  clearTimeout(POPQ_T); POPQ_T = setTimeout(popTick, 400);
+}
+function popTick(){
+  clearTimeout(POPQ_T);
+  if (!POPQ.length) return;
+  if (popReady()){ var q = POPQ.shift(); try { q.fn(); } catch (e) {} }
+  if (POPQ.length) POPQ_T = setTimeout(popTick, 1500);
+}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden){ clearTimeout(POPQ_T); POPQ_T = setTimeout(popTick, 600); } });
+
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.'],
-    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.'] },
+  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.', 'Bu pencereler telefonda aşağı kaydırınca kapanıyor; kapatma düğmesi daha belirgin, ilk kurulum soruları bitmeden araya girmiyor.'],
+    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.', 'On phones these windows close with a swipe down; the close button is clearer and they wait until the first setup questions are done.'] },
   { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
     en: ['The payslip difference now explains its cause: hours, extra payslips added later, corrections.', 'The car allowance is recognised even when it is paid as a correction or as “WKR”.', 'Extra payslips uploaded later no longer shift the difference of other weeks.', '“I don\'t drive” is respected everywhere; shifts no longer come with a car allowance.', 'A shift counts as done only once it ends; changing the end time updates it.', 'The app always opens on the “Done” view.', 'Shift reminders arrive about 1 hour before and show the right time left.', 'The bottom tab bar on phones is clearer and no longer disappears after editing the goal.', 'The fixed payslip adjustment is learned only after 3 payslips, so estimates stay realistic.'] },
   { n: '1.8', d: '2026-12-03', tr: ['“Şu an çalışıyor” rozeti; gece yarısını geçen vardiyalar düzeltildi.', 'Uygulama bordrolarından sana özel oranları, araç ekini ve ek ödemeleri öğreniyor; tahmin bordroya çok yaklaştı.', 'Aynı haftaya gelen ek bordrolar birleştiriliyor.', 'Yeni bordro eklemek geçmiş haftaların tahminini bozmuyor.'],
@@ -6762,18 +6860,12 @@ function relRender(){
   h += '<div class="rel-rep"><span>' + L('Bir sorun mu fark ettin ya da bir önerin mi var?', 'Noticed a problem or have a suggestion?') + '</span><button type="button" class="btn small" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + '</button></div>';
   b.innerHTML = h; b.scrollTop = 0;
 }
-function relOpen(all){ REL_UI.all = !!all; relRender(); $('ovRel').hidden = false; }
-function relClose(){ if ($('ovRel')) $('ovRel').hidden = true; relMark(); }
+function relOpen(all){ REL_UI.all = !!all; relRender(); ovShow('ovRel'); }
+function relClose(){ ovHide('ovRel'); relMark(); }
 function relBoot(){
   footVerRender();
-  var s = relSeen(); if (s === REL[0].n) return;
-  if (!s && !hasData()){ relMark(); return; }
-  var tries = 0;
-  (function tryShow(){
-    var wz = $('wz');
-    if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 40) setTimeout(tryShow, 3000); return; }
-    relOpen(false);
-  })();
+  if (relSeen() === REL[0].n) return;
+  popPush('rel', 1, function(){ if (relSeen() !== REL[0].n) relOpen(false); });
 }
 function footVerRender(){ var f = $('footVer'); if (!f) return; f.innerHTML = '<button type="button" class="foot-link" data-act="relAllOpen">' + L('Sürüm ', 'Version ') + REL[0].n + ' · ' + L('Güncelleme notları', 'Release notes') + '</button><span aria-hidden="true">·</span><button type="button" class="foot-link" data-act="repOpen">' + L('Sorun bildir', 'Report a problem') + '</button>'; }
 /* Sorun bildir: metin + isteğe bağlı ad + teknik bilgi (sürüm, cihaz, son hata mesajları). Maaş, bordro ve kişisel veri gönderilmez. */
@@ -6805,8 +6897,8 @@ function repRender(){
   if (isOwner()) h += repInboxHTML();
   b.innerHTML = h;
 }
-function repOpen(){ REP.err = ''; if (REP.sent && !REP.draft) REP.sent = false; repRender(); $('ovRep').hidden = false; if (isOwner()) repInboxLoad(); var t = $('repText'); if (t && !REP.sent && window.matchMedia && matchMedia('(pointer:fine)').matches) t.focus(); }
-function repClose(){ repSaveDraft(); if ($('ovRep')) $('ovRep').hidden = true; if (REP.sent) REP.sent = false; }
+function repOpen(){ REP.err = ''; if (REP.sent && !REP.draft) REP.sent = false; repRender(); ovShow('ovRep'); if (isOwner()) repInboxLoad(); var t = $('repText'); if (t && !REP.sent && window.matchMedia && matchMedia('(pointer:fine)').matches) t.focus(); }
+function repClose(){ repSaveDraft(); ovHide('ovRep'); if (REP.sent) REP.sent = false; }
 function repSend(){
   repSaveDraft();
   var t = String(REP.draft || '').trim();
@@ -6865,11 +6957,8 @@ function repOwnerCheck(show){
   }).catch(function(){});
 }
 function repNewShow(){
-  var tries = 0;
-  (function tryShow(){
-    if (!REPN.fresh.length || ($('ovRep') && !$('ovRep').hidden)) return;
-    var wz = $('wz');
-    if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 40) setTimeout(tryShow, 3000); return; }
+  popPush('repnew', 3, function(){
+    if (!REPN.fresh.length || REPN.later || ($('ovRep') && !$('ovRep').hidden)) return;
     var f = REPN.fresh, n = f.length, h = '';
     h += '<div class="rel-hero"><div class="rel-badge" aria-hidden="true" style="font-size:22px">📥</div><div><div class="rel-k">' + L('Sadece sana görünür', 'Only visible to you') + '</div><div class="rel-v">' + (n === 1 ? L('1 yeni geri bildirim', '1 new report') : L(n + ' yeni geri bildirim', n + ' new reports')) + '</div><div class="rel-d">' + L('Toplam çözülmemiş: ', 'Unresolved in total: ') + REPN.open + '</div></div></div>';
     f.slice(0, 3).forEach(function(r){
@@ -6879,14 +6968,30 @@ function repNewShow(){
     if (n > 3) h += '<p class="note" style="margin:0">' + L('ve ' + (n - 3) + ' bildirim daha', 'and ' + (n - 3) + ' more') + '</p>';
     h += '<div class="rel-acts"><button type="button" class="btn primary" data-act="repNewRead">' + L('Oku', 'Read') + '</button><button type="button" class="btn" data-act="repNewLater">' + L('Sonra', 'Later') + '</button></div>';
     $('repNewBody').innerHTML = h; $('repNewTitle').textContent = L('Yeni geri bildirim', 'New feedback');
-    $('ovRepNew').hidden = false;
-  })();
+    ovShow('ovRepNew');
+  });
 }
-function repNewClose(later){ if ($('ovRepNew')) $('ovRepNew').hidden = true; if (later) REPN.later = true; }
+function repNewClose(later){ ovHide('ovRepNew'); if (later) REPN.later = true; }
 function repOwnerBoot(){
   var n = 0;
   (function w(){ if (isOwner() && ownerTokGet()) repOwnerCheck(true); else if (++n < 10) setTimeout(w, 1500); })();
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - REPN.t > 600000) repOwnerCheck(true); });
+}
+/* Bildirime dokununca gelen kutusunu aç: sahip kimliği/anahtar yüklenene kadar bekler (en çok ~12 sn) */
+var INBOX_WAIT = 0;
+function repOpenInbox(){
+  if (INBOX_WAIT) return;
+  var n = 0; INBOX_WAIT = 1;
+  (function w(){
+    if (isOwner() && ownerTokGet()){ INBOX_WAIT = 0; if ($('ovRepNew') && !$('ovRepNew').hidden) repNewClose(false); for (var i = POPQ.length - 1; i >= 0; i--) if (POPQ[i].key === 'repnew') POPQ.splice(i, 1); REP.focusInbox = true; if ($('ovRep').hidden) repOpen(); else repInboxLoad(); return; }
+    if (++n < 24) setTimeout(w, 500); else { INBOX_WAIT = 0; if (isOwner()){ REP.focusInbox = true; repOpen(); } }
+  })();
+}
+function inboxFlagCheck(){
+  try {
+    if (!window.caches) return;
+    caches.open('sp-flags').then(function(c){ return c.match('./__inbox').then(function(r){ if (!r) return; c.delete('./__inbox'); return r.text().then(function(t){ if (Date.now() - (+t || 0) < 300000) repOpenInbox(); }); }); }).catch(function(){});
+  } catch (e) {}
 }
 function repInboxAct(id, done, del){
   if (!isOwner() || !ownerTokGet()) return;
@@ -6903,12 +7008,7 @@ function annBoot(){
   ntfPost('/api/ann', {}).then(function(j){
     var a = j && j.ok ? j.ann : null; ANN.cur = a; ANN.loaded = true;
     if (!a || !a.id || a.id === annSeen()) return;
-    var tries = 0;
-    (function tryShow(){
-      var wz = $('wz');
-      if (sheetOpen() || (wz && !wz.hidden) || document.hidden){ if (++tries < 60) setTimeout(tryShow, 2500); return; }
-      annShow(a);
-    })();
+    popPush('ann', 2, function(){ if (ANN.cur && ANN.cur.id === a.id && a.id !== annSeen()) annShow(a); });
   }).catch(function(){});
 }
 function annShow(a){
@@ -6917,9 +7017,9 @@ function annShow(a){
   $('annBody').innerHTML = '<div class="rel-hero"><div class="rel-badge" aria-hidden="true" style="font-size:22px">📢</div><div><div class="rel-k">' + L('Okan’dan bir not', 'A note from Okan') + '</div><div class="rel-d">' + esc(annDate(a.t)) + '</div></div></div>'
     + '<div class="ann-tx" translate="no">' + esc(a.text) + '</div>'
     + '<div class="rel-acts"><button type="button" class="btn primary" data-act="annClose">' + L('Tamam, okudum', 'OK, got it') + '</button></div>';
-  $('ovAnn').hidden = false;
+  ovShow('ovAnn');
 }
-function annClose(){ if ($('ovAnn')) $('ovAnn').hidden = true; if (ANN.mode === 'show' && ANN.showing) annMark(ANN.showing); if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; } ANN.mode = ''; ANN.showing = ''; }
+function annClose(){ ovHide('ovAnn'); if (ANN.mode === 'show' && ANN.showing) annMark(ANN.showing); if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; } ANN.mode = ''; ANN.showing = ''; }
 function annEditRender(){
   var a = ANN.cur, h = '';
   $('annTitle').textContent = L('Herkese duyuru', 'Announcement to everyone');
@@ -6935,7 +7035,7 @@ function annEditRender(){
 function annEdit(){
   if (!isOwner()) return;
   if ($('ovRep') && !$('ovRep').hidden) repClose();
-  ANN.mode = 'edit'; ANN.msg = ''; ANN.ok = false; annEditRender(); $('ovAnn').hidden = false;
+  ANN.mode = 'edit'; ANN.msg = ''; ANN.ok = false; annEditRender(); ovShow('ovAnn');
   ntfPost('/api/ann', {}).then(function(j){ if (j && j.ok){ ANN.cur = j.ann || null; ANN.loaded = true; } if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; annEditRender(); } }).catch(function(){});
 }
 function annPublish(clear){
@@ -7564,8 +7664,12 @@ if (STANDALONE){
   try { repOwnerBoot(); } catch (eRo) {}
   try { annBoot(); } catch (eAn) {}
   try {
-    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox && isOwner()){ REP.focusInbox = true; repOpen(); } });
-    if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); setTimeout(function(){ if (isOwner()){ REP.focusInbox = true; repOpen(); } }, 1800); }
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.inbox){ try { caches.open('sp-flags').then(function(c){ c.delete('./__inbox'); }); } catch (eC) {} repOpenInbox(); } });
+    if (/[?&]inbox=1/.test(location.search)){ history.replaceState(null, '', location.pathname); repOpenInbox(); }
+    inboxFlagCheck();
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) inboxFlagCheck(); });
+    window.addEventListener('focus', inboxFlagCheck);
+    sheetSwipe('ovRel', relClose); sheetSwipe('ovRep', repClose); sheetSwipe('ovRepNew', function(){ repNewClose(true); }); sheetSwipe('ovAnn', annClose);
   } catch (eIb) {}
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js'); } catch (e) {}
