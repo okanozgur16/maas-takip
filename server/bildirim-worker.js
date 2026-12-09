@@ -14,6 +14,26 @@ const MAX_USERS = 300;
 const RL = new Map();
 const RLR = new Map(); /* v110: sorun bildirimi için ayrı, daha sıkı sınır (IP başına saatte 6) */
 const MAX_REPORTS = 300;
+/* v117: açık bildirim en çok 7 gün tutulur (KV yedek süresi 8 gün); çözülünce / silinince / süresi dolunca fotoğraf, bordro rakamları ve teknik bilgi
+   hemen silinir, sahibe yalnızca kısa arşiv kaydı (mesaj, ad, konu, tarih, durum) kalır: KV `ra:<id>` */
+const REP_TTL = 8 * 86400, REP_KEEP_MS = 7 * 86400000;
+async function repArchive(env, id, x, status) {
+  if (x) {
+    const a = { t: x.t, text: x.text, name: x.name || '', cat: x.cat || '', ver: x.ver || '', imgs: x.imgs || 0, hadCalc: !!(x.calc || x.calcj), status, at: Date.now() };
+    await env.KV.put('ra:' + id, JSON.stringify(a), { expirationTtl: 365 * 86400 });
+  }
+  await env.KV.delete('r:' + id);
+  for (let i = 0; i < 3; i++) { try { await env.KV.delete('ri:' + id + ':' + i); } catch (e) {} }
+}
+async function repSweep(env, nowMs) {
+  let cursor, n = 0;
+  do {
+    const l = await env.KV.list({ prefix: 'r:', cursor });
+    for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x && nowMs - (x.t || 0) > REP_KEEP_MS) { await repArchive(env, k.name.slice(2), x, 'expired'); n++; } }
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return n;
+}
 const PB_API = 'https://planbition.herokuapp.com';
 const enc = new TextEncoder();
 
@@ -221,7 +241,7 @@ async function handle(req, env) {
     if (img.length > 1200000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]/.test(img.slice(0, 40))) return json({ ok: false }, 413, env, req);
     const r = await env.KV.get('r:' + id, 'json');
     if (!r || r.k !== k || n >= (r.imgs || 0) || Date.now() - r.t > 15 * 60000) return json({ ok: false }, 403, env, req);
-    await env.KV.put('ri:' + id + ':' + n, img, { expirationTtl: 180 * 86400 });
+    await env.KV.put('ri:' + id + ':' + n, img, { expirationTtl: REP_TTL });
     return json({ ok: true }, 200, env, req);
   }
   const raw = await req.text(); if (raw.length > 65536) return json({ ok: false }, 413, env, req);
@@ -349,7 +369,7 @@ async function handle(req, env) {
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
     if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
     const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
-    await env.KV.put('r:' + id, JSON.stringify(r), { expirationTtl: 180 * 86400 });
+    await env.KV.put('r:' + id, JSON.stringify(r), { expirationTtl: REP_TTL });
     try {
       let ok = await env.KV.get('own:sub'), u = ok ? await env.KV.get(ok, 'json') : null;
       if (!u || !u.sub || u.own !== 1) {
@@ -372,7 +392,10 @@ async function handle(req, env) {
     const items = []; let cursor;
     do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) { delete x.k; x.hasCalc = !!(x.calc || x.calcj); delete x.calc; delete x.calcj; items.push(Object.assign({ id: k.name.slice(2) }, x)); } } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
     items.sort((a, c) => c.t - a.t);
-    return json({ ok: true, items }, 200, env, req);
+    const archive = []; cursor = undefined;
+    do { const l = await env.KV.list({ prefix: 'ra:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) archive.push(Object.assign({ id: k.name.slice(3) }, x)); } cursor = l.list_complete ? null : l.cursor; } while (cursor && archive.length < 500);
+    archive.sort((a, c) => (c.at || c.t) - (a.at || a.t));
+    return json({ ok: true, items, archive }, 200, env, req);
   }
   if (url.pathname === '/api/report-imgs') {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
@@ -386,9 +409,10 @@ async function handle(req, env) {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
     const id = typeof b.id === 'string' && /^[a-z0-9]{6,24}$/.test(b.id) ? b.id : '';
     if (!id) return json({ ok: false }, 400, env, req);
-    if (b.del) { await env.KV.delete('r:' + id); for (let i = 0; i < 3; i++) { try { await env.KV.delete('ri:' + id + ':' + i); } catch (e) {} } return json({ ok: true }, 200, env, req); }
-    const x = await env.KV.get('r:' + id, 'json'); if (!x) return json({ ok: false }, 404, env, req);
-    x.done = b.done ? 1 : 0; const ttl = Math.max(60, Math.round((x.t + 180 * 86400000 - Date.now()) / 1000)); await env.KV.put('r:' + id, JSON.stringify(x), { expirationTtl: ttl });
+    if (b.purge) { await env.KV.delete('ra:' + id); return json({ ok: true }, 200, env, req); }
+    const x = await env.KV.get('r:' + id, 'json');
+    if (!x) return json({ ok: false }, 404, env, req);
+    await repArchive(env, id, x, b.del ? 'deleted' : 'done');
     return json({ ok: true }, 200, env, req);
   }
 
@@ -431,6 +455,7 @@ async function handle(req, env) {
 
 async function scan(env, nowMs) {
   let cursor, n = 0, firstSub = null;
+  if (new Date(nowMs).getUTCMinutes() < 15) { try { await repSweep(env, nowMs); } catch (e) {} }
   do {
     const l = await env.KV.list({ prefix: 'u:', cursor });
     for (const k of l.keys) {

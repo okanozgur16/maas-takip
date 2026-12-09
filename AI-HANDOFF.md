@@ -6,6 +6,9 @@
 
 ---
 
+## v117 (`2026-12-09-shiftpay-v117`) — **Claude Pro** — Bildirimler 7 gün + arşiv sekmesi, fotoğraf büyütme, fotoğrafta kişisel bilgi taraması (cihazda OCR, `lib/ocr/`)
+- Ayrıntı: `AI-CONTEXT.md` v117.
+
 ## v116 (`2026-12-09-shiftpay-v116`) — **Claude Pro** — Hesaplama bildirimine kişinin ayar/bordro paketi (sahibe gizli) + `automation/calc_replay.py` regresyon aracı
 - Ayrıntı: `AI-CONTEXT.md` v116. Kural: kişinin rakamları sohbete/repoya yazılmaz; düzeltmeden önce tüm paketlerle eski/yeni karşılaştır.
 

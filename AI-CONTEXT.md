@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v116`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v117`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v117 Değişiklikleri (Claude Pro) — Bildirim saklama süresi, arşiv, fotoğraf büyütme, cihazda kişisel bilgi taraması (OCR)
+- **Saklama:** Worker `REP_TTL` 8 gün (yedek), `REP_KEEP_MS` 7 gün. Saatte bir (cron dakikası < 15) `repSweep()` 7 günü geçen açık bildirimleri `repArchive(…, 'expired')` ile arşive taşır. "Çözüldü" (`done`) / "Sil" (`deleted`) da `repArchive`: `r:` + `ri:*` silinir, `ra:<id>` = `{ t, text, name, cat, ver, imgs, hadCalc, status, at }` (365 gün). `/api/reports` → `{ items, archive }`; `/api/report-done { purge: 1 }` arşiv kaydını kalıcı siler. Eski "Geri aç" kaldırıldı.
+- **Sahip kutusu:** "Açık (N)" / "Çözülen / silinen (M)" sekmeleri; açıklarda "N gün sonra silinir", "✓ Çözüldü" (onaylı) ve "Sil"; arşivde durum (✓ / 🗑 / ⏱ 1 hafta doldu), silinen ekler ve "Kalıcı sil". **Fotoğraf büyütme:** `#ovImg` tam ekran (dokun → %240 yakınlaştır + kaydır, ‹ › , ✕, Esc); hem sahip fotoğraflarında hem kullanıcının kendi küçük resimlerinde.
+- **Kişisel bilgi taraması:** `lib/ocr/` (tesseract.js 7 + core 7 relaxedsimd/simd/plain + `nld` best_int, Apache-2.0; sadece fotoğraf eklenince yüklenir, IndexedDB'de önbelleklenir). CSP `script-src`'e `'wasm-unsafe-eval'` eklendi. `repImgShrink()` artık `{ send (1280px), ocr (2000px) }`; `piiCheck()` (45 sn zaman aşımı) → `piiFind()`: IBAN numarası, BSN (anahtar kelime + 8-9 hane ya da 11-proef), posta kodu + şehir ya da sokak + numara, doğum tarihi, personel numarası, e-posta, ad (ayarlardaki ad+soyadın ikisi ya da "Naam:/Dhr./Mevr."). Bulunursa fotoğraf eklenmez: "Bu fotoğrafta şunlar görünüyor: … kırpıp tekrar ekle". Kontrol edilemezse eklenir ama kırmızı uyarı. Uygulama ekran görüntülerinde ve gerçek bordronun tutar kısmında yanlış alarm yok; adres bölümü yakalanıyor (test edildi).
+- Kullanıcı metni: "Bunları sadece Okan görür. Fotoğraflar, rakamlar ve teknik bilgi sorun düzeltilince hemen, düzeltilmezse 1 hafta sonra kendiliğinden silinir. Mesajın, neyin düzeltildiği bilinsin diye kısa bir kayıt olarak kalır."
 
 ## v116 Değişiklikleri (Claude Pro) — Hesaplama bildirimi: kişinin ayarlarıyla birebir tekrar, sahibe gizli
 - `repCalcJSON(ws)`: makine paketi `calcj` (`{ v, app, ws, today, settings, entries (ws−7…ws+13), slips (son 6) }`); `myName`, `pbCreds`, `userGoal`, `chk`, `hAsk*`, `setupOk` silinir, elle yazılan özel gelir/gider ve ev gideri adları `c1/h1…` yapılır, vardiyalardan `dept/note/pb` atılır, bordro `notes` silinir ve `other` satırları `slipSafe` süzgecinden geçer; ≤30000 karakter. Önizlemede "Hesabı birebir tekrar etmek için gönderilen teknik hali" açılır bölmesinde aynen görünür.
