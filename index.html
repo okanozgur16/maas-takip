@@ -1471,6 +1471,8 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rep-add{width:76px;height:76px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .rep-add span{font-size:20px;line-height:1}
 .rep-hint{font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+.rep-info{font-size:12px;font-weight:600;line-height:1.4;color:var(--accent);padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.rep-red{position:absolute;left:4px;bottom:4px;font-size:10.5px;font-weight:800;padding:2px 5px;border-radius:7px;background:rgba(0,0,0,.72);color:#fff}
 .rep-shots{display:grid;gap:6px}
 .rep-shot{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface2);cursor:zoom-in}
 .rep-shot.zoom{max-height:none;cursor:zoom-out}
@@ -2938,7 +2940,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v120';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v121';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6900,10 +6902,12 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.'],
+    en: ['In the Report a problem window: each photo you add is first read on your phone; lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Tap the photo to zoom in and check.', 'In the Report a problem window: you can now add up to 6 photos; long (scrolling) screenshots stay readable.', 'In Report a problem › Pay calculation / payslip gap: the week list is clearer and shows each week’s dates and whether its payslip is added. The name of your department is no longer sent with your shifts.', 'Bottom tab bar on phones: fixed the bar disappearing and not coming back after closing a window.'] },
   { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],
     en: ['In the Weekly Plan and Weekly Breakdown: work above 45 hours a week is now counted as 185% overtime, just like on the payslip. In long weeks (e.g. 51 hours) the estimate is much closer to the payslip.', 'This limit is learned from your payslips automatically; if your payslips never show overtime, the app turns it off by itself.'] },
-  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin; istersen fotoğraf ya da ekran görüntüsü de ekleyebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.', 'Hesaplama farkını bildirirken o haftanın bordro ve tahmin rakamları (adın, BSN ve IBAN olmadan) eklenebiliyor; ne gönderileceğini önceden görürsün. Haftalık Döküm’deki Bordro kontrolünde “Fark yanlış mı? Bildir” kısayolu var.', 'Bu pencereler yanlışlıkla kapanmıyor, sadece ✕ ya da düğmeyle kapanıyor; ilk kurulum soruları bitmeden araya girmiyor.', 'Eklediğin fotoğraf önce telefonunda kontrol edilir: adın, adresin, BSN ya da IBAN görünüyorsa eklenmez. Fotoğraflar ve rakamlar sorun çözülünce hemen, çözülmezse 1 hafta sonra silinir.'],
-    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen; you can also attach a photo or screenshot.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.', 'When reporting a pay gap you can attach that week’s payslip and estimate figures (without your name, BSN or IBAN) and see exactly what will be sent. The payslip check in the Weekly Breakdown has a “Gap looks wrong? Report it” shortcut.', 'These windows no longer close by accident, only with ✕ or a button; they wait until the first setup questions are done.', 'Each photo you add is first checked on your phone: if your name, address, BSN or IBAN is visible, it is not added. Photos and figures are deleted as soon as the problem is solved, or after 1 week.'] },
+  { n: '2.0', d: '2026-12-09', tr: ['Telefonun ana ekranında ve bilgisayarda: uygulama ikonu yenilendi (şimşek logo); bildirim çubuğunda da kare yerine şimşek simgesi görünür.', 'Sayfanın en altında: “Güncelleme notları” ile her sürümde neyin değiştiğini görebilirsin; yeni sürüm gelince bu pencere bir kez kendiliğinden açılır.', 'Ana ekranda, selamlama kartında: “💬 Sorun bildir” düğmesiyle bir hatayı ya da önerini iletebilir, fotoğraf ya da ekran görüntüsü ekleyebilirsin. Fotoğraflar ve rakamlar sorun çözülünce hemen, çözülmezse 1 hafta sonra silinir.', 'Uygulamayı açtığında: önemli bir duyuru varsa bir kez gösterilir.', 'Haftalık Döküm › Bordro kontrolü’nde: fark yanlış görünüyorsa “Fark yanlış mı? Bildir” ile o haftanın vardiya ve tutarlarını (adın, BSN ve IBAN olmadan) gönderebilirsin; ne gönderileceğini önceden görürsün.', 'Yenilikler, Duyuru ve Sorun bildir pencerelerinde: pencereler yanlışlıkla kapanmaz, yalnızca ✕ ya da düğmeyle kapanır; ilk kurulum soruları bitmeden araya girmez.'],
+    en: ['On your phone’s home screen and computer: the app icon is new (lightning logo); the notification bar also shows a lightning icon instead of a square.', 'At the bottom of the page: “Release notes” shows what changed in each version; when a new version arrives this window opens once by itself.', 'On the home screen, in the greeting card: the “💬 Report a problem” button lets you send a bug or a suggestion, with photos or screenshots. Photos and figures are deleted as soon as the problem is solved, or after 1 week.', 'When you open the app: an important announcement, if there is one, is shown once.', 'In Weekly Breakdown › Payslip check: if the gap looks wrong, “Gap looks wrong? Report it” sends that week’s shifts and amounts (without your name, BSN or IBAN); you see exactly what will be sent.', 'In the What’s new, Announcement and Report a problem windows: they no longer close by accident, only with ✕ or a button, and wait until the first setup questions are done.'] },
   { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
     en: ['The payslip difference now explains its cause: hours, extra payslips added later, corrections.', 'The car allowance is recognised even when it is paid as a correction or as “WKR”.', 'Extra payslips uploaded later no longer shift the difference of other weeks.', '“I don\'t drive” is respected everywhere; shifts no longer come with a car allowance.', 'A shift counts as done only once it ends; changing the end time updates it.', 'The app always opens on the “Done” view.', 'Shift reminders arrive about 1 hour before and show the right time left.', 'The bottom tab bar on phones is clearer and no longer disappears after editing the goal.', 'The fixed payslip adjustment is learned only after 3 payslips, so estimates stay realistic.'] },
   { n: '1.8', d: '2026-12-03', tr: ['“Şu an çalışıyor” rozeti; gece yarısını geçen vardiyalar düzeltildi.', 'Uygulama bordrolarından sana özel oranları, araç ekini ve ek ödemeleri öğreniyor; tahmin bordroya çok yaklaştı.', 'Aynı haftaya gelen ek bordrolar birleştiriliyor.', 'Yeni bordro eklemek geçmiş haftaların tahminini bozmuyor.'],
@@ -6925,7 +6929,8 @@ var REL = [
   { n: '1.0', d: '2026-11-14', tr: ['İlk sürüm: vardiya girişi ve haftalık net maaş tahmini.', 'Bordro PDF’ini okuyup tahminle karşılaştırma; ayrı park bordrosu birleştirme.', 'myHolland’dan bordro indirme rehberi.', 'Veriler hesap açmadan cihazında saklanıyor; uygulama kendini otomatik güncelliyor.'],
     en: ['First release: shift entry and a weekly net pay estimate.', 'Reads payslip PDFs and compares them with the estimate; merges separate parking payslips.', 'Guide for downloading payslips from myHolland.', 'Data is stored on your device without an account; the app updates itself.'] }
 ];
-var REL_UI = { all: false }, REP = { sent: false, busy: false, err: '', draft: '', name: null, tech: true, inbox: null, ibusy: false, imsg: '', imgs: [], imgBusy: 0, up: '', imgWarn: '', shots: {}, shotBusy: {}, cat: '', week: '', calcOn: true };
+var REP_MAXIMG = 6;
+var REL_UI = { all: false }, REP = { sent: false, busy: false, err: '', draft: '', name: null, tech: true, inbox: null, ibusy: false, imsg: '', imgs: [], imgRed: [], info: '', view: 'form', imgBusy: 0, up: '', imgWarn: '', shots: {}, shotBusy: {}, cat: '', week: '', calcOn: true };
 function relSeen(){ try { return localStorage.getItem(LS + '-relseen') || ''; } catch (e) { return ''; } }
 function relMark(){ try { localStorage.setItem(LS + '-relseen', REL[0].n); } catch (e) {} }
 function relDate(d){
@@ -6971,8 +6976,14 @@ function repSaveDraft(){ var t = $('repText'), n = $('repName'), c = $('repTech'
 function repTime(ms){ try { return new Date(ms).toLocaleString(LANG === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function repRender(){
   var b = $('repBody'); if (!b) return;
+  /* v121: sahip bildirimden ya da "Oku"dan gelince doğrudan gelen kutusu açılır; form ayrı görünümde */
+  if (isOwner() && REP.view === 'inbox'){
+    $('repTitle').textContent = L('Gelen bildirimler', 'Incoming reports');
+    b.innerHTML = '<button type="button" class="btn small" data-act="repToForm" style="justify-self:start">✍️ ' + L('Sorun bildir formuna geç', 'Go to the report form') + '</button>' + repInboxHTML();
+    return;
+  }
   $('repTitle').textContent = L('Sorun bildir', 'Report a problem');
-  var h = '';
+  var h = isOwner() ? '<button type="button" class="btn small" data-act="repToInbox" style="justify-self:start">📥 ' + L('Gelen bildirimler', 'Incoming reports') + (REPN.open ? ' (' + REPN.open + ')' : '') + '</button>' : '';
   if (REP.sent){
     h += '<div class="rep-ok"><div class="rep-okic" aria-hidden="true">✓</div><div><b>' + L('Teşekkürler, bildirimin iletildi.', 'Thanks, your report was sent.') + '</b><p class="note" style="margin:4px 0 0">' + L('Okunup düzeltilince güncelleme notlarında görürsün.', 'Once it is read and fixed, you will see it in the release notes.') + '</p>' + (REP.imgWarn ? '<p class="rep-err" style="margin:6px 0 0">' + esc(REP.imgWarn) + '</p>' : '') + '</div></div>'
       + '<div class="rel-acts"><button type="button" class="btn primary" data-act="closeRep">' + L('Kapat', 'Close') + '</button><button type="button" class="btn" data-act="repNew">' + L('Yeni bildirim yaz', 'Write another report') + '</button></div>';
@@ -6984,20 +6995,19 @@ function repRender(){
     h += '<p class="note" style="margin:0">' + (REP.cat === 'calc' ? L('Ne yanlış görünüyor? Örn: “Bordroda €452 yattı, uygulama €430 diyor.”', 'What looks wrong? E.g. “The payslip paid €452, the app says €430.”') : L('Ne oldu, hangi ekranda ve ne yaparken oldu? Kısaca yaz. Önerilerini de yazabilirsin.', 'What happened, on which screen and while doing what? Keep it short. Suggestions are welcome too.')) + '</p>'
       + '<label class="rep-f"><span>' + L('Mesajın', 'Your message') + '</span><textarea id="repText" rows="5" maxlength="2000" placeholder="' + esc(L('Örn: Bordro ekleyince Haftalık Döküm’de fark yanlış görünüyor.', 'E.g. After adding a payslip, the difference in the Weekly Breakdown looks wrong.')) + '">' + esc(REP.draft) + '</textarea></label>'
       + '<label class="rep-f"><span>' + L('Adın (isteğe bağlı)', 'Your name (optional)') + '</span><input id="repName" type="text" maxlength="60" autocomplete="given-name" value="' + esc(nm) + '"></label>'
-      + '<div class="rep-f"><span>' + L('Fotoğraf / ekran görüntüsü (isteğe bağlı, en çok 3)', 'Photo / screenshot (optional, up to 3)') + '</span><div class="rep-imgs">'
-      + REP.imgs.map(function(u, i){ return '<div class="rep-th"><img src="' + u + '" alt="" data-act="ibMine" data-i="' + i + '"><button type="button" class="rep-thx" data-act="repImgDel" data-i="' + i + '" aria-label="' + esc(L('Kaldır', 'Remove')) + '">✕</button></div>'; }).join('')
+      + '<div class="rep-f"><span>' + L('Fotoğraf / ekran görüntüsü (isteğe bağlı, en çok 6)', 'Photo / screenshot (optional, up to 6)') + '</span><div class="rep-imgs">'
+      + REP.imgs.map(function(u, i){ return '<div class="rep-th"><img src="' + u + '" alt="" data-act="ibMine" data-i="' + i + '">' + (REP.imgRed[i] ? '<span class="rep-red" title="' + esc(L('Kişisel bilgiler kapatıldı', 'Personal details covered')) + '">🔒 ' + REP.imgRed[i] + '</span>' : '') + '<button type="button" class="rep-thx" data-act="repImgDel" data-i="' + i + '" aria-label="' + esc(L('Kaldır', 'Remove')) + '">✕</button></div>'; }).join('')
       + (REP.imgBusy ? '<div class="rep-th rep-thl"><span>🔍</span><small>' + L('Kontrol', 'Checking') + '</small></div>' : '')
-      + (REP.imgs.length + REP.imgBusy < 3 ? '<label class="rep-add" for="repFile" role="button" tabindex="0"><span aria-hidden="true">📷</span>' + L('Ekle', 'Add') + '</label>' : '')
-      + '</div><input id="repFile" type="file" accept="image/*" multiple hidden><small class="rep-hint">' + L('Eklediğin fotoğraf önce telefonunda kontrol edilir: adın, adresin, BSN, IBAN gibi bilgiler görünüyorsa eklenmez ve hiçbir yere gönderilmez.', 'Each photo is first checked on your phone: if your name, address, BSN, IBAN or similar is visible, it is not added and not sent anywhere.') + '</small>' + (REP.imgUnchecked && REP.imgs.length ? '<small class="rep-hint" style="color:var(--bad)">' + L('Bir fotoğraf otomatik kontrol edilemedi (bağlantı yavaş olabilir). Adın, adresin, BSN ve IBAN görünmediğinden emin ol.', 'A photo could not be checked automatically (slow connection?). Make sure your name, address, BSN and IBAN are not visible.') + '</small>' : '') + '</div>'
+      + (REP.imgs.length + REP.imgBusy < REP_MAXIMG ? '<label class="rep-add" for="repFile" role="button" tabindex="0"><span aria-hidden="true">📷</span>' + L('Ekle', 'Add') + '</label>' : '')
+      + '</div><input id="repFile" type="file" accept="image/*" multiple hidden><small class="rep-hint">' + L('Eklediğin fotoğraf önce telefonunda okunur: adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Uzun (kaydırarak alınmış) ekran görüntüleri de eklenebilir.', 'Each photo is first read on your phone: lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Long (scrolling) screenshots work too.') + '</small>' + (REP.info ? '<small class="rep-info">🔒 ' + esc(REP.info) + '</small>' : '') + '<small class="rep-hint" style="display:none">' + '</small>' + (REP.imgUnchecked && REP.imgs.length ? '<small class="rep-hint" style="color:var(--bad)">' + L('Bir fotoğraf otomatik kontrol edilemedi (bağlantı yavaş olabilir). Adın, adresin, BSN ve IBAN görünmediğinden emin ol.', 'A photo could not be checked automatically (slow connection?). Make sure your name, address, BSN and IBAN are not visible.') + '</small>' : '') + '</div>'
       + '<label class="rep-chk"><input id="repTech" type="checkbox"' + (REP.tech ? ' checked' : '') + '><span>' + L('Teknik bilgileri ekle (uygulama sürümü, cihaz türü, son hata mesajları). Maaş, bordro ve kişisel bilgilerin gönderilmez.', 'Add technical info (app version, device type, recent error messages). Your pay, payslips and personal details are not sent.') + '</span></label>'
       + repSentPreview()
       + (REP.err ? '<p class="rep-err">' + esc(REP.err) + '</p>' : '')
       + '<div class="rel-acts"><button type="button" class="btn primary" data-act="repSend"' + (REP.busy || REP.imgBusy ? ' disabled' : '') + '>' + (REP.busy ? (REP.up || L('Gönderiliyor…', 'Sending…')) : L('Gönder', 'Send')) + '</button><button type="button" class="btn" data-act="closeRep">' + L('Vazgeç', 'Cancel') + '</button></div>';
   }
-  if (isOwner()) h += repInboxHTML();
   b.innerHTML = h;
 }
-function repOpen(){ REP.err = ''; if (REP.sent && !REP.draft) REP.sent = false; repRender(); ovShow('ovRep'); if (isOwner()) repInboxLoad(); var t = $('repText'); if (t && !REP.sent && window.matchMedia && matchMedia('(pointer:fine)').matches) t.focus(); }
+function repOpen(view){ if (view) REP.view = view; else if (!isOwner()) REP.view = 'form'; REP.err = ''; if (REP.sent && !REP.draft) REP.sent = false; repRender(); ovShow('ovRep'); if (isOwner()) repInboxLoad(); var t = $('repText'); if (t && !REP.sent && window.matchMedia && matchMedia('(pointer:fine)').matches) t.focus(); }
 function repClose(){ repSaveDraft(); ovHide('ovRep'); if (REP.sent) REP.sent = false; }
 function repSend(){
   repSaveDraft();
@@ -7005,7 +7015,7 @@ function repSend(){
   if (t.length < 3){ REP.err = L('Lütfen ne olduğunu birkaç kelimeyle yaz.', 'Please describe what happened in a few words.'); repRender(); return; }
   if (REP.busy) return;
   REP.busy = true; REP.err = ''; repRender();
-  var imgs = REP.imgs.slice(0, 3);
+  var imgs = REP.imgs.slice(0, REP_MAXIMG);
   var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '', imgs: imgs.length, cat: REP.cat || '', calc: (REP.cat === 'calc' && REP.calcOn && REP.week) ? repCalcPack(REP.week) : '', calcj: (REP.cat === 'calc' && REP.calcOn && REP.week) ? repCalcJSON(REP.week) : '' };
   ntfPost('/api/report', body).then(function(j){
     if (j && j.ok && imgs.length && j.id && j.k){
@@ -7020,49 +7030,71 @@ function repSend(){
     return j;
   }).then(function(j){
     REP.busy = false; REP.up = '';
-    if (j && j.ok){ REP.sent = true; REP.draft = ''; REP.imgs = []; REP.imgUnchecked = false; REP.cat = ''; REP.week = ''; REP.calcOn = true; REP.imgWarn = j.imgFail ? L('Bildirim gitti ama ' + j.imgFail + ' fotoğraf yüklenemedi.', 'The report was sent but ' + j.imgFail + ' photo(s) could not be uploaded.') : ''; }
+    if (j && j.ok){ REP.sent = true; REP.draft = ''; REP.imgs = []; REP.imgRed = []; REP.info = ''; REP.imgUnchecked = false; REP.cat = ''; REP.week = ''; REP.calcOn = true; REP.imgWarn = j.imgFail ? L('Bildirim gitti ama ' + j.imgFail + ' fotoğraf yüklenemedi.', 'The report was sent but ' + j.imgFail + ' photo(s) could not be uploaded.') : ''; }
     else REP.err = (j && j.http === 429) ? L('Kısa sürede çok fazla bildirim gönderildi. Biraz sonra tekrar dene.', 'Too many reports in a short time. Try again a bit later.') : L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.');
     repRender();
   }).catch(function(){ REP.busy = false; REP.up = ''; REP.err = L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.'); repRender(); });
 }
 /* Fotoğrafı telefonda küçült (en çok 1280 px, JPEG) — sunucuya ~100-300 KB gider */
 function repImgShrink(file){
+  /* v121: uzun (kaydırmalı) ekran görüntüleri okunaklı kalsın diye uzun kenar yerine genişlik sınırlanır (gönderilen: en çok 1080 px genişlik, 4200 px yükseklik; okunan: 1600 / 7000) */
   return new Promise(function(res, rej){
     if (!file || (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name || ''))){ rej(new Error('type')); return; }
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function(){
       try {
-        var mk = function(max, q){ var sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc)); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
-        var d = mk(1280, 0.72); if (d.length > 900000) d = mk(1024, 0.6); if (d.length > 1100000) d = mk(800, 0.55);
-        var o = mk(2000, 0.9);
-        URL.revokeObjectURL(url); res({ send: d, ocr: o });
+        var W = im.naturalWidth, H = im.naturalHeight;
+        var mk = function(mw, mh, q){ var sc = Math.min(1, mw / W, mh / H), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * sc)); c.height = Math.max(1, Math.round(H * sc)); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return { u: c.toDataURL('image/jpeg', q), w: c.width, h: c.height }; };
+        var d = mk(1080, 4200, 0.72); if (d.u.length > 900000) d = mk(1080, 4200, 0.58); if (d.u.length > 1100000) d = mk(860, 3400, 0.55);
+        var o = mk(1600, 7000, 0.9);
+        URL.revokeObjectURL(url); res({ send: d.u, sw: d.w, sh: d.h, ocr: o.u, ow: o.w, oh: o.h });
       } catch (e) { URL.revokeObjectURL(url); rej(e); }
     };
     im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('load')); };
     im.src = url;
   });
 }
+/* v121: kişisel bilgi olan satırları siyahla kapat (koordinatlar okunan görüntüden gönderilene ölçeklenir) */
+function repRedact(d, boxes){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){
+      try {
+        var c = document.createElement('canvas'); c.width = d.sw; c.height = d.sh; var g = c.getContext('2d'); g.drawImage(im, 0, 0, d.sw, d.sh);
+        var kx = d.sw / d.ow, ky = d.sh / d.oh, pad = Math.max(4, Math.round(d.sw / 160));
+        g.fillStyle = '#000';
+        boxes.forEach(function(b){ var x = Math.max(0, b.x0 * kx - pad), y = Math.max(0, b.y0 * ky - pad); g.fillRect(x, y, Math.min(d.sw - x, (b.x1 - b.x0) * kx + pad * 2), Math.min(d.sh - y, (b.y1 - b.y0) * ky + pad * 2)); });
+        var u = c.toDataURL('image/jpeg', 0.72); if (u.length > 1100000) u = c.toDataURL('image/jpeg', 0.55);
+        res(u);
+      } catch (e) { rej(e); }
+    };
+    im.onerror = function(){ rej(new Error('load')); };
+    im.src = d.send;
+  });
+}
 function repImgAddFiles(files){
   repSaveDraft();
-  var list = Array.prototype.slice.call(files || [], 0, Math.max(0, 3 - REP.imgs.length - REP.imgBusy));
+  var list = Array.prototype.slice.call(files || [], 0, Math.max(0, REP_MAXIMG - REP.imgs.length - REP.imgBusy));
   if (!list.length) return;
-  REP.err = '';
+  REP.err = ''; REP.info = '';
   REP.imgBusy += list.length; repRender();
   var chain = Promise.resolve();
   list.forEach(function(f){
     chain = chain.then(function(){
       return repImgShrink(f).then(function(d){
-        return piiCheck(d.ocr).then(function(found){
-          REP.imgBusy--;
-          if (found && found.length){
-            REP.err = L('Bu fotoğrafta şunlar görünüyor: ', 'This photo shows: ') + found.map(piiLabel).join(', ') + '. ' + L('Fotoğraf eklenmedi ve hiçbir yere gönderilmedi. Bu kısımları kırpıp ya da karalayıp tekrar ekle.', 'The photo was not added and was not sent anywhere. Crop or cover these parts and add it again.');
-          } else {
-            if (found === null) REP.imgUnchecked = true;
-            if (REP.imgs.length < 3) REP.imgs.push(d.send);
-          }
-          repSaveDraft(); repRender();
+        return piiScan(d.ocr).then(function(sc){
+          if (sc === null){ REP.imgBusy--; REP.imgUnchecked = true; if (REP.imgs.length < REP_MAXIMG){ REP.imgs.push(d.send); REP.imgRed.push(0); } repSaveDraft(); repRender(); return; }
+          if (sc.missed.length){ REP.imgBusy--; REP.err = L('Bu fotoğrafta şunlar görünüyor: ', 'This photo shows: ') + sc.missed.map(piiLabel).join(', ') + '. ' + L('Yerleri tam bulunamadığı için fotoğraf eklenmedi ve hiçbir yere gönderilmedi. Bu kısımları kırpıp tekrar ekle.', 'They could not be located exactly, so the photo was not added and not sent anywhere. Crop these parts and add it again.'); repSaveDraft(); repRender(); return; }
+          if (!sc.kinds.length){ REP.imgBusy--; if (REP.imgs.length < REP_MAXIMG){ REP.imgs.push(d.send); REP.imgRed.push(0); } repSaveDraft(); repRender(); return; }
+          if (!sc.boxes.length){ REP.imgBusy--; REP.err = L('Bu fotoğrafta şunlar görünüyor: ', 'This photo shows: ') + sc.kinds.map(piiLabel).join(', ') + '. ' + L('Yerleri tam bulunamadığı için fotoğraf eklenmedi ve hiçbir yere gönderilmedi. Bu kısımları kırpıp tekrar ekle.', 'They could not be located exactly, so the photo was not added and not sent anywhere. Crop these parts and add it again.'); repSaveDraft(); repRender(); return; }
+          return repRedact(d, sc.boxes).then(function(u){
+            REP.imgBusy--;
+            if (REP.imgs.length < REP_MAXIMG){ REP.imgs.push(u); REP.imgRed.push(sc.boxes.length); }
+            REP.info = L('Fotoğraftaki kişisel bilgi olan ', 'In the photo, ') + sc.boxes.length + L(' satır (', ' line(s) with personal details (') + sc.kinds.map(piiLabel).join(', ') + L(') otomatik olarak siyahla kapatıldı. Göndermeden önce fotoğrafa dokunup büyüterek kontrol et.', ') were covered in black automatically. Tap the photo to zoom in and check before sending.');
+            repSaveDraft(); repRender();
+          });
         });
-      }).catch(function(){ REP.imgBusy--; REP.err = L('Bu dosya açılamadı. Ekran görüntüsünü JPG ya da PNG olarak seç.', 'This file could not be opened. Choose the screenshot as JPG or PNG.'); repSaveDraft(); repRender(); });
+      }).catch(function(){ REP.imgBusy = Math.max(0, REP.imgBusy - 1); REP.err = L('Bu dosya açılamadı. Ekran görüntüsünü JPG ya da PNG olarak seç.', 'This file could not be opened. Choose the screenshot as JPG or PNG.'); repSaveDraft(); repRender(); });
     });
   });
 }
@@ -7085,6 +7117,31 @@ function piiCheck(dataUrl){
     var to = setTimeout(function(){ if (!done){ done = true; res(null); } }, 45000);
     ocrWorker().then(function(w){ return w.recognize(dataUrl); }).then(function(r){ if (done) return; done = true; clearTimeout(to); res(piiFind((r && r.data && r.data.text) || '')); })
       .catch(function(){ if (!done){ done = true; clearTimeout(to); res(null); } });
+  });
+}
+/* v121: satır satır tarama — hangi satırda kişisel bilgi var, kutusuyla birlikte. "De heer / Dhr. / Mevr. / Naam" satırından sonraki 3 satır (adres bloğu) da kapatılır.
+   Döner: { kinds: [...], boxes: [{x0,y0,x1,y1}] } ya da null (kontrol edilemedi) */
+function piiScan(dataUrl){
+  var done = false;
+  return new Promise(function(res){
+    var to = setTimeout(function(){ if (!done){ done = true; res(null); } }, 60000);
+    ocrWorker().then(function(w){ return w.recognize(dataUrl, {}, { text: true, blocks: true }); }).then(function(r){
+      if (done) return; done = true; clearTimeout(to);
+      var lines = [];
+      ((r && r.data && r.data.blocks) || []).forEach(function(b){ (b.paragraphs || []).forEach(function(p){ (p.lines || []).forEach(function(l){ if (l && l.bbox) lines.push({ t: String(l.text || ''), b: l.bbox }); }); }); });
+      lines.sort(function(a, c){ return a.b.y0 - c.b.y0 || a.b.x0 - c.b.x0; });
+      var all = piiFind((r && r.data && r.data.text) || ''), kinds = [], mark = {}, addK = function(k){ if (kinds.indexOf(k) < 0) kinds.push(k); };
+      lines.forEach(function(l, i){
+        var f = piiFind(l.t);
+        if (f.length){ mark[i] = 1; f.forEach(addK); }
+        if (/(^|\s)(DE HEER|DHR\.?|MEVR\.?|MEVROUW|NAAM\s*:?)\s+[A-Z]/.test(l.t.toUpperCase())){ mark[i] = 1; addK('name');
+          /* altındaki adres satırları (aynı sütunda, yakın) */
+          var n = 0; for (var k = i + 1; k < lines.length && n < 3; k++){ var m = lines[k]; if (m.b.y0 - l.b.y1 > (l.b.y1 - l.b.y0) * 6) break; if (Math.abs(m.b.x0 - l.b.x0) < (l.b.x1 - l.b.x0) * 0.6 + 40){ mark[k] = 1; n++; addK('addr'); } }
+        }
+      });
+      /* tüm metinde bulunup hiçbir satırda yeri bulunamayan bilgi varsa (missed) fotoğraf eklenmez */
+      res({ kinds: kinds, missed: all.filter(function(k){ return kinds.indexOf(k) < 0; }), boxes: Object.keys(mark).map(function(i){ return lines[i].b; }) });
+    }).catch(function(){ if (!done){ done = true; clearTimeout(to); res(null); } });
   });
 }
 function piiFind(txt){
@@ -7165,7 +7222,7 @@ function repCalcJSON(ws){
     if (Array.isArray(st.custom)) st.custom = st.custom.map(function(c, i){ var o = Object.assign({}, c); if (!o.auto) o.n = 'c' + (i + 1); return o; });
     if (Array.isArray(st.homeExp)) st.homeExp = st.homeExp.map(function(c, i){ var o = Object.assign({}, c); ['n', 'name', 'l', 'label'].forEach(function(k){ if (typeof o[k] === 'string') o[k] = 'h' + (i + 1); }); return o; });
     var a = addDays(ws, -7), b = addDays(ws, 13);
-    var ents = (state.entries || []).filter(function(e){ return e && e.date && e.date >= a && e.date <= b; }).map(function(e){ var o = Object.assign({}, e); delete o.dept; delete o.note; delete o.notes; delete o.pb; return o; });
+    var ents = (state.entries || []).filter(function(e){ return e && e.date && e.date >= a && e.date <= b; }).map(function(e){ var o = Object.assign({}, e); delete o.dept; delete o.tag; delete o.note; delete o.notes; delete o.pb; return o; });
     var sk = Object.keys(state.slips || {}).filter(function(w){ return w <= ws; }).sort().slice(-6);
     if (state.slips[ws] && sk.indexOf(ws) < 0) sk.push(ws);
     var sl = {}; sk.forEach(function(w){ var x = JSON.parse(JSON.stringify(state.slips[w])); delete x.notes; if (Array.isArray(x.other)) x.other = x.other.filter(function(o){ return o && slipSafe(o.l); }); sl[w] = x; });
@@ -7173,12 +7230,16 @@ function repCalcJSON(ws){
     return out.length > 30000 ? JSON.stringify({ v: 1, app: APP_VER, ws: ws, today: today, settings: st, entries: ents, slips: state.slips[ws] ? (function(){ var o = {}; o[ws] = sl[ws]; return o; })() : {} }).slice(0, 30000) : out;
   } catch (e) { return ''; }
 }
+function repRange(w){
+  var a = parseISO(w), b = parseISO(addDays(w, 6)), M = LANG === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  return a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + M[a.getMonth()] : '') + '–' + b.getDate() + ' ' + M[b.getMonth()];
+}
 function repCalcBlock(){
   var ws = repWeeks(), h = '';
   if (!REP.week || ws.indexOf(REP.week) < 0) REP.week = (ws.indexOf(view.week) >= 0 ? view.week : ws[0]) || '';
   h += '<div class="rep-calc">';
   if (ws.length){
-    h += '<label class="rep-f"><span>' + L('Hangi hafta yanlış?', 'Which week is wrong?') + '</span><select id="repWeek">' + ws.map(function(w){ var x = state.slips[w]; return '<option value="' + w + '"' + (w === REP.week ? ' selected' : '') + '>' + L('Hafta ', 'Week ') + isoWeek(w) + ' · ' + dlabel(w) + (x ? ' · ' + L('bordro var', 'payslip added') : ' · ' + L('bordro yok', 'no payslip')) + '</option>'; }).join('') + '</select></label>';
+    h += '<label class="rep-f"><span>' + L('Hangi hafta yanlış?', 'Which week is wrong?') + '</span><select id="repWeek">' + ws.map(function(w){ var x = state.slips[w]; return '<option value="' + w + '"' + (w === REP.week ? ' selected' : '') + '>' + L('Hafta ', 'Week ') + isoWeek(w) + ' · ' + repRange(w) + ' · ' + (x ? '✓ ' + L('bordro var', 'payslip added') : L('bordro yok', 'no payslip')) + '</option>'; }).join('') + '</select></label>';
     h += '<label class="rep-chk"><input id="repCalcOn" type="checkbox"' + (REP.calcOn ? ' checked' : '') + '><span>' + L('Bu haftanın bordro ve tahmin rakamlarını ekle (tutarlar, saatler, vardiya saatleri ve hesap ayarların). Adın, adresin, BSN ve IBAN gönderilmez.', 'Add this week’s payslip and estimate figures (amounts, hours, shift times and your pay settings). Your name, address, BSN and IBAN are not sent.') + '</span></label>';
   }
   var noSlip = !REP.week || !state.slips[REP.week];
@@ -7327,8 +7388,8 @@ function repOpenInbox(){
   if (INBOX_WAIT) return;
   var n = 0; INBOX_WAIT = 1;
   (function w(){
-    if (isOwner() && ownerTokGet()){ INBOX_WAIT = 0; if ($('ovRepNew') && !$('ovRepNew').hidden) repNewClose(false); for (var i = POPQ.length - 1; i >= 0; i--) if (POPQ[i].key === 'repnew') POPQ.splice(i, 1); REP.focusInbox = true; if ($('ovRep').hidden) repOpen(); else repInboxLoad(); return; }
-    if (++n < 24) setTimeout(w, 500); else { INBOX_WAIT = 0; if (isOwner()){ REP.focusInbox = true; repOpen(); } }
+    if (isOwner() && ownerTokGet()){ INBOX_WAIT = 0; if ($('ovRepNew') && !$('ovRepNew').hidden) repNewClose(false); for (var i = POPQ.length - 1; i >= 0; i--) if (POPQ[i].key === 'repnew') POPQ.splice(i, 1); REP.view = 'inbox'; if ($('ovRep').hidden) repOpen('inbox'); else { repRender(); repInboxLoad(); } return; }
+    if (++n < 24) setTimeout(w, 500); else { INBOX_WAIT = 0; if (isOwner()) repOpen('inbox'); }
   })();
 }
 function inboxFlagCheck(){
@@ -7611,18 +7672,20 @@ document.addEventListener('click', function(ev){
   else if (a === 'annPublish'){ annPublish(false); }
   else if (a === 'annClear'){ annPublish(true); }
   else if (a === 'annTok'){ var at = $('annText'); if (at) ANN.draft = at.value; ownerTokPrompt(); annEditRender(); }
-  else if (a === 'repNewRead'){ repNewClose(false); REP.focusInbox = true; repOpen(); }
+  else if (a === 'repNewRead'){ repNewClose(false); repOpen('inbox'); }
   else if (a === 'repNewLater'){ repNewClose(true); }
   else if (a === 'relClose'){ relClose(); }
   else if (a === 'relAll'){ REL_UI.all = true; relRender(); }
   else if (a === 'relAllOpen'){ relOpen(true); }
-  else if (a === 'repOpen'){ if ($('ovRel') && !$('ovRel').hidden) relClose(); repOpen(); }
+  else if (a === 'repOpen'){ if ($('ovRel') && !$('ovRel').hidden) relClose(); repOpen(isOwner() && REPN.open && el.classList.contains('hl-rep') ? 'inbox' : 'form'); }
+  else if (a === 'repToForm'){ REP.view = 'form'; repRender(); var sb = document.querySelector('#ovRep .sheet'); if (sb) sb.scrollTop = 0; }
+  else if (a === 'repToInbox'){ repSaveDraft(); REP.view = 'inbox'; repRender(); repInboxLoad(); var sb2 = document.querySelector('#ovRep .sheet'); if (sb2) sb2.scrollTop = 0; }
   else if (a === 'closeRep'){ repClose(); }
   else if (a === 'repSend'){ repSend(); }
   else if (a === 'repCat'){ repSaveDraft(); var cv = el.getAttribute('data-v'); REP.cat = REP.cat === cv ? '' : cv; repRender(); }
   else if (a === 'repCalc'){ REP.cat = 'calc'; REP.week = el.getAttribute('data-w') || ''; REP.calcOn = true; REP.sent = false; repOpen(); }
   else if (a === 'repImgAdd'){ repSaveDraft(); var rf = $('repFile'); if (rf) rf.click(); }
-  else if (a === 'repImgDel'){ repSaveDraft(); REP.imgs.splice(+el.getAttribute('data-i') || 0, 1); repRender(); }
+  else if (a === 'repImgDel'){ repSaveDraft(); var di = +el.getAttribute('data-i') || 0; REP.imgs.splice(di, 1); REP.imgRed.splice(di, 1); if (!REP.imgs.length) REP.info = ''; repRender(); }
   else if (a === 'repShots'){ repShots(el.getAttribute('data-id')); }
   else if (a === 'repNew'){ REP.sent = false; REP.draft = ''; REP.imgWarn = ''; repRender(); }
   else if (a === 'repInbox'){ repInboxLoad(); }
@@ -7985,7 +8048,14 @@ document.addEventListener('keydown', function(ev){
   d.addEventListener('drop', function(e){ var fl = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []).filter(function(f){ return /pdf$/i.test(f.name) || f.type === 'application/pdf'; }); if (fl.length) importFiles(fl); });
 })();
 var TAB_SCROLL = {};
-var BAR = { kb: false, acc: 0, y: 0, wt: 0 };
+var BAR = { kb: false, acc: 0, y: 0, wt: 0, closedAt: 0 };
+/* v121: Bir pencere (sorun bildir, ayarlar, yenilikler…) kapanınca alt sekme çubuğu her zaman geri gelir; pencere açıkken/kapanırken sayfa kaydırması çubuğu gizlemez */
+try {
+  new MutationObserver(function(ms){
+    var closed = ms.some(function(m){ return m.target.hidden; });
+    if (closed && !document.querySelector('.overlay:not([hidden]), .imgbox:not([hidden])')){ BAR.closedAt = Date.now(); setTimeout(function(){ BAR.closedAt = Date.now(); if (!barTypingNow()) BAR.kb = false; BAR.y = window.scrollY; barShow(); }, 260); }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+} catch (eMo) {}
 function barMob(){ return window.innerWidth < 960 && !document.documentElement.classList.contains('ui-classic'); }
 function barSet(hide){ var b = $('maasSubBar'); if (b) b.classList.toggle('bar-hide', !!hide); }
 function barShow(){ BAR.acc = 0; if (!BAR.kb) barSet(false); }
@@ -8000,6 +8070,7 @@ function barTyping(t){ return !!(t && t.matches && t.matches('input:not([type=ch
     var y = window.scrollY, dy = y - BAR.y; BAR.y = y;
     if (BAR.kb && !barTypingNow()){ BAR.kb = false; barShow(); }
     if (!barMob() || BAR.kb) return;
+    if (document.querySelector('.overlay:not([hidden]), .imgbox:not([hidden])') || Date.now() - (BAR.closedAt || 0) < 700) return;
     if (y < 60 || window.innerHeight + y >= document.documentElement.scrollHeight - 8){ BAR.acc = 0; barSet(false); return; }
     if ((dy > 0 && BAR.acc < 0) || (dy < 0 && BAR.acc > 0)) BAR.acc = 0;
     BAR.acc += dy;

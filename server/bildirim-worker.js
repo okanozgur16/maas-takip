@@ -23,7 +23,7 @@ async function repArchive(env, id, x, status) {
     await env.KV.put('ra:' + id, JSON.stringify(a), { expirationTtl: 365 * 86400 });
   }
   await env.KV.delete('r:' + id);
-  for (let i = 0; i < 3; i++) { try { await env.KV.delete('ri:' + id + ':' + i); } catch (e) {} }
+  for (let i = 0; i < 6; i++) { try { await env.KV.delete('ri:' + id + ':' + i); } catch (e) {} }
 }
 async function repSweep(env, nowMs) {
   let cursor, n = 0;
@@ -236,7 +236,7 @@ async function handle(req, env) {
   /* v114: sorun bildirimine fotoğraf (her biri ayrı istek, JSON değil düz metin data:image; en çok 3, bildirimden sonraki 15 dk içinde, tek seferlik anahtarla) */
   if (url.pathname === '/api/report-img') {
     const id = url.searchParams.get('id') || '', k = url.searchParams.get('k') || '', n = parseInt(url.searchParams.get('n') || '-1', 10);
-    if (!/^[a-z0-9]{6,24}$/.test(id) || !/^[a-z0-9]{16,40}$/.test(k) || !(n >= 0 && n <= 2)) return json({ ok: false }, 400, env, req);
+    if (!/^[a-z0-9]{6,24}$/.test(id) || !/^[a-z0-9]{16,40}$/.test(k) || !(n >= 0 && n <= 5)) return json({ ok: false }, 400, env, req);
     const img = await req.text();
     if (img.length > 1200000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]/.test(img.slice(0, 40))) return json({ ok: false }, 413, env, req);
     const r = await env.KV.get('r:' + id, 'json');
@@ -363,7 +363,7 @@ async function handle(req, env) {
     const clean = (v, n) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, n);
     const text = clean(b && b.text, 2000);
     if (text.length < 3) return json({ ok: false }, 400, env, req);
-    const imgs = Math.max(0, Math.min(3, parseInt(b.imgs, 10) || 0));
+    const imgs = Math.max(0, Math.min(6, parseInt(b.imgs, 10) || 0));
     const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000), calcj: clean(b.calcj, 30000) };
     if (imgs) { const kb = crypto.getRandomValues(new Uint8Array(16)); r.k = Array.from(kb, x => (x % 36).toString(36)).join(''); }
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
@@ -402,7 +402,7 @@ async function handle(req, env) {
     const id = typeof b.id === 'string' && /^[a-z0-9]{6,24}$/.test(b.id) ? b.id : '';
     if (!id) return json({ ok: false }, 400, env, req);
     const imgs = [];
-    for (let i = 0; i < 3; i++) { const v = await env.KV.get('ri:' + id + ':' + i); if (v) imgs.push(v); }
+    for (let i = 0; i < 6; i++) { const v = await env.KV.get('ri:' + id + ':' + i); if (v) imgs.push(v); }
     return json({ ok: true, imgs }, 200, env, req);
   }
   if (url.pathname === '/api/report-done') {

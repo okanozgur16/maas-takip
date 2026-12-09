@@ -6,6 +6,9 @@
 
 ---
 
+## v121 (`2026-12-09-shiftpay-v121`) — **Claude Pro** — Parça 2: fotoğrafta kişisel satırları otomatik karartma, 6 görsel/uzun ekran görüntüsü, bölüm adı gönderilmez, okunur hafta listesi; sahibe doğrudan gelen kutusu; alt sekme kaybolma düzeltmesi; Yenilikler 2.2
+- Ayrıntı: `AI-CONTEXT.md` v121.
+
 ## v120 (`2026-12-09-shiftpay-v120`) — **Claude Pro** — Haftada 45 saati aşan saatler %185 fazla mesai (`otWeekH`, bordrodan öğrenilir) + Yenilikler 2.1
 - Ayrıntı: `AI-CONTEXT.md` v120.
 

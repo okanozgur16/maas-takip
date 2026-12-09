@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v120`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v121`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v121 Değişiklikleri (Claude Pro) — PARÇA 2 tamamlandı + alt sekme + sahibe doğrudan gelen kutusu
+- **Fotoğrafta otomatik karartma:** `piiScan()` OCR satır kutularıyla (`recognize(…, {}, { text, blocks })`) her satırı `piiFind` ile tarar; "De heer/Dhr./Mevr./Naam" satırından sonraki en çok 3 yakın satır (adres bloğu) da işaretlenir. `repRedact()` işaretli satırları gönderilecek görüntüde siyah kutuyla kapatır (okunan→gönderilen ölçek). Tüm metinde bulunup satırda yeri bulunamayan bilgi (`missed`) varsa fotoğraf eklenmez. Küçük resimde "🔒 N" rozeti, bilgi kutusu `REP.info` ("N satır … siyahla kapatıldı, büyütüp kontrol et"). Gerçek bordroda ad/adres/doğum tarihi/personel no satırları kapandı, tutar tablosu açık kaldı (test).
+- **6 görsel + uzun ekran görüntüsü:** `REP_MAXIMG = 6`; `repImgShrink` genişliği sınırlar (gönderilen 1080×4200, okunan 1600×7000). Worker `n ≤ 5`, `imgs ≤ 6`, okuma/silme döngüleri 6.
+- **Hesaplama bildirimi:** `calcj` vardiyalarından `tag` (Planbition bölüm adı) çıkarıldı; hafta listesi "Hafta 49 · 30 Kas–6 Ara · ✓ bordro var" (`repRange`). Varsayılan hafta değişmedi (en son hafta).
+- **Sahip:** "Oku"/bildirim → `repOpen('inbox')` doğrudan gelen kutusu görünümü ("Sorun bildir formuna geç" düğmesi); formda üstte "📥 Gelen bildirimler (N)". Selamlamadaki düğme açık bildirim varsa gelen kutusunu açar. Eski "formun altında kutu" kaldırıldı.
+- **Alt sekme çubuğu:** `MutationObserver` herhangi bir pencere (`.overlay`/`.imgbox`) kapanınca çubuğu geri getirir; pencere açıkken ve kapandıktan sonraki 700 ms kaydırma çubuğu gizlemez (body kilidinin yarattığı sahte kaydırma yüzünden gömülüyordu).
+- **Yenilikler:** 2.0 ve 2.1 maddeleri ekran/bölüm adıyla başlayacak şekilde yeniden yazıldı; 2.2 eklendi.
 
 ## v120 Değişiklikleri (Claude Pro) — Haftalık 45 saat fazla mesai (%185)
 - Kullanıcı bildirimi (Hafta 49, 51:15 saat): bordroda "Loon overwerkuren 6:15 à 185%" vardı, uygulama bu saatleri %150 sayıyordu → ~13,8 € fark; ADV de 45 saat yerine 49:15 üzerinden hesaplanıyordu. Kural: haftada `otWeekH` (DEFAULTS 45; 0 = kapalı) saati aşan saatler haftanın EN SON saatlerinden başlayarak %185 olur (önce zaten %185 olanlar, sonra %150, sonra %100). `sumEntries()` içinde uygulanır (yalnız haftalık listelerle çağrılıyor). ADV `non185` olduğu için kendiliğinden 45 saate iner. Hafta 45 (47:05 → 2:05 fazla mesai) de aynı kuralı doğruluyor.
