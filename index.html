@@ -1463,6 +1463,18 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rep-tech summary{cursor:pointer;font-size:12px;color:var(--accent)}
 .rep-tech pre{margin:6px 0 0;font-size:11.5px;white-space:pre-wrap;word-break:break-word;background:var(--surface2);padding:8px;border-radius:8px}
 .rep-ac{display:flex;gap:6px}
+.rep-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.rep-th{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface2)}
+.rep-th img{width:100%;height:100%;object-fit:cover;display:block}
+.rep-thl{display:grid;place-items:center;color:var(--muted);font-weight:800}
+.rep-thx{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer}
+.rep-add{width:76px;height:76px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.rep-add span{font-size:20px;line-height:1}
+.rep-hint{font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+.rep-shots{display:grid;gap:6px}
+.rep-shot{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface2);cursor:zoom-in}
+.rep-shot.zoom{max-height:none;cursor:zoom-out}
+.rep-shotbtn{justify-self:start}
 .app-footer .foot-ver{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .foot-link{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer}
 .foot-link:hover{text-decoration:underline}
@@ -2848,7 +2860,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v113';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v114';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6811,8 +6823,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.', 'Bu pencereler telefonda aşağı kaydırınca kapanıyor; kapatma düğmesi daha belirgin, ilk kurulum soruları bitmeden araya girmiyor.'],
-    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.', 'On phones these windows close with a swipe down; the close button is clearer and they wait until the first setup questions are done.'] },
+  { n: '2.0', d: '2026-12-09', tr: ['Yeni uygulama ikonu: şimşek logolu, telefonda ve bilgisayarda daha net.', 'Güncelleme notları: yeni sürüm gelince neler değiştiğini burada görürsün.', 'Sorun bildir: ana ekrandaki düğmeyle bir hatayı ya da önerini doğrudan iletebilirsin; istersen fotoğraf ya da ekran görüntüsü de ekleyebilirsin.', 'Bildirim çubuğunda kare yerine şimşek simgesi görünür.', 'Duyurular: önemli bir not olduğunda uygulamayı açınca bir kez görürsün.', 'Bu pencereler telefonda aşağı kaydırınca kapanıyor; kapatma düğmesi daha belirgin, ilk kurulum soruları bitmeden araya girmiyor.'],
+    en: ['New app icon with the lightning logo, sharper on phone and computer.', 'Release notes: see what changed whenever a new version arrives.', 'Report a problem: send a bug or a suggestion straight from the button on the home screen; you can also attach a photo or screenshot.', 'The notification bar now shows a lightning icon instead of a square.', 'Announcements: when there is an important note, you see it once when you open the app.', 'On phones these windows close with a swipe down; the close button is clearer and they wait until the first setup questions are done.'] },
   { n: '1.9', d: '2026-12-06', tr: ['Bordro farkının nedeni yazılıyor: saat farkı, sonradan eklenen ek bordro, düzeltme ve mahsup.', 'Araç eki bordroda “Düzeltme ve mahsup” ya da “WKR” olarak ödense de doğru tanınıyor.', 'Sonradan yüklenen ek bordrolar diğer haftaların farkını artık kaydırmıyor.', '“Araç kullanmıyorum” seçimi her yerde geçerli; vardiyalar araçlı gelmiyor.', 'Vardiya ancak bittiğinde “Yapılan”a sayılıyor; çıkış saatini değiştirirsen ona göre güncelleniyor.', 'Uygulama her açılışta “Yapılan” görünümüyle başlıyor.', 'Vardiya hatırlatması yaklaşık 1 saat önce geliyor ve kalan süreyi doğru yazıyor.', 'Telefondaki alt sekme çubuğu daha belirgin; hedef değiştirince kaybolma hatası giderildi.', 'Bordroya göre sabit fark ayarı en az 3 bordroyla öğreniliyor, tahmin şişmiyor.'],
     en: ['The payslip difference now explains its cause: hours, extra payslips added later, corrections.', 'The car allowance is recognised even when it is paid as a correction or as “WKR”.', 'Extra payslips uploaded later no longer shift the difference of other weeks.', '“I don\'t drive” is respected everywhere; shifts no longer come with a car allowance.', 'A shift counts as done only once it ends; changing the end time updates it.', 'The app always opens on the “Done” view.', 'Shift reminders arrive about 1 hour before and show the right time left.', 'The bottom tab bar on phones is clearer and no longer disappears after editing the goal.', 'The fixed payslip adjustment is learned only after 3 payslips, so estimates stay realistic.'] },
   { n: '1.8', d: '2026-12-03', tr: ['“Şu an çalışıyor” rozeti; gece yarısını geçen vardiyalar düzeltildi.', 'Uygulama bordrolarından sana özel oranları, araç ekini ve ek ödemeleri öğreniyor; tahmin bordroya çok yaklaştı.', 'Aynı haftaya gelen ek bordrolar birleştiriliyor.', 'Yeni bordro eklemek geçmiş haftaların tahminini bozmuyor.'],
@@ -6834,7 +6846,7 @@ var REL = [
   { n: '1.0', d: '2026-11-14', tr: ['İlk sürüm: vardiya girişi ve haftalık net maaş tahmini.', 'Bordro PDF’ini okuyup tahminle karşılaştırma; ayrı park bordrosu birleştirme.', 'myHolland’dan bordro indirme rehberi.', 'Veriler hesap açmadan cihazında saklanıyor; uygulama kendini otomatik güncelliyor.'],
     en: ['First release: shift entry and a weekly net pay estimate.', 'Reads payslip PDFs and compares them with the estimate; merges separate parking payslips.', 'Guide for downloading payslips from myHolland.', 'Data is stored on your device without an account; the app updates itself.'] }
 ];
-var REL_UI = { all: false }, REP = { sent: false, busy: false, err: '', draft: '', name: null, tech: true, inbox: null, ibusy: false, imsg: '' };
+var REL_UI = { all: false }, REP = { sent: false, busy: false, err: '', draft: '', name: null, tech: true, inbox: null, ibusy: false, imsg: '', imgs: [], imgBusy: 0, up: '', imgWarn: '', shots: {}, shotBusy: {} };
 function relSeen(){ try { return localStorage.getItem(LS + '-relseen') || ''; } catch (e) { return ''; } }
 function relMark(){ try { localStorage.setItem(LS + '-relseen', REL[0].n); } catch (e) {} }
 function relDate(d){
@@ -6883,16 +6895,21 @@ function repRender(){
   $('repTitle').textContent = L('Sorun bildir', 'Report a problem');
   var h = '';
   if (REP.sent){
-    h += '<div class="rep-ok"><div class="rep-okic" aria-hidden="true">✓</div><div><b>' + L('Teşekkürler, bildirimin iletildi.', 'Thanks, your report was sent.') + '</b><p class="note" style="margin:4px 0 0">' + L('Okunup düzeltilince güncelleme notlarında görürsün.', 'Once it is read and fixed, you will see it in the release notes.') + '</p></div></div>'
+    h += '<div class="rep-ok"><div class="rep-okic" aria-hidden="true">✓</div><div><b>' + L('Teşekkürler, bildirimin iletildi.', 'Thanks, your report was sent.') + '</b><p class="note" style="margin:4px 0 0">' + L('Okunup düzeltilince güncelleme notlarında görürsün.', 'Once it is read and fixed, you will see it in the release notes.') + '</p>' + (REP.imgWarn ? '<p class="rep-err" style="margin:6px 0 0">' + esc(REP.imgWarn) + '</p>' : '') + '</div></div>'
       + '<div class="rel-acts"><button type="button" class="btn primary" data-act="closeRep">' + L('Kapat', 'Close') + '</button><button type="button" class="btn" data-act="repNew">' + L('Yeni bildirim yaz', 'Write another report') + '</button></div>';
   } else {
     var nm = REP.name !== null ? REP.name : String((state.settings && state.settings.myName) || '');
     h += '<p class="note" style="margin:0">' + L('Ne oldu, hangi ekranda ve ne yaparken oldu? Kısaca yaz. Önerilerini de yazabilirsin.', 'What happened, on which screen and while doing what? Keep it short. Suggestions are welcome too.') + '</p>'
       + '<label class="rep-f"><span>' + L('Mesajın', 'Your message') + '</span><textarea id="repText" rows="5" maxlength="2000" placeholder="' + esc(L('Örn: Bordro ekleyince Haftalık Döküm’de fark yanlış görünüyor.', 'E.g. After adding a payslip, the difference in the Weekly Breakdown looks wrong.')) + '">' + esc(REP.draft) + '</textarea></label>'
       + '<label class="rep-f"><span>' + L('Adın (isteğe bağlı)', 'Your name (optional)') + '</span><input id="repName" type="text" maxlength="60" autocomplete="given-name" value="' + esc(nm) + '"></label>'
+      + '<div class="rep-f"><span>' + L('Fotoğraf / ekran görüntüsü (isteğe bağlı, en çok 3)', 'Photo / screenshot (optional, up to 3)') + '</span><div class="rep-imgs">'
+      + REP.imgs.map(function(u, i){ return '<div class="rep-th"><img src="' + u + '" alt=""><button type="button" class="rep-thx" data-act="repImgDel" data-i="' + i + '" aria-label="' + esc(L('Kaldır', 'Remove')) + '">✕</button></div>'; }).join('')
+      + (REP.imgBusy ? '<div class="rep-th rep-thl">…</div>' : '')
+      + (REP.imgs.length + REP.imgBusy < 3 ? '<label class="rep-add" for="repFile" role="button" tabindex="0"><span aria-hidden="true">📷</span>' + L('Ekle', 'Add') + '</label>' : '')
+      + '</div><input id="repFile" type="file" accept="image/*" multiple hidden><small class="rep-hint">' + L('Görüntüde adın, IBAN ya da bordro bilgilerin varsa göndermeden önce kırp ya da karala.', 'If the image shows your name, IBAN or payslip details, crop or cover them before sending.') + '</small></div>'
       + '<label class="rep-chk"><input id="repTech" type="checkbox"' + (REP.tech ? ' checked' : '') + '><span>' + L('Teknik bilgileri ekle (uygulama sürümü, cihaz türü, son hata mesajları). Maaş, bordro ve kişisel bilgilerin gönderilmez.', 'Add technical info (app version, device type, recent error messages). Your pay, payslips and personal details are not sent.') + '</span></label>'
       + (REP.err ? '<p class="rep-err">' + esc(REP.err) + '</p>' : '')
-      + '<div class="rel-acts"><button type="button" class="btn primary" data-act="repSend"' + (REP.busy ? ' disabled' : '') + '>' + (REP.busy ? L('Gönderiliyor…', 'Sending…') : L('Gönder', 'Send')) + '</button><button type="button" class="btn" data-act="closeRep">' + L('Vazgeç', 'Cancel') + '</button></div>';
+      + '<div class="rel-acts"><button type="button" class="btn primary" data-act="repSend"' + (REP.busy || REP.imgBusy ? ' disabled' : '') + '>' + (REP.busy ? (REP.up || L('Gönderiliyor…', 'Sending…')) : L('Gönder', 'Send')) + '</button><button type="button" class="btn" data-act="closeRep">' + L('Vazgeç', 'Cancel') + '</button></div>';
   }
   if (isOwner()) h += repInboxHTML();
   b.innerHTML = h;
@@ -6905,13 +6922,58 @@ function repSend(){
   if (t.length < 3){ REP.err = L('Lütfen ne olduğunu birkaç kelimeyle yaz.', 'Please describe what happened in a few words.'); repRender(); return; }
   if (REP.busy) return;
   REP.busy = true; REP.err = ''; repRender();
-  var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '' };
+  var imgs = REP.imgs.slice(0, 3);
+  var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '', imgs: imgs.length };
   ntfPost('/api/report', body).then(function(j){
-    REP.busy = false;
-    if (j && j.ok){ REP.sent = true; REP.draft = ''; }
+    if (j && j.ok && imgs.length && j.id && j.k){
+      var i = 0, fail = 0;
+      return (function next(){
+        if (i >= imgs.length) return j;
+        REP.up = L('Fotoğraf yükleniyor ', 'Uploading photo ') + (i + 1) + '/' + imgs.length + '…'; repRender();
+        return fetch(NTF_URL + '/api/report-img?id=' + encodeURIComponent(j.id) + '&k=' + encodeURIComponent(j.k) + '&n=' + i, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: imgs[i] })
+          .then(function(r){ if (!r.ok) fail++; }, function(){ fail++; }).then(function(){ i++; return next(); });
+      })().then(function(){ j.imgFail = fail; return j; });
+    }
+    return j;
+  }).then(function(j){
+    REP.busy = false; REP.up = '';
+    if (j && j.ok){ REP.sent = true; REP.draft = ''; REP.imgs = []; REP.imgWarn = j.imgFail ? L('Bildirim gitti ama ' + j.imgFail + ' fotoğraf yüklenemedi.', 'The report was sent but ' + j.imgFail + ' photo(s) could not be uploaded.') : ''; }
     else REP.err = (j && j.http === 429) ? L('Kısa sürede çok fazla bildirim gönderildi. Biraz sonra tekrar dene.', 'Too many reports in a short time. Try again a bit later.') : L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.');
     repRender();
-  }).catch(function(){ REP.busy = false; REP.err = L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.'); repRender(); });
+  }).catch(function(){ REP.busy = false; REP.up = ''; REP.err = L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.'); repRender(); });
+}
+/* Fotoğrafı telefonda küçült (en çok 1280 px, JPEG) — sunucuya ~100-300 KB gider */
+function repImgShrink(file){
+  return new Promise(function(res, rej){
+    if (!file || (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name || ''))){ rej(new Error('type')); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      try {
+        var mk = function(max, q){ var sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc)); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+        var d = mk(1280, 0.72); if (d.length > 900000) d = mk(1024, 0.6); if (d.length > 1100000) d = mk(800, 0.55);
+        URL.revokeObjectURL(url); res(d);
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('load')); };
+    im.src = url;
+  });
+}
+function repImgAddFiles(files){
+  repSaveDraft();
+  var list = Array.prototype.slice.call(files || [], 0, Math.max(0, 3 - REP.imgs.length - REP.imgBusy));
+  if (!list.length) return;
+  REP.err = '';
+  list.forEach(function(f){
+    REP.imgBusy++; repRender();
+    repImgShrink(f).then(function(d){ REP.imgBusy--; if (REP.imgs.length < 3) REP.imgs.push(d); repSaveDraft(); repRender(); })
+      .catch(function(){ REP.imgBusy--; REP.err = L('Bu dosya açılamadı. Ekran görüntüsünü JPG ya da PNG olarak seç.', 'This file could not be opened. Choose the screenshot as JPG or PNG.'); repSaveDraft(); repRender(); });
+  });
+}
+function repShots(id){
+  if (!isOwner() || !ownerTokGet() || REP.shotBusy[id]) return;
+  REP.shotBusy[id] = 1; repSaveDraft(); repRender();
+  ntfPost('/api/report-imgs', { ownerToken: ownerTokGet(), id: id }).then(function(j){ REP.shotBusy[id] = 0; REP.shots[id] = (j && j.ok && j.imgs) ? j.imgs : []; repSaveDraft(); repRender(); })
+    .catch(function(){ REP.shotBusy[id] = 0; repSaveDraft(); repRender(); });
 }
 /* Sahip: gelen bildirimler (yalnızca sunucudaki gizli anahtarla okunur) */
 function repInboxHTML(){
@@ -6924,6 +6986,7 @@ function repInboxHTML(){
   list.forEach(function(r){
     h += '<div class="rep-it' + (r.done ? ' done' : '') + '"><div class="rep-meta"><span>' + esc(repTime(r.t)) + '</span>' + (r.name ? '<span translate="no">· ' + esc(r.name) + '</span>' : '') + (r.ver ? '<span translate="no">· ' + esc(String(r.ver).replace(/^.*shiftpay-/, '')) + '</span>' : '') + (r.done ? '<span class="rep-dn">✓ ' + L('Çözüldü', 'Resolved') + '</span>' : '') + '</div>'
       + '<div class="rep-tx" translate="no">' + esc(r.text) + '</div>'
+      + (r.imgs ? (REP.shots[r.id] ? '<div class="rep-shots">' + REP.shots[r.id].map(function(u){ return /^data:image\/(jpeg|png|webp);base64,/.test(u) ? '<img class="rep-shot" src="' + u.replace(/"/g, '') + '" alt="" data-act="repShotZoom">' : ''; }).join('') + (REP.shots[r.id].length ? '' : '<span class="note">' + L('Fotoğraf yüklenmemiş.', 'No photo was uploaded.') + '</span>') + '</div>' : '<button type="button" class="btn small rep-shotbtn" data-act="repShots" data-id="' + esc(r.id) + '"' + (REP.shotBusy[r.id] ? ' disabled' : '') + '>🖼 ' + (REP.shotBusy[r.id] ? L('Yükleniyor…', 'Loading…') : L(r.imgs + ' fotoğrafı göster', 'Show ' + r.imgs + ' photo' + (r.imgs > 1 ? 's' : ''))) + '</button>') : '')
       + (r.tech ? '<details class="rep-tech"><summary>' + L('Teknik bilgi', 'Technical info') + '</summary><pre translate="no">' + esc(r.tech) + '</pre></details>' : '')
       + '<div class="rep-ac"><button type="button" class="btn small" data-act="repDone" data-id="' + esc(r.id) + '" data-v="' + (r.done ? 0 : 1) + '">' + (r.done ? L('Geri aç', 'Reopen') : L('Çözüldü', 'Resolved')) + '</button><button type="button" class="btn small" data-act="repDel" data-id="' + esc(r.id) + '">' + L('Sil', 'Delete') + '</button></div></div>';
   });
@@ -7268,7 +7331,11 @@ document.addEventListener('click', function(ev){
   else if (a === 'repOpen'){ if ($('ovRel') && !$('ovRel').hidden) relClose(); repOpen(); }
   else if (a === 'closeRep'){ repClose(); }
   else if (a === 'repSend'){ repSend(); }
-  else if (a === 'repNew'){ REP.sent = false; REP.draft = ''; repRender(); }
+  else if (a === 'repImgAdd'){ repSaveDraft(); var rf = $('repFile'); if (rf) rf.click(); }
+  else if (a === 'repImgDel'){ repSaveDraft(); REP.imgs.splice(+el.getAttribute('data-i') || 0, 1); repRender(); }
+  else if (a === 'repShots'){ repShots(el.getAttribute('data-id')); }
+  else if (a === 'repShotZoom'){ el.classList.toggle('zoom'); }
+  else if (a === 'repNew'){ REP.sent = false; REP.draft = ''; REP.imgWarn = ''; repRender(); }
   else if (a === 'repInbox'){ repInboxLoad(); }
   else if (a === 'repTok'){ repSaveDraft(); ownerTokPrompt(); repInboxLoad(); }
   else if (a === 'repDone'){ repSaveDraft(); repInboxAct(el.getAttribute('data-id'), el.getAttribute('data-v') === '1', false); }
@@ -7564,6 +7631,7 @@ document.addEventListener('input', function(ev){
 document.addEventListener('change', function(ev){
   var t = ev.target;
   if (t.id === 'bkFile'){ bkFromFile(t.files && t.files[0]); t.value = ''; }
+  else if (t.id === 'repFile'){ repImgAddFiles(t.files); t.value = ''; }
   else if (t.id === 'fDriver'){ sh.drvTouched = true; }
   else if (t.id === 'fPlanned'){ if (!sh.drvTouched && !sh.editId) $('fDriver').checked = drvDefault(SET(), t.checked); }
   else if (t.id === 'pdfIn' || t.id === 'pdfIn2'){ var fl = Array.prototype.slice.call(t.files || []); t.value = ''; if (fl.length) importFiles(fl); }

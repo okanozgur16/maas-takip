@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-09-shiftpay-v113`  
+> **Aktif Sürüm:** `2026-12-09-shiftpay-v114`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -18,6 +18,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
      - `live_site_visual_check`: Canlı `https://shiftpay-app.pages.dev/` sitesini gerçek Google Chrome'da açıp masaüstü (`1280x820`) ve telefon (`390x844`), koyu (`dark`) ve açık (`light`) tema, ve tüm görünümler (`tab`: `wk`, `brk`, `yr`, `cal`, `settings`, `demo_wk`, `demo_yr`) için PNG ekran görüntüsünü doğrudan gözünün önüne getirir (`fresh: true` ile anlık dış Chrome çekimi de yapar).
      - `github_read_file`, `github_search_code`, `github_edit_and_push`, `github_ci_status`: Yerel bilgisayar olmadan `okanozgur16/maas-takip` (`main`) üzerinde satır okuma, arama, çoklu dosya atomik commit/push ve Actions kontrolü yapar.
      - `cloudflare_manage`: `summer-mode-6176` (veya `shiftpay-mcp`) üzerindeki tüm gizli anahtarları (`OWNER_TOKEN`, `VAPID_PUBLIC`, `VAPID_PRIVATE`, `VAPID_SUBJECT`), Cron zamanlayıcısını (`get_schedules` / `set_schedules`) ve KV veritabanını yönetir.
+     - **Gelen sorun bildirimleri:** `cloudflare_manage` → `kv_list` (`kv_prefix: "r:"`) ve `kv_get` (`r:<id>` metin/ad/teknik bilgi; fotoğraflar `ri:<id>:<0-2>` data:image). Kullanıcı "bildirimlere bak" derse oradan oku; tek tek iletmesini isteme.
      - `firebase_manage`: `maas-takip-sync` projesinde hem `firestore.rules` okuma/yayınlama hem de Firestore belgelerini (`get_doc`, `list_docs`, `delete_doc`) yönetici yetkisiyle okuma/silme işlemi yapar.
 2. **Önce Oku:** Her görev başında `AI-HANDOFF.md` (en üstteki son kayıtlar) ve `AI-CONTEXT.md` dosyalarını oku.
 2. **Doğrudan `main` Dalında Güncelle & Otomatik Yayınla:**

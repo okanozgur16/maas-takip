@@ -6,6 +6,9 @@
 
 ---
 
+## v114 (`2026-12-09-shiftpay-v114`) — **Claude Pro** — Sorun bildirine fotoğraf/ekran görüntüsü (en çok 3, cihazda küçültülür)
+- Ayrıntı: `AI-CONTEXT.md` v114.
+
 ## v113 (`2026-12-09-shiftpay-v113`) — **Claude Pro** — Pencereler kaydırarak kapanır + sıralı açılış (sihirbazla çakışmaz) + bildirimden gelen kutusu kesin açılır
 - Ayrıntı: `AI-CONTEXT.md` v113.
 

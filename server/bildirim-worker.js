@@ -206,12 +206,23 @@ async function handle(req, env) {
   const origin = req.headers.get('Origin');
   if (origin && !isAllowedOrigin(origin, env)) return json({ ok: false }, 403, env, req);
   /* v42: bildirim kayıt uçları yalnızca izinli bir web sayfasından (Origin başlığı ile) çağrılabilir + isolate başına basit hız sınırı */
-  if (req.method === 'POST' && /^\/api\/(sync|off|test|report|ann)$/.test(new URL(req.url).pathname)) {
+  if (req.method === 'POST' && /^\/api\/(sync|off|test|report|report-img|ann)$/.test(new URL(req.url).pathname)) {
     if (!origin) return json({ ok: false }, 403, env, req);
     const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now();
     RL.set(ip, (RL.get(ip) || []).filter(x => now - x < 60000).concat(now));
     if (RL.get(ip).length > 30) return json({ ok: false, err: 'Çok fazla istek. Biraz bekle.' }, 429, env, req);
     if (RL.size > 500) RL.clear();
+  }
+  /* v114: sorun bildirimine fotoğraf (her biri ayrı istek, JSON değil düz metin data:image; en çok 3, bildirimden sonraki 15 dk içinde, tek seferlik anahtarla) */
+  if (url.pathname === '/api/report-img') {
+    const id = url.searchParams.get('id') || '', k = url.searchParams.get('k') || '', n = parseInt(url.searchParams.get('n') || '-1', 10);
+    if (!/^[a-z0-9]{6,24}$/.test(id) || !/^[a-z0-9]{16,40}$/.test(k) || !(n >= 0 && n <= 2)) return json({ ok: false }, 400, env, req);
+    const img = await req.text();
+    if (img.length > 1200000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]/.test(img.slice(0, 40))) return json({ ok: false }, 413, env, req);
+    const r = await env.KV.get('r:' + id, 'json');
+    if (!r || r.k !== k || n >= (r.imgs || 0) || Date.now() - r.t > 15 * 60000) return json({ ok: false }, 403, env, req);
+    await env.KV.put('ri:' + id + ':' + n, img, { expirationTtl: 180 * 86400 });
+    return json({ ok: true }, 200, env, req);
   }
   const raw = await req.text(); if (raw.length > 65536) return json({ ok: false }, 413, env, req);
   let b; try { b = JSON.parse(raw); } catch (e) { return json({ ok: false }, 400, env, req); }
@@ -332,7 +343,9 @@ async function handle(req, env) {
     const clean = (v, n) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, n);
     const text = clean(b && b.text, 2000);
     if (text.length < 3) return json({ ok: false }, 400, env, req);
-    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0 };
+    const imgs = Math.max(0, Math.min(3, parseInt(b.imgs, 10) || 0));
+    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs };
+    if (imgs) { const kb = crypto.getRandomValues(new Uint8Array(16)); r.k = Array.from(kb, x => (x % 36).toString(36)).join(''); }
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
     if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
     const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
@@ -349,25 +362,33 @@ async function handle(req, env) {
       }
       if (u && u.sub) {
         const en = u.lang === 'en';
-        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + text.slice(0, 140), tag: 'report' }, env);
+        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' }, env);
       }
     } catch (e) {}
-    return json({ ok: true }, 200, env, req);
+    return json(imgs ? { ok: true, id, k: r.k } : { ok: true, id }, 200, env, req);
   }
   if (url.pathname === '/api/reports') {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
     const items = []; let cursor;
-    do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) items.push(Object.assign({ id: k.name.slice(2) }, x)); } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
+    do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) { delete x.k; items.push(Object.assign({ id: k.name.slice(2) }, x)); } } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
     items.sort((a, c) => c.t - a.t);
     return json({ ok: true, items }, 200, env, req);
+  }
+  if (url.pathname === '/api/report-imgs') {
+    if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
+    const id = typeof b.id === 'string' && /^[a-z0-9]{6,24}$/.test(b.id) ? b.id : '';
+    if (!id) return json({ ok: false }, 400, env, req);
+    const imgs = [];
+    for (let i = 0; i < 3; i++) { const v = await env.KV.get('ri:' + id + ':' + i); if (v) imgs.push(v); }
+    return json({ ok: true, imgs }, 200, env, req);
   }
   if (url.pathname === '/api/report-done') {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
     const id = typeof b.id === 'string' && /^[a-z0-9]{6,24}$/.test(b.id) ? b.id : '';
     if (!id) return json({ ok: false }, 400, env, req);
-    if (b.del) { await env.KV.delete('r:' + id); return json({ ok: true }, 200, env, req); }
+    if (b.del) { await env.KV.delete('r:' + id); for (let i = 0; i < 3; i++) { try { await env.KV.delete('ri:' + id + ':' + i); } catch (e) {} } return json({ ok: true }, 200, env, req); }
     const x = await env.KV.get('r:' + id, 'json'); if (!x) return json({ ok: false }, 404, env, req);
-    x.done = b.done ? 1 : 0; await env.KV.put('r:' + id, JSON.stringify(x), { expirationTtl: 180 * 86400 });
+    x.done = b.done ? 1 : 0; const ttl = Math.max(60, Math.round((x.t + 180 * 86400000 - Date.now()) / 1000)); await env.KV.put('r:' + id, JSON.stringify(x), { expirationTtl: ttl });
     return json({ ok: true }, 200, env, req);
   }
 

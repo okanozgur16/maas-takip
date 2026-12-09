@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v113`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v114`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v114 Değişiklikleri (Claude Pro) — Sorun bildirine fotoğraf / ekran görüntüsü
+- Formda en çok 3 görsel (`#repFile`, `<label for>` ile iOS uyumlu). `repImgShrink()` tarayıcıda JPEG'e küçültür (en çok 1280 px, q .72; büyükse 1024/800) → ~100-300 KB. Uyarı: görüntüde ad/IBAN/bordro varsa kırp.
+- Gönderim: önce `POST /api/report` (`imgs: n`) → Worker `{ id, k }` (tek seferlik 16 karakterlik anahtar, rapora `r.k` olarak yazılır, listede gösterilmez) → her görsel ayrı `POST /api/report-img?id&k&n` (düz metin `data:image/...;base64`, ≤1.2 MB, 15 dk içinde, `n < imgs`) → KV `ri:<id>:<n>` (180 gün). Sahip gelen kutusunda `🖼 N fotoğrafı göster` → `POST /api/report-imgs` (OWNER_TOKEN) → dokununca büyür. Silince `ri:*` de silinir; "Çözüldü" artık süreyi 180 güne sıfırlamaz.
+- Claude bildirimleri doğrudan okuyabilir: `cloudflare_manage kv_list r:` / `kv_get` (CLAUDE.md'ye not eklendi).
 
 ## v113 Değişiklikleri (Claude Pro) — Pencereler: kaydırarak kapatma, sıralı gösterim, bildirimden gelen kutusu
 - `#ovRel`, `#ovRep`, `#ovRepNew`, `#ovAnn` artık `.overlay.ovx`: koyu + bulanık arka plan (`--ovo`), üstte tutamak (`.sh-grab`), yapışkan başlık, 38px belirgin `✕`, açılış (aşağıdan kayma / masaüstünde pop) ve kapanış animasyonu (`ovShow(id)` / `ovHide(id)`), açıkken arka plandaki animasyonlar durur ve sayfa kaymaz. Telefonda (`<640px`) `sheetSwipe(id, close)`: başlıktan ya da içerik en üstteyken aşağı çekince (>110px ya da hızlı >45px) kapanır, azsa geri yaylanır.
