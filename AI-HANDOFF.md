@@ -6,6 +6,48 @@
 
 ---
 
+## 🔍 v124 Bağımsız Denetim Notu (`2026-12-10`) — **Antigravity** (Hiçbir uygulama dosyasına dokunulmadı; Okan & Claude Pro için bulgular)
+
+> **Not:** Okan'ın isteği üzerine `v93`–`v124` arasındaki tüm yenilikler kod, matematik, gizlilik ve altyapı açısından baştan sona incelendi. **Uygulama kodunda (`index.html`, `sw.js`, `server/*`, `version.json`) hiçbir değişiklik yapılmadı.** Claude Pro'nun doğrudan görüp değerlendirebilmesi için tespit edilen gerçek hatalar ve kenar durumları öncelik sırasıyla aşağıdadır:
+
+### 1. 🎯 Haftalık Hedef & 45 Saat Fazla Mesai (`otWeekH`) Hesaplama Tutarsızlıkları (`index.html`)
+- **`netWithExtra` ve `hoursToGoal` `S.otWeekH` (45 saat üstü `%185`) kuralını uygulamıyor (`index.html` satır 1962–1970; çağrıldığı yerler: `renderHero` satır 3433 `"~X:XX saat daha"` ve `renderGoal` satır 3901–3902 `"Hedefe X saat (%100) kaldı"` + `plus1`):**
+  Haftalık toplam 45 saate yakınken veya 45 saati aşacakken ek saatlerin tamamını `%100` (`norm`) üzerinden hesaplıyor. Örn. 44,5 saat çalışılmış bir haftada +4 saat eklendiğinde gerçek motor (`weekCalc`, 3,5 saati `%185` sayarak) **€526,30** net verirken `netWithExtra` **€481,30** veriyor (**€45,00 / ~3+ saat sapma**).
+- **`renderGoal` içindeki `!reached` ek saat hesabı (`nx(x2)`) da `otWeekH`'yi atlıyor (`index.html` satır 4027):**
+  `nx(x2)`, `netH(hmap)` yerine ham `cA = compsOf(hmap)` kullanıp `x2`'yi doğrudan `norm`'a ekliyor. `finalNet = netH(hmap)` 45 saati geçip `%185` almışsa `nx(0) < finalNet` çıkıyor ve *"Hedefe ulaşmak için ayrıca yaklaşık X saat %100 gerekir"* hesabını yanlış çıkarıyor.
+- **`v124` bugünkü bitmemiş (planlı olmayan) vardiya düzeltmesi `planMode === false` iken çalışmıyor (`index.html` satır 3891, 3900, 3914, 3922–3929):**
+  `if (planMode){ cur = weekResult(view.week, 'fixed'); ... }` yalnızca haftada ileri tarihli `planlı` vardiya varsa devreye giriyor. Haftanın kalanında planlı vardiya yoksa (`planMode === false`) ve üst mod `"Yapılan"` (`mode === 'done'`) seçiliyse, bugün girilmiş ve şu an devam eden (`planned: false`, henüz bitmemiş) vardiya:
+  1. `t` toplamına sayılmıyor (`'done'` modu `hasEnded(e)` beklediği için),
+  2. Satır 3914'te (`free`) `!isPlanned(e)` nedeniyle dolu gün sayılıp atlanırken, satır 3929'da (`freeDays`) `wEnts` (`'done'`) içinde bulunmadığı için **boş günmüş gibi tekrar vardiya öneriliyor** (`free` ile `freeDays.length` çelişiyor).
+- **Aynı güne girilmiş çift planlı vardiyada 2. vardiya `renderGoal`'da düşüyor (`index.html` satır 3896):**
+  `!plannedMap[e.date]` gün başına tek vardiya sakladığı için aynı gün iki planlı vardiya varsa Hero `"Planlı dahil"` ikisini de sayarken `renderGoal` ikincisini yok sayıyor.
+
+### 2. 📤 Sorun Bildir — "Gönderilecekler" Önizlemesi & Hesap Paketi (`repDayCards` / `repCalcPack`) Hataları (`index.html`)
+- **`repDayCards(ws)` `İzinli` / `İptal` günlerde gizlenen vardiyaları hem çiziyor hem `Toplam saat`'e ekliyor (`index.html` satır 7337–7348):**
+  `v84`'ten beri `toggleOff` / `toggleCancel` o gündeki vardiyayı silmeyip gizli tutuyor. `weekEntries` bu günleri (`offD`) dışlarken `repDayCards` dışlamadığı için önizlemede aynı günde hem `🌙 İzinli` hem gizli vardiya görünüyor ve `totH` şişiyor; yanındaki `Tahmini hesaba yatan` tutarıyla çelişiyor (`repCalcPack` satır 7264–7275'te de gizli olduğu belirtilmeden listeleniyor).
+- **`repDayCards(ws)` `Toplam saat` (`totH`) ile `Tahmini hesaba yatan` arasında `Planlı` vardiya uyumsuzluğu (`index.html` satır 7342 vs 7351):**
+  Satır 7342 gelecekteki `planlı` vardiyaları da `totH` içine topluyor; satır 7351 ise `weekResult(ws, 'done')` ile sadece bitmiş vardiyaların net tahminini gösteriyor (hafta ortasında `Toplam 40:00 sa` yanında 24 saatin tahmini yazıyor).
+- **`repCalcPack(ws)` park ödeneğini (`parkOf(p)`) farktan düşmüyor (`index.html` satır 7287):**
+  `renderHero` (satır 3480), `gapWhy` (satır 3159), `repDayCards` (satır 7353) ve `calc_replay.py` (satır 42) farktan `parkOf(p)` çıkarırken `repCalcPack` satır 7287'de `- parkOf(p)` eksik; park ödeneği olan haftalarda metin paketindeki `"bordro − tahmin (hesaba yatan)"` park tutarı kadar sapıyor.
+- **`repCalcPack(ws)` elle girilen saatleri (`type === 'manual'`) pakete yazmıyor (`index.html` satır 7273):**
+  Elle kayıtlar saatleri `h100`, `h150`, `h185` alanlarında tutuyor (`readSheet` satır 5536); satır 7273 ise `['norm', 'irr', 'over', 'driverDays']` aradığı için `manual` kayıtlarda saatler pakette boş görünüyor.
+
+### 3. 🔒 Gizlilik — PDF & Fotoğraf Otomatik Karartma (`piiFind` / `repPdfAdd` / `piiScan`) Kenar Durumları (`index.html`)
+- **Unvansız (`De heer / Dhr. / Mevr. / Naam:` olmayan) ad-soyad satırı adres bloğunun üstünde açık kalabiliyor (`index.html` satır 7104–7115, 7215–7221, 7240–7241):**
+  Kullanıcı Ayarlar'daki `myName` alanına yalnızca ilk adını yazdıysa (örn. `"Okan"` → `nm.length === 1`) veya boş bıraktıysa ve başka bir ajansın bordrosunda adresin üstünde unvansız doğrudan `Ad Soyad` yazıyorsa, sokak ve posta kodu (`addr`) karartılırken üstündeki unvansız `Ad Soyad` satırı karartılmıyor. `addr` bulunan satırın aynı sütundaki 1–2 satır **üstü** de (tutar satırı değilse) karartılırsa bu açık kapanır.
+- **Ad ve soyad iki ayrı satıra bölünmüşse `missed` tetiklenip dosyayı reddedebiliyor (`index.html` satır 7117–7118, 7224, 7240–7241):**
+  `myName` içinde en az iki kelime varken PDF/OCR'da ad ve soyad alt alta iki ayrı satıra düşerse, tam metinde (`all`) `'name'` bulunup tekil hiçbir satırda bulunamadığı için `missed = ['name']` ile PDF/fotoğraf eklenmiyor.
+
+### 4. ⚙️ Altyapı — Service Worker, Bildirim Sunucusu & Regresyon Aracı (`sw.js`, `server/bildirim-worker.js`, `automation/calc_replay.py`)
+- **`sw.js` çevrimdışı yakalamada tüm isteklere `./index.html` döndürüyor (`sw.js` satır 13):**
+  `.then(m => m || caches.match('./index.html'))` yalnızca `e.request.mode === 'navigate'` olduğunda HTML döndürmeli. Aksi halde çevrimdışıyken önbellekte olmayan `lib/ocr/tesseract.min.js` istendiğinde HTTP 200 ile HTML dönüyor ve `window.onerror` (`Unexpected token '<'`) hata kaydını (`ERR_RECENT`) kirletiyor.
+- **`server/bildirim-worker.js` `/api/report` tek `own:sub` tutuyor ve `404/410` temizliği yapmıyor (`server/bildirim-worker.js` satır 374–386):**
+  Sahibin birden fazla cihazında bildirim açıksa yalnızca son eşitlenen tek cihaza push gidiyor; ayrıca o abonelik `404/410` döndürürse `scan()`'in aksine silinmiyor ve diğer `u.own === 1` cihazlara düşmüyor.
+- **`automation/calc_replay.py` öğrenilen ayarları yeniden hesaplamadan donmuş `settings` ile çalışıyor (`automation/calc_replay.py` satır 40–43, 63):**
+  `calcj` içindeki `settings`, bildirim anındaki `calib`, `lineModel`, `otWeekH` değerlerini hazır taşıyor. `autoFromSlips` / `calibFit` / `otLearn` / `buildLineModel` değişikliklerini test edebilmek için `calc_replay.py` içine `autoFromSlips()` çalıştıran bir mod (veya `--relearn` seçeneği) eklenmeli.
+
+---
+
 ## v124 (`2026-12-10-shiftpay-v124`) — **Claude Pro** — Haftalık Hedef, bugünkü bitmemiş (planlı olmayan) vardiyayı da sayıyor; 45 saat eşiği hedef önerisinde de uygulanıyor
 - Ayrıntı: `AI-CONTEXT.md` v124.
 
