@@ -1506,6 +1506,10 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rd-sum b{color:var(--text)}
 .rd-ok b{color:var(--good)}.rd-bad b{color:var(--bad)}.rd-muted{color:var(--muted)}
 .rp-raw summary{font-size:11.5px;color:var(--muted)}
+.rd-set{padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.rd-set-h{font-size:12.5px;font-weight:700;margin-bottom:6px}
+.rd-set-g{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.rd-set-g span{color:var(--muted)}.rd-set-g b{font-weight:600;text-align:right}
 .rep-lock{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
 .rep-tabs{display:flex;gap:6px;padding:3px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .rep-tab{flex:1;font:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer}
@@ -2919,7 +2923,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v118';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v119';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7163,13 +7167,24 @@ function repDayCards(ws){
   var sum = '<div class="rd-sum"><span>' + L('Toplam', 'Total') + ' <b>' + hm(totH) + ' ' + L('sa', 'h') + '</b></span><span>' + L('Tahmini hesaba yatan', 'Estimated pay-out') + ' <b>≈ ' + eur((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)) + '</b></span>';
   if (x){ var bank = (r.p.bankPayable !== undefined ? r.p.bankPayable : r.p.payable) - parkOf(r.p), df = bank - ((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)); sum += '<span>' + L('Bordroda yatan', 'Paid on payslip') + ' <b>' + eur(bank) + '</b></span><span class="' + (Math.abs(df) > 1 ? 'rd-bad' : 'rd-ok') + '">' + L('Fark', 'Gap') + ' <b>' + (df > 0 ? '+' : '') + eur(df) + '</b></span>'; }
   else sum += '<span class="rd-muted">' + L('Bu haftanın bordrosu uygulamada yok', 'No payslip in the app for this week') + '</span>';
-  return '<div class="rd-wrap">' + h + sum + '</div></div>';
+  var hm0 = S.housingMode === 'company' ? L('Şirket evi', 'Company housing') + ' · ' + eur(+S.housingTotal || 0) + L('/hf', '/wk') : S.housingMode === 'monthly' ? L('Aylık kira', 'Monthly rent') + ' · ' + eur(+S.rentMonthly || 0) : L('Bordrodan kira yok', 'No rent on payslip');
+  var setRows = [
+    [L('Saat ücreti', 'Hourly rate'), eur(+S.rate || 0)],
+    ['ADV', eur(+S.adv || 0) + L('/sa', '/h')],
+    [L('Konut', 'Housing'), hm0],
+    [L('Su / elektrik', 'Utilities'), eur(+S.utilities || 0) + L('/hf', '/wk')],
+    [L('Sigorta', 'Insurance'), S.insMode === 'self' ? L('Kendim ödüyorum', 'I pay it myself') : eur(+S.insurance || 0) + L('/hf', '/wk') + (+S.extraIns ? ' + ' + eur(+S.extraIns) : '')],
+    [L('Araç eki', 'Car allowance'), S.driverAns === 'no' ? L('Araç kullanmıyorum', 'I don’t drive') : eur(+S.driverDay || 0) + L('/gün', '/day')],
+    [L('Mola', 'Break'), (+S.breakMin || 0) + ' ' + L('dk', 'min')]
+  ];
+  var setCard = '<div class="rd-set"><div class="rd-set-h">⚙️ ' + L('Hesap ayarların', 'Your pay settings') + '</div><div class="rd-set-g">' + setRows.map(function(r){ return '<span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>'; }).join('') + '</div></div>';
+  return '<div class="rd-wrap">' + h + sum + '</div>' + setCard + '</div>';
 }
 function repSentPreview(){
   var calcOn = REP.cat === 'calc' && REP.calcOn && REP.week, chips = [], tech = [];
   chips.push('✉️ ' + L('Mesajın', 'Your message') + (REP.name ? ' + ' + L('adın', 'your name') : ''));
   if (REP.imgs.length) chips.push('🖼 ' + REP.imgs.length + ' ' + L('fotoğraf', 'photo(s)'));
-  if (calcOn) chips.push('🧮 ' + L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('vardiya ve tutarları', 'shifts and amounts'));
+  if (calcOn){ chips.push('🧮 ' + L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('vardiya ve tutarları', 'shifts and amounts')); chips.push('⚙️ ' + L('Hesap ayarların (saat ücreti, konut, sigorta, araç eki)', 'Your pay settings (hourly rate, housing, insurance, car allowance)')); chips.push('🧾 ' + L('Son 6 bordronun tutarları', 'Amounts of your last 6 payslips')); }
   if (REP.tech){ var ua = navigator.userAgent || ''; chips.push('📱 ' + L('Uygulama sürümü ve cihaz türü', 'App version and device type') + ' (' + (/iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : L('diğer', 'other')) + ')'); tech.push(repTechInfo()); }
   if (calcOn){ tech.unshift(repCalcPack(REP.week)); tech.push(repCalcJSON(REP.week)); }
   return '<div class="rep-prev"><div class="rep-prev-h">📤 ' + L('Gönderilecekler', 'What will be sent') + '</div><div class="rp-chips">' + chips.map(function(c){ return '<span class="rp-chip">' + esc(c) + '</span>'; }).join('') + '</div>'

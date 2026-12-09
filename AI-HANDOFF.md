@@ -6,6 +6,9 @@
 
 ---
 
+## v119 (`2026-12-09-shiftpay-v119`) — **Claude Pro** — Önizlemeye "Hesap ayarların" kartı ve çipleri
+- Ayrıntı ve bekleyen küçük notlar: `AI-CONTEXT.md` v119.
+
 ## v118 (`2026-12-09-shiftpay-v118`) — **Claude Pro** — Sorun bildir "Gönderilecekler" gün gün sade kartlar (ham veri kapalı bölümde)
 - Ayrıntı ve **sıradaki iş** (fotoğrafta özel satırları otomatik karartma + 6 görüntü): `AI-CONTEXT.md` v118.
 

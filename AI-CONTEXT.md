@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v118`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v119`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v119 Değişiklikleri (Claude Pro) — Önizlemede hesap ayarları da görünür
+- "Gönderilecekler" çiplerine "⚙️ Hesap ayarların (saat ücreti, konut, sigorta, araç eki)" ve "🧾 Son 6 bordronun tutarları" eklendi; gün kartlarının altında "⚙️ Hesap ayarların" kartı (saat ücreti, ADV, konut, su/elektrik, sigorta, araç eki, mola). Gönderilen veri değişmedi.
+- **Bekleyen küçük notlar (kullanıcı şimdilik ertelendi):** bordrosuz haftada özet `weekResult(…,'done')` yüzünden eksi görünebiliyor (planlı dahil edilmeli); hafta seçimi varsayılanı en son bordrolu hafta olmalı; `calcj` vardiyalarında Planbition bölümü `tag` alanı da çıkarılmalı.
 
 ## v118 Değişiklikleri (Claude Pro) — "Gönderilecekler" sade önizleme
 - `repSentPreview()` yeniden: üstte ek çipleri (✉️ mesaj/ad, 🖼 fotoğraf, 🧮 hafta, 📱 sürüm+cihaz); hesaplama konusunda `repDayCards(ws)` gün gün kartlar (vardiya türü, saat aralığı, ücretli saat, %150/%185, 🚗 araç +€, planlı, ≈ brüt tutar = saat × ücret × çarpan + ADV) ve özet (toplam saat, tahmini hesaba yatan, bordroda yatan, fark). Ham `calc`, `calcj` ve teknik bilgi aynen gönderilir; sadece kapalı "Teknik ayrıntıyı göster" bölümünde.
