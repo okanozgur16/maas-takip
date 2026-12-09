@@ -16,6 +16,7 @@
   2. 3 yerine 6 ekran görüntüsü / uzun kaydırmalı görüntü desteği.
   3. `calcj` vardiyalarından Planbition bölüm bilgisi (`tag` alanı) çıkarılsın — bölüm bilgisi gönderilmeyecek.
   4. **KARAR:** Hafta seçimi varsayılanı en son (güncel) hafta kalır, bordrolu hafta varsayılan YAPILMAZ. Kişi listeden kendi haftasını seçer; liste okunur ve anlaşılır olmalı ("Hafta 49 · 30 Kas–6 Ara · ✓ bordro var" / "bordro yok" gibi net etiketler).
+  5. **Yenilikler metinleri yeniden yazılacak (REL, TR+EN):** Her madde önce **hangi ekranda/bölümde** olduğunu söylesin, sonra ne değiştiğini; anlamlı, yanlış anlaşılmayacak cümleler. Örn: "Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda kontrol edilir…", "Haftalık Döküm › Bordro kontrolü'nde: …", "Ana ekranda selamlama kartında: …", "Ayarlar › …'da: …". 2.0 ve gerekirse eski sürüm maddeleri bu düzene göre güncellenecek; Parça 2 değişiklikleri de aynı biçimde eklenecek.
 
 ## v118 Değişiklikleri (Claude Pro) — "Gönderilecekler" sade önizleme
 - `repSentPreview()` yeniden: üstte ek çipleri (✉️ mesaj/ad, 🖼 fotoğraf, 🧮 hafta, 📱 sürüm+cihaz); hesaplama konusunda `repDayCards(ws)` gün gün kartlar (vardiya türü, saat aralığı, ücretli saat, %150/%185, 🚗 araç +€, planlı, ≈ brüt tutar = saat × ücret × çarpan + ADV) ve özet (toplam saat, tahmini hesaba yatan, bordroda yatan, fark). Ham `calc`, `calcj` ve teknik bilgi aynen gönderilir; sadece kapalı "Teknik ayrıntıyı göster" bölümünde.
