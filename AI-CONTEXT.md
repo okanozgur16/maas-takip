@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-09-shiftpay-v115`
+- **Aktif Sürüm:** `2026-12-09-shiftpay-v116`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v116 Değişiklikleri (Claude Pro) — Hesaplama bildirimi: kişinin ayarlarıyla birebir tekrar, sahibe gizli
+- `repCalcJSON(ws)`: makine paketi `calcj` (`{ v, app, ws, today, settings, entries (ws−7…ws+13), slips (son 6) }`); `myName`, `pbCreds`, `userGoal`, `chk`, `hAsk*`, `setupOk` silinir, elle yazılan özel gelir/gider ve ev gideri adları `c1/h1…` yapılır, vardiyalardan `dept/note/pb` atılır, bordro `notes` silinir ve `other` satırları `slipSafe` süzgecinden geçer; ≤30000 karakter. Önizlemede "Hesabı birebir tekrar etmek için gönderilen teknik hali" açılır bölmesinde aynen görünür.
+- Worker `r.calcj` saklar; `/api/reports` artık `calc`/`calcj` döndürmez, yerine `hasCalc: true` (gelen kutusunda "🔒 … gizlilik için burada gösterilmez"). Kullanıcıya: "Bordro rakamların ve ayarların Okan’ın ekranında gösterilmez; yalnızca hesaplama hatasını bulmak için kullanılır."
+- Yeni geliştirici aracı `automation/calc_replay.py` (dist'e girmez): paketleri gerçek `index.html` motoruyla headless Chrome'da yeniden çalıştırır (`clock.install` ile paketin günü), her bordrolu hafta için bordro − tahmin farkını yazar; `--base eski.html` ile eski/yeni karşılaştırır, 5 sentten fazla kötüleşen hafta varsa çıkış 1. Çıktıda ayar/oran yazılmaz. İş akışı CLAUDE.md §3.5'te.
 
 ## v115 Değişiklikleri (Claude Pro) — Hesaplama bildirimi (rakamlar + önizleme), kazara kapanma düzeltmesi
 - Sorun bildirde konu çipleri (`REP.cat`: `calc` 🧮 / `bug` 🐞 / `idea` 💡). `calc` seçilince hafta seçimi (`repWeeks()`, son 10 hafta) + "Bu haftanın bordro ve tahmin rakamlarını ekle" (`REP.calcOn`, varsayılan açık) + ekran görüntüsü ipucu (bordro yoksa vurgulu). `repCalcPack(ws)`: vardiya saatleri, bordro saat/satırları (`other` yalnızca `slipSafe` geçenler), `weekResult` tahmini, bordro−tahmin farkı ve hesap ayarları; ad/BSN/IBAN yok, ≤5000 karakter. Formun altında `repSentPreview()` "📤 Gönderilecekler" + rakamlar ve teknik bilgi açık `<pre>` olarak görünür. Worker `r.cat`, `r.calc` (≤5000) saklar; sahip kutusunda 🧮 ve "Bordro ve tahmin rakamları" açılır. Bordro kontrolünde (fark ≠ uyuşuyor) "🧮 Fark yanlış mı? Bildir" (`data-act="repCalc" data-w`).

@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-09-shiftpay-v115`  
+> **Aktif Sürüm:** `2026-12-09-shiftpay-v116`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -67,5 +67,9 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 4. **Hesaplama ve Veri Bütünlüğü:**
    - `calcPay()`, `taxNormal()`, `weekResult()`, `parkOf()`, `mergeStates()` (bordro `slip.u` zaman damgası ve `state.del` tombstone koruması) ve `ugAvgPayInfo()` (otopark hariç + özel kira/sigorta düşülmüş net maaş ortalaması) mantığını bozma.
    - Açık/Koyu tema (`data-theme="light"|"dark"`), Kategori/Sıralamalı görünüm (`UI_VER`) ve Masaüstü (`>=960px` sol menü) / Mobil (`390px` 3 sütunlu sekme barı) uyumunu koru.
-5. **Güncelleme Notları (`REL`):**
+5. **Hesaplama Bildirimlerini İşleme (Gizlilik + Kimseyi Bozmama):**
+   - Kullanıcı "🧮 Hesaplama / bordro farkı" bildirince KV `r:<id>` kaydında `calc` (okunur özet) ve `calcj` (makine paketi: ayarlar, çevre haftaların vardiyaları, son 6 bordro; ad/BSN/IBAN/Planbition adı yok) bulunur. Bunlar sahibin gelen kutusunda **gösterilmez** (`/api/reports` döndürmez); sadece `cloudflare_manage kv_get` ile hata ayıklamada okunur.
+   - **Sohbette ve repoda kişinin rakamlarını (saat ücreti, araç eki, net maaş, ayarlar) ASLA yazma.** Sahibe sadece hatanın ne olduğunu ve düzeltmeyi genel dille anlat ("günlük araç eki 5'ten farklı olanlarda…"). Repo herkese açık: paketleri yalnızca geçici klasöre (`/tmp/packs`) kaydet, işin bitince sil.
+   - Düzeltme genel olmalı, kişiye özel sabit yazma. Yayından önce: `python3 automation/calc_replay.py /tmp/packs/*.json --base <eski index.html>` (tüm bildirim paketleri; hiçbir hafta kötüleşmemeli) + gerçek bordro testleri + sentetik maaş testi. Kötüleşen varsa yayınlama.
+6. **Güncelleme Notları (`REL`):**
    - Kullanıcının fark edeceği her değişiklikte `index.html` içindeki `REL` dizisinin en üstüne yeni sürüm (`2.1`, `2.2`…) ya da aynı günse `REL[0]`'a madde ekle (TR + EN, sade dil). Açılışta "Yenilikler" penceresi bunu bir kez gösterir. Sahibe özel özellikler ve "AI/Claude/Antigravity" kelimeleri notlara yazılmaz.

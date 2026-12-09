@@ -6,6 +6,9 @@
 
 ---
 
+## v116 (`2026-12-09-shiftpay-v116`) — **Claude Pro** — Hesaplama bildirimine kişinin ayar/bordro paketi (sahibe gizli) + `automation/calc_replay.py` regresyon aracı
+- Ayrıntı: `AI-CONTEXT.md` v116. Kural: kişinin rakamları sohbete/repoya yazılmaz; düzeltmeden önce tüm paketlerle eski/yeni karşılaştır.
+
 ## v115 (`2026-12-09-shiftpay-v115`) — **Claude Pro** — Hesaplama sorunu bildirimi (haftanın rakamları + gönderilecekler önizlemesi + Bordro kontrolü kısayolu); kaydırarak/arka plana dokunarak kapanma kaldırıldı
 - Ayrıntı: `AI-CONTEXT.md` v115.
 

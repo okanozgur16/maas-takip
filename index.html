@@ -1487,6 +1487,9 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rep-prev-h b{color:var(--text);font-weight:600}
 .rep-prev pre{max-height:170px;overflow:auto}
 .rep-calc-btn{margin:2px 0 10px}
+.rep-lock{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+.rep-mach{margin-top:6px}
+.rep-mach summary{font-size:11.5px}
 .app-footer .foot-ver{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .foot-link{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer}
 .foot-link:hover{text-decoration:underline}
@@ -2866,7 +2869,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v115';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-09-shiftpay-v116';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6906,7 +6909,7 @@ function repSend(){
   if (REP.busy) return;
   REP.busy = true; REP.err = ''; repRender();
   var imgs = REP.imgs.slice(0, 3);
-  var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '', imgs: imgs.length, cat: REP.cat || '', calc: (REP.cat === 'calc' && REP.calcOn && REP.week) ? repCalcPack(REP.week) : '' };
+  var body = { text: t, name: String(REP.name || '').trim().slice(0, 60), lang: LANG, ver: APP_VER, tech: REP.tech ? repTechInfo() : '', imgs: imgs.length, cat: REP.cat || '', calc: (REP.cat === 'calc' && REP.calcOn && REP.week) ? repCalcPack(REP.week) : '', calcj: (REP.cat === 'calc' && REP.calcOn && REP.week) ? repCalcJSON(REP.week) : '' };
   ntfPost('/api/report', body).then(function(j){
     if (j && j.ok && imgs.length && j.id && j.k){
       var i = 0, fail = 0;
@@ -7003,6 +7006,24 @@ function repCalcPack(ws){
   if (st.calib && !st.calibOff) out.push('  calib ' + JSON.stringify(st.calib).slice(0, 120));
   return out.join('\n').slice(0, 5000);
 }
+/* v116: Hesaplamayı birebir tekrar edebilmek için makine okur paket (ayarlar + o haftanın ±1 hafta vardiyaları + son 6 bordro).
+   Ad, Planbition kullanıcı adı, elle yazılan gider/gelir adları, bölüm ve notlar çıkarılır. Sahibin gelen kutusunda gösterilmez. */
+function repCalcJSON(ws){
+  if (!ws) return '';
+  try {
+    var st = JSON.parse(JSON.stringify(state.settings || {}));
+    ['myName', 'pbCreds', 'userGoal', 'chk', 'hAsk', 'hAskDone', 'setupOk'].forEach(function(k){ delete st[k]; });
+    if (Array.isArray(st.custom)) st.custom = st.custom.map(function(c, i){ var o = Object.assign({}, c); if (!o.auto) o.n = 'c' + (i + 1); return o; });
+    if (Array.isArray(st.homeExp)) st.homeExp = st.homeExp.map(function(c, i){ var o = Object.assign({}, c); ['n', 'name', 'l', 'label'].forEach(function(k){ if (typeof o[k] === 'string') o[k] = 'h' + (i + 1); }); return o; });
+    var a = addDays(ws, -7), b = addDays(ws, 13);
+    var ents = (state.entries || []).filter(function(e){ return e && e.date && e.date >= a && e.date <= b; }).map(function(e){ var o = Object.assign({}, e); delete o.dept; delete o.note; delete o.notes; delete o.pb; return o; });
+    var sk = Object.keys(state.slips || {}).filter(function(w){ return w <= ws; }).sort().slice(-6);
+    if (state.slips[ws] && sk.indexOf(ws) < 0) sk.push(ws);
+    var sl = {}; sk.forEach(function(w){ var x = JSON.parse(JSON.stringify(state.slips[w])); delete x.notes; if (Array.isArray(x.other)) x.other = x.other.filter(function(o){ return o && slipSafe(o.l); }); sl[w] = x; });
+    var out = JSON.stringify({ v: 1, app: APP_VER, ws: ws, today: today, settings: st, entries: ents, slips: sl });
+    return out.length > 30000 ? JSON.stringify({ v: 1, app: APP_VER, ws: ws, today: today, settings: st, entries: ents, slips: state.slips[ws] ? (function(){ var o = {}; o[ws] = sl[ws]; return o; })() : {} }).slice(0, 30000) : out;
+  } catch (e) { return ''; }
+}
 function repCalcBlock(){
   var ws = repWeeks(), h = '';
   if (!REP.week || ws.indexOf(REP.week) < 0) REP.week = (ws.indexOf(view.week) >= 0 ? view.week : ws[0]) || '';
@@ -7019,11 +7040,12 @@ function repSentPreview(){
   var items = [], pre = [];
   items.push(L('Mesajın', 'Your message') + (REP.name ? ' · ' + L('adın', 'your name') : ''));
   if (REP.imgs.length) items.push(REP.imgs.length + ' ' + L('fotoğraf', 'photo(s)'));
-  if (REP.cat === 'calc' && REP.calcOn && REP.week){ items.push(L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('rakamları', 'figures')); pre.push(['🧮 ' + L('Bordro ve tahmin rakamları', 'Payslip and estimate figures'), repCalcPack(REP.week)]); }
+  var calcOn = REP.cat === 'calc' && REP.calcOn && REP.week;
+  if (calcOn){ items.push(L('Hafta ', 'Week ') + isoWeek(REP.week) + ' ' + L('rakamları', 'figures')); pre.push(['🧮 ' + L('Bordro ve tahmin rakamları', 'Payslip and estimate figures'), repCalcPack(REP.week), repCalcJSON(REP.week)]); }
   if (REP.tech){ items.push(L('teknik bilgi', 'technical info')); pre.push(['⚙️ ' + L('Teknik bilgi', 'Technical info'), repTechInfo()]); }
   return '<div class="rep-prev"><div class="rep-prev-h">📤 ' + L('Gönderilecekler: ', 'What will be sent: ') + '<b>' + esc(items.join(', ')) + '</b></div>'
-    + pre.map(function(x){ return '<details class="rep-tech" open><summary>' + x[0] + '</summary><pre translate="no">' + esc(x[1]) + '</pre></details>'; }).join('')
-    + '<small class="rep-hint">' + L('Bunları sadece uygulamayı geliştiren Okan görür; 6 ay sonra kendiliğinden silinir.', 'Only Okan, who builds the app, sees these; they are deleted automatically after 6 months.') + '</small></div>';
+    + pre.map(function(x){ return '<details class="rep-tech" open><summary>' + x[0] + '</summary><pre translate="no">' + esc(x[1]) + '</pre>' + (x[2] ? '<details class="rep-tech rep-mach"><summary>' + L('Hesabı birebir tekrar etmek için gönderilen teknik hali (ayarların, bu ve çevre haftaların vardiyaları, son 6 bordronun tutarları)', 'Technical form sent to repeat the calculation exactly (your settings, shifts around this week, amounts of your last 6 payslips)') + '</summary><pre translate="no">' + esc(x[2]) + '</pre></details>' : '') + '</details>'; }).join('')
+    + '<small class="rep-hint">' + (calcOn ? L('🔒 Bordro rakamların ve ayarların Okan’ın ekranında gösterilmez; yalnızca hesaplama hatasını bulup düzeltmek için kullanılır. Mesajın ve teknik bilgi Okan’a görünür. Hepsi 6 ay sonra kendiliğinden silinir.', '🔒 Your payslip figures and settings are not shown on Okan’s screen; they are only used to find and fix the calculation error. Your message and technical info are visible to Okan. Everything is deleted automatically after 6 months.') : L('Bunları uygulamayı geliştiren Okan görür; 6 ay sonra kendiliğinden silinir.', 'Okan, who builds the app, sees these; they are deleted automatically after 6 months.')) + '</small></div>';
 }
 /* Sahip: gelen bildirimler (yalnızca sunucudaki gizli anahtarla okunur) */
 function repInboxHTML(){
@@ -7036,7 +7058,7 @@ function repInboxHTML(){
   list.forEach(function(r){
     h += '<div class="rep-it' + (r.done ? ' done' : '') + '"><div class="rep-meta"><span>' + esc(repTime(r.t)) + '</span>' + (r.name ? '<span translate="no">· ' + esc(r.name) + '</span>' : '') + (r.ver ? '<span translate="no">· ' + esc(String(r.ver).replace(/^.*shiftpay-/, '')) + '</span>' : '') + (r.done ? '<span class="rep-dn">✓ ' + L('Çözüldü', 'Resolved') + '</span>' : '') + '</div>'
       + '<div class="rep-tx" translate="no">' + (r.cat === 'calc' ? '🧮 ' : r.cat === 'bug' ? '🐞 ' : r.cat === 'idea' ? '💡 ' : '') + esc(r.text) + '</div>'
-      + (r.calc ? '<details class="rep-tech"><summary>🧮 ' + L('Bordro ve tahmin rakamları', 'Payslip and estimate figures') + '</summary><pre translate="no">' + esc(r.calc) + '</pre></details>' : '')
+      + (r.hasCalc ? '<p class="rep-lock">🔒 ' + L('Bordro rakamları ve ayarlar eklendi; gizlilik için burada gösterilmez. Hatayı bulmak için yalnızca hesaplama kontrolünde kullanılır.', 'Payslip figures and settings were attached; hidden here for privacy. They are only used to check the calculation.') + '</p>' : '')
       + (r.imgs ? (REP.shots[r.id] ? '<div class="rep-shots">' + REP.shots[r.id].map(function(u){ return /^data:image\/(jpeg|png|webp);base64,/.test(u) ? '<img class="rep-shot" src="' + u.replace(/"/g, '') + '" alt="" data-act="repShotZoom">' : ''; }).join('') + (REP.shots[r.id].length ? '' : '<span class="note">' + L('Fotoğraf yüklenmemiş.', 'No photo was uploaded.') + '</span>') + '</div>' : '<button type="button" class="btn small rep-shotbtn" data-act="repShots" data-id="' + esc(r.id) + '"' + (REP.shotBusy[r.id] ? ' disabled' : '') + '>🖼 ' + (REP.shotBusy[r.id] ? L('Yükleniyor…', 'Loading…') : L(r.imgs + ' fotoğrafı göster', 'Show ' + r.imgs + ' photo' + (r.imgs > 1 ? 's' : ''))) + '</button>') : '')
       + (r.tech ? '<details class="rep-tech"><summary>' + L('Teknik bilgi', 'Technical info') + '</summary><pre translate="no">' + esc(r.tech) + '</pre></details>' : '')
       + '<div class="rep-ac"><button type="button" class="btn small" data-act="repDone" data-id="' + esc(r.id) + '" data-v="' + (r.done ? 0 : 1) + '">' + (r.done ? L('Geri aç', 'Reopen') : L('Çözüldü', 'Resolved')) + '</button><button type="button" class="btn small" data-act="repDel" data-id="' + esc(r.id) + '">' + L('Sil', 'Delete') + '</button></div></div>';

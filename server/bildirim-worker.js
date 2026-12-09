@@ -334,7 +334,7 @@ async function handle(req, env) {
     }
   }
 
-  /* 3. v110: Sorun bildirimleri (herkes gönderir, yalnızca sahip okur) */
+  /* 3. v110: Sorun bildirimleri (herkes gönderir, yalnızca sahip okur). v116: hesaplama paketleri (calc, calcj) sahibin listesinde döndürülmez — yalnızca KV'den hata ayıklamada okunur */
   if (url.pathname === '/api/report') {
     const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now();
     RLR.set(ip, (RLR.get(ip) || []).filter(x => now - x < 3600000).concat(now));
@@ -344,7 +344,7 @@ async function handle(req, env) {
     const text = clean(b && b.text, 2000);
     if (text.length < 3) return json({ ok: false }, 400, env, req);
     const imgs = Math.max(0, Math.min(3, parseInt(b.imgs, 10) || 0));
-    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000) };
+    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000), calcj: clean(b.calcj, 30000) };
     if (imgs) { const kb = crypto.getRandomValues(new Uint8Array(16)); r.k = Array.from(kb, x => (x % 36).toString(36)).join(''); }
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
     if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
@@ -370,7 +370,7 @@ async function handle(req, env) {
   if (url.pathname === '/api/reports') {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
     const items = []; let cursor;
-    do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) { delete x.k; items.push(Object.assign({ id: k.name.slice(2) }, x)); } } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
+    do { const l = await env.KV.list({ prefix: 'r:', cursor }); for (const k of l.keys) { const x = await env.KV.get(k.name, 'json'); if (x) { delete x.k; x.hasCalc = !!(x.calc || x.calcj); delete x.calc; delete x.calcj; items.push(Object.assign({ id: k.name.slice(2) }, x)); } } cursor = l.list_complete ? null : l.cursor; } while (cursor && items.length < 500);
     items.sort((a, c) => c.t - a.t);
     return json({ ok: true, items }, 200, env, req);
   }
