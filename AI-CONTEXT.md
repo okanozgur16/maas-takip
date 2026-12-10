@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v127`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v128`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v128 Değişiklikleri (Antigravity) — iPhone Alt Sekme Çubuğu Konumu ve Kaydırarak Sekme Değiştirme Düzeltmesi
+- **Alt sekme çubuğunun yukarı kayması giderildi:** `v127`'de eklenen `viewport-fit=cover` iOS ana ekran uygulamasında `env(safe-area-inset-bottom)` değerini `34px` artırıp `.maassubbar` çubuğunu `44px` yukarı taşıyordu; kaldırılarak eski tam alt konumuna (`bottom: 10px`) döndürüldü (`16px` form yazı boyutu korunduğu için iOS otomatik yakınlaşma yine engellenir, ekran `390px` tam genişlikte kalır).
+- **Aşağı kaydırıp sekme değiştirince oluşan hata giderildi:** `.app` üzerindeki `overflow-x: clip` WebKit'te içerdeki `position: fixed` çubuğun boyanmasını bozduğu için önceki `overflow-x: hidden` yapısına dönüldü; ayrıca `a === 'maasSub'` sekme geçişinde `TAB_SCROLL` yüksekliği yeni sekmenin gerçek boyuna sınırlandı (`maxY`), `BAR.closedAt` ve `BAR.y` senkronlanarak programatik kaydırmanın alt çubuğu yanlışlıkla gizlemesi veya takılı bırakması önlendi.
 
 ## v127 Değişiklikleri (Antigravity) — Gelen 6 Geri Bildirimin Tamamı Düzeltildi (Bugünkü Vardiya Durumu, Takvim İzin Rengi, iOS Yakınlaşma/Kayma, Burayı Oku)
 - **Bugünkü henüz başlamamış vardiya rozeti (`isUpcoming`):** Bugüne girilen ama başlama saati henüz gelmemiş bir vardiya (`e.planned` işaretli olmasa bile, örn. Perşembe sabahı `14:45–00:00` vardiyası) artık `itemHTML` ve `renderCal` içinde erken `"Tamamlandı"` görünmez; başlama saatine kadar `"Planlı"` kalır, saatinde `"Çalışıyor"`, bitince `"Tamamlandı"` olur. `openSheet` bugüne henüz başlamamış yeni vardiya eklerken `Planlı` kutusunu otomatik işaretler; `endedSig` tüm vardiyalarda başlangıç/bitiş geçişini canlı yakalar.

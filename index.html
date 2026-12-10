@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://summer-mode-6176.okan-counter.workers.dev https://planbition.herokuapp.com https://api.frankfurter.dev https://open.er-api.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <title>ShiftPay · Vardiya ve Maaş Takibi</title>
@@ -748,13 +748,12 @@ html:not(.ui-classic) .grid[data-sub="yr"] [data-card="brk"]{display:none !impor
 }
 
 @media (max-width: 959px) {
-  html, body { overflow-x: hidden; overflow-x: clip; width: 100%; max-width: 100%; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
 }
 /* v21: Mobil Yazı ve Buton Taşmalarını Önleme (320px - 600px) */
 @media (max-width: 600px) {
-  html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
-  .app { padding: 12px 10px 68px; max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  .app { padding: 12px 10px 68px; max-width: 100%; overflow-x: hidden; }
   .top { gap: 8px; margin-bottom: 10px; }
   .brand { font-size: 16px; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .brand-badge { width: 25px; height: 25px; border-radius: 8px; }
@@ -2960,7 +2959,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v127';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v128';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7671,15 +7670,23 @@ document.addEventListener('click', function(ev){
   else if (a === 'layReset'){ layS = {}; laySave(); layApply(); }
   else if (a === 'layFold'){ if (layJust) return; var fL = layGet(el.getAttribute('data-tab')), fid = el.getAttribute('data-card'); fL.fold[fid] = !fL.fold[fid]; laySave(); layApply(); }
   else if (a === 'maasSub'){
-    resetHorizScroll();
+    if (barTypingNow()){ try { document.activeElement.blur(); } catch (e) {} }
     var msV = el.getAttribute('data-v'), msCur = view.maasSub || 'wk', msMob = window.innerWidth < 960;
     if (msMob && el.closest && el.closest('#maasSubBar') && navigator.vibrate){ try { navigator.vibrate(8); } catch (e) {} }
+    BAR.closedAt = Date.now();
     if (msMob && msV === msCur){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else {
-      TAB_SCROLL[msCur] = window.scrollY;
+      TAB_SCROLL[msCur] = Math.max(0, window.scrollY || 0);
       setMaasSub(msV);
-      if (msMob) window.scrollTo(0, TAB_SCROLL[msV] || 0);
+      if (msMob){
+        var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        var tgtY = Math.min(Math.max(0, TAB_SCROLL[msV] || 0), maxY);
+        window.scrollTo(0, tgtY);
+        BAR.y = window.scrollY;
+        requestAnimationFrame(function(){ BAR.closedAt = Date.now(); BAR.y = window.scrollY; barShow(); });
+      }
     }
+    BAR.y = window.scrollY;
     barShow();
   }
   else if (a === 'uiVer'){ setUiVer(el.getAttribute('data-v')); }
