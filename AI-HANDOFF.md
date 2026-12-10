@@ -6,6 +6,9 @@
 
 ---
 
+## v129 (`2026-12-10-shiftpay-v129`) — **Claude Pro** — Haftalık Plan'dan "+ Tatil" seçeneği kaldırıldı; tatil ücreti/parası/bakiyesi hesapları ve eski tatil kayıtları aynen korunuyor
+- Ayrıntı: `AI-CONTEXT.md` v129.
+
 ## v128 (`2026-12-10-shiftpay-v128`) — **Antigravity** — iPhone Alt Sekme Çubuğu Yüksekliği & Kaydırmalı Sekme Geçişi Düzeltmesi (`r:mxhhlbec2mkk0p`)
 - `viewport-fit=cover` kaldırılarak iPhone PWA'da alt sekme çubuğunun `34px` yukarı kayması giderildi (`16px` input kuralı korunduğu için `390px` tam genişlik ve sıfır otomatik yakınlaşma devam ediyor).
 - `.app` üzerindeki `overflow-x: clip` kaldırıldı (WebKit `position: fixed` çakışması) ve `maasSub` sekme geçişinde `TAB_SCROLL` sınırlandırması (`maxY`) + `BAR.closedAt` / `BAR.y` senkronu eklenerek aşağı kaydırıp sekme değiştirince oluşan takılma/kaybolma hatası çözüldü. Ayrıntı: `AI-CONTEXT.md` v128.

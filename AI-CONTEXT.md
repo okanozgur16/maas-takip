@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v128`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v129`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v129 Değişiklikleri (Claude Pro) — Haftalık Plan'dan "+ Tatil" kaldırıldı (hesaplar aynen)
+- `renderDays` gün kartı `addrow`: `+ Tatil` düğmesi kaldırıldı (Sabah/Öğle/İzinli/İptal kaldı; telefonda 4 düğme tek satır, dar ekranda 2x2).
+- `openSheet`: `Tatil saati` sekmesi (`#tabVac`) yalnızca **mevcut** bir tatil kaydı düzenlenirken görünür; yeni tatil kaydı girilemez (`o.tab === 'vac'` gelse bile `shift`e düşer).
+- Dokunulmayanlar: `type:'vacation'` kayıtlarının hesaptaki yeri (`sumEntries` vacH, `calcPay` vacPay/vacAutoH/vacGeld, tatil bakiyesi, bordro `sh.vac`, `vacEndDay` hatırlatması, takvim). Eski kayıtlar listede görünür ve düzenlenip silinebilir.
 
 ## v128 Değişiklikleri (Antigravity) — iPhone Alt Sekme Çubuğu Konumu ve Kaydırarak Sekme Değiştirme Düzeltmesi
 - **Alt sekme çubuğunun yukarı kayması giderildi:** `v127`'de eklenen `viewport-fit=cover` iOS ana ekran uygulamasında `env(safe-area-inset-bottom)` değerini `34px` artırıp `.maassubbar` çubuğunu `44px` yukarı taşıyordu; kaldırılarak eski tam alt konumuna (`bottom: 10px`) döndürüldü (`16px` form yazı boyutu korunduğu için iOS otomatik yakınlaşma yine engellenir, ekran `390px` tam genişlikte kalır).
