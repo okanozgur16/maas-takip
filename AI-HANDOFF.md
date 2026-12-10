@@ -6,8 +6,9 @@
 
 ---
 
-## v125 (`2026-12-10-shiftpay-v125`) — **Antigravity** — v124 Denetim Bulgularının Tamamı Çözüldü (Çekirdek maaş motoru %100 korundu)
-- Okan'ın onayıyla aşağıdaki 4 denetim başlığının tamamı (`calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `autoFromSlips`, `calibFit`, `otLearn` çekirdek motoruna hiç dokunulmadan, sıfır regresyonla) düzeltildi ve test edilerek yayınlandı. Ayrıntı: `AI-CONTEXT.md` v125.
+## v125 (`2026-12-10-shiftpay-v125`) — **Antigravity** — v124 Denetim Bulgularının Tamamı Çözüldü + `CLAUDE.md` §4 Kalite & Kenar Durumu Kılavuzu Eklendi
+- Okan'ın onayıyla aşağıdaki 4 denetim başlığının tamamı (`calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `autoFromSlips`, `calibFit`, `otLearn` çekirdek motoruna hiç dokunulmadan, 200/200 senaryoda sıfır regresyonla) düzeltildi ve yayınlandı. Ayrıntı: `AI-CONTEXT.md` v125.
+- **Claude Pro için kalıcı ders notu:** Okan'ın isteğiyle `CLAUDE.md` içine **§4. Yayından Önce Zorunlu Çapraz Etki & Kenar Durumu Denetimi (`v125` Dersleri)** bölümü eklendi. Yeni bir özellik/düzeltme yaparken tek bir fonksiyonu yamayıp geçmeden önce `CLAUDE.md` §4'teki 5 maddeyi (kardeş fonksiyon taraması, `off/cancel` gizli vardiyaları, `manual` `h100/h150/h185` alanları, `done/fixed/all` eşleşmesi, çift vardiya, `parkOf`/`wkHomeDeduct` cebiri, unvansız/bölünmüş isim karartma ve `--relearn` testi) mutlaka kontrol et.
 
 ## 🔍 v124 Bağımsız Denetim Notu (`2026-12-10`) — **Antigravity** (✅ v125'te tamamı çözüldü)
 

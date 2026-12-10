@@ -74,3 +74,27 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
    - Düzeltme genel olmalı, kişiye özel sabit yazma. Yayından önce: `python3 automation/calc_replay.py /tmp/packs/*.json --base <eski index.html>` (tüm bildirim paketleri; hiçbir hafta kötüleşmemeli) + gerçek bordro testleri + sentetik maaş testi. Kötüleşen varsa yayınlama.
 6. **Güncelleme Notları (`REL`):**
    - Kullanıcının fark edeceği her değişiklikte `index.html` içindeki `REL` dizisinin en üstüne yeni sürüm (`2.1`, `2.2`…) ya da aynı günse `REL[0]`'a madde ekle (TR + EN, sade dil). Açılışta "Yenilikler" penceresi bunu bir kez gösterir. Sahibe özel özellikler ve "AI/Claude/Antigravity" kelimeleri notlara yazılmaz.
+
+---
+
+## 4. Yayından Önce Zorunlu Çapraz Etki & Kenar Durumu Denetimi (`v125` Dersleri)
+
+Bir özelliği veya düzeltmeyi yayınlamadan önce **"sadece şikayet edilen tek satırı düzeltip geçme"** — aşağıdaki 5 çapraz kontrolü her seferinde bizzat yap:
+
+1. **Kardeş Fonksiyon Taraması (Tek Yeri Düzeltip Diğerlerini Unutma!):**
+   - Yeni bir maaş/saat kuralı eklendiğinde (ör. `otWeekH` 45 saat üstü `%185`, `'fixed'` vardiya modu, `parkOf(p)`, `wkHomeDeduct`), aynı hesabı yapan **tüm kardeş fonksiyonları** kodda aratıp eşitle:
+     - Çekirdek & yardımcılar: `sumEntries`, `calcPay`, `weekResult`, `netWithExtra`, `hoursToGoal`
+     - Ekranlar: `renderHero` (alt sınır kalan saat dahil), `renderGoal` (**hem** `planMode === true` **hem** `planMode === false` **hem** `!reached` / `nx` dalı!), `renderBreak`, `renderSlipChk`, `gapWhy`
+     - Bildirim & test araçları: `repDayCards`, `repCalcPack`, `repCalcJSON`, `automation/calc_replay.py`
+2. **ShiftPay Veri Modelinin 4 Klasik Tuzağı (`state.entries` Okurken Zorunlu):**
+   - **`İzinli` / `İptal` (`off` / `cancel`) gizli vardiyaları:** `toggleOff` / `toggleCancel` o gündeki eski vardiyayı silmez, altta gizli tutar. `state.entries` dizisini doğrudan süzen hiçbir yeni görünüm (`repDayCards`, `repCalcPack`, özet vb.) `off`/`cancel` olan günde alttaki gizli vardiyayı göstermemeli ve saat toplamına katmamalıdır.
+   - **`Elle gir` (`type === 'manual'`) saat alanları:** Normal vardiya `start`/`end`, tatil `hours`, **elle girilen kayıt ise `h100`, `h150`, `h185`** alanlarını kullanır (`norm/irr/over` değil!). Saat okurken daima `entryHours(e, S)` kullan.
+   - **Saat toplamı ↔ Tutar modu eşleşmesi (`done` vs `fixed` vs `all`):** Bir kartta `"Toplam X saat"` ile `"Tahmini net €Y"` yan yana yazıyorsa ikisi de aynı vardiya kümesini baz almalıdır (gelecekteki `planlı` saatleri toplama katıp yanına sadece `'done'` parasını yazma; bugünkü devam eden planlı-olmayan vardiyanın `'done'` modunda dışlandığını, `'fixed'` modunda sayıldığını unutma).
+   - **Aynı günde çift vardiya:** `map[e.date] = e` şeklinde tarih bazlı tekil nesne kurarken aynı güne girilmiş 2. vardiyayı düşürme (`plannedExtra` veya dizi kullan).
+3. **Otopark (`parkOf`) & Özel Kira (`wkHomeDeduct`) Fark Tutarlılığı:**
+   - `"bordro − tahmin"` farkı yazılan her yerde (`renderHero`, `gapWhy`, `slipGap`, `repDayCards`, `repCalcPack`, `calc_replay.py`) otopark/yol ödeneği (`parkOf(p)`) ve haftalık özel kira düşümü (`S.wkHomeDeduct` — dikkat: `est.payable` içinden zaten düşülmüştür!) işaretlerini cebirsel olarak sayı vererek doğrula.
+4. **Gizlilik / PDF & OCR Karartma Kenar Durumları:**
+   - Kullanıcıların çoğu `myName` alanına yalnızca ilk adını yazar veya boş bırakır; farklı ajans bordrolarında isim `De heer / Mevr. / Naam:` olmadan doğrudan adres bloğunun üstünde ya da iki ayrı satıra bölünmüş halde gelebilir. Tam metin (`all`) ile satır bazlı (`seenK`/`kinds`) tarama arasında satır bölünmesi yüzünden `missed` yanlış ret oluşmadığını ve tutar tablolarına dokunulmadığını kontrol et.
+5. **Altyapı & Öğrenme Regresyonu (`--relearn`):**
+   - `sw.js` içinde `./index.html` çevrimdışı yedeği yalnızca `e.request.mode === 'navigate'` isteklerine dönmelidir (JS/WASM/OCR isteklerine HTML döndürme).
+   - `autoFromSlips`, `calibFit`, `otLearn`, `buildLineModel` veya `healSlipDriver` değiştiğinde `calc_replay.py` aracını hem normal hem `--relearn` bayrağıyla çalıştırarak öğrenilen ayarların da hiçbir haftayı kötüleştirmediğini kanıtla.
