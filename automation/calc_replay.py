@@ -18,7 +18,7 @@ Gerekenler: pip install playwright ve sistemde Google Chrome/Chromium.
 import sys, os, json, glob, tempfile, threading, http.server, functools, socketserver, argparse, shutil
 
 HOOK = ("window.__T = { weekResult: weekResult, getState: function(){ return state; }, "
-        "parkOf: parkOf, SET: SET };\r\n")
+        "parkOf: parkOf, SET: SET, autoFromSlips: autoFromSlips };\r\n")
 ANCHOR = 'snapTake(); layInit(); renderAll();'
 
 def load_pack(path):
@@ -37,12 +37,13 @@ def hooked_copy(src, dst_dir, name):
     open(dst, 'w', encoding='utf-8', newline='').write(s)
     return name
 
-JS = """(()=>{const T=window.__T,st=T.getState(),out={};
+JS = """(relearn=>{const T=window.__T,st=T.getState(),out={};
+if(relearn&&typeof T.autoFromSlips==='function'){try{T.autoFromSlips();}catch(e){}}
 Object.keys(st.slips||{}).sort().forEach(w=>{const r=T.weekResult(w,'done'),p=r.p,e=r.est,S=T.SET(w);
  const bank=(p.bankPayable!==undefined?p.bankPayable:p.payable)-T.parkOf(p), est=(e.payable||0)+(+S.wkHomeDeduct||0)-T.parkOf(e);
- out[w]=Math.round((bank-est)*100)/100;});return out;})()"""
+ out[w]=Math.round((bank-est)*100)/100;});return out;})"""
 
-def run(htmls, packs, chrome):
+def run(htmls, packs, chrome, relearn=False):
     from playwright.sync_api import sync_playwright
     root = tempfile.mkdtemp(prefix='replay_')
     names = {}
@@ -69,7 +70,7 @@ def run(htmls, packs, chrome):
                 ctx.add_init_script("if(!sessionStorage.getItem('s')){localStorage.clear();localStorage.setItem('maas-takip-v1-wzlater-ts',String(Date.now()));localStorage.setItem('maas-takip-v1-relseen','9.9');localStorage.setItem('maas-takip-v1',%s);sessionStorage.setItem('s','1')}" % json.dumps(json.dumps(st)))
                 pg = ctx.new_page(); pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
                 pg.goto('http://127.0.0.1:%d/%s' % (port, nm)); pg.wait_for_timeout(1500)
-                res.setdefault(path, {})[tag] = pg.evaluate(JS)
+                res.setdefault(path, {})[tag] = pg.evaluate(JS, relearn)
                 ctx.close()
         b.close()
     httpd.shutdown(); shutil.rmtree(root, ignore_errors=True)
@@ -78,13 +79,14 @@ def run(htmls, packs, chrome):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('packs', nargs='+'); ap.add_argument('--html', default=os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-    ap.add_argument('--base'); ap.add_argument('--chrome', default='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
+    ap.add_argument('--base'); ap.add_argument('--relearn', action='store_true', help='autoFromSlips() modellerini yeniden calistir')
+    ap.add_argument('--chrome', default='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
     a = ap.parse_args()
     files = [f for g in a.packs for f in glob.glob(g)]
     packs = [(f, load_pack(f)) for f in files]
     htmls = {'new': a.html}
     if a.base: htmls['old'] = a.base
-    res = run(htmls, packs, a.chrome)
+    res = run(htmls, packs, a.chrome, a.relearn)
     worse = 0
     for f, _ in packs:
         r = res[f]; print('#', os.path.basename(f), '(hedef hafta: %s)' % dict(packs)[f].get('ws'))

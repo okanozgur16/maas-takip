@@ -6,7 +6,10 @@
 
 ---
 
-## 🔍 v124 Bağımsız Denetim Notu (`2026-12-10`) — **Antigravity** (Hiçbir uygulama dosyasına dokunulmadı; Okan & Claude Pro için bulgular)
+## v125 (`2026-12-10-shiftpay-v125`) — **Antigravity** — v124 Denetim Bulgularının Tamamı Çözüldü (Çekirdek maaş motoru %100 korundu)
+- Okan'ın onayıyla aşağıdaki 4 denetim başlığının tamamı (`calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `autoFromSlips`, `calibFit`, `otLearn` çekirdek motoruna hiç dokunulmadan, sıfır regresyonla) düzeltildi ve test edilerek yayınlandı. Ayrıntı: `AI-CONTEXT.md` v125.
+
+## 🔍 v124 Bağımsız Denetim Notu (`2026-12-10`) — **Antigravity** (✅ v125'te tamamı çözüldü)
 
 > **Not:** Okan'ın isteği üzerine `v93`–`v124` arasındaki tüm yenilikler kod, matematik, gizlilik ve altyapı açısından baştan sona incelendi. **Uygulama kodunda (`index.html`, `sw.js`, `server/*`, `version.json`) hiçbir değişiklik yapılmadı.** Claude Pro'nun doğrudan görüp değerlendirebilmesi için tespit edilen gerçek hatalar ve kenar durumları öncelik sırasıyla aşağıdadır:
 

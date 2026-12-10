@@ -1958,8 +1958,12 @@ function calcPay(t, S) {
 }
 function weekCalc(list, S) { const t = sumEntries(list, S); return { t, p: calcPay(t, S) }; }
 
-/* Hedefe kaç ek %100 saat gerekir */
-function netWithExtra(t, h, S) { return calcPay(Object.assign({}, t, { norm: t.norm + h, any: true }), S).payable; }
+/* Hedefe kaç ek saat gerekir (haftalık fazla mesai eşiği otWeekH varsa aşan kısım %185 sayılır) */
+function netWithExtra(t, h, S) {
+  const ot = +S.otWeekH || 0, tot = (t.norm || 0) + (t.irr || 0) + (t.over || 0);
+  const ov = (ot > 0 && h > 0) ? Math.max(0, Math.min(h, tot + h - Math.max(ot, tot))) : 0;
+  return calcPay(Object.assign({}, t, { norm: (t.norm || 0) + (h - ov), over: (t.over || 0) + ov, any: true }), S).payable;
+}
 function hoursToGoal(t, goal, S) {
   const base = netWithExtra(t, 0, S);
   if (base >= goal) return { need: 0, base };
@@ -2943,7 +2947,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v124';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v125';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3888,16 +3892,18 @@ function needAt(t, key, goal, S){
   return hi;
 }
 function renderGoal(){
-  var S = SET(), mode = state.ui.mode, cur = weekResult(view.week, mode), t = cur.t, p = cur.p;
+  var S = SET(), cur = weekResult(view.week, 'fixed'), t = cur.t, p = cur.p;
   if (cur.slip){ document.getElementById('goal').innerHTML = '<h2>🎯 Haftalık Hedef</h2><p class="goaltext">Bu hafta bordroyla kesinleşti. Hedef takibi bordrosu gelmemiş haftalarda çalışır.</p>'; return; }
   var weekEnd = addDays(view.week, 6), fromP = view.week > today ? view.week : today;
-  var plannedMap = {};
+  var plannedMap = {}, plannedExtra = [], offMap = {};
+  state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel') && e.date >= view.week && e.date <= weekEnd) offMap[e.date] = 1; });
   state.entries.forEach(function(e){
-    if (isPlanned(e) && e.type === 'shift' && e.date >= fromP && e.date <= weekEnd && e.date >= view.week && !plannedMap[e.date]) plannedMap[e.date] = e;
+    if (isPlanned(e) && e.type === 'shift' && e.date >= fromP && e.date <= weekEnd && e.date >= view.week && !offMap[e.date]){
+      if (!plannedMap[e.date]) plannedMap[e.date] = e;
+      else plannedExtra.push(e);
+    }
   });
-  state.entries.forEach(function(e){ if (plannedMap[e.date] && (e.type === 'off' || e.type === 'cancel')) delete plannedMap[e.date]; });
   var planMode = Object.keys(plannedMap).length > 0;
-  if (planMode){ cur = weekResult(view.week, 'fixed'); t = cur.t; p = cur.p; } /* v124: planlı olmayan ama henüz bitmemiş (bugün) vardiya hedeften düşmesin */
   var g = S.goalNet, r = hoursToGoal(t, g, S);
   var net = netWithExtra(t, 0, S), plus1 = netWithExtra(t, 1, S) - net;
   var ratio = Math.max(0, Math.min(1, net / g));
@@ -3919,7 +3925,7 @@ function renderGoal(){
   }
   var tab = '';
   if (r.need > 0 && addDays(view.week, 6) >= today){
-    var wEnts = weekEntries(view.week, planMode ? 'fixed' : mode), lastE = null;
+    var wEnts = weekEntries(view.week, 'fixed'), lastE = null;
     wEnts.filter(function(e){ return e.type === 'shift'; }).forEach(function(e){ if (!lastE || e.date >= lastE.date) lastE = e; });
     var gs = lastE ? lastE.shift : (state.ui.lastShift || 'late');
     var fromD = view.week > today ? view.week : today, freeDays = [], capN = 0, capI = 0, capO = 0, sunFree = false, fN = 0, fI = 0, fO = 0, fdays = [];
@@ -3953,21 +3959,28 @@ function renderGoal(){
         x.cls = function(h){ return classifyShift({ date: x.d, shift: x.sh, start: x.start, end: toStr(toMin(x.baseEnd) + h * 60) }, S); };
       };
       fdays.forEach(initDay);
-      var compsOf = function(hm2){ var a = { norm: 0, irr: 0, over: 0 }; fdays.forEach(function(x){ var c = x.cls(hm2[x.d] || 0); a.norm += c.norm; a.irr += c.irr; a.over += c.over; }); return a; };
-      var drvN = 0; fdays.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; });
-      var netH = function(hm2){ var a = compsOf(hm2);
+      var exItems = planMode ? plannedExtra.map(function(pe2){ return { d: pe2.date, c: entryHours(pe2, S) }; }) : [];
+      var compsOf = function(hm2){ var a = { norm: 0, irr: 0, over: 0 }; fdays.forEach(function(x){ var c = x.cls(hm2[x.d] || 0); a.norm += c.norm; a.irr += c.irr; a.over += c.over; }); exItems.forEach(function(z){ a.norm += z.c.norm; a.irr += z.c.irr; a.over += z.c.over; }); return a; };
+      var drvEx = 0; if (planMode) plannedExtra.forEach(function(pe2){ if (pe2.driver === true) drvEx++; });
+      var drvN = drvEx; fdays.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; });
+      var adjComps = function(hm2){
+        var a = compsOf(hm2);
         /* v124: haftalık fazla mesai eşiği (otWeekH) eklenen günlere de sumEntries ile aynı sırayla (en son günden geriye) uygulanır — üstteki "Planlı dahil" tutarıyla aynı sonuç */
         var otW = +S.otWeekH || 0, tT = t.norm + t.irr + t.over, aT = a.norm + a.irr + a.over, exA = otW > 0 ? Math.min(aT, tT + aT - Math.max(otW, tT)) : 0;
         if (exA > 1e-9){
           a = { norm: 0, irr: 0, over: 0 };
-          fdays.slice().sort(function(u, v){ return u.d < v.d ? 1 : -1; }).forEach(function(x){
-            var c = x.cls(hm2[x.d] || 0), n = c.norm, i = c.irr, o = c.over, m;
+          var seqA = fdays.map(function(x){ return { d: x.d, c: x.cls(hm2[x.d] || 0) }; }).concat(exItems);
+          seqA.sort(function(u, v){ return u.d < v.d ? 1 : -1; }).forEach(function(x){
+            var c = x.c, n = c.norm, i = c.irr, o = c.over, m;
             m = Math.min(o, exA); exA -= m;
             m = Math.min(i, exA); i -= m; o += m; exA -= m;
             m = Math.min(n, exA); n -= m; o += m; exA -= m;
             a.norm += n; a.irr += i; a.over += o;
           });
         }
+        return a;
+      };
+      var netH = function(hm2){ var a = adjComps(hm2);
         return calcPay(Object.assign({}, t, { norm: t.norm + a.norm, irr: t.irr + a.irr, over: t.over + a.over, driverDays: (t.driverDays || 0) + drvN, any: true }), S).payable; };
       var hmap = {}, baseNet = netH(hmap), reached = baseNet >= g, atBase = reached, planNet = 0, hP = {}, shortS = 0;
       var rowH = function(x, h, ref){
@@ -4024,8 +4037,9 @@ function renderGoal(){
         plan += kv('Bu planla haftanın sonunda', finalNet, dF);
       }
       if (!reached){
-        var cA = compsOf(hmap), lo4 = 0, hi4 = 80, nx = function(x2){ return calcPay(Object.assign({}, t, { norm: t.norm + cA.norm + x2, irr: t.irr + cA.irr, over: t.over + cA.over, driverDays: (t.driverDays || 0) + drvN, any: true }), S).payable; };
-        if (nx(hi4) >= g){ for (var q3 = 0; q3 < 30; q3++){ var m4 = (lo4 + hi4) / 2; if (nx(m4) >= g) hi4 = m4; else lo4 = m4; } plan += '<div class="gt-pt">' + (LANG === 'en' ? 'To reach the goal you also need about <b>' + hm(hi4) + '</b> hours at 100% (add a shift on a free day).' : 'Hedefe ulaşmak için ayrıca yaklaşık <b>' + hm(hi4) + '</b> saat %100 gerekir (boş bir güne vardiya ekle).') + '</div>'; }
+        var cA = adjComps(hmap), baseAfterPlan = Object.assign({}, t, { norm: t.norm + cA.norm, irr: t.irr + cA.irr, over: t.over + cA.over, driverDays: (t.driverDays || 0) + drvN, any: true });
+        var lo4 = 0, hi4 = 80, nx = function(x2){ return netWithExtra(baseAfterPlan, x2, S); };
+        if (nx(hi4) >= g){ for (var q3 = 0; q3 < 30; q3++){ var m4 = (lo4 + hi4) / 2; if (nx(m4) >= g) hi4 = m4; else lo4 = m4; } plan += '<div class="gt-pt">' + (LANG === 'en' ? 'To reach the goal you also need about <b>' + hm(hi4) + '</b> daytime hours (add a shift on a free day).' : 'Hedefe ulaşmak için ayrıca yaklaşık <b>' + hm(hi4) + '</b> gündüz saati gerekir (boş bir güne vardiya ekle).') + '</div>'; }
       }
       if (planMode && planNet < g){
         var maxExtP = 0; fdays.forEach(function(x){ maxExtP = Math.max(maxExtP, (hmap[x.d] || 0) - (hP[x.d] || 0)); });
@@ -4035,7 +4049,7 @@ function renderGoal(){
           var esh = cntSh.late > cntSh.morning ? 'late' : cntSh.morning > cntSh.late ? 'morning' : gs;
           var fd0 = fdays, drv0 = drvN, best = null, okBest = null, pick = null;
           var solve = function(days){
-            fdays = days; drvN = 0; days.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; if (hP[x.d] === undefined) hP[x.d] = 0; });
+            fdays = days; drvN = drvEx; days.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; if (hP[x.d] === undefined) hP[x.d] = 0; });
             if (netH(hP) >= g) return { ok: true, m: hP, days: days, ext: 0 };
             if (netH(mk(3)) < g) return { ok: false, m: mk(3), days: days, ext: 3 };
             var lo8 = 0, hi8 = 3; for (var q8 = 0; q8 < 30; q8++){ var m8 = (lo8 + hi8) / 2; if (netH(mk(m8)) >= g) hi8 = m8; else lo8 = m8; }
@@ -4047,7 +4061,7 @@ function renderGoal(){
             if (rs.ok){ if (!okBest || rs.ext < okBest.ext - 1e-9) okBest = rs; if (rs.ext <= 1.01) pick = rs; }
           }
           var fin = pick || okBest || best;
-          fdays = fin.days; drvN = 0; fdays.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; });
+          fdays = fin.days; drvN = drvEx; fdays.forEach(function(x){ if (x.pe ? x.pe.driver === true : drvYes(S)) drvN++; });
           var finN = netH(fin.m), dB = r2(finN - g);
           plan += '<div class="gt-ph" style="margin-top:14px">Tüm günler planlanırsa</div><div class="gt-pt">' + (fin.ok ? 'Boş günlerini de planlarsan iş günlere daha eşit dağılır. “günü planla” yazan günleri henüz planlamadın:' : 'Boş günlerini de planlasan bile hedefe tam ulaşılmıyor. En yakın plan:') + '</div>';
           fin.days.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }).forEach(function(x){ plan += rowH(x, fin.m[x.d] || 0, hP[x.d]); });
@@ -4069,9 +4083,10 @@ function renderGoal(){
     if (planMode && fdays.length){ var pd = r2(planNet - g); ratio = Math.max(0, Math.min(1, planNet / g)); txt = pd >= 0 ? 'Planladığın saatlerle hedefi geçiyorsun: <b>' + sgn(pd) + '</b>' : 'Planladığın saatlerle hedefe <b>' + eur(-pd) + '</b> net eksik. Aşağıdaki plan bu farkı kapatır.'; }
     tab += plan + notes.map(function(n){ return '<div class="gt-n">' + n + '</div>'; }).join('') + '</div>';
   }
+  var nextMult = ((+S.otWeekH || 0) > 0 && (t.norm + t.irr + t.over) >= +S.otWeekH) ? S.mOver : S.mNormal;
   var h = '<h2>🎯 Haftalık Hedef</h2><div class="goalrow"><label for="goalIn" class="lab">Net hedef (€)</label><input id="goalIn" inputmode="decimal" value="' + String(g).replace('.', ',') + '"></div>' +
     '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(ratio * 100) + '"><i style="width:' + (ratio * 100) + '%"></i></div>' +
-    '<p class="goaltext num">' + txt + daysLine + '</p>' + tab + '<p class="goaltext num"><small>' + (LANG === 'en' ? 'Each extra ' + pct(S.mNormal).replace(/^%(\d+)$/, '$1%') + ' hour adds about <b>' + sgn(plus1) + '</b> net.' : 'Her ek ' + pct(S.mNormal) + ' saat yaklaşık <b>' + sgn(plus1) + '</b> net getirir.') + (fixedInfo(S).tot > 0 ? ' Sabit kesintiler (' + fixedInfo(S).short + ') haftada bir kez düşer.' : '') + '</small></p>';
+    '<p class="goaltext num">' + txt + daysLine + '</p>' + tab + '<p class="goaltext num"><small>' + (LANG === 'en' ? 'Each extra ' + pct(nextMult).replace(/^%(\d+)$/, '$1%') + ' hour adds about <b>' + sgn(plus1) + '</b> net.' : 'Her ek ' + pct(nextMult) + ' saat yaklaşık <b>' + sgn(plus1) + '</b> net getirir.') + (fixedInfo(S).tot > 0 ? ' Sabit kesintiler (' + fixedInfo(S).short + ') haftada bir kez düşer.' : '') + '</small></p>';
   document.getElementById('goal').innerHTML = h;
 }
 function row(l, v, cls, sub){ return '<div class="row ' + (cls || '') + '"><div class="l">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="v num">' + v + '</div></div>'; }
@@ -6918,8 +6933,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.3', d: '2026-12-10', tr: ['Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık hesaba katılıyor. Önceden “Planladığın saatlerle” tutarı o günü atlayıp hedefe olduğundan fazla eksik gösteriyordu; şimdi üstteki “Planlı dahil” tutarıyla aynı.', 'Haftalık Hedef kartında: önerilen uzatmalar haftada 45 saati aşarsa o saatler de %185 fazla mesai olarak hesaplanıyor.'],
-    en: ['In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted. Before, the "with your planned hours" amount skipped that day and showed a bigger gap to your goal; now it matches the "Incl. planned" amount at the top.', 'On the Weekly Goal card: if the suggested extensions take the week above 45 hours, those hours are counted as 185% overtime as well.'] },
+  { n: '2.3', d: '2026-12-10', tr: ['Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık haftanın kalanında planlı vardiya olmasa da hesaba katılıyor ve bugünü tekrar boş gün olarak önermiyor. Aynı güne birden fazla planlı vardiya girilmişse ikisi de sayılıyor.', 'Haftalık Plan ve Haftalık Hedef kartında: “Hedefe kaç saat kaldı” ve önerilen ek saat hesapları artık haftalık 45 saat üstü %185 fazla mesai kuralını da dikkate alıyor.', 'Sorun bildir › Gönderilecekler önizlemesinde: İzinli veya İptal işaretli günlerde altta gizlenen eski vardiyalar artık gösterilmiyor ve toplam saate eklenmiyor; henüz yapılmamış planlı saatler toplamdan ayrı belirtiliyor.', 'Sorun bildir penceresinde: eklenen bordro PDF’i ve fotoğraflarda adresin üstünde unvansız (“De heer” yazmadan) yer alan ad-soyad satırları ile iki satıra bölünmüş isimler de otomatik olarak siyahla kapatılıyor.'],
+    en: ['In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted even when no future shifts are planned, and today is no longer suggested again as a free day. Multiple planned shifts on the same day are all counted.', 'In the Weekly Plan and on the Weekly Goal card: the "hours left to goal" and extra hours calculations now also account for the 185% overtime rule above 45 hours a week.', 'In Report a problem › What will be sent preview: hidden shifts under Day off or Cancelled days are no longer shown or added to total hours, and upcoming planned hours are listed separately from completed hours.', 'In the Report a problem window: on added payslip PDFs and photos, name lines printed directly above an address without a title ("De heer") and names split across two lines are now covered in black automatically as well.'] },
   { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir penceresinde: bordro PDF’ini de ekleyebilirsin. PDF dosyasının kendisi gönderilmez; sayfaları telefonunda resme çevrilir ve adın, adresin, doğum tarihin, IBAN gibi bilgilerin olduğu satırlar siyahla kapatılır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.', 'Haftalık Plan’da, gün başlığında: “Şu an çalışıyor” rozeti görünürken günün toplam saati artık alta kaymıyor, sağ üstte kalıyor.'],
     en: ['In the Report a problem window: each photo you add is first read on your phone; lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Tap the photo to zoom in and check.', 'In the Report a problem window: you can now add up to 6 photos; long (scrolling) screenshots stay readable.', 'In the Report a problem window: you can also add your payslip PDF. The PDF file itself is not sent; its pages are turned into images on your phone and lines with your name, address, date of birth, IBAN and similar are covered in black.', 'In Report a problem › Pay calculation / payslip gap: the week list is clearer and shows each week’s dates and whether its payslip is added. The name of your department is no longer sent with your shifts.', 'Bottom tab bar on phones: fixed the bar disappearing and not coming back after closing a window.', 'In the Weekly Plan, in the day header: while the “Working now” badge is shown, the day’s total hours no longer drop below it and stay at the top right.'] },
   { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],
@@ -7101,7 +7116,18 @@ function repPdfAdd(f){
           var boxes = [], seenK = [], addK = function(k){ if (seenK.indexOf(k) < 0) seenK.push(k); };
           var boxOf = function(list){ return { x0: Math.min.apply(null, list.map(function(i){ return i.x0; })), x1: Math.max.apply(null, list.map(function(i){ return i.x1; })), y0: Math.min.apply(null, list.map(function(i){ return i.y0; })), y1: Math.max.apply(null, list.map(function(i){ return i.y1; })) }; };
           rows.forEach(function(r, ri){
-            var fr = piiFind(r.t); if (fr.length){ fr.forEach(addK); boxes.push(boxOf(r.items)); }
+            var fr = piiFind(r.t);
+            if (fr.length){
+              fr.forEach(addK); boxes.push(boxOf(r.items));
+              if (fr.indexOf('addr') >= 0){
+                var ax0 = r.items[0].x0, lh = (r.items[0].y1 - r.items[0].y0) || 12;
+                for (var ku = ri - 1; ku >= 0 && ri - ku <= 2; ku--){
+                  if (r.yb - rows[ku].yb > lh * 4.5) break;
+                  var upCol = rows[ku].items.filter(function(x){ return x.x0 >= ax0 - 30 && x.x0 <= ax0 + 260; });
+                  if (upCol.length && piiAddrHeader(upCol.map(function(x){ return x.s; }).join(' '))){ boxes.push(boxOf(upCol)); addK('name'); }
+                }
+              }
+            }
             r.items.forEach(function(it, ii){
               if (!/^(DE HEER|DHR\.?|MEVR\.?|MEVROUW)$/i.test(it.s.trim()) && !/^(DE HEER|DHR\.?|MEVR\.?|MEVROUW)\s+\S/i.test(it.s.trim())) return;
               /* ad + altındaki adres satırları: yalnızca aynı sütundaki parçalar */
@@ -7115,6 +7141,15 @@ function repPdfAdd(f){
             });
           });
           var all = piiFind(rows.map(function(r){ return r.t; }).join('\n'));
+          if (all.indexOf('name') >= 0 && seenK.indexOf('name') < 0){
+            var nmp = piiNameParts();
+            if (nmp.length >= 2){
+              rows.forEach(function(r){
+                var hit = r.items.filter(function(it){ var u0 = it.s.toUpperCase(); return nmp.some(function(w){ return u0.indexOf(w) >= 0; }); });
+                if (hit.length){ boxes.push(boxOf(hit)); addK('name'); }
+              });
+            }
+          }
           all.forEach(function(k){ if (seenK.indexOf(k) < 0 && missed.indexOf(k) < 0) missed.push(k); });
           seenK.forEach(function(k){ if (kinds.indexOf(k) < 0) kinds.push(k); });
           g.fillStyle = '#000';
@@ -7214,16 +7249,41 @@ function piiScan(dataUrl){
       var all = piiFind((r && r.data && r.data.text) || ''), kinds = [], mark = {}, addK = function(k){ if (kinds.indexOf(k) < 0) kinds.push(k); };
       lines.forEach(function(l, i){
         var f = piiFind(l.t);
-        if (f.length){ mark[i] = 1; f.forEach(addK); }
+        if (f.length){
+          mark[i] = 1; f.forEach(addK);
+          if (f.indexOf('addr') >= 0){
+            var lh2 = Math.max(8, l.b.y1 - l.b.y0);
+            for (var ku2 = i - 1; ku2 >= 0 && i - ku2 <= 2; ku2--){
+              var mu = lines[ku2]; if (l.b.y0 - mu.b.y1 > lh2 * 4.5) break;
+              if (Math.abs(mu.b.x0 - l.b.x0) < (l.b.x1 - l.b.x0) * 0.6 + 40 && piiAddrHeader(mu.t)){ mark[ku2] = 1; addK('name'); }
+            }
+          }
+        }
         if (/(^|\s)(DE HEER|DHR\.?|MEVR\.?|MEVROUW|NAAM\s*:?)\s+[A-Z]/.test(l.t.toUpperCase())){ mark[i] = 1; addK('name');
           /* altındaki adres satırları (aynı sütunda, yakın) */
           var n = 0; for (var k = i + 1; k < lines.length && n < 3; k++){ var m = lines[k]; if (m.b.y0 - l.b.y1 > (l.b.y1 - l.b.y0) * 6) break; if (Math.abs(m.b.x0 - l.b.x0) < (l.b.x1 - l.b.x0) * 0.6 + 40){ mark[k] = 1; n++; addK('addr'); } }
         }
       });
+      if (all.indexOf('name') >= 0 && kinds.indexOf('name') < 0){
+        var nmp2 = piiNameParts();
+        if (nmp2.length >= 2){
+          lines.forEach(function(l, i){ var u2 = l.t.toUpperCase(); if (nmp2.some(function(w){ return u2.indexOf(w) >= 0; })){ mark[i] = 1; addK('name'); } });
+        }
+      }
       /* tüm metinde bulunup hiçbir satırda yeri bulunamayan bilgi varsa (missed) fotoğraf eklenmez */
       res({ kinds: kinds, missed: all.filter(function(k){ return kinds.indexOf(k) < 0; }), boxes: Object.keys(mark).map(function(i){ return lines[i].b; }) });
     }).catch(function(){ if (!done){ done = true; clearTimeout(to); res(null); } });
   });
+}
+function piiNameParts(){
+  return String((state.settings && state.settings.myName) || '').toUpperCase().split(/\s+/).filter(function(x){ return x.length >= 2; });
+}
+function piiAddrHeader(s){
+  var t = String(s || '').trim();
+  if (t.length < 3 || t.length > 52 || /[0-9€%]/.test(t)) return false;
+  if (!/[A-ZÀ-ÖØ-ÞİIŞĞÜÖÇ]{2}/i.test(t)) return false;
+  if (/^(LOONSTROOK|SALARISSPECIFICATIE|PERIODE|WEEK|DATUM|WERKGEVER|WERKNEMER|ADRES|OMSCHRIJVING|AANTAL|TARIEF|BEDRAG|TOTAAL|BRUTO|NETTO)$/i.test(t)) return false;
+  return true;
 }
 function piiFind(txt){
   var U = String(txt || '').toUpperCase(), C = U.replace(/[\s.\-:]/g, ''), f = [];
@@ -7262,6 +7322,7 @@ function repCalcPack(ws){
   var nz = function(o, keys){ return keys.filter(function(k){ return o && +o[k]; }).map(function(k){ return k + ' ' + f(o[k]); }).join(' · '); };
   out.push(L('Hafta ', 'Week ') + isoWeek(ws) + ' (' + ws + ')');
   var ents = (state.entries || []).filter(function(e){ return e && e.date && weekStart(e.date) === ws; }).sort(function(a, b){ return (a.date + (a.start || '')) < (b.date + (b.start || '')) ? -1 : 1; });
+  var offD = {}; ents.forEach(function(e){ if (e.type === 'off' || e.type === 'cancel') offD[e.date] = 1; });
   out.push(L('Vardiyalar:', 'Shifts:') + (ents.length ? '' : ' -'));
   ents.forEach(function(e){
     var a = [e.date, e.type];
@@ -7270,8 +7331,9 @@ function repCalcPack(ws){
     if (e.breakMin !== undefined && e.breakMin !== null && e.breakMin !== '') a.push(L('mola ', 'break ') + e.breakMin);
     if (e.driver) a.push(L('araç', 'car'));
     if (e.hours) a.push(L('saat ', 'hours ') + e.hours);
-    ['norm', 'irr', 'over', 'driverDays'].forEach(function(k){ if (+e[k]) a.push(k + ' ' + e[k]); });
+    ['norm', 'irr', 'over', 'h100', 'h150', 'h185', 'driverDays'].forEach(function(k){ if (+e[k]) a.push(k + ' ' + e[k]); });
     if (isPlanned(e)) a.push(L('planlı', 'planned'));
+    if (offD[e.date] && e.type !== 'off' && e.type !== 'cancel') a.push(L('[izinli/iptal altında gizli]', '[hidden under day-off/cancelled]'));
     out.push('  ' + a.join(' '));
   });
   if (x){
@@ -7284,10 +7346,10 @@ function repCalcPack(ws){
   } else out.push(L('Bordro: yüklenmemiş', 'Payslip: not uploaded'));
   out.push(L('Uygulama tahmini:', 'App estimate:'));
   out.push('  ' + nz(est, ['wages', 'advPay', 'vacPay', 'vacGeld', 'pensComp', 'gross', 'premiums', 'tax', 'netLoon', 'housingNet', 'housingGross', 'utilities', 'insurance', 'extraIns', 'driver', 'extraTravel', 'payable']));
-  if (x) out.push('  ' + L('bordro − tahmin (hesaba yatan): ', 'payslip − estimate (paid out): ') + f((p.bankPayable !== undefined ? p.bankPayable : p.payable) - (+est.payable || 0) - (+S.wkHomeDeduct || 0)));
+  if (x) out.push('  ' + L('bordro − tahmin (hesaba yatan): ', 'payslip − estimate (paid out): ') + f(((p.bankPayable !== undefined ? p.bankPayable : p.payable) - parkOf(p)) - ((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est))) + (parkOf(p) > 0 ? L(' (park hariç)', ' (excl. parking)') : ''));
   var st = state.settings || {};
   out.push(L('Ayarlar:', 'Settings:'));
-  out.push('  ' + ['rate', 'adv', 'advMode', 'breakMin', 'cutoff', 'housingMode', 'housingTotal', 'housingGross', 'utilities', 'insurance', 'extraIns', 'insMode', 'driverAns', 'driverMode', 'driverDay', 'homeDeductMode'].filter(function(k){ return S[k] !== undefined && S[k] !== '' && S[k] !== null; }).map(function(k){ return k + ' ' + S[k]; }).join(' · '));
+  out.push('  ' + ['rate', 'adv', 'advMode', 'otWeekH', 'breakMin', 'cutoff', 'housingMode', 'housingTotal', 'housingGross', 'utilities', 'insurance', 'extraIns', 'insMode', 'driverAns', 'driverMode', 'driverDay', 'homeDeductMode'].filter(function(k){ return S[k] !== undefined && S[k] !== '' && S[k] !== null; }).map(function(k){ return k + ' ' + S[k]; }).join(' · '));
   if (+S.wkHomeDeduct) out.push('  wkHomeDeduct ' + f(S.wkHomeDeduct));
   if (Array.isArray(st.custom) && st.custom.length) out.push('  ' + L('ek gelir/gider: ', 'extra income/expenses: ') + st.custom.slice(0, 8).map(function(c){ return (c.kind === 'in' ? '+' : '-') + f(Math.abs(+c.a || 0)); }).join(' '));
   if (st.calib && !st.calibOff) out.push('  calib ' + JSON.stringify(st.calib).slice(0, 120));
@@ -7330,26 +7392,31 @@ function repCalcBlock(){
 /* v118: Gönderilecekleri sade gösterir — gün gün vardiya kartları + haftalık özet + kısa ek listesi.
    Ham teknik veri (calc, calcj, teknik bilgi) yine gönderilir; sadece kapalı "Teknik ayrıntı" bölümünde durur. */
 function repDayCards(ws){
-  var S = SET(ws), h = '', totH = 0;
+  var S = SET(ws), h = '', totH = 0, planH = 0;
   var advAll = S.advMode !== 'non185';
   for (var k = 0; k < 7; k++){
     var d = addDays(ws, k), dt = parseISO(d), dn = (LANG === 'en' ? DAYS_LONG_EN : DAYS_LONG)[dt.getDay()];
     var ents = (state.entries || []).filter(function(e){ return e && e.date === d; });
+    if (ents.some(function(e){ return e.type === 'off' || e.type === 'cancel'; })){
+      ents = ents.filter(function(e){ return e.type === 'off' || e.type === 'cancel'; }).slice(0, 1);
+    }
     var rows = ents.map(function(e){
       if (e.type === 'off') return '<span class="rd-tag">🌙 ' + L('İzinli', 'Day off') + '</span>';
       if (e.type === 'cancel') return '<span class="rd-tag">✖ ' + L('İptal', 'Cancelled') + '</span>';
       if (e.type === 'vacation') return '<span class="rd-tag">🏖 ' + L('Tatil', 'Holiday') + ' · ' + hm(+e.hours || 0) + ' ' + L('sa', 'h') + '</span>';
-      var x = entryHours(e, S), hrs = x.norm + x.irr + x.over; totH += hrs;
+      var x = entryHours(e, S), hrs = x.norm + x.irr + x.over;
+      var pend = isPlanned(e) || (e.type === 'shift' && shiftBounds(e) && !hasEnded(e));
+      if (pend) planH += hrs; else totH += hrs;
       var g = S.rate * (x.norm * S.mNormal + x.irr * S.mIrr + x.over * S.mOver) + (+S.adv || 0) * (advAll ? hrs : x.norm + x.irr);
       var lab = e.type === 'manual' ? L('Elle girilen saat', 'Manual hours') : (e.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'));
       return '<span class="rd-sh">' + lab + (e.start && e.end ? ' · ' + esc(e.start) + '–' + esc(e.end) : '') + '</span>'
-        + '<span class="rd-meta">' + hm(hrs) + ' ' + L('sa', 'h') + (x.irr ? ' · %150: ' + hm(x.irr) : '') + (x.over ? ' · %185: ' + hm(x.over) : '') + (e.driver ? ' · 🚗 ' + L('araç', 'car') + ' +' + eur(+S.driverDay || 0) : '') + (isPlanned(e) ? ' · ' + L('planlı', 'planned') : '') + '</span>'
+        + '<span class="rd-meta">' + hm(hrs) + ' ' + L('sa', 'h') + (x.irr ? ' · %150: ' + hm(x.irr) : '') + (x.over ? ' · %185: ' + hm(x.over) : '') + (e.driver ? ' · 🚗 ' + L('araç', 'car') + ' +' + eur(+S.driverDay || 0) : '') + (isPlanned(e) ? ' · ' + L('planlı', 'planned') : (pend ? ' · ' + L('devam ediyor', 'in progress') : '')) + '</span>'
         + '<span class="rd-amt">≈ ' + eur(g) + '<small>' + L('brüt', 'gross') + '</small></span>';
     });
     h += '<div class="rd' + (ents.length ? '' : ' empty') + '"><span class="rd-d">' + dn + ' <small>' + dt.getDate() + '.' + (dt.getMonth() + 1) + '</small></span><div class="rd-b">' + (rows.length ? rows.map(function(r){ return '<div class="rd-r">' + r + '</div>'; }).join('') : '<span class="rd-tag">' + L('Kayıt yok', 'Nothing logged') + '</span>') + '</div></div>';
   }
   var r = weekResult(ws, 'done'), x = state.slips[ws], est = r.est || {};
-  var sum = '<div class="rd-sum"><span>' + L('Toplam', 'Total') + ' <b>' + hm(totH) + ' ' + L('sa', 'h') + '</b></span><span>' + L('Tahmini hesaba yatan', 'Estimated pay-out') + ' <b>≈ ' + eur((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)) + '</b></span>';
+  var sum = '<div class="rd-sum"><span>' + L('Toplam', 'Total') + ' <b>' + hm(totH) + ' ' + L('sa', 'h') + '</b>' + (planH > 0 ? ' <small>(+' + hm(planH) + ' ' + L('planlı', 'planned') + ')</small>' : '') + '</span><span>' + L('Tahmini hesaba yatan', 'Estimated pay-out') + ' <b>≈ ' + eur((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)) + '</b></span>';
   if (x){ var bank = (r.p.bankPayable !== undefined ? r.p.bankPayable : r.p.payable) - parkOf(r.p), df = bank - ((+est.payable || 0) + (+S.wkHomeDeduct || 0) - parkOf(est)); sum += '<span>' + L('Bordroda yatan', 'Paid on payslip') + ' <b>' + eur(bank) + '</b></span><span class="' + (Math.abs(df) > 1 ? 'rd-bad' : 'rd-ok') + '">' + L('Fark', 'Gap') + ' <b>' + (df > 0 ? '+' : '') + eur(df) + '</b></span>'; }
   else sum += '<span class="rd-muted">' + L('Bu haftanın bordrosu uygulamada yok', 'No payslip in the app for this week') + '</span>';
   var hm0 = S.housingMode === 'company' ? L('Şirket evi', 'Company housing') + ' · ' + eur(+S.housingTotal || 0) + L('/hf', '/wk') : S.housingMode === 'monthly' ? L('Aylık kira', 'Monthly rent') + ' · ' + eur(+S.rentMonthly || 0) : L('Bordrodan kira yok', 'No rent on payslip');

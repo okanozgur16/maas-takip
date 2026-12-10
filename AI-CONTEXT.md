@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v124`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v125`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v125 Değişiklikleri (Antigravity) — Denetim Düzeltmeleri (Hesap Motoruna Dokunmadan Hedef/45sa, Önizleme, PDF/OCR Karartma ve Altyapı)
+- **Çekirdek maaş motoru korundu:** `calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `parkOf`, `autoFromSlips`, `calibFit`, `otLearn`, `mergeStates` ve `ugAvgPayInfo` fonksiyonlarına tek satır dokunulmadı; tüm haftalık/bordro/birikim hesapları %100 aynı sent değerlerini üretir.
+- **Haftalık Hedef & 45 saat (`otWeekH`):** `netWithExtra(t, h, S)` ve `hoursToGoal` artık `S.otWeekH` eşiğini aşan ek saatleri `%185` (`over`) olarak sayar; `renderGoal` her zaman `weekResult(view.week, 'fixed')` / `weekEntries(view.week, 'fixed')` kullanarak `planMode === false` iken de bugünkü bitmemiş (planlı olmayan) vardiyayı sayar ve bugünü tekrar boş gün önermez; aynı güne girilen çoklu planlı vardiyalar (`plannedExtra`) ve `!reached` ek saat önerisi (`nx`) de `otWeekH` kuralıyla uyumlu hale getirildi.
+- **Sorun bildir önizlemesi & paketi:** `repDayCards(ws)` (`weekResult(ws, 'done')` korunarak) `İzinli`/`İptal` günlerde altta gizlenen eski vardiyaları artık göstermez ve `totH` toplamına katmaz; henüz bitmemiş/planlı saatleri `(+X:XX planlı)` olarak ayrı yazar. `repCalcPack(ws)` içinde `manual` saatler (`h100/h150/h185`), gizli vardiya etiketi, `otWeekH` ayarı eklendi ve `"bordro − tahmin (hesaba yatan)"` satırından `parkOf(p)` düşüldü.
+- **PDF & OCR otomatik karartma (`repPdfAdd` / `piiScan`):** Adres (`addr`) bulunan satırın aynı sütundaki 1–2 satır üstündeki unvansız (`De heer` yazmayan) ad-soyad satırları (`piiAddrHeader`) da otomatik karartılır; `myName` iki ayrı satıra bölündüğünde `missed` ile reddetmek yerine her iki satırı bulup siyahla kapatır.
+- **Altyapı:** `sw.js` çevrimdışı yakalamada `./index.html` yedeğini yalnızca `e.request.mode === 'navigate'` için döndürür; `server/bildirim-worker.js` çoklu sahip aboneliğini (`own:subs`) destekler ve `404/410` ölü abonelikleri otomatik temizler; `automation/calc_replay.py` öğrenme algoritması testleri için `--relearn` seçeneği aldı. `REL` 2.3 notları güncellendi.
 
 ## v124 Değişiklikleri (Claude Pro) — Haftalık Hedef "Planladığın saatlerle" tutarı "Planlı dahil" ile aynı
 - Sorun bildirimi: hedef kartı bugüne girilmiş, planlı olmayan ama henüz bitmemiş vardiyayı hiç saymıyordu (planMode `weekResult('done')` onu dışlıyor, plannedMap de yalnız planlıları alıyordu) → tahmin ~€93 düşük.

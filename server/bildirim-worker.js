@@ -371,19 +371,10 @@ async function handle(req, env) {
     const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
     await env.KV.put('r:' + id, JSON.stringify(r), { expirationTtl: REP_TTL });
     try {
-      let ok = await env.KV.get('own:sub'), u = ok ? await env.KV.get(ok, 'json') : null;
-      if (!u || !u.sub || u.own !== 1) {
-        u = null; let cursor;
-        do {
-          const ul = await env.KV.list({ prefix: 'u:', cursor });
-          for (const k of ul.keys) { const x = await env.KV.get(k.name, 'json'); if (x && x.sub && x.own === 1) { u = x; await env.KV.put('own:sub', k.name); break; } }
-          cursor = (u || ul.list_complete) ? null : ul.cursor;
-        } while (cursor);
-      }
-      if (u && u.sub) {
+      await pushOwners(env, u => {
         const en = u.lang === 'en';
-        await sendPush(u.sub, { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (r.cat === 'calc' ? '🧮 ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' }, env);
-      }
+        return { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (r.cat === 'calc' ? '🧮 ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' };
+      });
     } catch (e) {}
     return json(imgs ? { ok: true, id, k: r.k } : { ok: true, id }, 200, env, req);
   }
@@ -433,14 +424,29 @@ async function handle(req, env) {
   /* 4. Vardiya Bildirimleri Endpoint'leri */
   if (!b || !okId(b.id)) return json({ ok: false }, 400, env, req);
   const key = 'u:' + b.id;
-  if (url.pathname === '/api/off') { await env.KV.delete(key); return json({ ok: true }, 200, env, req); }
+  if (url.pathname === '/api/off') {
+    await env.KV.delete(key);
+    try {
+      const subs = (await env.KV.get('own:subs', 'json')) || [];
+      if (Array.isArray(subs) && subs.includes(key)) await env.KV.put('own:subs', JSON.stringify(subs.filter(k => k !== key)));
+      if ((await env.KV.get('own:sub')) === key) await env.KV.delete('own:sub');
+    } catch (e) {}
+    return json({ ok: true }, 200, env, req);
+  }
   if (url.pathname === '/api/sync') {
     const c = cleanSync(b, env); if (!c) return json({ ok: false }, 400, env, req);
     const old = await env.KV.get(key, 'json');
     if (!old) { const l = await env.KV.list({ prefix: 'u:', limit: MAX_USERS + 1 }); if (l.keys.length >= MAX_USERS) return json({ ok: false, full: true }, 503, env, req); }
     const sent = old && old.sent ? old.sent : {};
     await env.KV.put(key, JSON.stringify(Object.assign(c, { sent, up: Date.now() })));
-    if (c.own === 1) { try { if ((await env.KV.get('own:sub')) !== key) await env.KV.put('own:sub', key); } catch (e) {} }
+    if (c.own === 1) {
+      try {
+        const cur = await env.KV.get('own:subs', 'json'), list = Array.isArray(cur) ? cur.filter(k => k !== key) : [];
+        list.unshift(key);
+        await env.KV.put('own:subs', JSON.stringify(list.slice(0, 8)));
+        if ((await env.KV.get('own:sub')) !== key) await env.KV.put('own:sub', key);
+      } catch (e) {}
+    }
     return json({ ok: true }, 200, env, req);
   }
   if (url.pathname === '/api/test') {
@@ -453,8 +459,42 @@ async function handle(req, env) {
   return json({ ok: false }, 404, env, req);
 }
 
+async function ownerSubs(env) {
+  const keys = [], seen = new Set(), add = k => { if (typeof k === 'string' && k.startsWith('u:') && !seen.has(k)) { seen.add(k); keys.push(k); } };
+  try { const arr = await env.KV.get('own:subs', 'json'); if (Array.isArray(arr)) arr.forEach(add); } catch (e) {}
+  try { const one = await env.KV.get('own:sub'); if (one) add(one); } catch (e) {}
+  let out = [];
+  for (const k of keys) {
+    const x = await env.KV.get(k, 'json');
+    if (x && x.sub && x.own === 1) out.push({ key: k, u: x });
+  }
+  if (!out.length) {
+    let cursor;
+    do {
+      const ul = await env.KV.list({ prefix: 'u:', cursor });
+      for (const k of ul.keys) { const x = await env.KV.get(k.name, 'json'); if (x && x.sub && x.own === 1) out.push({ key: k.name, u: x }); }
+      cursor = ul.list_complete ? null : ul.cursor;
+    } while (cursor && out.length < 8);
+  }
+  return out;
+}
+
+async function pushOwners(env, msgFn, preloaded) {
+  const list = preloaded || await ownerSubs(env), alive = [];
+  for (const item of list) {
+    let st = 0;
+    try { st = await sendPush(item.u.sub, msgFn(item.u), env); } catch (e) {}
+    if (st === 404 || st === 410) { try { await env.KV.delete(item.key); } catch (e) {} }
+    else alive.push(item.key);
+  }
+  try {
+    await env.KV.put('own:subs', JSON.stringify(alive.slice(0, 8)));
+    if (alive[0]) await env.KV.put('own:sub', alive[0]); else await env.KV.delete('own:sub');
+  } catch (e) {}
+}
+
 async function scan(env, nowMs) {
-  let cursor, n = 0, firstSub = null;
+  let cursor, n = 0; const ownList = [];
   if (new Date(nowMs).getUTCMinutes() < 15) { try { await repSweep(env, nowMs); } catch (e) {} }
   do {
     const l = await env.KV.list({ prefix: 'u:', cursor });
@@ -462,45 +502,48 @@ async function scan(env, nowMs) {
       const u = await env.KV.get(k.name, 'json'); if (!u || !u.sub) continue;
       if (nowMs - (u.up || 0) > 30 * 86400000) { await env.KV.delete(k.name); continue; }
       /* v95: 30 günden eski (silinen) abonelik sahip bildirimi için seçilmez */
-      if (!firstSub && u.own === 1) firstSub = { key: k.name, u };
-      const todo = due(u, nowMs); if (!todo.length) continue;
-      u.sent = u.sent || {};
-      for (const x of todo) {
-        const T = TXT[u.lang], m = x.kind === 'a' ? T.a : T[x.kind](x.t, x.m);
-        let st = 0; try { st = await sendPush(u.sub, { title: m[0], body: m[1], tag: 'shift-' + x.kind }, env); } catch (e) {}
-        if (st === 404 || st === 410) { await env.KV.delete(k.name); u.sent = null; break; }
-        if (st >= 200 && st < 300) { u.sent[x.k] = 1; n++; }
+      let dead = false;
+      const todo = due(u, nowMs);
+      if (todo.length) {
+        u.sent = u.sent || {};
+        for (const x of todo) {
+          const T = TXT[u.lang], m = x.kind === 'a' ? T.a : T[x.kind](x.t, x.m);
+          let st = 0; try { st = await sendPush(u.sub, { title: m[0], body: m[1], tag: 'shift-' + x.kind }, env); } catch (e) {}
+          if (st === 404 || st === 410) { await env.KV.delete(k.name); u.sent = null; dead = true; break; }
+          if (st >= 200 && st < 300) { u.sent[x.k] = 1; n++; }
+        }
+        if (u.sent) {
+          const keep = {}, now = localNow(u.tz, nowMs).slice(0, 10), min = addMin(now + 'T00:00', -3 * 1440).slice(0, 10);
+          for (const s of Object.keys(u.sent)) if (s.slice(1, 11) >= min) keep[s] = 1;
+          u.sent = keep; await env.KV.put(k.name, JSON.stringify(u));
+        }
       }
-      if (u.sent) {
-        const keep = {}, now = localNow(u.tz, nowMs).slice(0, 10), min = addMin(now + 'T00:00', -3 * 1440).slice(0, 10);
-        for (const s of Object.keys(u.sent)) if (s.slice(1, 11) >= min) keep[s] = 1;
-        u.sent = keep; await env.KV.put(k.name, JSON.stringify(u));
-      }
+      if (!dead && u.own === 1 && ownList.length < 8) ownList.push({ key: k.name, u });
     }
     cursor = l.list_complete ? null : l.cursor;
   } while (cursor);
 
   /* Arka Plan Planbition Onay & Değişiklik Bildirimi (PC kapalıyken bile çalışır, %0 Token) */
-  if (firstSub && env.PB_USER && env.PB_PASS) {
+  if (ownList.length && env.PB_USER && env.PB_PASS) {
     try {
       const lastPb = await env.KV.get('pb:state', 'json') || {};
       if (!lastPb.ts || nowMs - lastPb.ts >= 3300000) {
-        const todayIso = localNow(firstSub.u.tz || 'Europe/Amsterdam', nowMs).slice(0, 10);
+        const todayIso = localNow(ownList[0].u.tz || 'Europe/Amsterdam', nowMs).slice(0, 10);
         const pb = await fetchPlanbitionSchedule(env.PB_USER, env.PB_PASS, 'Carriere', todayIso);
         if (pb && pb.ok) {
           const sig = JSON.stringify(pb.shifts);
           if (pb.totalConfirm > 0 && pb.totalConfirm !== (lastPb.totalConfirm || 0)) {
-            await sendPush(firstSub.u.sub, {
+            await pushOwners(env, () => ({
               title: 'Onay bekleyen vardiya!',
               body: `Planbition’da ${pb.totalConfirm} adet onay bekleyen yeni vardiyan var.`,
               tag: 'pb-confirm'
-            }, env);
+            }), ownList);
           } else if (lastPb.sig && lastPb.sig !== sig) {
-            await sendPush(firstSub.u.sub, {
+            await pushOwners(env, () => ({
               title: 'Planbition vardiyan değişti',
               body: 'Vardiya saatlerinde veya bölümünde değişiklik var. ShiftPay’i açıp kontrol et.',
               tag: 'pb-change'
-            }, env);
+            }), ownList);
           }
           await env.KV.put('pb:state', JSON.stringify({ ts: nowMs, totalConfirm: pb.totalConfirm, sig }));
         }
