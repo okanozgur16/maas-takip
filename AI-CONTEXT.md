@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v125`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v126`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v126 Değişiklikleri (Antigravity) — "Burayı oku" / "Read this" Rehberi Baştan Sona Yenilendi (Sade TR & EN)
+- `USE_TIPS_SHARED`, `HELLO_PRIVACY_LOCAL`, `HELLO_PRIVACY_CLOUD` ve `FB_NOTE_SHARED()`: eski/kaldırılmış ayar adları (*Rahat %20 / Dengeli %35 / Hızlı %50*, `÷ 4,33`, `AES-256`, iç içe ayar yolları ve yapay zeka kokan pazarlama cümleleri) tamamen temizlendi.
+- Yerine güncel özellikleri ("Şu an çalışıyor" / "Yapılan", geri alınabilen İzinli/İptal, 45 saat üstü `%185` fazla mesai, 3+ bordroyla otomatik öğrenme + "Fark nereden geliyor?" & Bordro kontrolü, Haftalık Hedef, Takvim, Birikim & döviz, çevrimdışı çalışma, vardiya hatırlatması ve otomatik karartmalı Sorun bildir) doğal, anlaşılır Türkçe ve İngilizceyle anlatan 3 kısa bölüm yazıldı.
+- İngilizce modda `#helloTipsBox` üzerine `translate="no"` eklenerek `trNode` alt-kelime çakışmaları önlendi; `helloTips` aç/kapat butonunun İngilizce modda Türkçe `"Kapat"` yazması düzeltildi (`L('Burayı oku', 'Read this')` / `L('Kapat', 'Close')`). `REL` 2.3 güncellendi.
 
 ## v125 Değişiklikleri (Antigravity) — Denetim Düzeltmeleri (Hesap Motoruna Dokunmadan Hedef/45sa, Önizleme, PDF/OCR Karartma ve Altyapı)
 - **Çekirdek maaş motoru korundu:** `calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `parkOf`, `autoFromSlips`, `calibFit`, `otLearn`, `mergeStates` ve `ugAvgPayInfo` fonksiyonlarına tek satır dokunulmadı; tüm haftalık/bordro/birikim hesapları %100 aynı sent değerlerini üretir.

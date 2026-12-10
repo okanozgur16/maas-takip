@@ -6,6 +6,9 @@
 
 ---
 
+## v126 (`2026-12-10-shiftpay-v126`) — **Antigravity** — "Burayı oku" / "Read this" Rehberi Güncellendi (Sade, Doğal TR & EN)
+- Selamlama kartındaki "Burayı oku" bölümü (`USE_TIPS_SHARED`, `HELLO_PRIVACY_LOCAL`, `FB_NOTE_SHARED`) yapay zeka kokan ifadelerden ve kafa karıştırıcı ayar/formül detaylarından arındırılarak son yeniliklerle (45 saat fazla mesai, bordrodan otomatik öğrenme, fark açıklaması, takvim/birikim, çevrimdışı kullanım, otomatik karartmalı sorun bildirimi) hem Türkçe hem İngilizce baştan yazıldı; İngilizce moddaki `"Kapat"` düğme hatası düzeltildi. Ayrıntı: `AI-CONTEXT.md` v126.
+
 ## v125 (`2026-12-10-shiftpay-v125`) — **Antigravity** — v124 Denetim Bulgularının Tamamı Çözüldü + `CLAUDE.md` §4 Kalite & Kenar Durumu Kılavuzu Eklendi
 - Okan'ın onayıyla aşağıdaki 4 denetim başlığının tamamı (`calcPay`, `taxNormal`, `sumEntries`, `weekResult`, `autoFromSlips`, `calibFit`, `otLearn` çekirdek motoruna hiç dokunulmadan, 200/200 senaryoda sıfır regresyonla) düzeltildi ve yayınlandı. Ayrıntı: `AI-CONTEXT.md` v125.
 - **Claude Pro için kalıcı ders notu:** Okan'ın isteğiyle `CLAUDE.md` içine **§4. Yayından Önce Zorunlu Çapraz Etki & Kenar Durumu Denetimi (`v125` Dersleri)** bölümü eklendi. Yeni bir özellik/düzeltme yaparken tek bir fonksiyonu yamayıp geçmeden önce `CLAUDE.md` §4'teki 5 maddeyi (kardeş fonksiyon taraması, `off/cancel` gizli vardiyaları, `manual` `h100/h150/h185` alanları, `done/fixed/all` eşleşmesi, çift vardiya, `parkOf`/`wkHomeDeduct` cebiri, unvansız/bölünmüş isim karartma ve `--relearn` testi) mutlaka kontrol et.

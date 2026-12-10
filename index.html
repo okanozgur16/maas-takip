@@ -2796,60 +2796,71 @@ function lastBkDays(){ var t = 0; try { t = +localStorage.getItem(LS + '-lastbk'
 function hasData(){ return state.entries.length > 0 || Object.keys(state.slips).length > 0; }
 function USE_TIPS_SHARED(){
   if (LANG === 'en'){
-    return '<h4>✨ What can you do with ShiftPay?</h4><ul>'
-      + '<li><b>3-Section Category Layout & Sequential View:</b> Easily switch between <b>🎯 Weekly Plan</b> (summary, daily shifts & weekly goal plan), <b>🧾 Weekly Breakdown</b> (detailed gross/net pay & deductions), and <b>📈 Monthly, Yearly & Savings</b>. Prefer seeing everything on one page? Switch anytime between <b>Category Layout</b> and <b>Sequential Layout</b> in <i>Settings › Backup & More</i>.</li>'
-      + '<li><b>Log your shifts & copy schedules in one tap:</b> Mark morning, late, day off, cancelled, and holiday days with a single tap; 100%, 150%, and 185% pay rates calculate automatically. On an empty week, tap <b>“Copy last week’s shifts”</b> to fill your schedule in one second.</li>'
-      + '<li><b>Smart Planbition Sync & Conflict Protection:</b> Tap “Fetch from Planbition” to pull your shifts and work positions (e.g. “Picken HB · 2. PA”). Past weeks are never overwritten, and if you already entered or edited hours for the current or future weeks, the app asks whether to keep your manual entries or replace all.</li>'
-      + '<li><b>Private Rent & Utilities Guide:</b> Living in your own home or private rental? In <i>Settings › Housing</i>, enter your monthly rent, choose whether bills (Internet, Electricity & Gas, Water, Municipal Tax) are included or extra, and choose whether to deduct them in the <b>Monthly Summary</b> or <b>Weekly (÷ 4.33)</b> from every pay estimate and payslip.</li>'
-      + '<li><b>My Savings & Goal Calculator:</b> In the <i>Monthly, Yearly & Savings</i> section, set or add to your total savings (<b>Edit Savings</b> / <b>+ Add to Savings</b>), name your target goal, and instantly see how many weeks/months it takes at Relaxed (20%), Balanced (35%), or Fast (50%) saving pace.</li>'
-      + '<li><b>Upload payslips (Email or myHolland) & New Payslip Alert:</b> Select PDF payslips to compare real figures with estimates; parking allowances are separated automatically. From Tuesday evening until Wednesday 14:00, a blinking reminder appears next to <i>myHolland ↗</i> when a new weekly payslip may be available.</li>'
-      + '<li><b>Light (White) & Dark (Black) Theme:</b> Switch between Light, Dark, and System themes anytime using the <b>☀️ / 🌙</b> button at the top bar or inside <i>Settings</i>.</li>'
+    return '<h4>👋 How does ShiftPay work?</h4><ul>'
+      + '<li><b>Add shifts or pull from Planbition:</b> Add daily shifts in one tap, copy last week’s schedule, or pull your roster with <b>Fetch from Planbition</b> (your own edited hours are never overwritten without asking). While you are on shift it shows <b>“Currently working”</b>, and once the shift ends it counts toward your <b>“Done”</b> pay.</li>'
+      + '<li><b>Days off, cancelled shifts &amp; overtime:</b> Marking a day as <b>Day off</b> or <b>Cancelled</b> hides your shift without deleting it, so you can undo it anytime. Work above <b>45 hours a week</b> is automatically counted as <b>185% overtime</b>, matching your payslip.</li>'
+      + '<li><b>Upload payslips so estimates learn your pay:</b> As you add PDF payslips, the app automatically learns your hourly wage, rent, insurance, car allowance, and recurring items (upload <b>at least 3 payslips</b> for the best accuracy). Parking pay and extra payslips added later are separated automatically; if there is a difference, you can see why right on the card and line by line in <b>Weekly Breakdown › Payslip check</b>.</li>'
+      + '<li><b>Weekly goal, calendar &amp; savings:</b> The <b>Weekly Goal</b> card calculates what time you need to finish on your remaining workdays to reach your net target. In <b>Calendar, Monthly &amp; Savings</b>, you can check your monthly shifts and holidays, track your savings goal or target date, and see live exchange rates.</li>'
+      + '<li><b>Works offline &amp; shift reminders:</b> Once opened, the app works even without internet — you can log shifts and read downloaded payslip PDFs offline. You can also turn on phone reminders about 1 hour before your shift starts.</li>'
       + '</ul>'
-      + '<h4>💡 Best practices</h4><ul>'
-      + '<li><b>Enter shifts in advance as planned:</b> The app calculates your expected weekly pay, net hourly rate, and target plan ahead of time.</li>'
-      + '<li><b>Plan every day of the week:</b> Mark your days off too; this produces the most balanced goal plan.</li>'
-      + '<li>Update records when your actual finishing time changes to keep your estimate accurate.</li>'
-      + '<li>Upload payslips when they arrive on Tuesday night or Wednesday and review the breakdown.</li></ul>';
+      + '<h4>💡 Quick tips</h4><ul>'
+      + '<li>Enter your shifts as <b>planned</b> at the start of the week and mark your days off too — your weekly estimate and goal plan will be much more balanced.</li>'
+      + '<li>If you finish earlier or stay later than scheduled, update your end time so your estimate stays close to your payslip.</li>'
+      + '<li>Spotted an error, have an idea, or see a pay difference that looks wrong? Tap <b>💬 Report a problem</b> at the top — you can attach screenshots or a payslip PDF (your name, address, BSN, and IBAN are covered in black automatically on your phone before sending).</li>'
+      + '<li>Tap <b>Release notes</b> at the bottom of the page anytime to see new features.</li></ul>';
   }
-  return '<h4>✨ Bu uygulamada neler yapabilirsin?</h4><ul>'
-    + '<li><b>3 Sekmeli Kategori Düzeni & Sıralamalı Görünüm:</b> <b>🎯 Haftalık Plan</b> (özet, günlük vardiyalar ve önerilen hedef planlama), <b>🧾 Haftalık Döküm</b> (brüt/net maaş ve kesinti dağılımı) ve <b>📈 Aylık, Yıllık & Birikim</b> sekmeleriyle aradığını anında bul. İstersen <i>Ayarlar › Yedek ve Diğerleri</i> bölümünden <b>Kategori Tasarımı</b> ile tüm kartların alt alta dizildiği <b>Sıralamalı Tasarım</b> arasında tek dokunuşla geçiş yapabilirsin.</li>'
-    + '<li><b>Vardiyalarını kaydet veya geçen haftadan kopyala:</b> Sabah, öğle, izinli, iptal ve tatil günlerini tek dokunuşla işaretle; %100, %150 ve %185 saatler ile saatlik net kazancın otomatik hesaplanır. Yeni bir haftaya geçtiğinde <b>“Geçen haftanın planını kopyala”</b> butonuyla tüm haftayı 1 saniyede doldurabilirsin.</li>'
-    + '<li><b>Akıllı Planbition Koruması:</b> “Planbition’dan getir” butonuyla bu hafta ve gelecek haftaların vardiyalarını ve çalışma bölümünü (örn. “Picken HB · 2. PA”) çek. Geçmiş haftalara asla dokunulmaz; kendi elle girdiğin veya değiştirdiğin saatler varsa üzerine yazmadan önce sana <b>Kendi girdiğim hariç değiştir</b> veya <b>Tümünü değiştir</b> seçeneği sorulur.</li>'
-    + '<li><b>Özel Kira & Ev Giderleri Rehberi (Ayrı Evde Kalanlar İçin):</b> <i>Ayarlar › Konut</i> sekmesinde “Kendi evim ya da özel kiradayım” seçerek kira tutarını, faturaların kiraya dahil olup olmadığını (<i>İnternet, Elektrik & Gaz, Su, Belediye Vergisi</i>) ve bu giderlerin sadece <b>Aylık Özette</b> mi yoksa <b>Her Hafta (÷ 4,33)</b> maaş tahmini ve bordrodan mı düşüleceğini kolayca seçebilirsin.</li>'
-    + '<li><b>Birikimim & Hedefim Hesaplayıcı:</b> <i>Aylık, Yıllık & Birikim</i> sekmesinde elindeki toplam birikimi doğrudan belirle (<b>Birikimi Düzenle</b>) veya üzerine ekle (<b>+ Birikime Ekle</b>), hedefini yaz; maaş ortalamana göre <i>Rahat (%20)</i>, <i>Dengeli (%35)</i> veya <i>Hızlı (%50)</i> tempoyla hedefine kaç hafta ve ayda ulaşacağını anında gör.</li>'
-    + '<li><b>Bordronu yükle (Mail veya myHolland) & Yeni Bordro Uyarısı:</b> PDF bordronu yüklediğinde gerçek rakamlar tahminle karşılaştırılır ve park ödeneği normal maaşından ayrı gösterilir. Salı akşamından Çarşamba 14:00’e kadar yeni hafta bordrosu çıktığında <i>myHolland ↗</i> yanında yanıp sönen bildirim seni haberdar eder.</li>'
-    + '<li><b>Açık (Beyaz) & Koyu (Siyah) Tema:</b> Üst çubuktaki <b>☀️ / 🌙</b> butonuna dokunarak veya <i>Ayarlar</i>’dan gözünü yormayan Açık (Beyaz), Koyu (Siyah) ya da Sistem teması arasında anında geçiş yapabilirsin.</li>'
+  return '<h4>👋 Uygulama nasıl çalışır?</h4><ul>'
+    + '<li><b>Vardiyalarını gir veya Planbition’dan çek:</b> Günlük vardiyalarını tek dokunuşla ekleyebilir, geçen haftadan kopyalayabilir ya da <b>Planbition’dan getir</b> ile programını çekebilirsin (elle değiştirdiğin saatlerin üzerine sana sormadan yazılmaz). Vardiya saatin başladığında <b>“Şu an çalışıyor”</b> görünür, bittiğinde <b>“Yapılan”</b> kazancına eklenir.</li>'
+    + '<li><b>İzinli, iptal ve 45 saat üstü fazla mesai:</b> Bir günü <b>İzinli</b> veya <b>İptal</b> yaptığında eski vardiyan silinmez; geri aldığında olduğu gibi döner. Haftada <b>45 saati</b> aşan çalışman bordrodaki gibi otomatik olarak <b>%185 fazla mesai</b> sayılır.</li>'
+    + '<li><b>Bordronu yükle, tahmin sana göre otursun:</b> PDF bordrolarını ekledikçe saatlik ücretin, kiran, sigortan, araç ekin ve haftalık kalemlerin bordrondan kendiliğinden öğrenilir (en doğru sonuç için <b>en az 3 bordro</b> yükle). Park ödeneği ve sonradan gelen ek bordrolar otomatik ayrılır; fark varsa karttaki açıklamadan ve <b>Haftalık Döküm › Bordro kontrolü</b> tablosundan satır satır görebilirsin.</li>'
+    + '<li><b>Haftalık hedef, takvim ve birikim:</b> <b>Haftalık Hedef</b> kartı hedefine ulaşmak için kalan günlerde kaça kadar çalışman gerektiğini hesaplar. <b>Takvim, Aylık &amp; Birikim</b> bölümünde aylık vardiya ve tatil günlerini görebilir, birikimini ve hedef tarihini takip edebilir, güncel döviz karşılığını kontrol edebilirsin.</li>'
+    + '<li><b>İnternetsiz çalışma ve vardiya hatırlatması:</b> Uygulama bir kez açıldıktan sonra internet çekmeyen yerde de çalışır; vardiya ekleyebilir ve telefonuna indirdiğin bordro PDF’ini okutabilirsin. İstersen vardiyadan yaklaşık 1 saat önce telefonuna hatırlatma bildirimi de alabilirsin.</li>'
     + '</ul>'
-    + '<h4>💡 En iyi kullanım şekli</h4><ul>'
-    + '<li><b>Vardiyalarını önceden planlı gir.</b> Uygulama haftanın sonucunu, saatlik net kazancını ve hedefini önceden hesaplar.</li>'
-    + '<li><b>Haftanın her gününü planla.</b> İzinli günleri de işaretle; önerilen hedef planı o zaman en dengeli çıkar.</li>'
-    + '<li>Gerçek çıkış saatin değişince kaydı güncelle; tahmin gerçeğe en yakın sonucu verir.</li>'
-    + '<li>Salı gecesi veya Çarşamba günü bordro gelince yükle, ayarların bordrona göre kendiliğinden güncellensin.</li></ul>';
+    + '<h4>💡 Küçük ipuçları</h4><ul>'
+    + '<li>Hafta başında vardiyalarını <b>planlı</b> girip izinli günlerini de işaretlersen haftalık tahmin ve hedef planı en dengeli sonucu verir.</li>'
+    + '<li>Erken çıktığın ya da mesaiye kaldığın günlerde çıkış saatini güncellersen tahmin bordrona çok yakın çıkar.</li>'
+    + '<li>Bir hata, öneri ya da bordroyla uyuşmayan bir hesap görürsen üstteki <b>💬 Sorun bildir</b> düğmesinden yazabilir, ekran görüntüsü veya bordro PDF’i ekleyebilirsin (adın, adresin, BSN ve IBAN bilgilerin gönderilmeden önce telefonunda otomatik olarak siyahla kapatılır).</li>'
+    + '<li>Sayfanın en altındaki <b>Güncelleme notları</b> bağlantısından yeni eklenen özellikleri her zaman görebilirsin.</li></ul>';
 }
-var FB_NOTE_SHARED = '<p class="note credit">' + (LANG === 'en' ? 'For bugs and feedback, you can find Okan in packing 😉' : 'Hata ve geri bildirimler için Okan’ı ambalajda bulabilirsiniz 😉') + '</p>';
+function FB_NOTE_SHARED(){
+  return '<p class="note credit">' + L('Hata ve geri bildirimler için üstteki “Sorun bildir” düğmesini kullanabilir ya da Okan’ı ambalajda bulabilirsiniz 😉', 'For bugs and feedback, tap “Report a problem” above or find Okan in packing 😉') + '</p>';
+}
+function HELLO_PRIVACY_LOCAL(){
+  if (LANG === 'en'){
+    return '<h4>🔒 Privacy &amp; your data</h4><ul>'
+      + '<li><b>No account, no ads:</b> No sign-up, email, or personal ID is asked for, and there are no ads or trackers.</li>'
+      + '<li><b>Your payslip PDF stays on your phone:</b> Payslips are read directly on your device and only the amounts are saved — your name, address, BSN, and IBAN are never stored.</li>'
+      + '<li><b>Keep your records safe:</b> Your data lives in your browser on this device. Download a backup file from time to time or link your phone and computer with your private encrypted <b>Sync</b> code so nothing is lost if you change phones (never share your sync code, and keep a screen lock on your phone).</li>'
+      + '<li><b>Good to know:</b> Figures shown before a payslip arrives are estimates — your official payslip is always final.</li></ul>';
+  }
+  return '<h4>🔒 Gizlilik ve verilerin</h4><ul>'
+    + '<li><b>Hesap yok, reklam yok:</b> Üyelik, e-posta ya da kimlik bilgisi istenmez; uygulamada reklam veya takip aracı yoktur.</li>'
+    + '<li><b>Bordro PDF’in cihazından çıkmaz:</b> Yüklediğin bordrolar telefonunda okunur ve sadece tutarlar kaydedilir; adın, adresin, BSN ve IBAN numaran hiçbir zaman kaydedilmez.</li>'
+    + '<li><b>Kayıtların kaybolmasın diye:</b> Verilerin telefonunun tarayıcı hafızasında durur. Telefon değişikliği veya tarayıcı sıfırlanmasına karşı ara sıra <b>Yedeği indir</b> ile yedek alabilir ya da telefon ve bilgisayarını sana özel şifreli kodla <b>Eşitle</b> üzerinden bağlayabilirsin (eşitleme kodunu kimseyle paylaşma, telefonunu ekran kilidiyle koru).</li>'
+    + '<li><b>Unutma:</b> Bordro gelmeden önce gösterilen rakamlar tahmindir; kesin tutar her zaman resmi bordrondur.</li></ul>';
+}
+function HELLO_PRIVACY_CLOUD(){
+  if (LANG === 'en'){
+    return '<h4>🔒 Privacy &amp; your data</h4><ul>'
+      + '<li>Your records are stored in your own private area under your account; nobody else can view them.</li>'
+      + '<li><b>Your payslip PDF stays on your device:</b> Only the amounts are saved — your name, address, BSN, and IBAN are never stored.</li>'
+      + '<li>Always sign in with the same account, check that the top bar says <b>“Saved”</b> after changes, and remember that figures before a payslip arrives are estimates.</li></ul>';
+  }
+  return '<h4>🔒 Gizlilik ve verilerin</h4><ul>'
+    + '<li>Kayıtların kendi hesabına ait özel alanda tutulur; başkaları senin verilerini göremez.</li>'
+    + '<li><b>Bordro PDF’in cihazından çıkmaz:</b> Sadece tutarlar kaydedilir; adın, adresin, BSN ve IBAN numaran kaydedilmez.</li>'
+    + '<li>Her zaman aynı hesapla gir, değişiklikten sonra üstte <b>“Kaydedildi”</b> yazısını gör ve bordro öncesi rakamların tahmin olduğunu unutma.</li></ul>';
+}
 function bkSnoozed(){ try { var t = +localStorage.getItem(LS + '-bksnooze') || 0; return t && (Date.now() - t) < 7 * 86400000; } catch (e) { return false; } }
 function renderHelloLocal(el){
-  var USE_TIPS = USE_TIPS_SHARED(), FB_NOTE = FB_NOTE_SHARED;
+  var USE_TIPS = USE_TIPS_SHARED(), FB_NOTE = FB_NOTE_SHARED();
   var first = String((state.settings && state.settings.myName) || '').trim().split(/\s+/)[0];
   var tipsOpen = READ_OPEN;
   var bd = lastBkDays(), needBk = hasData() && !bkSnoozed() && (bd < 0 || bd >= 7) && !(syncOn() && sync.last && Date.now() - sync.last < 7 * 86400000);
   if (!localOk){ el.innerHTML = '<div class="hl-top"><div class="hl-av" aria-hidden="true">!</div><div class="hl-tx"><div class="hl-hi">Kayıt yapılamıyor</div><div class="hl-st bad"><i></i>Girdiklerin bu sayfayı kapatınca silinir</div></div></div><p class="hl-warn">Tarayıcın bu siteye veri kaydetmeye izin vermiyor. Gizli/özel sekmedeysen normal sekmede aç; tarayıcı ayarlarında bu site için çerez ve site verilerine izin ver.</p>'; el.classList.add('warn'); el.hidden = false; return; }
-  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + ((typeof REPN !== 'undefined' && REPN && REPN.open) ? ' <span class="rep-cnt">' + REPN.open + '</span>' : '') + '</button>' + (isOwner() ? '<button class="btn small hl-ann" data-act="annEdit">📢 ' + L('Duyuru', 'Announce') + '</button>' : '') + '</div></div>';
+  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (needBk ? ' bad' : '') + '"><i></i>' + (needBk ? (bd < 0 ? 'Henüz yedek almadın' : 'Son yedeğin ' + bd + ' gün önce') : (syncOn() ? 'Cihazların arasında şifreli eşitleniyor' : 'Verilerin sadece bu cihazda, hiçbir yere gönderilmiyor')) + '</div></div><div class="hl-btns"><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? L('Kapat', 'Close') : L('Burayı oku', 'Read this')) + '</button><button class="btn small hl-rep" data-act="repOpen">💬 ' + L('Sorun bildir', 'Report a problem') + ((typeof REPN !== 'undefined' && REPN && REPN.open) ? ' <span class="rep-cnt">' + REPN.open + '</span>' : '') + '</button>' + (isOwner() ? '<button class="btn small hl-ann" data-act="annEdit">📢 ' + L('Duyuru', 'Announce') + '</button>' : '') + '</div></div>';
   if (needBk) h += '<div class="hl-bk"><span>' + L('Telefonun değişirse ya da tarayıcı verileri silinirse kayıtların kaybolmasın diye yedek indir', 'Download a backup so your records are not lost if you change phones or browser data is cleared') + (syncReady() && !syncOn() ? L(' ya da Eşitleme’yi aç', ' or turn on Sync') : '') + '.</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-act="bkDownload">Yedeği indir</button><button class="btn small" data-act="bkSnooze">' + L('Sonra', 'Later') + '</button></div></div>';
-  h += '<div class="hl-tips" id="helloTipsBox"' + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS
-    + '<h4>🔒 Verilerin nasıl korunuyor?</h4><ul>'
-    + '<li><b>Hesap yok, kimlik yok.</b> Ad, e-posta, telefon ya da şifre istenmez. Kim olduğunu bilen bir sunucu yok.</li>'
-    + '<li><b>Veriler senin cihazında.</b> Vardiyaların, bordro tutarların ve ayarların bu tarayıcının hafızasında durur.</li>'
-    + '<li><b>Bordro PDF’i dışarı çıkmaz.</b> PDF telefonunda okunur, hiçbir yere yüklenmez. Bordrodan sadece tutarlar kaydedilir; adın, adresin, BSN ve IBAN numaran kaydedilmez.</li>'
-    + '<li><b>Diğer cihazlarında da kullanmak istersen</b> Ayarlar › Eşitleme’yi aç: veriler cihazından çıkmadan önce sana özel 16 haneli kodla <b>AES-256</b> (bankaların da kullandığı şifreleme) ile kilitlenir. Sunucuda (Avrupa) sadece okunamayan şifreli metin durur. Kod hiçbir yere gönderilmez.</li>'
-    + '<li><b>Kimse verine erişemez.</b> Uygulamayı geliştiren kişi de dahil hiç kimse verilerini göremez; kodun olmadan kayıt bulunamaz bile.</li>'
-    + '<li><b>Takip ve reklam yok.</b> Reklam, sayaç ya da analiz aracı yoktur.</li></ul>'
-    + '<h4>⚠️ Senin dikkat etmen gerekenler</h4><ul>'
-    + '<li>Eşitleme kodunu kimseyle paylaşma. Biri gördüyse Ayarlar › Eşitleme › <b>Kodu yenile</b>: eski kod hemen iptal olur.</li>'
-    + '<li>Telefonunu ekran kilidiyle koru; telefonunu açabilen biri uygulamayı da açabilir.</li>'
-    + '<li>Haftada bir Ayarlar › Yedek ve Diğerleri’nden <b>Yedeği indir</b> ya da eşitlemeyi aç. Tarayıcı verilerini silerken bu siteyi silme; kayıtların da silinir.</li>'
-    + '<li>Uygulamayı ana ekrana ekle: iPhone’da Safari › Paylaş › Ana Ekrana Ekle, Android’de Chrome › ⋮ › Ana ekrana ekle. İnternetsiz de açılır.</li>'
-    + '<li>Tutarlar tahmindir; kesin olan bordrondur. Bordro yükledikçe tahminler sana göre ayarlanır.</li></ul>' + FB_NOTE + '</div>';
+  h += '<div class="hl-tips" id="helloTipsBox"' + (LANG === 'en' ? ' translate="no"' : '') + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS + HELLO_PRIVACY_LOCAL() + FB_NOTE + '</div>';
   el.innerHTML = h;
   var av = el.querySelector('.hl-av'); if (first) av.textContent = first.charAt(0).toLocaleUpperCase('tr-TR'); else av.innerHTML = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><rect x="7" y="14" width="34" height="24" rx="5" fill="#fff" opacity=".95"/><path d="M11 14l17-6.5c2-.7 3.6.2 4 2.2L33.5 14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" opacity=".75"/><rect x="29" y="21.5" width="12" height="9" rx="3" fill="#ffd166"/><circle cx="33.5" cy="26" r="1.8" fill="#3d4fd6"/><path d="M14 22.5h9M14 28h6" stroke="#3d4fd6" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>';
   el.querySelector('.hl-hi').textContent = first ? 'Merhaba ' + first : 'Merhaba';
@@ -2886,26 +2897,15 @@ function readSeen(){ return READ_NOW; }
 function renderHello(){
   var el = $('hello'); if (!el) return;
   if (STANDALONE){ renderHelloLocal(el); return; }
-  var USE_TIPS = USE_TIPS_SHARED(), FB_NOTE = FB_NOTE_SHARED;
+  var USE_TIPS = USE_TIPS_SHARED(), FB_NOTE = FB_NOTE_SHARED();
   if (!myId){ el.hidden = true; return; }
   var first = String(meName || '').trim().split(/\s+/)[0], bad = noWrite || cloudFail;
   var tipsOpen = READ_OPEN;
   var stx = noWrite ? 'Kaydedilmiyor: sadece görüntüleme yetkin var' : cloudFail ? 'Şu an buluta kaydedilemiyor' : 'Verilerin sadece sana ait, sadece senin hesabına kaydediliyor';
-  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (bad ? ' bad' : '') + '"><i></i>' + stx + '</div></div><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? 'Kapat' : 'Burayı oku') + '</button></div>';
+  var h = '<div class="hl-top"><div class="hl-av" aria-hidden="true"></div><div class="hl-tx"><div class="hl-hi"></div><div class="hl-dt"></div><div class="hl-st' + (bad ? ' bad' : '') + '"><i></i>' + stx + '</div></div><button class="btn small hl-tg hl-read' + (readSeen() ? ' seen' : ' pulse') + '" data-act="helloTips" aria-expanded="' + tipsOpen + '" aria-controls="helloTipsBox">' + (tipsOpen ? L('Kapat', 'Close') : L('Burayı oku', 'Read this')) + '</button></div>';
   if (noWrite) h += '<p class="hl-warn">Girdiğin vardiyalar ve bordrolar sayfayı kapatınca silinir. Okan’dan “Düzenleyebilir” yetkisi iste; sonra her şey kendi hesabına kaydedilir ve kimse göremez.</p>';
   else if (cloudFail) h += '<p class="hl-warn">İnternet bağlantını kontrol et. Girdiklerin bu cihazda bekliyor, bağlantı gelince kaydedilecek.</p>';
-  h += '<div class="hl-tips" id="helloTipsBox"' + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS
-    + '<h4>🔒 Verilerin nasıl korunuyor?</h4><ul>'
-    + '<li>Kayıtların, hesabınla girdiğin bu uygulamanın veritabanında <b>sana ait ayrı bir alanda</b> tutulur. Uygulama başkalarının verisini sana, seninkini de başkalarına göstermez.</li>'
-    + '<li><b>Bordro PDF’i dışarı çıkmaz.</b> PDF cihazında okunur, yüklenmez. Bordrodan sadece tutarlar kaydedilir; adın, adresin, BSN ve IBAN numaran kaydedilmez.</li>'
-    + '<li>Uygulamanın kodu düzenli kontrol edilir; onaysız bir değişiklik olursa eski haline döndürülür.</li></ul>'
-    + '<h4>⚠️ Verilerinin kaybolmaması için</h4><ul>'
-    + '<li>Her zaman aynı hesapla gir. Başka hesapla girersen verilerini göremezsin.</li>'
-    + '<li>Bir şey girdikten sonra üstte <b>“Kaydedildi”</b> yazısını gör. “Bu cihazda” yazıyorsa henüz kaydedilmemiştir.</li>'
-    + '<li>İlk bordronu yüklediğinde ücretin, kiran ve kesintilerin otomatik ayarlanır. Ayarlar’da elle değiştirdiğin alanlara bordro dokunmaz.</li>'
-    + '<li>Uygulama her gün otomatik yedek alır. Bir şey ters giderse Ayarlar › Yedek ve Diğerleri’nden geri dönebilirsin.</li>'
-    + '<li>Aynı anda iki cihazda değişiklik yapma; birinde bitirip diğerini yenile.</li>'
-    + '<li>Tutarlar tahmindir; kesin olan bordrondur.</li></ul>' + FB_NOTE + '</div>';
+  h += '<div class="hl-tips" id="helloTipsBox"' + (LANG === 'en' ? ' translate="no"' : '') + (tipsOpen ? '' : ' hidden') + '>' + USE_TIPS + HELLO_PRIVACY_CLOUD() + FB_NOTE + '</div>';
   el.innerHTML = h;
   el.querySelector('.hl-av').textContent = (first || '?').charAt(0).toLocaleUpperCase('tr-TR');
   el.querySelector('.hl-hi').textContent = first ? 'Merhaba ' + first : 'Merhaba';
@@ -2947,7 +2947,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v125';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v126';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6933,8 +6933,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.3', d: '2026-12-10', tr: ['Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık haftanın kalanında planlı vardiya olmasa da hesaba katılıyor ve bugünü tekrar boş gün olarak önermiyor. Aynı güne birden fazla planlı vardiya girilmişse ikisi de sayılıyor.', 'Haftalık Plan ve Haftalık Hedef kartında: “Hedefe kaç saat kaldı” ve önerilen ek saat hesapları artık haftalık 45 saat üstü %185 fazla mesai kuralını da dikkate alıyor.', 'Sorun bildir › Gönderilecekler önizlemesinde: İzinli veya İptal işaretli günlerde altta gizlenen eski vardiyalar artık gösterilmiyor ve toplam saate eklenmiyor; henüz yapılmamış planlı saatler toplamdan ayrı belirtiliyor.', 'Sorun bildir penceresinde: eklenen bordro PDF’i ve fotoğraflarda adresin üstünde unvansız (“De heer” yazmadan) yer alan ad-soyad satırları ile iki satıra bölünmüş isimler de otomatik olarak siyahla kapatılıyor.'],
-    en: ['In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted even when no future shifts are planned, and today is no longer suggested again as a free day. Multiple planned shifts on the same day are all counted.', 'In the Weekly Plan and on the Weekly Goal card: the "hours left to goal" and extra hours calculations now also account for the 185% overtime rule above 45 hours a week.', 'In Report a problem › What will be sent preview: hidden shifts under Day off or Cancelled days are no longer shown or added to total hours, and upcoming planned hours are listed separately from completed hours.', 'In the Report a problem window: on added payslip PDFs and photos, name lines printed directly above an address without a title ("De heer") and names split across two lines are now covered in black automatically as well.'] },
+  { n: '2.3', d: '2026-12-10', tr: ['Ana ekranda, selamlama kartındaki “Burayı oku” rehberi baştan sona yenilendi: karmaşık ayar tarifleri çıkarıldı; tüm güncel özellikler (45 saat fazla mesai, bordro öğrenme, hedef, takvim, birikim, çevrimdışı kullanım ve sorun bildirme) sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık haftanın kalanında planlı vardiya olmasa da hesaba katılıyor ve bugünü tekrar boş gün olarak önermiyor. Aynı güne birden fazla planlı vardiya girilmişse ikisi de sayılıyor.', 'Haftalık Plan ve Haftalık Hedef kartında: “Hedefe kaç saat kaldı” ve önerilen ek saat hesapları artık haftalık 45 saat üstü %185 fazla mesai kuralını da dikkate alıyor.', 'Sorun bildir › Gönderilecekler önizlemesinde: İzinli veya İptal işaretli günlerde altta gizlenen eski vardiyalar artık gösterilmiyor ve toplam saate eklenmiyor; henüz yapılmamış planlı saatler toplamdan ayrı belirtiliyor.', 'Sorun bildir penceresinde: eklenen bordro PDF’i ve fotoğraflarda adresin üstünde unvansız (“De heer” yazmadan) yer alan ad-soyad satırları ile iki satıra bölünmüş isimler de otomatik olarak siyahla kapatılıyor.'],
+    en: ['On the home screen, in the greeting card: the "Read this" guide was rewritten in clear, simple Turkish and English without confusing settings jargon, covering all current features (45-hour overtime, automatic payslip learning, weekly goal, calendar, savings, offline use, and problem reporting).', 'In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted even when no future shifts are planned, and today is no longer suggested again as a free day. Multiple planned shifts on the same day are all counted.', 'In the Weekly Plan and on the Weekly Goal card: the "hours left to goal" and extra hours calculations now also account for the 185% overtime rule above 45 hours a week.', 'In Report a problem › What will be sent preview: hidden shifts under Day off or Cancelled days are no longer shown or added to total hours, and upcoming planned hours are listed separately from completed hours.', 'In the Report a problem window: on added payslip PDFs and photos, name lines printed directly above an address without a title ("De heer") and names split across two lines are now covered in black automatically as well.'] },
   { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir penceresinde: bordro PDF’ini de ekleyebilirsin. PDF dosyasının kendisi gönderilmez; sayfaları telefonunda resme çevrilir ve adın, adresin, doğum tarihin, IBAN gibi bilgilerin olduğu satırlar siyahla kapatılır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.', 'Haftalık Plan’da, gün başlığında: “Şu an çalışıyor” rozeti görünürken günün toplam saati artık alta kaymıyor, sağ üstte kalıyor.'],
     en: ['In the Report a problem window: each photo you add is first read on your phone; lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Tap the photo to zoom in and check.', 'In the Report a problem window: you can now add up to 6 photos; long (scrolling) screenshots stay readable.', 'In the Report a problem window: you can also add your payslip PDF. The PDF file itself is not sent; its pages are turned into images on your phone and lines with your name, address, date of birth, IBAN and similar are covered in black.', 'In Report a problem › Pay calculation / payslip gap: the week list is clearer and shows each week’s dates and whether its payslip is added. The name of your department is no longer sent with your shifts.', 'Bottom tab bar on phones: fixed the bar disappearing and not coming back after closing a window.', 'In the Weekly Plan, in the day header: while the “Working now” badge is shown, the day’s total hours no longer drop below it and stay at the top right.'] },
   { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],
@@ -8061,7 +8061,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'bkNo'){ bkAsk = -1; var q = document.querySelector('.bkask'); if (q) q.remove(); }
   else if (a === 'bkRestore'){ bkRestore(+el.getAttribute('data-i')); }
   else if (a === 'lang'){ var lv = el.getAttribute('data-v'); if (lv !== LANG){ try { localStorage.setItem(LS + '-lang', lv); } catch (e) {} location.reload(); } }
-  else if (a === 'helloTips'){ var tp = $('helloTipsBox'); if (tp){ tp.hidden = !tp.hidden; el.setAttribute('aria-expanded', String(!tp.hidden)); el.textContent = tp.hidden ? 'Burayı oku' : 'Kapat'; el.classList.remove('pulse'); el.classList.add('seen'); READ_NOW = true; READ_OPEN = !tp.hidden; } }
+  else if (a === 'helloTips'){ var tp = $('helloTipsBox'); if (tp){ tp.hidden = !tp.hidden; el.setAttribute('aria-expanded', String(!tp.hidden)); el.textContent = tp.hidden ? L('Burayı oku', 'Read this') : L('Kapat', 'Close'); el.classList.remove('pulse'); el.classList.add('seen'); READ_NOW = true; READ_OPEN = !tp.hidden; } }
   else if (a === 'bkSnooze'){ try { localStorage.setItem(LS + '-bksnooze', String(Date.now())); } catch (e) {} renderHello(); }
   else if (a === 'bkDownload'){ bkDownload(); }
   else if (a === 'syncStart'){ el.disabled = true; el.textContent = 'Başlatılıyor…'; syncStart(); }
