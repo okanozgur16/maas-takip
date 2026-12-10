@@ -6,6 +6,9 @@
 
 ---
 
+## v127 (`2026-12-10-shiftpay-v127`) — **Antigravity** — KV Gelen Kutusundaki 6 Geri Bildirimin Tamamı Çözüldü
+- Okan'ın Sorun Bildir üzerinden gönderdiği 6 geri bildirimin tamamı (1: bugün henüz başlamamış vardiyanın erken "Tamamlandı" görünmesi → `isUpcoming`; 2-3-5: iOS Safari'de 15px/14px form alanları yüzünden otomatik yakınlaşma ve ekranın sağa-sola kayması → `16px` + `overflow-x: clip` + `maximum-scale=1` + `resetHorizScroll`; 4: "Burayı oku" 2. maddesinin farklı bordro/hesaplama sistemlerine uyum ve akıllı hedefleme olarak düzenlenmesi; 6: Takvimde `İzinli` günlerin renksiz kalması → `k-vac` / `k-can`) düzeltildi ve arşivlendi. Çekirdek maaş motoruna dokunulmadı. Ayrıntı: `AI-CONTEXT.md` v127.
+
 ## v126 (`2026-12-10-shiftpay-v126`) — **Antigravity** — "Burayı oku" / "Read this" Rehberi Güncellendi (Sade, Doğal TR & EN)
 - Selamlama kartındaki "Burayı oku" bölümü (`USE_TIPS_SHARED`, `HELLO_PRIVACY_LOCAL`, `FB_NOTE_SHARED`) yapay zeka kokan ifadelerden ve kafa karıştırıcı ayar/formül detaylarından arındırılarak son yeniliklerle (45 saat fazla mesai, bordrodan otomatik öğrenme, fark açıklaması, takvim/birikim, çevrimdışı kullanım, otomatik karartmalı sorun bildirimi) hem Türkçe hem İngilizce baştan yazıldı; İngilizce moddaki `"Kapat"` düğme hatası düzeltildi. Ayrıntı: `AI-CONTEXT.md` v126.
 

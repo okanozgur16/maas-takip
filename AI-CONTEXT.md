@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v126`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v127`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v127 Değişiklikleri (Antigravity) — Gelen 6 Geri Bildirimin Tamamı Düzeltildi (Bugünkü Vardiya Durumu, Takvim İzin Rengi, iOS Yakınlaşma/Kayma, Burayı Oku)
+- **Bugünkü henüz başlamamış vardiya rozeti (`isUpcoming`):** Bugüne girilen ama başlama saati henüz gelmemiş bir vardiya (`e.planned` işaretli olmasa bile, örn. Perşembe sabahı `14:45–00:00` vardiyası) artık `itemHTML` ve `renderCal` içinde erken `"Tamamlandı"` görünmez; başlama saatine kadar `"Planlı"` kalır, saatinde `"Çalışıyor"`, bitince `"Tamamlandı"` olur. `openSheet` bugüne henüz başlamamış yeni vardiya eklerken `Planlı` kutusunu otomatik işaretler; `endedSig` tüm vardiyalarda başlangıç/bitiş geçişini canlı yakalar.
+- **Takvimde İzinli / İptal gün renkleri (`renderCal` / `calDayDetailHTML`):** `type === 'off'` (`İzinli`) günler önceden boş günler gibi renksiz kalıyordu; artık takvim ve gün detayında alttaki açıklamayla aynı turkuaz izin renginde (`k-vac`), `İptal` günler ise ayrı iptal tonunda (`k-can`) gösterilir.
+- **iPhone / iOS Safari otomatik yakınlaşma ve sağa-sola kayma düzeltmesi:** Mobilde (`<=959px`) tüm `<input>`, `<select>` ve `<textarea>` alanları en az `16px` (`font-size: 16px !important`) yapıldı (`#repText`, `#repWeek`, `.savg-*` dahil), `viewport` (`maximum-scale=1, viewport-fit=cover`) + `overflow-x: clip` eklendi ve pencere kapanışı / sekme geçişlerinde `resetHorizScroll()` ile odak ve yatay kayma sıfırlandı.
+- **"Burayı oku" 2. madde:** Dar "45 saat" başlığı yerine uygulamanın farklı bordro ve çalışma sistemlerine (konut/ET, sigorta, çarpanlar, fazla mesai sınırı, araç eki, sabit ek kalemler) uyum sağlayarak tahmini ve haftalık hedef planını bordroya en yakın şekilde hesapladığını anlatan maddeyle güncellendi. `REL` 2.3 güncellendi.
 
 ## v126 Değişiklikleri (Antigravity) — "Burayı oku" / "Read this" Rehberi Baştan Sona Yenilendi (Sade TR & EN)
 - `USE_TIPS_SHARED`, `HELLO_PRIVACY_LOCAL`, `HELLO_PRIVACY_CLOUD` ve `FB_NOTE_SHARED()`: eski/kaldırılmış ayar adları (*Rahat %20 / Dengeli %35 / Hızlı %50*, `÷ 4,33`, `AES-256`, iç içe ayar yolları ve yapay zeka kokan pazarlama cümleleri) tamamen temizlendi.

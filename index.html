@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://summer-mode-6176.okan-counter.workers.dev https://planbition.herokuapp.com https://api.frankfurter.dev https://open.er-api.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <title>ShiftPay · Vardiya ve Maaş Takibi</title>
@@ -747,10 +747,14 @@ html:not(.ui-classic) .grid[data-sub="yr"] [data-card="brk"]{display:none !impor
   color: var(--accent);
 }
 
+@media (max-width: 959px) {
+  html, body { overflow-x: hidden; overflow-x: clip; width: 100%; max-width: 100%; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
 /* v21: Mobil Yazı ve Buton Taşmalarını Önleme (320px - 600px) */
 @media (max-width: 600px) {
-  html, body { overflow-x: hidden; max-width: 100vw; }
-  .app { padding: 12px 10px 68px; max-width: 100%; overflow-x: hidden; }
+  html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
+  .app { padding: 12px 10px 68px; max-width: 100%; overflow-x: hidden; overflow-x: clip; }
   .top { gap: 8px; margin-bottom: 10px; }
   .brand { font-size: 16px; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .brand-badge { width: 25px; height: 25px; border-radius: 8px; }
@@ -1357,7 +1361,7 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .cal-dr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
 .cal-dr:first-of-type{border-top:0}
 .cal-dk{width:12px;height:12px;border-radius:4px;flex:none;border:1px solid var(--line)}
-.cal-dk.k-morn{background:var(--accent)}.cal-dk.k-late{background:var(--c150)}.cal-dk.k-sun{background:var(--c185)}.cal-dk.k-vac{background:var(--off)}.cal-dk.k-man{background:var(--c100)}.cal-dk.k-none{background:transparent}
+.cal-dk.k-morn{background:var(--accent)}.cal-dk.k-late{background:var(--c150)}.cal-dk.k-sun{background:var(--c185)}.cal-dk.k-vac{background:var(--off)}.cal-dk.k-can{background:var(--bad)}.cal-dk.k-man{background:var(--c100)}.cal-dk.k-none{background:transparent}
 .cal-dn{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cal-dv{color:var(--muted);font-weight:600}
 .cal-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px dashed var(--muted);color:var(--muted)}
@@ -1373,7 +1377,8 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .cal-d.k-morn{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .cal-d.k-late{background:color-mix(in srgb,var(--c150) 24%,var(--surface));border-color:color-mix(in srgb,var(--c150) 50%,var(--line))}
 .cal-d.k-sun{background:color-mix(in srgb,var(--c185) 20%,var(--surface));border-color:color-mix(in srgb,var(--c185) 45%,var(--line))}
-.cal-d.k-vac{background:color-mix(in srgb,var(--off) 22%,var(--surface));border-color:color-mix(in srgb,var(--off) 45%,var(--line))}
+.cal-d.k-vac{background:color-mix(in srgb,var(--off) 25%,var(--surface));border-color:color-mix(in srgb,var(--off) 52%,var(--line))}
+.cal-d.k-can{background:color-mix(in srgb,var(--bad) 18%,var(--surface));border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
 .cal-d.k-man{background:color-mix(in srgb,var(--c100) 22%,var(--surface));border-color:color-mix(in srgb,var(--c100) 45%,var(--line))}
 .cal-d.out{opacity:.38}
 .cal-d.today{box-shadow:0 0 0 2px var(--ink) inset}
@@ -1385,7 +1390,8 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .cal-leg i.k-morn{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .cal-leg i.k-late{background:color-mix(in srgb,var(--c150) 24%,var(--surface));border-color:color-mix(in srgb,var(--c150) 50%,var(--line))}
 .cal-leg i.k-sun{background:color-mix(in srgb,var(--c185) 20%,var(--surface));border-color:color-mix(in srgb,var(--c185) 45%,var(--line))}
-.cal-leg i.k-vac{background:color-mix(in srgb,var(--off) 22%,var(--surface));border-color:color-mix(in srgb,var(--off) 45%,var(--line))}
+.cal-leg i.k-vac{background:color-mix(in srgb,var(--off) 25%,var(--surface));border-color:color-mix(in srgb,var(--off) 52%,var(--line))}
+.cal-leg i.k-can{background:color-mix(in srgb,var(--bad) 18%,var(--surface));border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
 .cal-leg i.lg-plan{border:1.5px dashed var(--muted);background:transparent}
 .cal-leg i.lg-pend{width:8px;height:8px;border-radius:9px;border:0;background:var(--c150)}
 .cal-foot{margin-top:10px}
@@ -1450,7 +1456,7 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rel-new{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .rel-rep{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:13px;color:var(--muted)}
 .rep-f{display:grid;gap:5px;font-size:13px;font-weight:600}
-.rep-f textarea,.rep-f input{width:100%;box-sizing:border-box;font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--text);resize:vertical}
+.rep-f textarea,.rep-f input{width:100%;box-sizing:border-box;font:inherit;font-weight:400;font-size:16px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--text);resize:vertical}
 .rep-chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.4}
 .rep-chk input{margin-top:2px;flex-shrink:0}
 .rep-err{margin:0;color:var(--bad);font-size:13px;font-weight:600}
@@ -1484,7 +1490,7 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rep-cat{font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--text);cursor:pointer}
 .rep-cat.on{background:color-mix(in srgb,var(--accent) 18%,var(--surface2));border-color:var(--accent);color:var(--accent)}
 .rep-calc{display:grid;gap:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--surface2));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line))}
-.rep-calc select{width:100%;font:inherit;font-weight:400;font-size:14px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.rep-calc select{width:100%;font:inherit;font-weight:400;font-size:16px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
 .rep-tip{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .rep-tip.strong{color:var(--text)}
 .rep-prev{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--surface)}
@@ -2168,6 +2174,13 @@ function isLive(e){
 }
 /* v106: planlı vardiya "Yapılan"a başladığı an değil, BİTİNCE geçer (çıkış saati değişirse yeni saate göre). Saatsiz kayıtlar eskisi gibi */
 function isPlanned(e){ if (!e || !e.planned) return false; return shiftBounds(e) ? !hasEnded(e) : !hasStarted(e); }
+/* v127: henüz başlama saati gelmemiş vardiya ("Planlı" işaretlenmemiş olsa bile) asla "Tamamlandı" görünmez */
+function isUpcoming(e){
+  if (!e) return false;
+  if (isPlanned(e)) return true;
+  if (e.type === 'shift'){ var b = shiftBounds(e); return b ? !hasStarted(e) : (e.date > today); }
+  return e.date > today;
+}
 var view = {
   week: weekStart(today),
   wkSel: null,
@@ -2798,7 +2811,7 @@ function USE_TIPS_SHARED(){
   if (LANG === 'en'){
     return '<h4>👋 How does ShiftPay work?</h4><ul>'
       + '<li><b>Add shifts or pull from Planbition:</b> Add daily shifts in one tap, copy last week’s schedule, or pull your roster with <b>Fetch from Planbition</b> (your own edited hours are never overwritten without asking). While you are on shift it shows <b>“Currently working”</b>, and once the shift ends it counts toward your <b>“Done”</b> pay.</li>'
-      + '<li><b>Days off, cancelled shifts &amp; overtime:</b> Marking a day as <b>Day off</b> or <b>Cancelled</b> hides your shift without deleting it, so you can undo it anytime. Work above <b>45 hours a week</b> is automatically counted as <b>185% overtime</b>, matching your payslip.</li>'
+      + '<li><b>Adapts to different payslip &amp; pay setups:</b> Whether you live in company housing (ET tax exchange), pay monthly rent, or rent your own home; have health insurance on your payslip or pay it yourself; or have different shift multipliers, weekly overtime thresholds, ADV, car allowance, and recurring items — the app adjusts both your pay estimate and weekly goal targeting to stay as close to your real payslip as possible.</li>'
       + '<li><b>Upload payslips so estimates learn your pay:</b> As you add PDF payslips, the app automatically learns your hourly wage, rent, insurance, car allowance, and recurring items (upload <b>at least 3 payslips</b> for the best accuracy). Parking pay and extra payslips added later are separated automatically; if there is a difference, you can see why right on the card and line by line in <b>Weekly Breakdown › Payslip check</b>.</li>'
       + '<li><b>Weekly goal, calendar &amp; savings:</b> The <b>Weekly Goal</b> card calculates what time you need to finish on your remaining workdays to reach your net target. In <b>Calendar, Monthly &amp; Savings</b>, you can check your monthly shifts and holidays, track your savings goal or target date, and see live exchange rates.</li>'
       + '<li><b>Works offline &amp; shift reminders:</b> Once opened, the app works even without internet — you can log shifts and read downloaded payslip PDFs offline. You can also turn on phone reminders about 1 hour before your shift starts.</li>'
@@ -2811,7 +2824,7 @@ function USE_TIPS_SHARED(){
   }
   return '<h4>👋 Uygulama nasıl çalışır?</h4><ul>'
     + '<li><b>Vardiyalarını gir veya Planbition’dan çek:</b> Günlük vardiyalarını tek dokunuşla ekleyebilir, geçen haftadan kopyalayabilir ya da <b>Planbition’dan getir</b> ile programını çekebilirsin (elle değiştirdiğin saatlerin üzerine sana sormadan yazılmaz). Vardiya saatin başladığında <b>“Şu an çalışıyor”</b> görünür, bittiğinde <b>“Yapılan”</b> kazancına eklenir.</li>'
-    + '<li><b>İzinli, iptal ve 45 saat üstü fazla mesai:</b> Bir günü <b>İzinli</b> veya <b>İptal</b> yaptığında eski vardiyan silinmez; geri aldığında olduğu gibi döner. Haftada <b>45 saati</b> aşan çalışman bordrodaki gibi otomatik olarak <b>%185 fazla mesai</b> sayılır.</li>'
+    + '<li><b>Farklı bordro ve çalışma sistemlerine uyum:</b> Şirket evi (ET indirimi), aylık kira ya da kendi evin; bordrodan kesilen veya kendin ödediğin sağlık sigortası; farklı mesai çarpanları, haftalık fazla mesai sınırı, ADV, araç eki ve sabit ek ödemeler gibi farklı hesaplama çeşitlerine göre maaş tahminini ve haftalık hedef planını bordrona en yakın şekilde hesaplar.</li>'
     + '<li><b>Bordronu yükle, tahmin sana göre otursun:</b> PDF bordrolarını ekledikçe saatlik ücretin, kiran, sigortan, araç ekin ve haftalık kalemlerin bordrondan kendiliğinden öğrenilir (en doğru sonuç için <b>en az 3 bordro</b> yükle). Park ödeneği ve sonradan gelen ek bordrolar otomatik ayrılır; fark varsa karttaki açıklamadan ve <b>Haftalık Döküm › Bordro kontrolü</b> tablosundan satır satır görebilirsin.</li>'
     + '<li><b>Haftalık hedef, takvim ve birikim:</b> <b>Haftalık Hedef</b> kartı hedefine ulaşmak için kalan günlerde kaça kadar çalışman gerektiğini hesaplar. <b>Takvim, Aylık &amp; Birikim</b> bölümünde aylık vardiya ve tatil günlerini görebilir, birikimini ve hedef tarihini takip edebilir, güncel döviz karşılığını kontrol edebilirsin.</li>'
     + '<li><b>İnternetsiz çalışma ve vardiya hatırlatması:</b> Uygulama bir kez açıldıktan sonra internet çekmeyen yerde de çalışır; vardiya ekleyebilir ve telefonuna indirdiğin bordro PDF’ini okutabilirsin. İstersen vardiyadan yaklaşık 1 saat önce telefonuna hatırlatma bildirimi de alabilirsin.</li>'
@@ -2947,7 +2960,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v126';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v127';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3856,8 +3869,9 @@ function renderDays(){
   document.getElementById('days').innerHTML = h;
 }
 function itemHTML(e, S){
-  var planned = isLive(e) ? ' <span class="chip live"><i aria-hidden="true"></i>Çalışıyor</span>' : isPlanned(e) ? ' <span class="chip planned">Planlı</span>' : ' <span class="chip done">Tamamlandı</span>';
-  var cls = isLive(e) ? ' is-live' : (isPlanned(e) ? ' is-planned' : '');
+  var up = isUpcoming(e);
+  var planned = isLive(e) ? ' <span class="chip live"><i aria-hidden="true"></i>Çalışıyor</span>' : up ? ' <span class="chip planned">Planlı</span>' : ' <span class="chip done">Tamamlandı</span>';
+  var cls = isLive(e) ? ' is-live' : (up ? ' is-planned' : '');
   if (e.type === 'shift'){
     var x = entryHours(e, S), tot = x.norm + x.irr + x.over;
     var badges = '';
@@ -5156,11 +5170,14 @@ function renderCal(){
   (state.entries || []).forEach(function(e){ if (e && e.date && e.date >= gs && e.date <= ge) (byD[e.date] = byD[e.date] || []).push(e); });
   var dn = LANG === 'en' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
   var mName = LANG === 'en' ? CAL_M_EN[mo] : MONTHS_L[mo];
-  var nSh = 0, hrs = 0, g = '';
+  var nSh = 0, hrs = 0, hasCan = false, g = '';
   dn.forEach(function(d){ g += '<div class="cal-h">' + d + '</div>'; });
   for (var d = gs; d <= ge; d = addDays(d, 1)){
     var inM = d.slice(0, 7) === ym, list = byD[d] || [];
-    var off = list.some(function(e){ return e.type === 'off' || e.type === 'cancel'; });
+    var isOff = list.some(function(e){ return e.type === 'off'; });
+    var isCan = !isOff && list.some(function(e){ return e.type === 'cancel'; });
+    var off = isOff || isCan;
+    if (inM && isCan) hasCan = true;
     var sh = off ? [] : list.filter(function(e){ return e.type === 'shift'; });
     var vac = off ? null : list.filter(function(e){ return e.type === 'vacation'; })[0];
     var man = off ? null : list.filter(function(e){ return e.type === 'manual'; })[0];
@@ -5171,8 +5188,10 @@ function renderCal(){
       ar = (sun ? L('Pazar vardiyası', 'Sunday shift') : (e0.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'))) + ' ' + (e0.start || '') + '–' + (e0.end || '');
     } else if (vac){ k = 'vac'; ar = L('Tatil / izin', 'Vacation / leave'); }
     else if (man){ k = 'man'; ar = L('Elle girilen saat', 'Manual hours'); }
+    else if (isOff){ k = 'vac'; ar = L('İzinli', 'Day off'); }
+    else if (isCan){ k = 'can'; ar = L('İptal', 'Cancelled'); }
     if (inM && (sh.length || man)){ (sh.length ? sh : [man]).forEach(function(e){ var x = entryHours(e, S); hrs += x.norm + x.irr + x.over; }); if (sh.length) nSh += sh.length; }
-    var plan = sh.some(isPlanned), pend = sh.some(function(e){ return e.pbPending || e.pbChanged; });
+    var plan = sh.some(isUpcoming), pend = sh.some(function(e){ return e.pbPending || e.pbChanged; });
     var cls = 'cal-d' + (k ? ' k-' + k : '') + (inM ? '' : ' out') + (d === today ? ' today' : '') + (plan ? ' plan' : '') + (pend ? ' pend' : '') + (view.calSel === d ? ' sel' : '');
     var lab = (+d.slice(8)) + ' ' + (LANG === 'en' ? CAL_M_EN[+d.slice(5, 7) - 1] : MONTHS_L[+d.slice(5, 7) - 1]) + (ar ? ', ' + ar : '') + (plan ? ', ' + L('planlı', 'planned') : '') + (pend ? ', ' + L('onay bekliyor', 'awaiting approval') : '');
     g += '<button type="button" class="' + cls + '" data-act="calDay" data-d="' + d + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '">' + (+d.slice(8)) + '</button>';
@@ -5181,7 +5200,7 @@ function renderCal(){
   if (!CAL_OPEN){ el.innerHTML = h + '<p class="note" style="margin:6px 0 0">' + L('Bu ay', 'This month') + ': <b>' + nSh + '</b> ' + L('vardiya', 'shifts') + ' · <b>' + hm(hrs) + '</b> ' + L('saat', 'hours') + '</p>'; return; }
   h += '<div class="cal-nav"><button type="button" class="btn small" data-act="calPrev" aria-label="' + L('Önceki ay', 'Previous month') + '">‹</button><div class="t">' + mName + ' ' + y + '</div><button type="button" class="btn small" data-act="calNext" aria-label="' + L('Sonraki ay', 'Next month') + '">›</button>' + (ym !== today.slice(0, 7) ? '<button type="button" class="btn small" data-act="calToday">' + L('Bugün', 'Today') + '</button>' : '') + '</div>';
   h += '<div class="cal-g">' + g + '</div>';
-  h += '<div class="cal-leg"><span><i class="k-morn"></i>' + L('Sabah', 'Morning') + '</span><span><i class="k-late"></i>' + L('Öğle', 'Late') + '</span><span><i class="k-sun"></i>' + L('Pazar', 'Sunday') + '</span><span><i class="k-vac"></i>' + L('İzin', 'Leave') + '</span><span><i class="lg-plan"></i>' + L('Planlı', 'Planned') + '</span><span><i class="lg-pend"></i>' + L('Onay bekliyor', 'Awaiting approval') + '</span></div>';
+  h += '<div class="cal-leg"><span><i class="k-morn"></i>' + L('Sabah', 'Morning') + '</span><span><i class="k-late"></i>' + L('Öğle', 'Late') + '</span><span><i class="k-sun"></i>' + L('Pazar', 'Sunday') + '</span><span><i class="k-vac"></i>' + L('İzin', 'Leave') + '</span>' + (hasCan ? '<span><i class="k-can"></i>' + L('İptal', 'Cancelled') + '</span>' : '') + '<span><i class="lg-plan"></i>' + L('Planlı', 'Planned') + '</span><span><i class="lg-pend"></i>' + L('Onay bekliyor', 'Awaiting approval') + '</span></div>';
   h += calDayDetailHTML(view.calSel, byD, S);
   h += '<p class="note cal-foot">' + L('Bu ay', 'This month') + ': <b>' + nSh + '</b> ' + L('vardiya', 'shifts') + ' · <b>' + hm(hrs) + '</b> ' + L('saat', 'hours') + '. ' + L('Bir güne dokun: o günün vardiya ayrıntısı görünür.', 'Tap a day to see its shift details.') + '</p>';
   el.innerHTML = h;
@@ -5192,14 +5211,16 @@ function calDayDetailHTML(d, byD, S){
   var dt = parseISO(d), mo = dt.getMonth(), dw = dt.getDay();
   var dayTxt = dt.getDate() + ' ' + (LANG === 'en' ? CAL_M_EN[mo] : MONTHS_L[mo]) + ' ' + (LANG === 'en' ? DAYS_LONG_EN[dw] : DAYS_LONG[dw]);
   var list = (byD && byD[d]) || [], rows = '';
-  var off = list.some(function(e){ return e.type === 'off' || e.type === 'cancel'; });
-  if (off) rows = '<div class="cal-dr"><span class="cal-dk k-none"></span><span>' + L('İzinli / iptal edilmiş gün', 'Day off / cancelled') + '</span></div>';
+  var isOff = list.some(function(e){ return e.type === 'off'; });
+  var isCan = !isOff && list.some(function(e){ return e.type === 'cancel'; });
+  if (isOff) rows = '<div class="cal-dr"><span class="cal-dk k-vac"></span><span>' + L('İzinli gün', 'Day off') + '</span></div>';
+  else if (isCan) rows = '<div class="cal-dr"><span class="cal-dk k-can"></span><span>' + L('İptal edilmiş vardiya', 'Cancelled shift') + '</span></div>';
   else sortItems(list).forEach(function(e){
     var h = entryHours(e, S), tot = h.norm + h.irr + h.over;
     if (e.type === 'shift'){
       var sun = dw === 0, k = sun ? 'sun' : (e.shift === 'late' ? 'late' : 'morn');
       var nm = sun ? L('Pazar vardiyası', 'Sunday shift') : (e.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'));
-      var tags = (isLive(e) ? '<span class="cal-tag" style="color:var(--good);border-color:var(--good)">' + L('Çalışıyor', 'Working') + '</span>' : isPlanned(e) ? '<span class="cal-tag">' + L('Planlı', 'Planned') + '</span>' : '') + ((e.pbPending || e.pbChanged) ? '<span class="cal-tag warn">' + L('Onay bekliyor', 'Awaiting approval') + '</span>' : '');
+      var tags = (isLive(e) ? '<span class="cal-tag" style="color:var(--good);border-color:var(--good)">' + L('Çalışıyor', 'Working') + '</span>' : isUpcoming(e) ? '<span class="cal-tag">' + L('Planlı', 'Planned') + '</span>' : '') + ((e.pbPending || e.pbChanged) ? '<span class="cal-tag warn">' + L('Onay bekliyor', 'Awaiting approval') + '</span>' : '');
       rows += '<div class="cal-dr"><span class="cal-dk k-' + k + '"></span><span class="cal-dn"><b>' + nm + '</b>' + tags + '</span><span class="cal-dv num">' + (e.start && e.end ? esc(e.start) + '–' + esc(e.end) + ' · ' : '') + hm(tot) + ' ' + L('saat', 'h') + '</span></div>';
     } else if (e.type === 'vacation'){
       rows += '<div class="cal-dr"><span class="cal-dk k-vac"></span><span class="cal-dn"><b>' + L('Tatil / izin', 'Vacation / leave') + '</b></span><span class="cal-dv num">' + hm(+e.hours || 0) + ' ' + L('saat', 'h') + '</span></div>';
@@ -5503,6 +5524,7 @@ function openSheet(o){
     var v = e ? e.shift : (o.shift || state.ui.lastShift || 'late');
     setShiftType(v, true);
     if (e && e.type === 'shift'){ $('fDriver').checked = !!e.driver; $('fStart').value = e.start; $('fEnd').value = e.end; $('fBreak').value = (e.breakMin === undefined || e.breakMin === '') ? S.breakMin : e.breakMin; if ($('fDept')) $('fDept').value = e.dept || e.tag || ''; }
+    else if (!e && !hasStarted({ type: 'shift', date: $('fDate').value, start: $('fStart').value, end: $('fEnd').value })){ $('fPlanned').checked = true; $('fDriver').checked = drvDefault(S, true); }
   }
   if (e && e.type === 'vacation') $('fVacH').value = hm(+e.hours || 0);
   if (e && e.type === 'manual'){ $('fDrv').value = e.driverDays || ''; $('fH100').value = hm(+e.h100 || 0); $('fH150').value = hm(+e.h150 || 0); $('fH185').value = hm(+e.h185 || 0); $('fLabel').value = e.label || ''; }
@@ -5520,7 +5542,16 @@ function openSheet(o){
   showTab(tab);
   setTimeout(function(){ var f = tab === 'shift' ? $('fStart') : tab === 'vac' ? $('fVacH') : $('fH100'); f.focus(); }, 30);
 }
-function closeSheet(){ $('ov').hidden = true; }
+function resetHorizScroll(){
+  try {
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
+    if (window.scrollX) window.scrollTo(0, window.scrollY);
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
+  } catch (e) {}
+}
+function closeSheet(){ resetHorizScroll(); $('ov').hidden = true; }
 function readSheet(){
   var date = $('fDate').value;
   if (!date) return { err: 'Tarih seç.' };
@@ -6714,7 +6745,7 @@ function onSettingInput(el){
 }
 
 /* Planlı vardiya bitince kendiliğinden sayılsın: dakikada bir kontrol, sadece durum değişince yeniden çiz */
-var endedSig = function(){ return state.entries.filter(function(e){ return e.planned && hasStarted(e); }).length + '|' + state.entries.filter(function(e){ return e.planned && hasEnded(e); }).length + '|' + state.entries.filter(isLive).map(function(e){ return e.id + e.start + e.end; }).join(',') + '|' + toISO(new Date()); };
+var endedSig = function(){ return state.entries.filter(function(e){ return e.type === 'shift' && hasStarted(e); }).length + '|' + state.entries.filter(function(e){ return e.type === 'shift' && hasEnded(e); }).length + '|' + state.entries.filter(isLive).map(function(e){ return e.id + e.start + e.end; }).join(',') + '|' + toISO(new Date()); };
 var lastSig = endedSig();
 function tick(){
   var nd = toISO(new Date()); if (nd !== today) today = nd;
@@ -6902,6 +6933,7 @@ function ovShow(id){
 }
 function ovHide(id){
   var o = $(id); if (!o || o.hidden) return;
+  resetHorizScroll();
   OVX_CLOSE_T = Date.now();
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var done = function(){ o.hidden = true; o.classList.remove('ov-out'); o.style.removeProperty('--ovo'); var sh = o.querySelector('.sheet'); if (sh){ sh.style.transform = ''; sh.style.transition = ''; } setTimeout(popTick, 700); };
@@ -6933,8 +6965,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.3', d: '2026-12-10', tr: ['Ana ekranda, selamlama kartındaki “Burayı oku” rehberi baştan sona yenilendi: karmaşık ayar tarifleri çıkarıldı; tüm güncel özellikler (45 saat fazla mesai, bordro öğrenme, hedef, takvim, birikim, çevrimdışı kullanım ve sorun bildirme) sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugüne girdiğin ama henüz bitmemiş (planlı işaretli olmayan) vardiya artık haftanın kalanında planlı vardiya olmasa da hesaba katılıyor ve bugünü tekrar boş gün olarak önermiyor. Aynı güne birden fazla planlı vardiya girilmişse ikisi de sayılıyor.', 'Haftalık Plan ve Haftalık Hedef kartında: “Hedefe kaç saat kaldı” ve önerilen ek saat hesapları artık haftalık 45 saat üstü %185 fazla mesai kuralını da dikkate alıyor.', 'Sorun bildir › Gönderilecekler önizlemesinde: İzinli veya İptal işaretli günlerde altta gizlenen eski vardiyalar artık gösterilmiyor ve toplam saate eklenmiyor; henüz yapılmamış planlı saatler toplamdan ayrı belirtiliyor.', 'Sorun bildir penceresinde: eklenen bordro PDF’i ve fotoğraflarda adresin üstünde unvansız (“De heer” yazmadan) yer alan ad-soyad satırları ile iki satıra bölünmüş isimler de otomatik olarak siyahla kapatılıyor.'],
-    en: ['On the home screen, in the greeting card: the "Read this" guide was rewritten in clear, simple Turkish and English without confusing settings jargon, covering all current features (45-hour overtime, automatic payslip learning, weekly goal, calendar, savings, offline use, and problem reporting).', 'In the Weekly Plan, on the Weekly Goal card: a shift you entered for today that has not ended yet (and is not marked as planned) is now counted even when no future shifts are planned, and today is no longer suggested again as a free day. Multiple planned shifts on the same day are all counted.', 'In the Weekly Plan and on the Weekly Goal card: the "hours left to goal" and extra hours calculations now also account for the 185% overtime rule above 45 hours a week.', 'In Report a problem › What will be sent preview: hidden shifts under Day off or Cancelled days are no longer shown or added to total hours, and upcoming planned hours are listed separately from completed hours.', 'In the Report a problem window: on added payslip PDFs and photos, name lines printed directly above an address without a title ("De heer") and names split across two lines are now covered in black automatically as well.'] },
+  { n: '2.3', d: '2026-12-10', tr: ['Haftalık Plan › Günlük Vardiyalar’da: bugüne girilmiş ama başlama saati henüz gelmemiş bir vardiya (“Planlı” kutusu işaretlenmemiş olsa bile) artık erken “Tamamlandı” görünmez; vardiya saatine kadar “Planlı”, başladığında “Çalışıyor”, bittiğinde “Tamamlandı” olur.', 'Takvim, Aylık & Birikim › Takvim’de: “İzinli” işaretlenen günler artık boş günler gibi renksiz kalmıyor; alttaki açıklamayla aynı turkuaz izin renginde görünüyor.', 'Telefonda (özellikle iPhone/Safari’de): Sorun bildir, Birikim veya diğer pencerelerde yazı yazdıktan ve sekme değiştirdikten sonra ekranın hafif yaklaşmış kalıp sağa sola kayması sorunu giderildi.', 'Ana ekranda, selamlama kartındaki “Burayı oku” rehberi yenilendi: karmaşık ayar tarifleri çıkarıldı; farklı bordro/çalışma sistemlerine uyum ve tüm güncel özellikler sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugünkü bitmemiş vardiya, aynı gündeki çoklu planlı vardiyalar ve 45 saat üstü %185 fazla mesai kuralı tüm hedef hesaplarıyla tam uyumlu hale getirildi.', 'Sorun bildir penceresinde: İzinli/İptal günlerdeki gizli vardiyalar önizlemeden çıkarıldı; bordro PDF’i ve fotoğraflarda unvansız ya da iki satıra bölünmüş isimler de otomatik karartılıyor.'],
+    en: ['In Weekly Plan › Daily Shifts: a shift entered for today whose start time has not arrived yet (even if "Planned" was not ticked) no longer appears as "Completed" early; it stays "Planned" until it starts, "Working" during the shift, and "Completed" once it ends.', 'In Calendar, Monthly & Savings › Calendar: days marked as "Day off" are no longer left uncolored like empty days and now appear in the teal leave color matching the legend.', 'On phones (especially iPhone/Safari): fixed the screen staying slightly zoomed in and panning left or right after typing in Report a problem, Savings, or switching tabs.', 'On the home screen, in the greeting card: the "Read this" guide was rewritten in clear, simple Turkish and English covering how the app adapts to different payslip setups and all current features.', 'In the Weekly Plan, on the Weekly Goal card: today’s ongoing shift, multiple planned shifts on the same day, and the 185% overtime rule above 45 hours now match across all goal calculations.', 'In the Report a problem window: hidden shifts under Day off/Cancelled days are excluded from the preview, and untitled or two-line names on payslip PDFs and photos are covered in black automatically.'] },
   { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir penceresinde: bordro PDF’ini de ekleyebilirsin. PDF dosyasının kendisi gönderilmez; sayfaları telefonunda resme çevrilir ve adın, adresin, doğum tarihin, IBAN gibi bilgilerin olduğu satırlar siyahla kapatılır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.', 'Haftalık Plan’da, gün başlığında: “Şu an çalışıyor” rozeti görünürken günün toplam saati artık alta kaymıyor, sağ üstte kalıyor.'],
     en: ['In the Report a problem window: each photo you add is first read on your phone; lines with your name, address, BSN, IBAN or other personal details are covered in black before sending. Tap the photo to zoom in and check.', 'In the Report a problem window: you can now add up to 6 photos; long (scrolling) screenshots stay readable.', 'In the Report a problem window: you can also add your payslip PDF. The PDF file itself is not sent; its pages are turned into images on your phone and lines with your name, address, date of birth, IBAN and similar are covered in black.', 'In Report a problem › Pay calculation / payslip gap: the week list is clearer and shows each week’s dates and whether its payslip is added. The name of your department is no longer sent with your shifts.', 'Bottom tab bar on phones: fixed the bar disappearing and not coming back after closing a window.', 'In the Weekly Plan, in the day header: while the “Working now” badge is shown, the day’s total hours no longer drop below it and stay at the top right.'] },
   { n: '2.1', d: '2026-12-09', tr: ['Haftalık Plan ve Haftalık Döküm’de: haftada 45 saati aşan çalışma artık bordrodaki gibi %185 fazla mesai olarak hesaplanıyor. Uzun haftalarda (örneğin 51 saat) tahmin bordroya çok daha yakın çıkar.', 'Bu sınır bordrolarından otomatik öğrenilir; bordronda fazla mesai hiç yoksa uygulama bunu kendisi kapatır.'],
@@ -7063,7 +7095,7 @@ function repSend(){
     return j;
   }).then(function(j){
     REP.busy = false; REP.up = '';
-    if (j && j.ok){ REP.sent = true; REP.draft = ''; REP.imgs = []; REP.imgRed = []; REP.info = ''; REP.imgUnchecked = false; REP.cat = ''; REP.week = ''; REP.calcOn = true; REP.imgWarn = j.imgFail ? L('Bildirim gitti ama ' + j.imgFail + ' fotoğraf yüklenemedi.', 'The report was sent but ' + j.imgFail + ' photo(s) could not be uploaded.') : ''; }
+    if (j && j.ok){ resetHorizScroll(); REP.sent = true; REP.draft = ''; REP.imgs = []; REP.imgRed = []; REP.info = ''; REP.imgUnchecked = false; REP.cat = ''; REP.week = ''; REP.calcOn = true; REP.imgWarn = j.imgFail ? L('Bildirim gitti ama ' + j.imgFail + ' fotoğraf yüklenemedi.', 'The report was sent but ' + j.imgFail + ' photo(s) could not be uploaded.') : ''; }
     else REP.err = (j && j.http === 429) ? L('Kısa sürede çok fazla bildirim gönderildi. Biraz sonra tekrar dene.', 'Too many reports in a short time. Try again a bit later.') : L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.');
     repRender();
   }).catch(function(){ REP.busy = false; REP.up = ''; REP.err = L('Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.', 'Could not send. Check your internet connection and try again.'); repRender(); });
@@ -7639,6 +7671,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'layReset'){ layS = {}; laySave(); layApply(); }
   else if (a === 'layFold'){ if (layJust) return; var fL = layGet(el.getAttribute('data-tab')), fid = el.getAttribute('data-card'); fL.fold[fid] = !fL.fold[fid]; laySave(); layApply(); }
   else if (a === 'maasSub'){
+    resetHorizScroll();
     var msV = el.getAttribute('data-v'), msCur = view.maasSub || 'wk', msMob = window.innerWidth < 960;
     if (msMob && el.closest && el.closest('#maasSubBar') && navigator.vibrate){ try { navigator.vibrate(8); } catch (e) {} }
     if (msMob && msV === msCur){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -8201,7 +8234,7 @@ var BAR = { kb: false, acc: 0, y: 0, wt: 0, closedAt: 0 };
 try {
   new MutationObserver(function(ms){
     var closed = ms.some(function(m){ return m.target.hidden; });
-    if (closed && !document.querySelector('.overlay:not([hidden]), .imgbox:not([hidden])')){ BAR.closedAt = Date.now(); setTimeout(function(){ BAR.closedAt = Date.now(); if (!barTypingNow()) BAR.kb = false; BAR.y = window.scrollY; barShow(); }, 260); }
+    if (closed && !document.querySelector('.overlay:not([hidden]), .imgbox:not([hidden])')){ resetHorizScroll(); BAR.closedAt = Date.now(); setTimeout(function(){ resetHorizScroll(); BAR.closedAt = Date.now(); if (!barTypingNow()) BAR.kb = false; BAR.y = window.scrollY; barShow(); }, 260); }
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 } catch (eMo) {}
 function barMob(){ return window.innerWidth < 960 && !document.documentElement.classList.contains('ui-classic'); }
