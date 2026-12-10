@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v129`
+- **Aktif Sürüm:** `2026-12-10-shiftpay-v130`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v130 Değişiklikleri (Claude Pro) — Birikimim'de yazarken klavye kapanması
+- Sorun bildirimi (iOS): Birikimim kutularında her tuşta klavye kapanıyordu. Neden: v121 `MutationObserver` sayfadaki HERHANGİ bir öğe `hidden` olunca `resetHorizScroll()` çağırıyordu; v127+ bu fonksiyon odaktaki kutuyu `blur()` ediyor. `renderSavGoalLive` her tuşta ipucu/düğme `hidden` güncellediği için odak düşüyordu.
+- Düzeltme: gözlemci yalnız `.overlay`/`.imgbox` kapanınca tetiklenir; `resetHorizScroll` yalnız pencere (`.overlay`, `.imgbox`) içindeki kutudan odağı alır. Test: ug_total/ug_wk_in/fx_amt/s_myName yazarken odak kalıyor; Kayıt penceresi kapanınca odak düşüyor ve alt çubuk geri geliyor.
 
 ## v129 Değişiklikleri (Claude Pro) — Haftalık Plan'dan "+ Tatil" kaldırıldı (hesaplar aynen)
 - `renderDays` gün kartı `addrow`: `+ Tatil` düğmesi kaldırıldı (Sabah/Öğle/İzinli/İptal kaldı; telefonda 4 düğme tek satır, dar ekranda 2x2).

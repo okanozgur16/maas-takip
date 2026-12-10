@@ -6,6 +6,9 @@
 
 ---
 
+## v130 (`2026-12-10-shiftpay-v130`) — **Claude Pro** — Birikimim'de (ve sayfadaki diğer kutularda) yazarken klavyenin her tuşta kapanması düzeltildi
+- Ayrıntı: `AI-CONTEXT.md` v130.
+
 ## v129 (`2026-12-10-shiftpay-v129`) — **Claude Pro** — Haftalık Plan'dan "+ Tatil" seçeneği kaldırıldı; tatil ücreti/parası/bakiyesi hesapları ve eski tatil kayıtları aynen korunuyor
 - Ayrıntı: `AI-CONTEXT.md` v129.
 
