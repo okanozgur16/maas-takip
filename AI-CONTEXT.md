@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-10-shiftpay-v130`
+- **Aktif Sürüm:** `2026-12-11-shiftpay-v131`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v131 Değişiklikleri (Claude Pro) — Önek olmadan gelen netteki kira satırı (ET-uitruil huisvesting)
+- Sorun bildirimi: Hafta 48'e sonradan gelen ek bordro (nr 40, Eindejaarsuitkering) yüklenince fark −€123 oldu. Bu bordroda netteki kira satırı `Inhouding/Vergoeding` öneki olmadan "ET-uitruil huisvesting" yazıyor; `SLIP_ROWS` onu `housingGross` sanıp (zaten dolu olduğu için) atlıyordu → `housingNet = 0`, tahmin kirasız.
+- `parseSlipPages` + `automation/pdf_parser.py`: `housingGross` eşleşmesi `sec === 'net'` (Netto loon sonrası) ise `housingNet` sayılır. 19 gerçek bordro PDF'i eski/yeni birebir aynı; sentetik nr-40 bordrosu `housingNet 0 → 136.52`, artık 0.
+- `healSlipHousing(ws)` (açılışta): kaydedilmiş PDF bordroda `housingNet = 0`, `housingGross > 0` ve açıklanamayan eksi = (ayarlardaki toplam kira − housingGross) ±2 kuruş ise `housingNet` doldurulur, `learnV = 0`. Test: Okan'ın senaryosunda fark −€123,80 → +€13,19 (yıl sonu ek bordrosu; "ek bordro hariç +€0,87").
 
 ## v130 Değişiklikleri (Claude Pro) — Birikimim'de yazarken klavye kapanması
 - Sorun bildirimi (iOS): Birikimim kutularında her tuşta klavye kapanıyordu. Neden: v121 `MutationObserver` sayfadaki HERHANGİ bir öğe `hidden` olunca `resetHorizScroll()` çağırıyordu; v127+ bu fonksiyon odaktaki kutuyu `blur()` ediyor. `renderSavGoalLive` her tuşta ipucu/düğme `hidden` güncellediği için odak düşüyordu.

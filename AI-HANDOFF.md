@@ -6,6 +6,9 @@
 
 ---
 
+## v131 (`2026-12-11-shiftpay-v131`) — **Claude Pro** — Önek olmadan gelen netteki kira satırı ("ET-uitruil huisvesting") okunuyor; kaydedilmiş bordrolar açılışta kesin eşleşmeyle düzeliyor (`healSlipHousing`)
+- Ayrıntı: `AI-CONTEXT.md` v131.
+
 ## v130 (`2026-12-10-shiftpay-v130`) — **Claude Pro** — Birikimim'de (ve sayfadaki diğer kutularda) yazarken klavyenin her tuşta kapanması düzeltildi
 - Ayrıntı: `AI-CONTEXT.md` v130.
 

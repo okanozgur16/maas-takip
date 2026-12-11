@@ -2959,7 +2959,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-10-shiftpay-v130';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-11-shiftpay-v131';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -5739,6 +5739,8 @@ function parseSlipPages(pages){
     for (var i = 0; i < SLIP_ROWS.length; i++){
       var k = SLIP_ROWS[i][0];
       if (SLIP_ROWS[i][1].test(l)){
+        /* v131: bazı bordrolarda netten kesilen kira satırı önek olmadan ("ET-uitruil huisvesting") gelir; Netto loon'dan sonraki bölümde bu satır kiradır (housingNet), brüt satırı değil */
+        if (k === 'housingGross' && sec === 'net') k = 'housingNet';
         hit = true;
         if (k === 'gross') sec = 'ded'; else if (k === 'netLoon') sec = 'net'; else if (k === 'payable') sec = 'end';
         if (k === 'extraTravel' && L[k] !== undefined){ var ns2 = slipNums(l); if (ns2.length) L[k] = Math.round((L[k] + ns2[ns2.length - 1]) * 100) / 100; }
@@ -5887,6 +5889,21 @@ function drvUnheal(){
 }
 /* v101: önceden yüklenmiş bordroda araç eki okunamamışsa (Döküm'de "Düzeltme ve mahsup +€25" görünür, tahmin −€25 sapar) tutar araç ekine taşınır.
    Koşul: bordroda mahsup satırı yok ve açıklanamayan artı tutar günlük araç ekinin tam katı (1–7 gün) */
+/* v131: eski sürümde önek olmadan gelen netteki kira satırı ("ET-uitruil huisvesting") okunamadıysa kaydedilmiş bordroda kira 0 kalmıştır.
+   Yalnızca kesin eşleşmede düzeltilir: brütten düşülen kira + eksik tutar = ayarlardaki toplam kira ve bordronun açıklanamayan eksisi tam bu tutar (±2 kuruş) */
+function healSlipHousing(ws){
+  var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined) return false;
+  var Lx = x.lines, n = function(v){ return +v || 0; };
+  if (n(Lx.housingNet) !== 0 || !(n(Lx.housingGross) > 0)) return false;
+  var tot = n(SET(ws).housingTotal), need = Math.round((tot - n(Lx.housingGross)) * 100) / 100;
+  if (!(need > 0.5)) return false;
+  var oth = (x.other || []).reduce(function(a, o){ return a + (o && o.s === 'net' ? n(o.a) : 0); }, 0);
+  var res = Math.round((n(Lx.payable) - (n(Lx.netLoon) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel) + n(Lx.driver) + oth)) * 100) / 100;
+  if (Math.abs(res + need) > 0.02) return false;
+  Lx.housingNet = need; x.u = Date.now();
+  try { x.notes = slipAutoNotes(x); } catch (e) {}
+  return true;
+}
 function healSlipDriver(ws){
   if ((state.settings || {}).driverAns === 'no') return false;
   var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0) return false;
@@ -6967,6 +6984,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.4', d: '2026-12-11', tr: ['Haftalık Plan › Hesabına Yatan’da: sonradan gelen ek bordro (ör. yıl sonu ikramiyesi) yüklenince bordroyla tahmin arasında €100’ü aşan yanlış fark çıkıyordu. Sebebi: bazı bordrolarda netten kesilen kira satırı farklı adla geldiği için okunmuyordu. Artık okunuyor; daha önce yüklediğin böyle bir bordro da açılışta kendiliğinden düzelir.'],
+    en: ['In Weekly Plan › Paid to your account: after adding a later extra payslip (e.g. a year-end bonus), a wrong gap of over €100 appeared between the payslip and the estimate. Cause: on some payslips the rent deducted from net pay has a different label and was not read. It is read now, and a payslip you already added like this is fixed automatically when you open the app.'] },
   { n: '2.3', d: '2026-12-10', tr: ['Takvim, Aylık & Birikim › Birikimim’de: rakamları yazarken klavyenin her harfte kapanması düzeltildi.', 'Haftalık Plan › Günlük Vardiyalar’da: “+ Tatil” düğmesi kaldırıldı. Tatil ödemesi herkeste farklı olduğu için tatil haftaları bordro gelince bordrodan okunur. Tatil saati ödemesi, tatil parası ve tatil bakiyesi hesapları aynen devam ediyor; daha önce girdiğin tatil kayıtları da yerinde duruyor.', 'Haftalık Plan › Günlük Vardiyalar’da: bugüne girilmiş ama başlama saati henüz gelmemiş bir vardiya (“Planlı” kutusu işaretlenmemiş olsa bile) artık erken “Tamamlandı” görünmez; vardiya saatine kadar “Planlı”, başladığında “Çalışıyor”, bittiğinde “Tamamlandı” olur.', 'Takvim, Aylık & Birikim › Takvim’de: “İzinli” işaretlenen günler artık boş günler gibi renksiz kalmıyor; alttaki açıklamayla aynı turkuaz izin renginde görünüyor.', 'Telefonda (özellikle iPhone/Safari’de): Sorun bildir, Birikim veya diğer pencerelerde yazı yazdıktan ve sekme değiştirdikten sonra ekranın hafif yaklaşmış kalıp sağa sola kayması sorunu giderildi.', 'Ana ekranda, selamlama kartındaki “Burayı oku” rehberi yenilendi: karmaşık ayar tarifleri çıkarıldı; farklı bordro/çalışma sistemlerine uyum ve tüm güncel özellikler sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugünkü bitmemiş vardiya, aynı gündeki çoklu planlı vardiyalar ve 45 saat üstü %185 fazla mesai kuralı tüm hedef hesaplarıyla tam uyumlu hale getirildi.', 'Sorun bildir penceresinde: İzinli/İptal günlerdeki gizli vardiyalar önizlemeden çıkarıldı; bordro PDF’i ve fotoğraflarda unvansız ya da iki satıra bölünmüş isimler de otomatik karartılıyor.'],
     en: ['In Calendar, Monthly & Savings › My Savings: the keyboard no longer closes after every character while you type.', 'In Weekly Plan › Daily Shifts: the "+ Holiday" button was removed. Holiday pay differs for everyone, so holiday weeks are taken from your payslip when it arrives. Holiday hours pay, holiday allowance and your holiday balance are still calculated as before, and holiday entries you added earlier stay where they are.', 'In Weekly Plan › Daily Shifts: a shift entered for today whose start time has not arrived yet (even if "Planned" was not ticked) no longer appears as "Completed" early; it stays "Planned" until it starts, "Working" during the shift, and "Completed" once it ends.', 'In Calendar, Monthly & Savings › Calendar: days marked as "Day off" are no longer left uncolored like empty days and now appear in the teal leave color matching the legend.', 'On phones (especially iPhone/Safari): fixed the screen staying slightly zoomed in and panning left or right after typing in Report a problem, Savings, or switching tabs.', 'On the home screen, in the greeting card: the "Read this" guide was rewritten in clear, simple Turkish and English covering how the app adapts to different payslip setups and all current features.', 'In the Weekly Plan, on the Weekly Goal card: today’s ongoing shift, multiple planned shifts on the same day, and the 185% overtime rule above 45 hours now match across all goal calculations.', 'In the Report a problem window: hidden shifts under Day off/Cancelled days are excluded from the preview, and untitled or two-line names on payslip PDFs and photos are covered in black automatically.'] },
   { n: '2.2', d: '2026-12-09', tr: ['Sorun bildir penceresinde: eklediğin fotoğraf önce telefonunda okunur; adın, adresin, BSN, IBAN gibi kişisel bilgi olan satırlar gönderilmeden önce otomatik olarak siyahla kapatılır. Fotoğrafa dokunup büyüterek kontrol edebilirsin.', 'Sorun bildir penceresinde: artık 6 fotoğrafa kadar ekleyebilirsin; uzun (kaydırarak alınmış) ekran görüntüleri de okunaklı kalır.', 'Sorun bildir penceresinde: bordro PDF’ini de ekleyebilirsin. PDF dosyasının kendisi gönderilmez; sayfaları telefonunda resme çevrilir ve adın, adresin, doğum tarihin, IBAN gibi bilgilerin olduğu satırlar siyahla kapatılır.', 'Sorun bildir › Hesaplama / bordro farkı bölümünde: hafta listesi daha anlaşılır; her haftanın tarih aralığı ve bordronun yüklü olup olmadığı yazıyor. Gönderilen vardiya bilgilerinden çalıştığın bölümün adı çıkarıldı.', 'Telefonda alt sekme çubuğunda: bir pencereyi kapattıktan sonra çubuğun aşağıda kaybolup geri gelmemesi sorunu giderildi.', 'Haftalık Plan’da, gün başlığında: “Şu an çalışıyor” rozeti görünürken günün toplam saati artık alta kaymıyor, sağ üstte kalıyor.'],
@@ -8280,6 +8299,7 @@ try { if (state.ui && state.ui.mode && state.ui.mode !== 'done') state.ui.mode =
 /* telefon uygulamayı kapatmadan arka planda tutup geri açtıysa (10 dk+) da "Yapılan"a döner */
 var HID_AT = 0; document.addEventListener('visibilitychange', function(){ if (document.hidden){ HID_AT = Date.now(); return; } if (HID_AT && Date.now() - HID_AT >= 600000 && state.ui && state.ui.mode && state.ui.mode !== 'done'){ state.ui.mode = 'done'; try { renderAll(); } catch (e) {} } HID_AT = 0; });
 try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } var xs = state.slips[w]; if (xs && xs.drvHealed && Array.isArray(xs.notes)){ var nb = xs.notes.length; xs.notes = xs.notes.filter(function(t){ return !/araç eki yatmadı/i.test(t) && !(xs.drvFromOther && t.indexOf(xs.drvFromOther) >= 0); }); if (xs.notes.length !== nb) healed++; } }); if (healed){ state.settings.learnV = 0; saveLocal(); } } catch (e) {}
+try { var hHeal = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipHousing(w)) hHeal++; }); if (hHeal){ state.settings.learnV = 0; saveLocal(); } } catch (eHh) {}
 try { if (otLearn()) saveLocal(); } catch (eOt) {}
 try { if ((state.settings.learnV || 0) < 4 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 4; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
