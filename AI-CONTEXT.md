@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-11-shiftpay-v131`
+- **Aktif Sürüm:** `2026-12-13-shiftpay-v132`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v132 Değişiklikleri (Claude Pro) — Sade görünüm DENEMESİ (yalnız `?sade=1` ile)
+- `html.ui-sade` sınıfı yalnız `?sade=1` ile açılır (cihazda `LS-sade`), `?sade=0` kapatır. Varsayılan görünüm piksel olarak aynı; REL notu yok (Okan onay verene kadar kimse görmez).
+- Yalnız düzen/CSS + `sadeApply()` (MutationObserver ile #hero/#goal/#days/#hello yeniden çizilince): `#secBanner` gizli; Merhaba kartı, uygulama kur bandı, ÖNEMLİ ayar kontrolü ve 3 bordro kutusu tek "N öneri var" satırında (`#sadeBar`, dokununca açılır, yanında Sorun bildir); Hesap ayrıntıları (bar/legend/facts/alt) ve Haftalık Hedef'in önerilen planı "Göster ▾" ile açılır; dolu/izinli/iptal günlerde gün düğmeleri güne dokununca (`SADE_X`); mobilde Ayarlar ikon. Hesaplama ve render fonksiyonlarına dokunulmadı.
+- Test: 390/1280, açık/koyu, sade açık/kapalı arayüz taraması 0 sorun; ana sayfa yüksekliği 4090 → ~2040 px.
 
 ## v131 Değişiklikleri (Claude Pro) — Önek olmadan gelen netteki kira satırı (ET-uitruil huisvesting)
 - Sorun bildirimi: Hafta 48'e sonradan gelen ek bordro (nr 40, Eindejaarsuitkering) yüklenince fark −€123 oldu. Bu bordroda netteki kira satırı `Inhouding/Vergoeding` öneki olmadan "ET-uitruil huisvesting" yazıyor; `SLIP_ROWS` onu `housingGross` sanıp (zaten dolu olduğu için) atlıyordu → `housingNet = 0`, tahmin kirasız.

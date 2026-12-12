@@ -6,6 +6,9 @@
 
 ---
 
+## v132 (`2026-12-13-shiftpay-v132`) — **Claude Pro** — Sade görünüm denemesi (`?sade=1` ile açılır, `?sade=0` kapatır; varsayılan değişmedi)
+- Ayrıntı: `AI-CONTEXT.md` v132.
+
 ## v131 (`2026-12-11-shiftpay-v131`) — **Claude Pro** — Önek olmadan gelen netteki kira satırı ("ET-uitruil huisvesting") okunuyor; kaydedilmiş bordrolar açılışta kesin eşleşmeyle düzeliyor (`healSlipHousing`)
 - Ayrıntı: `AI-CONTEXT.md` v131.
 
