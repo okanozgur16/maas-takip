@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-13-shiftpay-v133`
+- **Aktif Sürüm:** `2026-12-13-shiftpay-v134`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v134 Değişiklikleri (Claude Pro) — Yapılan / Planlı dahil renkli
+- `renderHero`: mod düğmeleri `.seg.modeseg` (`.m-done` yeşil `--good`, `.m-all` mor-mavi yeni `--plan`/`--plan-ink`/`--plan-soft`, açık/koyu tema ayrı); `planlı dahil`de tutar `.big.mall` ile mor-mavi; tutarın altında `.modetag` rozeti ("Sadece tamamlanan vardiyalar" / "Planlı vardiyalar dahil tahmin"). Bordrolu haftada (chip) değişiklik yok. Hesaplamaya dokunulmadı.
 
 ## v133 Değişiklikleri (Claude Pro) — Sade görünüm denemesi KALDIRILDI
 - Okan istemedi: v132'deki `ui-sade` CSS'i, `sadeApply()` ve `?sade=` bayrağı tamamen silindi; `index.html` v131 ile aynı (yalnız sürüm). Cihazlarda kalmış `maas-takip-v1-sade` anahtarı artık hiçbir şey yapmaz.

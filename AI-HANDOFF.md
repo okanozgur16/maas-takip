@@ -6,6 +6,8 @@
 
 ---
 
+## v134 (`2026-12-13-shiftpay-v134`) — **Claude Pro** — Hesabına Yatacak: Yapılan yeşil / Planlı dahil mor-mavi, tutar rengi ve altında mod rozeti
+
 ## v133 (`2026-12-13-shiftpay-v133`) — **Claude Pro** — Sade görünüm denemesi kaldırıldı (index.html = v131 + sürüm)
 
 ## v132 (`2026-12-13-shiftpay-v132`) — **Claude Pro** — Sade görünüm denemesi (`?sade=1` ile açılır, `?sade=0` kapatır; varsayılan değişmedi)

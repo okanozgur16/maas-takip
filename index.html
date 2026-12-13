@@ -378,6 +378,20 @@ details.man .f{display:grid;gap:10px;margin-top:10px}
 
 /* Gelir yeşil, gider kırmızı; çalışılan günler işaretli */
 .big{color:var(--good)}.big.neg{color:var(--bad)}.big.empty{color:var(--muted)}
+/* v134: Yapılan (yeşil) / Planlı dahil (mavi-mor) hangisi seçili hemen belli olsun */
+:root{--plan:#4338ca;--plan-ink:#ffffff;--plan-soft:#eceefe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plan:#a5b4fc;--plan-ink:#1b1d45;--plan-soft:#23264a}}
+:root[data-theme="dark"]{--plan:#a5b4fc;--plan-ink:#1b1d45;--plan-soft:#23264a}
+.seg.modeseg{border-width:2px}
+.seg.modeseg button{font-weight:700}
+.seg.modeseg button.m-done{color:var(--good)}
+.seg.modeseg button.m-all{color:var(--plan)}
+.seg.modeseg button.m-done[aria-pressed="true"]{background:var(--good);color:var(--good-ink)}
+.seg.modeseg button.m-all[aria-pressed="true"]{background:var(--plan);color:var(--plan-ink)}
+.big.mall:not(.neg):not(.empty){color:var(--plan)}
+.modetag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;margin:2px 0 4px}
+.modetag.m-done{background:var(--good-soft);color:var(--good)}
+.modetag.m-all{background:var(--plan-soft);color:var(--plan)}
 .facts b.inc,.lg .e{color:var(--good)}
 .alt .exp{color:var(--bad);font-weight:600}
 .item .amt{color:var(--good)}.item .amt small{color:var(--muted)}
@@ -2959,7 +2973,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-13-shiftpay-v133';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-13-shiftpay-v134';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3429,9 +3443,10 @@ function renderHero(){
   var tot = t.norm + t.irr + t.over;
   var payDay = addDays(ws, 10), slipDay = addDays(ws, 9);
   var h = '<div class="hero-top"><div class="eyebrow">' + (slip ? (p.wkHomeDeduct > 0 ? 'Kira & Giderler Düşüldükten Sonra Kalan' : 'Hesabına yatan') : (S.wkHomeDeduct > 0 ? 'Kira & Giderler Düşülmüş Tahmin' : 'Hesabına yatacak')) + '</div>' +
-    (slip ? '<span class="chip">Bordro ile kesinleşti</span>' : '<div class="seg" role="group" aria-label="Hesap türü"><button data-act="mode" data-v="done" aria-pressed="' + (mode === 'done') + '">Yapılan</button><button data-act="mode" data-v="all" aria-pressed="' + (mode === 'all') + '">Planlı dahil</button></div>') + '</div>';
+    (slip ? '<span class="chip">Bordro ile kesinleşti</span>' : '<div class="seg modeseg" role="group" aria-label="Hesap türü"><button class="m-done" data-act="mode" data-v="done" aria-pressed="' + (mode === 'done') + '">Yapılan</button><button class="m-all" data-act="mode" data-v="all" aria-pressed="' + (mode === 'all') + '">Planlı dahil</button></div>') + '</div>';
   h = accuracyHtml(ws, slip) + h;
-  h += '<div class="big num' + (!p.empty && p.payable < 0 ? ' neg' : '') + (p.empty ? ' empty' : '') + '">' + (p.empty ? eur(0) : eur(p.payable)) + '</div>';
+  h += '<div class="big num' + (!slip && mode === 'all' ? ' mall' : '') + (!p.empty && p.payable < 0 ? ' neg' : '') + (p.empty ? ' empty' : '') + '">' + (p.empty ? eur(0) : eur(p.payable)) + '</div>';
+  if (!slip) h += mode === 'all' ? '<div class="modetag m-all">📅 ' + L('Planlı vardiyalar dahil tahmin', 'Estimate incl. planned shifts') + '</div>' : '<div class="modetag m-done">✓ ' + L('Sadece tamamlanan vardiyalar', 'Completed shifts only') + '</div>';
   h += '<div class="sub">Bordro ' + dlabel(slipDay) + ' · maaş ' + dlabel(payDay) + '</div>';
   var allR0 = (!slip ? weekResult(ws, 'all') : null);
   if (!slip && mode === 'done' && !p.empty && p.payable < 0 && allR0 && !allR0.p.empty && allR0.p.payable > p.payable){
@@ -6984,6 +6999,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
+    en: ['In Weekly Plan › Paid to your account: "Done" is now green and "Incl. planned" purple-blue. The amount takes the same colour, with a line below saying which one you see: "Completed shifts only" or "Estimate incl. planned shifts".'] },
   { n: '2.4', d: '2026-12-11', tr: ['Haftalık Plan › Hesabına Yatan’da: sonradan gelen ek bordro (ör. yıl sonu ikramiyesi) yüklenince bordroyla tahmin arasında €100’ü aşan yanlış fark çıkıyordu. Sebebi: bazı bordrolarda netten kesilen kira satırı farklı adla geldiği için okunmuyordu. Artık okunuyor; daha önce yüklediğin böyle bir bordro da açılışta kendiliğinden düzelir.'],
     en: ['In Weekly Plan › Paid to your account: after adding a later extra payslip (e.g. a year-end bonus), a wrong gap of over €100 appeared between the payslip and the estimate. Cause: on some payslips the rent deducted from net pay has a different label and was not read. It is read now, and a payslip you already added like this is fixed automatically when you open the app.'] },
   { n: '2.3', d: '2026-12-10', tr: ['Takvim, Aylık & Birikim › Birikimim’de: rakamları yazarken klavyenin her harfte kapanması düzeltildi.', 'Haftalık Plan › Günlük Vardiyalar’da: “+ Tatil” düğmesi kaldırıldı. Tatil ödemesi herkeste farklı olduğu için tatil haftaları bordro gelince bordrodan okunur. Tatil saati ödemesi, tatil parası ve tatil bakiyesi hesapları aynen devam ediyor; daha önce girdiğin tatil kayıtları da yerinde duruyor.', 'Haftalık Plan › Günlük Vardiyalar’da: bugüne girilmiş ama başlama saati henüz gelmemiş bir vardiya (“Planlı” kutusu işaretlenmemiş olsa bile) artık erken “Tamamlandı” görünmez; vardiya saatine kadar “Planlı”, başladığında “Çalışıyor”, bittiğinde “Tamamlandı” olur.', 'Takvim, Aylık & Birikim › Takvim’de: “İzinli” işaretlenen günler artık boş günler gibi renksiz kalmıyor; alttaki açıklamayla aynı turkuaz izin renginde görünüyor.', 'Telefonda (özellikle iPhone/Safari’de): Sorun bildir, Birikim veya diğer pencerelerde yazı yazdıktan ve sekme değiştirdikten sonra ekranın hafif yaklaşmış kalıp sağa sola kayması sorunu giderildi.', 'Ana ekranda, selamlama kartındaki “Burayı oku” rehberi yenilendi: karmaşık ayar tarifleri çıkarıldı; farklı bordro/çalışma sistemlerine uyum ve tüm güncel özellikler sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugünkü bitmemiş vardiya, aynı gündeki çoklu planlı vardiyalar ve 45 saat üstü %185 fazla mesai kuralı tüm hedef hesaplarıyla tam uyumlu hale getirildi.', 'Sorun bildir penceresinde: İzinli/İptal günlerdeki gizli vardiyalar önizlemeden çıkarıldı; bordro PDF’i ve fotoğraflarda unvansız ya da iki satıra bölünmüş isimler de otomatik karartılıyor.'],
