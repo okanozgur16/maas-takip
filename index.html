@@ -2823,7 +2823,7 @@ function hasData(){ return state.entries.length > 0 || Object.keys(state.slips).
 function USE_TIPS_SHARED(){
   if (LANG === 'en'){
     return '<h4>👋 How does ShiftPay work?</h4><ul>'
-      + '<li><b>Add shifts or pull from Planbition:</b> Add daily shifts in one tap, copy last week’s schedule, or pull your roster with <b>Fetch from Planbition</b> (your own edited hours are never overwritten without asking). While you are on shift it shows <b>“Currently working”</b>, and once the shift ends it counts toward your <b>“Done”</b> pay.</li>'
+      + '<li><b>Add shifts or pull from Planbition:</b> Add daily shifts in one tap or pull your roster with <b>Fetch from Planbition</b> (your own edited hours are never overwritten without asking). While you are on shift it shows <b>“Currently working”</b>, and once the shift ends it counts toward your <b>“Done”</b> pay.</li>'
       + '<li><b>Adapts to different payslip &amp; pay setups:</b> Whether you live in company housing (ET tax exchange), pay monthly rent, or rent your own home; have health insurance on your payslip or pay it yourself; or have different shift multipliers, weekly overtime thresholds, ADV, car allowance, and recurring items — the app adjusts both your pay estimate and weekly goal targeting to stay as close to your real payslip as possible.</li>'
       + '<li><b>Upload payslips so estimates learn your pay:</b> As you add PDF payslips, the app automatically learns your hourly wage, rent, insurance, car allowance, and recurring items (upload <b>at least 3 payslips</b> for the best accuracy). Parking pay and extra payslips added later are separated automatically; if there is a difference, you can see why right on the card and line by line in <b>Weekly Breakdown › Payslip check</b>.</li>'
       + '<li><b>Weekly goal, calendar &amp; savings:</b> The <b>Weekly Goal</b> card calculates what time you need to finish on your remaining workdays to reach your net target. In <b>Calendar, Monthly &amp; Savings</b>, you can check your monthly shifts and days off, track your savings goal or target date, and see live exchange rates.</li>'
@@ -2836,7 +2836,7 @@ function USE_TIPS_SHARED(){
       + '<li>Tap <b>Release notes</b> at the bottom of the page anytime to see new features.</li></ul>';
   }
   return '<h4>👋 Uygulama nasıl çalışır?</h4><ul>'
-    + '<li><b>Vardiyalarını gir veya Planbition’dan çek:</b> Günlük vardiyalarını tek dokunuşla ekleyebilir, geçen haftadan kopyalayabilir ya da <b>Planbition’dan getir</b> ile programını çekebilirsin (elle değiştirdiğin saatlerin üzerine sana sormadan yazılmaz). Vardiya saatin başladığında <b>“Şu an çalışıyor”</b> görünür, bittiğinde <b>“Yapılan”</b> kazancına eklenir.</li>'
+    + '<li><b>Vardiyalarını gir veya Planbition’dan çek:</b> Günlük vardiyalarını tek dokunuşla ekleyebilir ya da <b>Planbition’dan getir</b> ile programını çekebilirsin (elle değiştirdiğin saatlerin üzerine sana sormadan yazılmaz). Vardiya saatin başladığında <b>“Şu an çalışıyor”</b> görünür, bittiğinde <b>“Yapılan”</b> kazancına eklenir.</li>'
     + '<li><b>Farklı bordro ve çalışma sistemlerine uyum:</b> Şirket evi (ET indirimi), aylık kira ya da kendi evin; bordrodan kesilen veya kendin ödediğin sağlık sigortası; farklı mesai çarpanları, haftalık fazla mesai sınırı, ADV, araç eki ve sabit ek ödemeler gibi farklı hesaplama çeşitlerine göre maaş tahminini ve haftalık hedef planını bordrona en yakın şekilde hesaplar.</li>'
     + '<li><b>Bordronu yükle, tahmin sana göre otursun:</b> PDF bordrolarını ekledikçe saatlik ücretin, kiran, sigortan, araç ekin ve haftalık kalemlerin bordrondan kendiliğinden öğrenilir (en doğru sonuç için <b>en az 3 bordro</b> yükle). Park ödeneği ve sonradan gelen ek bordrolar otomatik ayrılır; fark varsa karttaki açıklamadan ve <b>Haftalık Döküm › Bordro kontrolü</b> tablosundan satır satır görebilirsin.</li>'
     + '<li><b>Haftalık hedef, takvim ve birikim:</b> <b>Haftalık Hedef</b> kartı hedefine ulaşmak için kalan günlerde kaça kadar çalışman gerektiğini hesaplar. <b>Takvim, Aylık &amp; Birikim</b> bölümünde aylık vardiya ve izinli günlerini görebilir, birikimini ve hedef tarihini takip edebilir, güncel döviz karşılığını kontrol edebilirsin.</li>'
@@ -2973,7 +2973,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-13-shiftpay-v134';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-13-shiftpay-v135';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3488,11 +3488,7 @@ function renderHero(){
   }
   if (p.empty){
     var other45 = Object.keys(state.slips).filter(function(w){ return w !== ws; }).sort().pop();
-    var prevWeekStart = addDays(ws, -7), prevWeekEnd = addDays(ws, -1);
-    var prevOffD = {}; state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel')) prevOffD[e.date] = 1; });
-    var prevShifts = state.entries.filter(function(e){ return e && e.type === 'shift' && e.date >= prevWeekStart && e.date <= prevWeekEnd && !prevOffD[e.date]; });
     h += '<div class="callout"><span>Bu haftaya henüz saat girilmedi. Günlerden birine vardiya ekle.</span><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-      (prevShifts.length ? '<button class="btn small primary" data-act="copyPrevWeek">📋 ' + L('Geçen haftanın planını kopyala (' + prevShifts.length + ' gün)', 'Copy last week’s shifts (' + prevShifts.length + ' days)') + '</button>' : '') +
       (other45 ? '<button class="btn small" data-act="openWeek" data-w="' + other45 + '">Son bordro haftasını aç</button>' : '') + '</div></div>';
   }
   /* Salı gecesi 18:00'den Çarşamba öğlen 14:00'e kadar (veya Bordro ekle'ye basılana kadar) myHolland yanında yanıp sönen bildirim */
@@ -6999,8 +6995,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
-    en: ['In Weekly Plan › Paid to your account: "Done" is now green and "Incl. planned" purple-blue. The amount takes the same colour, with a line below saying which one you see: "Completed shifts only" or "Estimate incl. planned shifts".'] },
+  { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
+    en: ['In Weekly Plan › Empty week: the "Copy last week’s shifts" button was removed; shifts differ every week, so add them day by day or fetch them from Planbition.', 'In Weekly Plan › Paid to your account: "Done" is now green and "Incl. planned" purple-blue. The amount takes the same colour, with a line below saying which one you see: "Completed shifts only" or "Estimate incl. planned shifts".'] },
   { n: '2.4', d: '2026-12-11', tr: ['Haftalık Plan › Hesabına Yatan’da: sonradan gelen ek bordro (ör. yıl sonu ikramiyesi) yüklenince bordroyla tahmin arasında €100’ü aşan yanlış fark çıkıyordu. Sebebi: bazı bordrolarda netten kesilen kira satırı farklı adla geldiği için okunmuyordu. Artık okunuyor; daha önce yüklediğin böyle bir bordro da açılışta kendiliğinden düzelir.'],
     en: ['In Weekly Plan › Paid to your account: after adding a later extra payslip (e.g. a year-end bonus), a wrong gap of over €100 appeared between the payslip and the estimate. Cause: on some payslips the rent deducted from net pay has a different label and was not read. It is read now, and a payslip you already added like this is fixed automatically when you open the app.'] },
   { n: '2.3', d: '2026-12-10', tr: ['Takvim, Aylık & Birikim › Birikimim’de: rakamları yazarken klavyenin her harfte kapanması düzeltildi.', 'Haftalık Plan › Günlük Vardiyalar’da: “+ Tatil” düğmesi kaldırıldı. Tatil ödemesi herkeste farklı olduğu için tatil haftaları bordro gelince bordrodan okunur. Tatil saati ödemesi, tatil parası ve tatil bakiyesi hesapları aynen devam ediyor; daha önce girdiğin tatil kayıtları da yerinde duruyor.', 'Haftalık Plan › Günlük Vardiyalar’da: bugüne girilmiş ama başlama saati henüz gelmemiş bir vardiya (“Planlı” kutusu işaretlenmemiş olsa bile) artık erken “Tamamlandı” görünmez; vardiya saatine kadar “Planlı”, başladığında “Çalışıyor”, bittiğinde “Tamamlandı” olur.', 'Takvim, Aylık & Birikim › Takvim’de: “İzinli” işaretlenen günler artık boş günler gibi renksiz kalmıyor; alttaki açıklamayla aynı turkuaz izin renginde görünüyor.', 'Telefonda (özellikle iPhone/Safari’de): Sorun bildir, Birikim veya diğer pencerelerde yazı yazdıktan ve sekme değiştirdikten sonra ekranın hafif yaklaşmış kalıp sağa sola kayması sorunu giderildi.', 'Ana ekranda, selamlama kartındaki “Burayı oku” rehberi yenilendi: karmaşık ayar tarifleri çıkarıldı; farklı bordro/çalışma sistemlerine uyum ve tüm güncel özellikler sade Türkçe ve İngilizceyle anlatıldı.', 'Haftalık Plan’da, Haftalık Hedef kartında: bugünkü bitmemiş vardiya, aynı gündeki çoklu planlı vardiyalar ve 45 saat üstü %185 fazla mesai kuralı tüm hedef hesaplarıyla tam uyumlu hale getirildi.', 'Sorun bildir penceresinde: İzinli/İptal günlerdeki gizli vardiyalar önizlemeden çıkarıldı; bordro PDF’i ve fotoğraflarda unvansız ya da iki satıra bölünmüş isimler de otomatik karartılıyor.'],
@@ -7734,28 +7730,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'mhAutoPull'){ mhAutoPull(); }
   else if (a === 'mhSetCreds'){ mhSetCredsPrompt(); renderOwnerAutoSlipBox(); }
   else if (a === 'ownerTok'){ ownerTokPrompt(); renderOwnerAutoSlipBox(); }
-  else if (a === 'copyPrevWeek'){
-    var curW = view.week, prvW = addDays(curW, -7), prvEnd = addDays(curW, -1);
-    var prvOff = {}; state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel') && e.date >= prvW && e.date <= prvEnd) prvOff[e.date] = 1; });
-    var prvList = state.entries.filter(function(e){ return e && e.type === 'shift' && e.date >= prvW && e.date <= prvEnd && !prvOff[e.date]; });
-    if (prvList.length){
-      var nowU = Date.now();
-      prvList.forEach(function(pe){
-        var newD = addDays(pe.date, 7);
-        var hasManualOff = state.entries.some(function(x){ return x && x.date === newD && (x.type === 'off' || x.type === 'cancel') && x.userEdited; });
-        if (!hasManualOff && !state.entries.some(function(x){ return x && x.date === newD && x.type === 'shift'; })){
-          state.entries = state.entries.filter(function(x){
-            if (x && x.date === newD && (x.type === 'off' || x.type === 'cancel')){ tomb(x.id); return false; }
-            return true;
-          });
-          var ne = Object.assign({}, pe, { id: uid(), date: newD, planned: newD >= today, pbPending: false, pbChanged: '', userEdited: true, planbition: false, u: nowU });
-          if (!drvYes()) ne.driver = false;
-          state.entries.push(ne);
-        }
-      });
-      commit();
-    }
-  }
+  /* v135: 'Geçen haftanın planını kopyala' kaldırıldı (her hafta vardiyalar farklı) */
   else if (a === 'copyAiCtx'){
     var aiPrompt = buildAiContinuationPrompt();
     try {

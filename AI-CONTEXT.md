@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-13-shiftpay-v134`
+- **Aktif Sürüm:** `2026-12-13-shiftpay-v135`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v135 Değişiklikleri (Claude Pro) — "Geçen haftanın planını kopyala" kaldırıldı
+- `renderHero` boş hafta callout'undan `copyPrevWeek` düğmesi ve `prevShifts` hesabı, `act` işleyicisi ve Burayı oku'daki (TR/EN) bahsi silindi. Diğer akışlar (Planbition'dan getir, gün düğmeleri, Son bordro haftasını aç) aynen.
 
 ## v134 Değişiklikleri (Claude Pro) — Yapılan / Planlı dahil renkli
 - `renderHero`: mod düğmeleri `.seg.modeseg` (`.m-done` yeşil `--good`, `.m-all` mor-mavi yeni `--plan`/`--plan-ink`/`--plan-soft`, açık/koyu tema ayrı); `planlı dahil`de tutar `.big.mall` ile mor-mavi; tutarın altında `.modetag` rozeti ("Sadece tamamlanan vardiyalar" / "Planlı vardiyalar dahil tahmin"). Bordrolu haftada (chip) değişiklik yok. Hesaplamaya dokunulmadı.
