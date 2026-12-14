@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-13-shiftpay-v135`
+- **Aktif Sürüm:** `2026-12-14-shiftpay-v136`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v136 Değişiklikleri (Claude Pro) — Birikim hedef tarihi kaymıyor
+- `ugRunTrack(..., anchorIso)`: takvim `ug.savedAt`ten (ayrılan/toplam tutar en son elle güncellendiği gün; `ug_saved`/`ug_total`/`ugEdit`/`ugAdd` damgalar) sonraki ilk **perşembe**den başlar, birikim her maaş gününde eklenir; hedef tarihi = tutarın aşıldığı maaş günü (geçmişte kalırsa bugün). Eskiden her açılışta "bugün + 7 gün"den başladığı için tarih gün gün kayıyordu.
+- `incl` açıkken birikime yalnız **tek seferlik** (`freq:'once'`) gelir/gider eklenir/düşülür; düzenli kalemler yalnız harçlığı/üst sınırı (cap) etkiler. Haftalık birikimden büyük tek seferlik gider artık eksiye düşer (açık birikimden çıkar; eskiden 0'a kırpılıp kayboluyordu). `ugItemWeeklyAt(..., cutIso)`: tek seferlik kalemin "geçti" ölçütü takvimde `savedAt`.
+- Tarihsiz tek seferlik kalem `added` ile eklendiği güne sabitlenir (`ugAddedStamp`, `UG_STAMP_DIRTY` → `saveLocal`). Test: aynı veriyle 14–24 Aralık her gün aynı tarih (incl açık 25 Şub, kapalı 18 Şub); eski sürüm 23→28 Şub kayıyordu. Maaş hesabına dokunulmadı.
 
 ## v135 Değişiklikleri (Claude Pro) — "Geçen haftanın planını kopyala" kaldırıldı
 - `renderHero` boş hafta callout'undan `copyPrevWeek` düğmesi ve `prevShifts` hesabı, `act` işleyicisi ve Burayı oku'daki (TR/EN) bahsi silindi. Diğer akışlar (Planbition'dan getir, gün düğmeleri, Son bordro haftasını aç) aynen.

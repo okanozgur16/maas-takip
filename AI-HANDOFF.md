@@ -6,6 +6,8 @@
 
 ---
 
+## v136 (`2026-12-14-shiftpay-v136`) — **Claude Pro** — Birikim hedef tarihi maaş günlerine (perşembe) ve `savedAt`e bağlandı; incl'de yalnız tek seferlik kalemler; tarihsiz tek seferlik kalem bitiyor
+
 ## v135 (`2026-12-13-shiftpay-v135`) — **Claude Pro** — "Geçen haftanın planını kopyala" düğmesi ve işleyicisi kaldırıldı
 
 ## v134 (`2026-12-13-shiftpay-v134`) — **Claude Pro** — Hesabına Yatacak: Yapılan yeşil / Planlı dahil mor-mavi, tutar rengi ve altında mod rozeti
