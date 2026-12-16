@@ -6,6 +6,9 @@
 
 ---
 
+## v139 (`2026-12-16-shiftpay-v139`) — **Claude Pro** — "Fark nereden geliyor?" hangi günün farklı sayıldığını tahmin ediyor (`gapDayGuess`)
+- Ayrıntı: `AI-CONTEXT.md` v139.
+
 ## v138 (`2026-12-16-shiftpay-v138`) — **Claude Pro** — "Fark nereden geliyor?" + tutarlar yeşil, − tutarlar kırmızı
 
 ## v137 (`2026-12-16-shiftpay-v137`) — **Claude Pro** — "Fark nereden geliyor?" saat farkı %100/%150/%185 dilimlerine bölündü (`gapWhy` `hBands`/`hOther`; toplam fark değişmedi)

@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-16-shiftpay-v138`
+- **Aktif Sürüm:** `2026-12-16-shiftpay-v139`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v139 Değişiklikleri (Claude Pro) — Fark kutusunda gün tahmini
+- Yeni `gapDayGuess(ws, S, sh)` (`gapWhy` → `out.dayG`): bordroda gün gün saat olmadığından, her vardiyanın başlangıç/bitiş (±90 dk), molası (0/15/30/45/60) değiştirilerek ya da gün çıkarılarak bordrodaki %100/%150/%185 dakikalarını (±1 dk) tutturan en küçük değişiklik aranır: önce tek değişiklik, yoksa iki gün (anahtar tablosuyla). Tam tutan çözüm 1 dk paylıdan önce gelir; aday `sumEntries` ile doğrulanır. `otWeekH` sınırına yakın haftada etki tüm hafta yeniden hesaplanarak bulunur. Sonuç `GDG_C` ile önbelleklenir.
+- Eşit en iyi çözümlerin hepsinde ortak değişiklik `sure` (📅 gün: bitiş 22:00 → 22:11), diğerleri `maybe` (şu günlerden birinde 0:15 eksik); olası günler neredeyse tüm haftaysa `any`: "hangi günde olduğu bordrodan anlaşılmıyor". Hesap ve toplam farka dokunulmadı.
+- REL 2.7'ye madde eklendi.
 
 ## v138 Değişiklikleri (Claude Pro) — Fark kutusunda renk
 - `gapWhyHTML()` içindeki `sg()`: pozitif tutar `var(--good)` (yeşil), negatif `var(--bad)` (kırmızı), sıfır renksiz. REL 2.7'ye madde eklendi.
