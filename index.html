@@ -2973,7 +2973,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v137';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v138';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3224,7 +3224,7 @@ function gapWhy(ws){
 }
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
-  var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ return '<span style="white-space:nowrap">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
+  var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ var z = Math.abs(v) < 0.005; return '<span style="white-space:nowrap' + (z ? '' : ';color:var(' + (v > 0 ? '--good' : '--bad') + ')') + '">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
   if (g.hPart && Math.abs(g.hPart) >= 0.5){
     var hb = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02 || Math.abs(b.c) >= 0.5; });
     var hs = (Math.abs(g.hEnt - g.hSlip) < 0.02 && hb.length ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)') : '');
@@ -7031,8 +7031,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.'],
-    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.'] },
+  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.', 'Haftalık Plan › Fark nereden geliyor?’da: artı tutarlar yeşil, eksi tutarlar kırmızı gösteriliyor.'],
+    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.', 'In Weekly Plan › Where does the difference come from?: plus amounts are shown in green, minus amounts in red.'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],
     en: ['In Summary & Savings › My Savings: the goal date no longer moves forward every day. Savings are added on pay days (Thursday) and the date is counted from the day you last updated your set-aside amount.', 'In Summary & Savings › My Savings: with "Include my income & expenses" on, only one-time income and expenses (e.g. money you send to someone) change your savings. Regular weekly/monthly items only change your pocket allowance. A one-time expense larger than a week of savings is now counted in full.', 'In Summary & Savings › My Savings: a one-time expense left without a date counts in the week it was added and is no longer taken off again every week.'] },
   { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],

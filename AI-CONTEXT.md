@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-16-shiftpay-v137`
+- **Aktif Sürüm:** `2026-12-16-shiftpay-v138`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v138 Değişiklikleri (Claude Pro) — Fark kutusunda renk
+- `gapWhyHTML()` içindeki `sg()`: pozitif tutar `var(--good)` (yeşil), negatif `var(--bad)` (kırmızı), sıfır renksiz. REL 2.7'ye madde eklendi.
 
 ## v137 Değişiklikleri (Claude Pro) — Bordro farkında saat dilimi ayrımı
 - `gapWhy()`: `hPart` (saat farkının nete etkisi) artık `hBands` ile dilimlere bölünüyor: girilen saatlerden başlayıp sırayla %100 (`norm`), %150 (`irr`), %185 (`over`) bordrodakiyle değiştirilir, her adımın `calcPay().payable` farkı o dilimin katkısıdır; önce tatil saati/oto tatil ücreti farkı `hOther` ayrılır. Parçaların toplamı = `hPart` (toplam fark ve `rest` değişmedi).
