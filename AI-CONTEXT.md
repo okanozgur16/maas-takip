@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-16-shiftpay-v139`
+- **Aktif Sürüm:** `2026-12-16-shiftpay-v140`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v140 Değişiklikleri (Claude Pro) — Yeni yıl saat ücreti kartı
+- Yeni `#rateAsk` kartı (`renderRateAsk`/`rateAskInfo`, `renderAll` içinde `renderHol`dan sonra). (1) `year`: her yıl 4 Ocak – 1 Mart arası, aktif kullanıcıda (son 3 ayda vardiya ya da bordro var), `settings.rateChk < yıl` ve o yılın (`weekStart(y-01-04)`ten itibaren) tam PDF bordrosu yoksa: ücret kutusu + Kaydet / Bordro ekle (`slipAdd`) / Değişmedi. Kaydet: `rate`, `lock.rate=1` (açılıştaki öğrenme eski bordrodan geri yazmasın), `rateSetW = yılın ilk haftası`, `rateChk = yıl`. (2) `slip`: `lock.rate` açıkken `rateSetW`den sonraki son tam bordronun ücreti ayardakinden farklıysa (`rateAskSkip` değilse) her zaman sorar: Evet (kilit ve `rateSetW` silinir, sonraki bordrolar ücreti kendisi günceller) / Hayır (`rateAskSkip = o ücret`). Ayarlardan elle ücret değişince `rateSetW = bu hafta`.
+- Bordro zorunlu değil; hesap motoru değişmedi. REL 2.7'ye madde eklendi.
 
 ## v139 Değişiklikleri (Claude Pro) — Fark kutusunda gün tahmini
 - Yeni `gapDayGuess(ws, S, sh)` (`gapWhy` → `out.dayG`): bordroda gün gün saat olmadığından, her vardiyanın başlangıç/bitiş (±90 dk), molası (0/15/30/45/60) değiştirilerek ya da gün çıkarılarak bordrodaki %100/%150/%185 dakikalarını (±1 dk) tutturan en küçük değişiklik aranır: önce tek değişiklik, yoksa iki gün (anahtar tablosuyla). Tam tutan çözüm 1 dk paylıdan önce gelir; aday `sumEntries` ile doğrulanır. `otWeekH` sınırına yakın haftada etki tüm hafta yeniden hesaplanarak bulunur. Sonuç `GDG_C` ile önbelleklenir.

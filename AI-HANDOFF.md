@@ -6,6 +6,9 @@
 
 ---
 
+## v140 (`2026-12-16-shiftpay-v140`) — **Claude Pro** — 4 Ocak'tan itibaren yeni yıl saat ücreti kartı (`#rateAsk`) + elle kilitli ücrette bordro farklıysa soru
+- Ayrıntı: `AI-CONTEXT.md` v140.
+
 ## v139 (`2026-12-16-shiftpay-v139`) — **Claude Pro** — "Fark nereden geliyor?" hangi günün farklı sayıldığını tahmin ediyor (`gapDayGuess`)
 - Ayrıntı: `AI-CONTEXT.md` v139.
 
