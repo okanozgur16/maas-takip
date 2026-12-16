@@ -2973,7 +2973,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-14-shiftpay-v136';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v137';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3193,6 +3193,17 @@ function gapWhy(ws){
     var t2 = { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: mine.driverDays, count: mine.count, any: true, noAutoVac: true };
     var e2 = calcPay(t2, S); out.e2 = e2; out.hPart = r2(r2(e2.payable) - r.est.payable);
     if (Math.abs(out.hEnt - out.hSlip) < 0.02 && Math.abs(out.hPart) < 1) out.hPart = 0;
+    /* v137: saat farkını dilimlere böl (%100 / %150 / %185): dilimleri sırayla bordrodakiyle değiştir; parçaların toplamı hPart'a eşittir */
+    if (out.hPart){
+      var tb = { norm: mine.norm, irr: mine.irr, over: mine.over, vacH: t2.vacH, driverDays: t2.driverDays, count: t2.count, any: true, noAutoVac: true }, prev = r.est.payable, bands = [];
+      var p0 = r2(calcPay(tb, S).payable); out.hOther = r2(p0 - prev); prev = p0;
+      [['norm', S.mNormal], ['irr', S.mIrr], ['over', S.mOver]].forEach(function(bk){
+        var k = bk[0], ent = +mine[k] || 0, sl = n(sh[k]); tb[k] = sl;
+        var pv = r2(calcPay(tb, S).payable), c = r2(pv - prev); prev = pv;
+        if (Math.abs(sl - ent) >= 0.02 || Math.abs(c) >= 0.5) bands.push({ k: k, pct: Math.round((+bk[1] || 1) * 100), ent: ent, slip: sl, c: c });
+      });
+      out.hBands = bands;
+    }
   }
   var pa = Array.isArray(x.parts) ? x.parts : [];
   if (pa.length > 1) pa.slice(1).forEach(function(q){ out.parts.push(q); });
@@ -3214,7 +3225,15 @@ function gapWhy(ws){
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
   var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ return '<span style="white-space:nowrap">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
-  if (g.hPart && Math.abs(g.hPart) >= 0.5) li.push(L('Saat farkı: girdiğin ', 'Hours: you entered ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ') + hm2(g.hSlip) + ' → <b class="num">' + sg(g.hPart) + '</b>');
+  if (g.hPart && Math.abs(g.hPart) >= 0.5){
+    var hb = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02 || Math.abs(b.c) >= 0.5; });
+    var hs = (Math.abs(g.hEnt - g.hSlip) < 0.02 && hb.length ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)') : '');
+    var hl = L('Saat farkı: girdiğin ', 'Hours: you entered ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ') + hm2(g.hSlip) + hs + ' → <b class="num">' + sg(g.hPart) + '</b>';
+    hb.forEach(function(b){ var dh = r2(b.slip - b.ent);
+      hl += '<br><span style="padding-left:14px;display:inline-block">◦ <b>%' + b.pct + '</b> ' + L('saatler', 'hours') + ': ' + hm2(b.ent) + ' → ' + hm2(b.slip) + (Math.abs(dh) >= 0.02 ? ' (' + (dh > 0 ? '+' : '−') + hm2(dh) + ')' : '') + ' → <b class="num">' + sg(b.c) + '</b></span>'; });
+    if (hb.length && Math.abs(g.hOther || 0) >= 0.5) hl += '<br><span style="padding-left:14px;display:inline-block">◦ ' + L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay') + ' → <b class="num">' + sg(g.hOther) + '</b></span>';
+    li.push(hl);
+  }
   g.parts.forEach(function(q){
     var dt = /^\d{4}-\d\d-\d\d$/.test(q.date || '') ? q.date.slice(8, 10) + '.' + q.date.slice(5, 7) : '';
     li.push(L('Sonradan ek bordro', 'Extra payslip added later') + (q.num ? ' (nr ' + q.num + (dt ? ', ' + dt : '') + ')' : (dt ? ' (' + dt + ')' : '')) + (q.paid !== undefined && q.paid !== null ? ': <b class="num">' + sg(+q.paid) + '</b>' : '') +
@@ -7012,6 +7031,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.'],
+    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],
     en: ['In Summary & Savings › My Savings: the goal date no longer moves forward every day. Savings are added on pay days (Thursday) and the date is counted from the day you last updated your set-aside amount.', 'In Summary & Savings › My Savings: with "Include my income & expenses" on, only one-time income and expenses (e.g. money you send to someone) change your savings. Regular weekly/monthly items only change your pocket allowance. A one-time expense larger than a week of savings is now counted in full.', 'In Summary & Savings › My Savings: a one-time expense left without a date counts in the week it was added and is no longer taken off again every week.'] },
   { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],

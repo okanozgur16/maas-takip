@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-14-shiftpay-v136`
+- **Aktif Sürüm:** `2026-12-16-shiftpay-v137`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v137 Değişiklikleri (Claude Pro) — Bordro farkında saat dilimi ayrımı
+- `gapWhy()`: `hPart` (saat farkının nete etkisi) artık `hBands` ile dilimlere bölünüyor: girilen saatlerden başlayıp sırayla %100 (`norm`), %150 (`irr`), %185 (`over`) bordrodakiyle değiştirilir, her adımın `calcPay().payable` farkı o dilimin katkısıdır; önce tatil saati/oto tatil ücreti farkı `hOther` ayrılır. Parçaların toplamı = `hPart` (toplam fark ve `rest` değişmedi).
+- `gapWhyHTML()`: "Saat farkı" satırının altında `◦ %150 saatler: 5:00 → 6:00 (+1:00) → +€x` alt satırları; toplam aynıysa "(toplam aynı, saatler farklı dilimde)". Yüzdeler `S.mNormal/mIrr/mOver`den gelir.
+- REL 2.7 eklendi.
 
 ## v136 Değişiklikleri (Claude Pro) — Birikim hedef tarihi kaymıyor
 - `ugRunTrack(..., anchorIso)`: takvim `ug.savedAt`ten (ayrılan/toplam tutar en son elle güncellendiği gün; `ug_saved`/`ug_total`/`ugEdit`/`ugAdd` damgalar) sonraki ilk **perşembe**den başlar, birikim her maaş gününde eklenir; hedef tarihi = tutarın aşıldığı maaş günü (geçmişte kalırsa bugün). Eskiden her açılışta "bugün + 7 gün"den başladığı için tarih gün gün kayıyordu.
