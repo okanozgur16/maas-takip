@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-16-shiftpay-v140`
+- **Aktif Sürüm:** `2026-12-16-shiftpay-v141`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v141 Değişiklikleri (Claude Pro) — Vergi eğrisi yıla göre (2026 / 2027)
+- `SET(ws)`: `S.taxYear = yıl(hafta başı + 10 gün)` (ödeme perşembesi; 28 Ara 2026 haftası → 2027).
+- `taxNormal(x, S)`: `TAX_KNOTS` (2026 bordrolarından) aynen; `S.taxYear >= 2027` ise resmi kurallardan (Belastingdienst fisin2027: %35,84 ≤ €39.337, %38,02 ≤ €80.819; AHK €3.164, €30.910'dan %6,34 azalır; arbeidskorting %8,273 ≤ €12.438, %30,297 ≤ €26.865, %1,869 ≤ €47.784, en çok €5.791, sonra %6,51 azalır) hesaplanan haftalık `2027 − 2026` farkı eklenir (±€8 sınırlı, üst sınır %35,84). Yıllıklaştırma 52 × 1,08 = 56,16 (2026 eğrisine en iyi uyan ~55,9). Tipik €550–700 vergilendirilebilir haftada vergi −€2,8…−€3,1.
+- 2026 haftaları değişmedi (demo/ug durumlarında 80 hafta × 2 mod birebir). `bTaxRate` (bijzonder tarief) değişmedi (2027 etkisi ≈ +0,1 puan). 2028 gelince `TY`ye 2028 satırı eklenmeli; ilk 2027 bordroları gelince sapma kontrol edilmeli. CI `taxNormal` regex'i (TAX_KNOTS satırı + fonksiyon) korunuyor; kod fonksiyonun içinde.
 
 ## v140 Değişiklikleri (Claude Pro) — Yeni yıl saat ücreti kartı
 - Yeni `#rateAsk` kartı (`renderRateAsk`/`rateAskInfo`, `renderAll` içinde `renderHol`dan sonra). (1) `year`: her yıl 4 Ocak – 1 Mart arası, aktif kullanıcıda (son 3 ayda vardiya ya da bordro var), `settings.rateChk < yıl` ve o yılın (`weekStart(y-01-04)`ten itibaren) tam PDF bordrosu yoksa: ücret kutusu + Kaydet / Bordro ekle (`slipAdd`) / Değişmedi. Kaydet: `rate`, `lock.rate=1` (açılıştaki öğrenme eski bordrodan geri yazmasın), `rateSetW = yılın ilk haftası`, `rateChk = yıl`. (2) `slip`: `lock.rate` açıkken `rateSetW`den sonraki son tam bordronun ücreti ayardakinden farklıysa (`rateAskSkip` değilse) her zaman sorar: Evet (kilit ve `rateSetW` silinir, sonraki bordrolar ücreti kendisi günceller) / Hayır (`rateAskSkip = o ücret`). Ayarlardan elle ücret değişince `rateSetW = bu hafta`.

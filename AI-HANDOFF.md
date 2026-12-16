@@ -6,6 +6,9 @@
 
 ---
 
+## v141 (`2026-12-16-shiftpay-v141`) — **Claude Pro** — Vergi yıla göre: 2027'de ödenen haftalara resmi 2027−2026 vergi farkı (`taxNormal` + `S.taxYear`)
+- Ayrıntı: `AI-CONTEXT.md` v141.
+
 ## v140 (`2026-12-16-shiftpay-v140`) — **Claude Pro** — 4 Ocak'tan itibaren yeni yıl saat ücreti kartı (`#rateAsk`) + elle kilitli ücrette bordro farklıysa soru
 - Ayrıntı: `AI-CONTEXT.md` v140.
 

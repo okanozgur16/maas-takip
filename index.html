@@ -1923,7 +1923,28 @@ function taxNormal(x, S) {
   if (x <= K[0][0]) v = x * K[0][1] / K[0][0];
   else if (x >= last[0]) v = last[1] + 0.3871 * (Math.min(x, 747.75) - last[0]) + 0.4051 * Math.max(0, x - 747.75);
   else { let i = 1; while (K[i][0] < x) i++; v = K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (x - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); }
-  return r2(Math.min(Math.max(0, v), x * 0.3575));
+  /* v141: vergi yılı (ödeme gününe göre, SET içinde S.taxYear). Eğri 2026 bordrolarından kurulu; 2027+ haftalarda resmi kurallardan
+     (Belastingdienst: dilimler, algemene heffingskorting, arbeidskorting) hesaplanan "2027 − 2026" haftalık vergi farkı eklenir.
+     Yıllıklaştırma 52 × 1,08 (tatil parası dahil tablo loonu) 2026 eğrisine en iyi uyan çarpandır. 2026 haftaları hiç değişmez. */
+  let cap = 0.3575;
+  if (S && +S.taxYear >= 2027){
+    const TY = {
+      2026: [0.3575, 38883, 0.3756, 78426, 3115, 29736, 0.06398, [[11965, 0.08324], [25845, 0.31009], [45592, 0.0195]], 5685],
+      2027: [0.3584, 39337, 0.3802, 80819, 3164, 30910, 0.0634, [[12438, 0.08273], [26865, 0.30297], [47784, 0.01869]], 5791]
+    };
+    const yF = function(p, w){
+      const k = 56.16, A = w * k;
+      const t = Math.min(A, p[1]) * p[0] + Math.max(0, Math.min(A, p[3]) - p[1]) * p[2] + Math.max(0, A - p[3]) * 0.495;
+      const ahk = Math.max(0, p[4] - Math.max(0, A - p[5]) * p[6]);
+      let ak = 0, prev = 0;
+      for (const kp of p[7]){ ak += Math.max(0, Math.min(A, kp[0]) - prev) * kp[1]; prev = kp[0]; }
+      if (A > prev) ak = Math.max(0, p[8] - (A - prev) * 0.0651);
+      return Math.max(0, t - ahk - ak) / k;
+    };
+    const d = yF(TY[2027], x) - yF(TY[2026], x);
+    v += Math.max(-8, Math.min(8, d)); cap = 0.3584;
+  }
+  return r2(Math.min(Math.max(0, v), x * cap));
 }
 
 function calcPay(t, S) {
@@ -2142,6 +2163,8 @@ function rentWeek(ws, day){
 }
 function SET(ws){
   var S = Object.assign({}, DEFAULTS, SET_EXTRA, state.settings);
+  /* v141: vergi yılı = haftanın ödeme günü (hafta başı + 10 gün, perşembe) hangi yıldaysa */
+  try { var wsT = ws || (typeof view !== 'undefined' && view ? view.week : '') || weekStart(today); S.taxYear = +addDays(wsT, 10).slice(0, 4); } catch (eTY) { S.taxYear = 0; }
   if (S.housingMode === 'none'){ S.housingTotal = 0; S.housingGross = 0; }
   else if (S.housingMode === 'monthly'){ S.housingGross = 0; S.housingTotal = rentWeek(ws || (typeof view !== 'undefined' && view ? view.week : ''), S.rentDay) ? (+S.rentMonthly || 0) : 0; }
   if (S.driverMode === 'off') S.driverDay = 0;
@@ -3005,7 +3028,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v140';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v141';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7133,8 +7156,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.', 'Haftalık Plan › Fark nereden geliyor?’da: artı tutarlar yeşil, eksi tutarlar kırmızı gösteriliyor.', 'Haftalık Plan › Fark nereden geliyor?’da: bordro saatlerin girdiğinden farklıysa hangi günün farklı sayıldığı da tahmin ediliyor (ör. “Paz 13 Ara: bitiş 22:00 → 22:11”). Gün kesin değilse olası günler listeleniyor.', 'Yeni yılda saat ücretin değişirse: 4 Ocak’tan itibaren Haftalık Plan’ın üstünde bir kart yeni ücretini soruyor. Ücretini yazabilir, bordro ekleyebilir ya da “Değişmedi” diyebilirsin; bordro eklersen ücret kendiliğinden güncellenir. Ücretini elle değiştirdiysen ve yeni bordronda farklı bir ücret varsa, hangisinin kullanılacağı sorulur.'],
-    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.', 'In Weekly Plan › Where does the difference come from?: plus amounts are shown in green, minus amounts in red.', 'In Weekly Plan › Where does the difference come from?: if the payslip hours differ from what you entered, the app now estimates which day was counted differently (e.g. "Sun 13 Dec: end 22:00 → 22:11"). If the day is not certain, the possible days are listed.', 'If your hourly wage changes in the new year: from 4 January a card above the Weekly Plan asks for your new wage. You can enter it, add a payslip or tap "No change"; a payslip updates the wage automatically. If you changed your wage by hand and a new payslip shows a different wage, you are asked which one to use.'] },
+  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.', 'Haftalık Plan › Fark nereden geliyor?’da: artı tutarlar yeşil, eksi tutarlar kırmızı gösteriliyor.', 'Haftalık Plan › Fark nereden geliyor?’da: bordro saatlerin girdiğinden farklıysa hangi günün farklı sayıldığı da tahmin ediliyor (ör. “Paz 13 Ara: bitiş 22:00 → 22:11”). Gün kesin değilse olası günler listeleniyor.', 'Yeni yılda saat ücretin değişirse: 4 Ocak’tan itibaren Haftalık Plan’ın üstünde bir kart yeni ücretini soruyor. Ücretini yazabilir, bordro ekleyebilir ya da “Değişmedi” diyebilirsin; bordro eklersen ücret kendiliğinden güncellenir. Ücretini elle değiştirdiysen ve yeni bordronda farklı bir ücret varsa, hangisinin kullanılacağı sorulur.', 'Vergi tahmini artık yıla göre ayrı: 2027’de ödenen haftalarda (28 Aralık haftasından itibaren) 2027 vergi dilimleri ve indirimleri kullanılıyor. 2026 haftaları aynen kalıyor.'],
+    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.', 'In Weekly Plan › Where does the difference come from?: plus amounts are shown in green, minus amounts in red.', 'In Weekly Plan › Where does the difference come from?: if the payslip hours differ from what you entered, the app now estimates which day was counted differently (e.g. "Sun 13 Dec: end 22:00 → 22:11"). If the day is not certain, the possible days are listed.', 'If your hourly wage changes in the new year: from 4 January a card above the Weekly Plan asks for your new wage. You can enter it, add a payslip or tap "No change"; a payslip updates the wage automatically. If you changed your wage by hand and a new payslip shows a different wage, you are asked which one to use.', 'Tax estimates are now split by year: weeks paid in 2027 (from the week of 28 December) use the 2027 tax brackets and credits. 2026 weeks stay the same.'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],
     en: ['In Summary & Savings › My Savings: the goal date no longer moves forward every day. Savings are added on pay days (Thursday) and the date is counted from the day you last updated your set-aside amount.', 'In Summary & Savings › My Savings: with "Include my income & expenses" on, only one-time income and expenses (e.g. money you send to someone) change your savings. Regular weekly/monthly items only change your pocket allowance. A one-time expense larger than a week of savings is now counted in full.', 'In Summary & Savings › My Savings: a one-time expense left without a date counts in the week it was added and is no longer taken off again every week.'] },
   { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
