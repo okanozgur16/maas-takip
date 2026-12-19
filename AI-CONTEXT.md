@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-16-shiftpay-v141`
+- **Aktif Sürüm:** `2026-12-19-shiftpay-v142`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v142 Değişiklikleri (Claude Pro) — Antigravity denetimindeki 5 bulgu
+- `slipFacts`: `lock.rate` açıkken de `ws < S.rateSetW` olan bordrolu haftalar kendi bordro ücretini kullanır (v140 kartı ücreti kilitleyince 2026 farkları ve `calibFit` bozuluyordu). `rateSetW` olmayan eski kilitler eskisi gibi.
+- `rateAskInfo`: `rateSetW` yoksa yalnız `2026-12-14` haftasından sonraki bordrolar karşılaştırılır; `#rateAskIn` kutusu stillendi.
+- `ugRunTrack`: `pay0 = max(ugFirstPayAfter(savedAt), bu haftanın perşembesi)`; güncellenmeyen geçmiş maaş günleri sayılmaz, hafta içinde tarih sabit.
+- Birikim uyarısı: `tCap = tCash` (düzenli gelir/gider her iki durumda); `incl` metni kalem varsa formüllü metni gösterir.
+- `gapDayGuess`: `mCnt` (belirsiz değişiklik sayısı) ve toplam `mMin`; iki günse "iki gününde toplam". REL 2.8.
 
 ## v141 Değişiklikleri (Claude Pro) — Vergi eğrisi yıla göre (2026 / 2027)
 - `SET(ws)`: `S.taxYear = yıl(hafta başı + 10 gün)` (ödeme perşembesi; 28 Ara 2026 haftası → 2027).

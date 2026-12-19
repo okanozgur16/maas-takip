@@ -2523,7 +2523,7 @@ function rateAskInfo(){
   var st = state.settings || {}, S = SET(), lk = st.lock || {}, cur = +S.rate || 0;
   var fk = (typeof slipFullKeys === 'function' ? slipFullKeys() : []).filter(function(w){ var x = state.slips[w]; return x.rate > 0 && x.rateFound !== false; });
   var lw = fk.length ? fk[fk.length - 1] : '', lr = lw ? r2(+state.slips[lw].rate) : 0;
-  if (lw && lk.rate && lw >= (st.rateSetW || '') && Math.abs(lr - cur) >= 0.005 && r2(+st.rateAskSkip || 0) !== lr) return { k: 'slip', r: lr, cur: cur };
+  if (lw && lk.rate && lw >= (st.rateSetW || '2026-12-14') && Math.abs(lr - cur) >= 0.005 && r2(+st.rateAskSkip || 0) !== lr) return { k: 'slip', r: lr, cur: cur };
   var y = +today.slice(0, 4), md = today.slice(5);
   if (md < '01-04' || md >= '03-01' || (+st.rateChk || 0) >= y) return null;
   var y0 = weekStart(y + '-01-04');
@@ -2541,7 +2541,7 @@ function renderRateAsk(){
       + '<p>' + L('Hesaplar için bordrodaki ücreti kullanayım mı?', 'Use the payslip wage for the calculations?') + '</p><div class="hq-b"><button class="btn small primary" data-act="rateUseSlip" data-v="' + q.r + '">' + L('Evet, ', 'Yes, ') + eur(q.r) + '</button><button class="btn small" data-act="rateKeep" data-v="' + q.r + '">' + L('Hayır, ', 'No, keep ') + eur(q.cur) + L(' kalsın', '') + '</button></div>';
   } else {
     h += '<b>' + q.y + L(': saat ücretin değişti mi?', ': has your hourly wage changed?') + '</b><small>' + L('Yeni yılda ücretler genelde artar. Tahminlerin doğru olsun diye yeni ücretini yaz ya da ilk bordronu ekle; bordroyu ekleyince ücret kendiliğinden güncellenir.', 'Wages usually go up in the new year. Enter your new wage or add your first payslip so the estimates stay right; a payslip updates the wage automatically.') + '</small></div></div>'
-      + '<div class="hq-b" style="align-items:center"><label style="display:flex;align-items:center;gap:6px;font-weight:600">' + L('Saat ücretim €', 'My hourly wage €') + '<input id="rateAskIn" type="text" inputmode="decimal" value="' + String((+q.cur || 0).toFixed(2)).replace('.', ',') + '" style="width:80px"></label><button class="btn small primary" data-act="rateSave">' + L('Kaydet', 'Save') + '</button></div>'
+      + '<div class="hq-b" style="align-items:center"><label style="display:flex;align-items:center;gap:6px;font-weight:600">' + L('Saat ücretim €', 'My hourly wage €') + '<input id="rateAskIn" type="text" inputmode="decimal" value="' + String((+q.cur || 0).toFixed(2)).replace('.', ',') + '" style="width:84px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--ink);font:inherit;font-weight:700"></label><button class="btn small primary" data-act="rateSave">' + L('Kaydet', 'Save') + '</button></div>'
       + '<div class="hq-b"><button class="btn small" data-act="slipAdd">' + L('Bordro ekle', 'Add payslip') + '</button><button class="btn small" data-act="rateSame">' + L('Değişmedi', 'No change') + '</button></div>';
   }
   el.innerHTML = h; el.hidden = false;
@@ -3028,7 +3028,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-16-shiftpay-v141';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-19-shiftpay-v142';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3326,11 +3326,11 @@ function gapDayGuess(ws, S, sh){
     var best = sols[0].c, top = sols.filter(function(o){ return o.c <= best; }), id = function(v){ return v.i + ':' + v.kind + ':' + v.to; };
     var sure = top[0].ch.filter(function(v){ return top.every(function(o){ return o.ch.some(function(w){ return id(w) === id(v); }); }); });
     var sureI = {}; sure.forEach(function(v){ sureI[id(v)] = 1; });
-    var maybe = {}, mMin = 0;
-    top.forEach(function(o){ o.ch.forEach(function(v){ if (!sureI[id(v)]){ maybe[v.e.date] = 1; mMin = v.d[0] + v.d[1] + v.d[2]; } }); });
+    var maybe = {}, mMin = 0, mCnt = 0;
+    top.forEach(function(o){ var mm = 0, mc = 0; o.ch.forEach(function(v){ if (!sureI[id(v)]){ maybe[v.e.date] = 1; mm += v.d[0] + v.d[1] + v.d[2]; mc++; } }); if (o === top[0]){ mMin = mm; mCnt = mc; } });
     var shD = {}; list.forEach(function(e){ if (e.type === 'shift' && e.start && e.end) shD[e.date] = 1; });
     var mk = Object.keys(maybe).sort();
-    res = { T: T, sure: sure, maybe: mk, mMin: mMin, n: top.length, any: mk.length >= 3 && mk.length >= Object.keys(shD).length - sure.length };
+    res = { T: T, sure: sure, maybe: mk, mMin: mMin, mCnt: mCnt, n: top.length, any: mk.length >= 3 && mk.length >= Object.keys(shD).length - sure.length };
   }
   GDG_C = { k: ck, v: res };
   return res;
@@ -3352,8 +3352,8 @@ function gapWhyHTML(ws){
         hl += ind + '📅 <b>' + dlabel(v.e.date) + '</b>: ' + (v.kind === 'drop' ? L('bu gün bordroda hiç sayılmamış görünüyor', 'this day seems not to be counted on the payslip') : L('bordroyla tutması için ', 'to match the payslip: ') + tx + L(' olmalı', '')) + '</span>';
       });
       var mTx = dg.mMin ? hm2(dg.mMin / 60) + ' ' + (dg.mMin < 0 ? L('eksik', 'less') : L('fazla', 'more')) : L('farklı', 'differently');
-      if (dg.maybe.length && dg.any) hl += ind + '📅 ' + (dg.sure.length ? L('Ayrıca ', 'Also ') : '') + L('hangi günde olduğu bordrodan anlaşılmıyor; haftanın bir gününde ', 'which day cannot be told from the payslip; on one day of the week ') + mTx + L(' sayılmış', ' was counted') + '</span>';
-      else if (dg.maybe.length) hl += ind + '📅 ' + (dg.sure.length ? L('Ayrıca ', 'Also ') : '') + L('şu günlerden birinde ', 'on one of these days ') + (dg.mMin ? hm2(dg.mMin / 60) + ' ' + (dg.mMin < 0 ? L('eksik', 'less') : L('fazla', 'more')) : L('farklı', 'differently')) + L(' sayılmış: ', ' was counted: ') + dg.maybe.map(function(d){ return '<b>' + dlabel(d) + '</b>'; }).join(', ') + '</span>';
+      if (dg.maybe.length && dg.any) hl += ind + '📅 ' + (dg.sure.length ? L('Ayrıca ', 'Also ') : '') + (dg.mCnt > 1 ? L('hangi günlerde olduğu bordrodan anlaşılmıyor; haftanın iki gününde toplam ', 'which days cannot be told from the payslip; on two days of the week, in total ') : L('hangi günde olduğu bordrodan anlaşılmıyor; haftanın bir gününde ', 'which day cannot be told from the payslip; on one day of the week ')) + mTx + L(' sayılmış', ' was counted') + '</span>';
+      else if (dg.maybe.length) hl += ind + '📅 ' + (dg.sure.length ? L('Ayrıca ', 'Also ') : '') + (dg.mCnt > 1 ? L('şu günlerden ikisinde toplam ', 'on two of these days, in total ') : L('şu günlerden birinde ', 'on one of these days ')) + (dg.mMin ? hm2(dg.mMin / 60) + ' ' + (dg.mMin < 0 ? L('eksik', 'less') : L('fazla', 'more')) : L('farklı', 'differently')) + L(' sayılmış: ', ' was counted: ') + dg.maybe.map(function(d){ return '<b>' + dlabel(d) + '</b>'; }).join(', ') + '</span>';
       hl += ind + '<span style="color:var(--muted);font-size:11.5px">' + L('Bordroda gün gün saat yok; bu, bordro saatlerini tutturan en küçük değişikliğe göre bir tahmin', 'The payslip has no per-day hours; this is an estimate based on the smallest change that matches the payslip hours') + '</span></span>';
     }
     li.push(hl);
@@ -4734,6 +4734,8 @@ function ugRunTrack(startAmt, targetAmt, baseWk, avgWk, items, boostFromCashflow
   if (gap <= 0) return { days: 0, wks: 0, dateIso: today, phases: [], unreachable: false };
   /* v136: birikim her maaş gününde (perşembe) eklenir; ilk maaş günü, ayrılan tutarın en son güncellendiği günden sonraki ilk perşembe */
   var anchor = (anchorIso && anchorIso <= today) ? anchorIso : today, pay0 = ugFirstPayAfter(anchor);
+  /* v142: birikim kutusu güncellenmediyse geçmiş haftaların perşembeleri yatırılmış sayılmaz; en erken bu haftanın perşembesi (hafta içinde tarih yine kaymaz) */
+  var thuNow = addDays(weekStart(today), 3); if (pay0 < thuNow) pay0 = thuNow;
   var acc = startAmt, wkIdx = 0, phases = [], curP = null, maxWks = 260, hitIso = '';
   while (acc < targetAmt && wkIdx < maxWks){
     var payIso = addDays(pay0, wkIdx * 7), wIso = addDays(payIso, -6), wInc = 0, wExp = 0, oInc = 0, oExp = 0;
@@ -5283,7 +5285,7 @@ function renderSavGoalResult(ug, payInfo, sim){
   /* v81: Gerçekçi birikim önerisi (tüyo) — kaynak bilgisi açık, tam euro önerisi ve gerçek bitiş tarihi */
   var tipHtml = '';
   var tBase = ug.weeklySave, tCash = r4(payInfo.netWk + sim.curIncWk - sim.curExpWk);
-  var tCap = ug.incl ? payInfo.netWk : tCash;
+  var tCap = tCash; /* v142: v136'dan beri düzenli gelir/giderler 'hesaba kat' açıkken de cebe kalanı belirler */
   var tPerW = isMo ? L('aylık', 'per month') : L('haftalık', 'per week'), tPerT = isMo ? L('Aylık', 'monthly') : L('Haftalık', 'weekly');
   var tD = function(v){ return isMo ? r2(v * 52 / 12) : v; };
   if (ug.targetAmt > 0 && sim.gapSaved > 0 && tBase > tCap + 0.5){
@@ -5291,7 +5293,7 @@ function renderSavGoalResult(ug, payInfo, sim){
     var tSugD = Math.floor(Math.max(0, tCapD)), tSugWk = isMo ? Math.round(tSugD * 12 / 52 * 1e4) / 1e4 : tSugD;
     if (tSugWk < 5){ tSugD = 0; tSugWk = 0; }
     var tShort = eur(r2(tBaseD - Math.max(0, tCapD))), tPay = eur(tD(payInfo.netWk)), tPaySrc = ugPaySrcInline(payInfo);
-    var tBody = ug.incl
+    var tBody = (ug.incl && !(Math.abs(sim.curIncWk) > 0.004 || Math.abs(sim.curExpWk) > 0.004))
       ? L('Ortalama net maaşın (' + tPaySrc + ') ' + tPerW + ' ' + tPay + '; ' + eur(tBaseD) + ' ayırırsan cebine harçlık kalmıyor (' + tShort + ' eksik).', 'Your average net pay (' + tPaySrc + ') is ' + tPay + ' ' + tPerW + '; setting aside ' + eur(tBaseD) + ' leaves you no pocket money (' + tShort + ' short).')
       : L('Ortalama net maaşın (' + tPaySrc + ') ' + tPay + ' + ek gelirlerin ' + eur(tD(sim.curIncWk)) + ' − ek giderlerin ' + eur(tD(sim.curExpWk)) + ' = ' + tPerW + ' <b class="num">' + eur(Math.max(0, tCapD)) + '</b> kalıyor (' + tShort + ' eksik).', 'Average net pay (' + tPaySrc + ') ' + tPay + ' + extra income ' + eur(tD(sim.curIncWk)) + ' − extra expenses ' + eur(tD(sim.curExpWk)) + ' = <b class="num">' + eur(Math.max(0, tCapD)) + '</b> left ' + tPerW + ' (' + tShort + ' short).');
     var tNew = tSugWk >= 5 ? ugRunTrack(ug.saved, ug.targetAmt, tSugWk, payInfo.netWk, ug.items, !!ug.incl, ugAnchor(ug)) : null;
@@ -6318,7 +6320,8 @@ function slipFacts(ws, S, modelLines){
   var hh = x.hours || {}, lk = S.lock || {}, R;
   /* oranlar/kira: düzeltmeli (mahsup) ya da <8 saatlik bordroda alınmaz; kesinti satırları (aşağıda) her bordroda o haftanın gerçeğidir */
   if (!(x.corr && x.corr.length) && ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 8){
-    if (x.rate > 0 && x.rateFound !== false && !lk.rate) S.rate = x.rate;
+    /* v142: ücret kilidi (v140 kartı / Ayarlar) yalnız kaydedildiği haftadan sonrasını bağlar; daha önceki bordrolu haftalar kendi bordro ücretini kullanır */
+    if (x.rate > 0 && x.rateFound !== false && (!lk.rate || (S.rateSetW && ws < S.rateSetW))) S.rate = x.rate;
     try { R = slipRates(x, S); Object.keys(LEARN_K).forEach(function(k){ if (R[k] !== null && !lk[k]) S[k] = R[k]; }); } catch (e) {}
     var hg = +x.lines.housingGross || 0, hn = +x.lines.housingNet || 0;
     if ((S.housingMode || 'company') === 'company' && hg + hn > 0){ if (!lk.housingTotal) S.housingTotal = r2(hg + hn); if (!lk.housingGross) S.housingGross = hg; }
@@ -7156,6 +7159,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.8', d: '2026-12-19', tr: ['Birikimim: birikim kutusunu güncellemediğin geçmiş maaş günleri artık yatırılmış sayılmıyor; hedef tarihi hafta içinde yine sabit kalıyor, maaş günü birikimini güncellemeyi unutma.', 'Birikimim: “Gelir ve giderlerimi de hesaba kat” açıkken de, düzenli giderlerden sonra ayırmak istediğin tutar cebine sığmıyorsa uyarı gösteriliyor.', 'Haftalık Plan › Fark nereden geliyor?: fark iki güne dağılmışsa toplam süre doğru yazılıyor.'],
+    en: ['My Savings: past paydays on which you did not update your savings are no longer counted as deposited; the goal date still stays put during the week, so remember to update your savings on payday.', 'My Savings: with "Include my income and expenses" on, you are now also warned when the amount you want to set aside does not fit after your regular expenses.', 'Weekly Plan › Where does the difference come from?: if the difference is spread over two days, the total time is now shown correctly.'] },
   { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.', 'Haftalık Plan › Fark nereden geliyor?’da: artı tutarlar yeşil, eksi tutarlar kırmızı gösteriliyor.', 'Haftalık Plan › Fark nereden geliyor?’da: bordro saatlerin girdiğinden farklıysa hangi günün farklı sayıldığı da tahmin ediliyor (ör. “Paz 13 Ara: bitiş 22:00 → 22:11”). Gün kesin değilse olası günler listeleniyor.', 'Yeni yılda saat ücretin değişirse: 4 Ocak’tan itibaren Haftalık Plan’ın üstünde bir kart yeni ücretini soruyor. Ücretini yazabilir, bordro ekleyebilir ya da “Değişmedi” diyebilirsin; bordro eklersen ücret kendiliğinden güncellenir. Ücretini elle değiştirdiysen ve yeni bordronda farklı bir ücret varsa, hangisinin kullanılacağı sorulur.', 'Vergi tahmini artık yıla göre ayrı: 2027’de ödenen haftalarda (28 Aralık haftasından itibaren) 2027 vergi dilimleri ve indirimleri kullanılıyor. 2026 haftaları aynen kalıyor.'],
     en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.', 'In Weekly Plan › Where does the difference come from?: plus amounts are shown in green, minus amounts in red.', 'In Weekly Plan › Where does the difference come from?: if the payslip hours differ from what you entered, the app now estimates which day was counted differently (e.g. "Sun 13 Dec: end 22:00 → 22:11"). If the day is not certain, the possible days are listed.', 'If your hourly wage changes in the new year: from 4 January a card above the Weekly Plan asks for your new wage. You can enter it, add a payslip or tap "No change"; a payslip updates the wage automatically. If you changed your wage by hand and a new payslip shows a different wage, you are asked which one to use.', 'Tax estimates are now split by year: weeks paid in 2027 (from the week of 28 December) use the 2027 tax brackets and credits. 2026 weeks stay the same.'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],

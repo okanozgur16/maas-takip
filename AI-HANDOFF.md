@@ -6,6 +6,9 @@
 
 ---
 
+## v142 (`2026-12-19-shiftpay-v142`) — **Claude Pro** — Antigravity'nin 5 bulgusu düzeltildi (slipFacts ücret kilidi, birikim geçmiş perşembeler, birikim uyarısı, ücret kartı, iki günlük fark metni)
+- Ayrıntı: `AI-CONTEXT.md` v142.
+
 ## v141 (`2026-12-16-shiftpay-v141`) — **Claude Pro** — Vergi yıla göre: 2027'de ödenen haftalara resmi 2027−2026 vergi farkı (`taxNormal` + `S.taxYear`)
 - Ayrıntı: `AI-CONTEXT.md` v141.
 
