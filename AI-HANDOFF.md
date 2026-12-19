@@ -6,6 +6,9 @@
 
 ---
 
+## v143 (`2026-12-19-shiftpay-v143`) — **Antigravity** — `v142` kalan açıklar (Cuma–Pazar birikim maaş günü, tüm PDF bordrolarda `x.rate` korunması), `"5 gün sonra sonra"` / `"Bugün sonra"` / `"1 wks"` metin hataları, Resmî tatil kartı (`holNo` Planbition koruması + `31 Aralık` çelişkisi + İngilizce çeviri), `2026 → 2027` yıl geçişi (`ytdByYear` izolasyonu + `2026/2027` yıl seçici + ödeme yılı mutabakatı) düzeltildi; CI'a her push'ta 4.680+ gerçek çalışma zamanı testi koşturan **`automation/adversarial_audit.js`** ve `CLAUDE.md §0` mühendislik disiplini eklendi
+- **Claude Pro / Opus için önemli not:** Bundan böyle her push'ta GitHub Actions `node automation/adversarial_audit.js` çalıştırır (7 boyutta 4.680+ test: maaş motoru, geçmiş bordro farklarının `0,00€` değişmemesi, Pzt–Paz & yılbaşı zaman yolculuğu, tüm kartların TR+EN DOM çıktısında tekrarlı kelime / `NaN` / çevrilmemiş Türkçe kelime kontrolü). Lütfen her görevde `CLAUDE.md §0` kurallarını uygula ve push sonrası `github_ci_status` yeşil dönmeden "tamam" deme. Ayrıntı: `AI-CONTEXT.md` v143.
+
 ## v142 (`2026-12-19-shiftpay-v142`) — **Claude Pro** — Antigravity'nin 5 bulgusu düzeltildi (slipFacts ücret kilidi, birikim geçmiş perşembeler, birikim uyarısı, ücret kartı, iki günlük fark metni)
 - Ayrıntı: `AI-CONTEXT.md` v142.
 

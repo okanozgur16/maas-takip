@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-19-shiftpay-v142`  
+> **Aktif Sürüm:** `2026-12-19-shiftpay-v143`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -10,7 +10,39 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 
 ---
 
-## 1. Hızlı İş Akışı ("Yaz -> Sormadan Tak Tak Canlıya Al ve Gözünle Doğrula")
+## 0. ZORUNLU MÜHENDİSLİK DİSİPLİNİ — "KAFADAN OKUYUP SORUN YOK DEMEK YASAKTIR!" (Antigravity Standardı)
+
+> **KRİTİK UYARI:** Sadece değiştirdiğin 5 satırı bugünün tarihiyle kafandan okuyup *"tamam, sorun yok, hiçbir şey bozulmayacak"* diye geçiştirmek **KESİNLİKLE YASAKTIR**. Her özellik, düzeltme, metin değişikliği veya ayar güncellemesinde **sadece şikayet edilen noktaya değil, uygulamanın tamamındaki yan etkilere** aşağıdaki **7 Genel Çapraz Boyut** üzerinden bakmak ve gerçekten simüle etmek zorundasın:
+
+1. **7 Gün × Saat Dilimi Matrisi (Tek Günle Test Etme!):**
+   - Yazdığın tarih/hafta/maaş günü/vardiya mantığını haftanın **tüm 7 günü** için ayrı ayrı dene: Pazartesi–Çarşamba (maaş günü Perşembe öncesi), **Perşembe** (maaş günü — güncelleme yapıldı vs yapılmadı) ve **Cuma–Cumartesi–Pazar** (maaş günü geçtikten sonrası!).
+   - Vardiya durumlarını başlangıçtan önce (`Planlı`), vardiya ortasında (`Şu an çalışıyor`), bittikten sonra (`Tamamlandı`) ve gece yarısını aşan vardiyalarda (`22:00–06:00`) ayrı ayrı doğrula.
+2. **Takvim Sınırları (Ay Sonu, Yıl Geçişi, Hafta 53, Tatiller):**
+   - Ayın 1'i / 31'i, **Hafta 53 (`28 Aralık` — çalışma günleri eski yılda ama ödeme Perşembesi `+10 gün` yeni yılda!)**, 1 Ocak, 4 Ocak, 20 Ocak geçişleri ve resmî tatil (`official !== false`) ile resmî olmayan özel gün (`31 Aralık`) ayrımlarını her zaman test et.
+   - Haftanın ait olduğu mali yıl her yerde ödeme gününe (`payYrOf` / `wYear` = PDF `slip.date` yılı veya `addDays(ws, 10)`) göre belirlenir; `Aylık Özet`, `Yıl Toplamları`, `SET().taxYear` ve `ytdByYear` birbiriyle çelişemez.
+3. **Kullanıcı Veri Evreleri Matrisi (5 Farklı Kullanıcı Profili):**
+   - Her ekranı şu 5 profilde patlamadan (`TypeError`, `NaN`, `undefined` olmadan) çalıştığını kanıtla:
+     1. **Sıfır verili yeni kullanıcı** (`entries=[]`, `slips={}`, `ytd.asOf=""`),
+     2. **Sadece vardiyası olan, hiç bordrosu olmayan kullanıcı**,
+     3. **Tek bordrolu kullanıcı**,
+     4. **Çok yıllı (`2026 + 2027`) ve 10+ bordrolu yoğun kullanıcı**,
+     5. **Eski sürümden gelen kullanıcı** (`lock.rate=1` açık ama `rateSetW` alanı `undefined` olan, eski `vacation`/`manual` kaydı bulunan, kümülatif satırı eksik PDF yükleyen kullanıcı).
+4. **Kardeş Fonksiyon & Çapraz Kart Mutabakatı:**
+   - Bir kural veya veri alanı değiştiğinde onu okuyan **tüm kardeş fonksiyonları** kodda aratıp eşitle (`SET`, `sumEntries`, `calcPay`, `weekResult`, `netWithExtra`, `hoursToGoal`, `slipFacts` ↔ `slipRates`, `autoFromSlips`, `calibFit`, `renderHero`, `renderDays`, `renderGoal`, `renderBreak`, `renderSlipChk`, `renderCal`, `renderSavGoal`, `renderMonth` ↔ `renderYear`, `pbPull` ↔ `toggleOff`/`holNo`, `repDayCards`/`repCalcPack`).
+5. **Geçmiş Bordro & Kullanıcı Tercihi Dokunulmazlığı:**
+   - Geleceğe dönük bir ayar, saat ücreti kilidi veya vergi kuralı değiştiğinde, **PDF bordrosu yüklenmiş geçmiş haftaların** kendi bordro gerçekleri (`x.rate`, kesintiler) korunmalı ve `"bordro − tahmin"` farkı (`slipGap(w).d`) **`0,00€`** bile kaymamalıdır.
+   - Kullanıcının elle yaptığı seçimler (`holNo`, `toggleOff`, `toggleCancel`, elle girilen vardiya) mutlaka `userEdited: true` ve `u: Date.now()` damgası taşımalı; Planbition veya eşitleme tarafından sessizce ezilmemelidir.
+6. **Tam Birleşik Cümle & İki Dil (`TR` + `EN`) Çıktı Denetimi ("Komik Hata" Yasağı):**
+   - `önEk + yardımcıFonksiyon(x) + sonEk` şeklinde kurulan her cümleyi `x = 0, 1, 2, 5, 7, 14, 30` değerleri için **birleşmiş tam metin olarak** hem Türkçe hem İngilizce (`tx()` çevirisi uygulandıktan sonra!) üretip oku.
+   - `"5 gün sonra sonra"`, `"Bugün sonra hedefe ulaşırsın"`, `"in in 1 day"`, `"in Today"`, `"1 wks"`, `"1 days"`, `+-€`, `--€`, `NaN`, `undefined` veya İngilizce modda Türkçe kalan buton/etiket (`"Sonra sor"`, `"Kutsal Friday"` vb.) **asla** bulunamaz.
+7. **Zorunlu Otomatik Çapraz Denetim Motoru (`automation/adversarial_audit.js`):**
+   - Depodaki `automation/adversarial_audit.js` tüm `index.html` kodunu gerçek bir V8 sanal DOM içinde yükleyip yukarıdaki 7 boyutta **4.680+ gerçek çalışma zamanı testini** koşturur ve GitHub Actions (`Pre-Deploy Safety Guard`) içinde **her push'ta zorunlu çalışır** (tek hata bile yayını durdurur!).
+   - Kabuk/Node erişimin varsa push öncesi mutlaka `node automation/adversarial_audit.js` çalıştır; yeni bir özellik veya hata düzeltmesi yaptığında **aynı hatanın bir daha dönmemesi için `automation/adversarial_audit.js` içine genel test senaryosunu da ekle**.
+   - Uzak MCP (`github_edit_and_push`) ile gönderdiysen `github_ci_status` **yeşil (`success`)** dönmeden ve `live_site_visual_check` (`desktop` + `mobile`) ile canlı sayfayı bizzat gözünle kontrol etmeden kullanıcıya **asla** *"tamam, düzeldi"* deme; CI kırmızıysa hatayı okuyup anında düzelt.
+
+---
+
+## 1. Hızlı İş Akışı ("Derin Test Et -> Sormadan Canlıya Al -> CI + Canlı Görselle Kanıtla")
 
 0. **ALTIN KURAL — ONAY BEKLEME, DOĞRUDAN YAYINLA:** Kullanıcı (özellikle işteyken telefonundan) bir özellik, tasarım, düzeltme veya ayar istediğinde **"Yayınlayayım mı?" diye sorma!** Tıpkı Antigravity gibi doğrudan kodu düzenle, 6 dosyada sürümü artır, `main` dalına gönder (`github_edit_and_push` veya `git push`), ~30 saniye bekleyip `github_ci_status` ile yayını doğrula ve `live_site_visual_check` (`desktop` + `mobile`) ile canlı sayfayı **kendi gözünle** kontrol edip bitmiş sonucu raporla.
 1. **7/24 Aktif Bulut Araçların (`ShiftPay Tam Yetki` Uzak MCP Bağlayıcısı):**
@@ -23,7 +55,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 2. **Önce Oku:** Her görev başında `AI-HANDOFF.md` (en üstteki son kayıtlar) ve `AI-CONTEXT.md` dosyalarını oku.
 2. **Doğrudan `main` Dalında Güncelle & Otomatik Yayınla:**
    - Bu depoda `main` dalına commit/push yapıldığında `.github/workflows/deploy-cloudflare.yml` **~30 saniye içinde otomatik olarak**:
-     1. **Pre-Deploy Safety Guard** çalıştırır (`node --check` V8 sözdizimi, `calcPay()` maaş matematiği testi, sürüm senkronizasyonu, tekrarlı HTML ID kontrolü, `I18N_EN` Türkçe karakter sızıntı testi ve gizli anahtar taraması).
+     1. **Pre-Deploy Safety Guard** çalıştırır (`node --check` V8 sözdizimi, `calcPay()` maaş matematiği testi, sürüm senkronizasyonu, tekrarlı HTML ID kontrolü, `I18N_EN` Türkçe karakter sızıntı testi, gizli anahtar taraması **ve `node automation/adversarial_audit.js` 4.680+ çapraz çalışma zamanı / zaman yolculuğu / TR+EN cümle denetimi**).
      2. **Cloudflare Pages (`shiftpay-app`)** önyüzünü canlıya alır (`https://shiftpay-app.pages.dev/`).
      3. **Cloudflare Worker (`summer-mode-6176`)** sunucusunu `server/bildirim-worker.js` dosyasından **otomatik günceller** (`keep_bindings` ile mevcut `OWNER_TOKEN`, `VAPID_*` secret'larını ve `KV` veritabanını %100 korur).
      4. **Firebase Firestore (`maas-takip-sync`)** güvenlik kurallarını `firestore.rules` dosyasından derleyip doğrular (`:test`) ve değişiklik varsa **otomatik canlıya yayınlar** (`FIREBASE_SERVICE_ACCOUNT`).
@@ -49,7 +81,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 | `version.json` | İstemci otomatik güncelleme yoklama dosyası (`?v=` cache-buster tetikler). |
 | `server/bildirim-worker.js` | Canlı Cloudflare Worker (`summer-mode-6176`) tam kaynak kodu: Web Push (`/api/sync`, `/api/off`, `/api/test`), canlı Planbition proxy (`/api/planbition`), canlı myHolland PDF bordro çekici (`/api/myholland-slips`) ve saatlik Cron bildirimleri. |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Canlı Firebase Firestore (`maas-takip-sync`) güvenlik kuralları. `/sync/{id}` üzerinde 64-hex SHA-256 belge adı, `['c','u','v']` şema doğrulaması ve iptal edilen kodun (`c == ""`) yeniden kullanımını kalıcı engelleyen kural seti. |
-| `automation/` | Arka plan Python botları (`run_sync.py`, `planbition_bot.py`, `myholland_bot.py`, `gmail_bot.py`, `pdf_parser.py`, `sync_engine.py`, `daemon.py`, `config.example.env`). Sadece kaynak koddur; `dist/` içine kopyalanmaz. |
+| `automation/` | Otomatik çapraz denetim motoru (`adversarial_audit.js`), hesaplama geri oynatıcı (`calc_replay.py`) ve arka plan Python botları (`run_sync.py`, `planbition_bot.py`, `myholland_bot.py`, `gmail_bot.py`, `pdf_parser.py`, `sync_engine.py`, `daemon.py`, `config.example.env`). Sadece kaynak/test kodudur; `dist/` içine kopyalanmaz. |
 | `.github/workflows/deploy-cloudflare.yml` | Otomatik test + Cloudflare Pages + Cloudflare Worker CI/CD iş akışı. |
 | `_headers`, `_redirects`, `manifest.webmanifest`, `fonts/`, `lib/` | Güvenlik başlıkları, SPA yönlendirmesi, PWA manifestosu, yerel fontlar ve yerel `pdf.js` (`3.11.174`). |
 

@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-19-shiftpay-v142`
+- **Aktif Sürüm:** `2026-12-19-shiftpay-v143`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v143 Değişiklikleri (Antigravity) — Tam Çapraz Düzeltmeler (v142 Kalan Açıklar, Yılbaşı 2026→2027, Tatil Kartı, Metin Grameri) & Otomatik CI Çapraz Denetim Motoru (`adversarial_audit.js`)
+- **Birikim Cuma–Pazar geçmiş Perşembe ve metin tekrarı düzeltmesi:** `ugRunTrack` içinde `minPay = today > thuNow ? addDays(thuNow, 7) : thuNow` yapılarak Cuma–Pazar günlerinde o haftanın geçmiş Perşembe maaş gününün yatırılmış sayılması önlendi. `ugDurTxt(days)` saf süre birimi döndürecek şekilde düzenlendi (`days=0` için ayrı `"bugün hedefe ulaşırsın"` / `"reaches the goal today"` dalı), böylece `"5 gün sonra sonra"`, `"Bugün sonra"`, `"in in 1 day"`, `"in Today"`, `"1 wks"` ve `"1 days"` (`renderBreak` araç günü ve `renderMonth` hafta tekil/çoğul dahil) tamamen temizlendi.
+- **PDF bordrolu haftalarda ücret dokunulmazlığı (`slipFacts` & `rateSave`):** `slipFacts` artık PDF bordronun üzerinde kendi `x.rate` ücreti varsa (`x.rate > 0 && x.rateFound !== false`) kilit durumuna veya `rateSetW` varlığına bakmaksızın `slipRates` ile birebir aynı şekilde o bordronun gerçek saat ücretini kullanır (`autoFromSlips` ise `lock.rate` ile bordrosuz haftaların ayarını korumaya devam eder). `rateSave` tarihi `01-04`e geri sarmak yerine `weekStart(today)` yazar.
+- **2026 → 2027 yıl geçişi, `ytdByYear` izolasyonu ve Yıl Seçici:** `wYear(w)` artık PDF ödeme tarihini (`sl.date`) veya ödeme Perşembesini (`addDays(w, 10)`) baz alır; böylece `28 Aralık 2026` (Hafta 53, ödeme `7 Ocak 2027`) hem `SET().taxYear`, hem `Aylık Özet` hem `Yıl Toplamları`nda tutarlı biçimde `2027`ye yerleşir ve `mhAutoPull` her iki yılı da `existingNums` listesine ekler. `state.ytdByYear` ile yılların kümülatif bordro verileri (`gross/tax/ins/vacBal`) birbirinden izole edildi (2026 sağlık sigortası toplamının 2027 ilk bordrosuna sızması ve 2026 YTD'nin silinmesi önlendi, `mergeStates`/`normalize` uyumlu) ve `renderYear` başlığına `2026 / 2027` yıl seçici (`data-act="yrSel"`) eklendi.
+- **Resmî tatil kartı (`#holAsk`):** `holNo` (`"Hayır, izinliyim"`) artık `userEdited: true` ve `u: Date.now()` damgalar (Planbition aktarımı kullanıcının izin tercihini sessizce ezmez); `31 Aralık` (`official: false`) kartında çelişkili *"Resmî tatilde çalışırsan ek ücret..."* alt notu gizlendi; tüm tatil adları/notları/düğmeleri (`"Sonra sor"` → `"Ask later"`, `"Kutsal Cuma"` → `"Good Friday"`) tam çift dilli yapıldı.
+- **Zorunlu Genel Çapraz Denetim Motoru (`automation/adversarial_audit.js` + CI + `CLAUDE.md §0`):** `index.html` kodunu gerçek V8 sanal DOM içinde yükleyip 7 genel boyutta (200+ maaş kombinasyonu, geçmiş bordro farkı değişmezliği, Pzt–Paz + 2026→2027 zaman yolculuğu, tüm kartlar + 7 ayar sekmesi TR/EN render, tekrarlı kelime / `NaN` / İngilizce mod Türkçe sızıntı tarayıcısı) **4.680+ gerçek çalışma zamanı testini** koşturan `automation/adversarial_audit.js` yazıldı ve `.github/workflows/deploy-cloudflare.yml` Pre-Deploy Safety Guard adımına bağlandı. `CLAUDE.md` §0 ve `buildAiContinuationPrompt` yeni zorunlu disiplinle güncellendi. `REL` 2.8 güncellendi.
 
 ## v142 Değişiklikleri (Claude Pro) — Antigravity denetimindeki 5 bulgu
 - `slipFacts`: `lock.rate` açıkken de `ws < S.rateSetW` olan bordrolu haftalar kendi bordro ücretini kullanır (v140 kartı ücreti kilitleyince 2026 farkları ve `calibFit` bozuluyordu). `rateSetW` olmayan eski kilitler eskisi gibi.
