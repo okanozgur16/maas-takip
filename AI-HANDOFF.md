@@ -6,6 +6,9 @@
 
 ---
 
+## v144 (`2026-12-20-shiftpay-v144`) — **Antigravity** — `claude.ai` Uzak MCP Sunucusu (`server/shiftpay-mcp-worker.js` v3.0.0) güncellendi: MCP sistem `instructions` içine 7 boyutlu çapraz denetim protokolü gömüldü, `github_edit_and_push` aracına zorunlu 5-boyutlu `audit_checklist` + 7-dosya sürüm/I18N/ID ön-engeli + push sonrası otomatik `adversarial_audit.js` CI bekleme ve `[FAIL]` hata logu okuyucu eklendi
+- Ayrıntı: `AI-CONTEXT.md` v144.
+
 ## v143 (`2026-12-19-shiftpay-v143`) — **Antigravity** — `v142` kalan açıklar (Cuma–Pazar birikim maaş günü, tüm PDF bordrolarda `x.rate` korunması), `"5 gün sonra sonra"` / `"Bugün sonra"` / `"1 wks"` metin hataları, Resmî tatil kartı (`holNo` Planbition koruması + `31 Aralık` çelişkisi + İngilizce çeviri), `2026 → 2027` yıl geçişi (`ytdByYear` izolasyonu + `2026/2027` yıl seçici + ödeme yılı mutabakatı) düzeltildi; CI'a her push'ta 4.680+ gerçek çalışma zamanı testi koşturan **`automation/adversarial_audit.js`** ve `CLAUDE.md §0` mühendislik disiplini eklendi
 - **Claude Pro / Opus için önemli not:** Bundan böyle her push'ta GitHub Actions `node automation/adversarial_audit.js` çalıştırır (7 boyutta 4.680+ test: maaş motoru, geçmiş bordro farklarının `0,00€` değişmemesi, Pzt–Paz & yılbaşı zaman yolculuğu, tüm kartların TR+EN DOM çıktısında tekrarlı kelime / `NaN` / çevrilmemiş Türkçe kelime kontrolü). Lütfen her görevde `CLAUDE.md §0` kurallarını uygula ve push sonrası `github_ci_status` yeşil dönmeden "tamam" deme. Ayrıntı: `AI-CONTEXT.md` v143.
 

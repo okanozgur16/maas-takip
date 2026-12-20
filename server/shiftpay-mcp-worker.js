@@ -206,11 +206,44 @@ const TOOLS = [
   },
   {
     name: "github_edit_and_push",
-    description: "okanozgur16/maas-takip main dalındaki bir veya birden fazla dosyayı tek atomik commit ile düzenler/yazar ve doğrudan yayınlar. Commit atıldığı anda GitHub Actions otomatik olarak Cloudflare Pages + Cloudflare Worker + Firebase Firestore Rules + tüm Chrome ekran görüntülerini ~40 saniyede günceller.",
+    description: "okanozgur16/maas-takip main dalındaki dosyaları tek atomik commit ile düzenler ve yayınlar. DİKKAT (ZORUNLU MÜHENDİSLİK KAPISI): Kod değişikliklerinde 5 boyutlu 'audit_checklist' zorunludur, 7 dosyada sürüm eşitlemesi + I18N_EN + HTML ID bütünlüğü commit öncesi denetlenir ve push sonrası GitHub Actions Pre-Deploy Safety Guard (node automation/adversarial_audit.js — 4.690+ çalışma zamanı testi) otomatik beklenir; tek bir test bile kalırsa hata loguyla birlikte isError:true döner.",
     inputSchema: {
       type: "object",
       properties: {
-        commit_message: { type: "string", description: "Commit mesajı (örn: 'v89: ...')" },
+        commit_message: { type: "string", description: "Commit mesajı (örn: 'v145: ...')" },
+        audit_checklist: {
+          type: "object",
+          description: "ZORUNLU 7-Boyutlu Antigravity Çapraz Denetim Kanıtı ('ok'/'tamam' gibi geçiştirme kabul edilmez; her alanda en az 25 karakter somut kontrol özeti yazılmalıdır)",
+          properties: {
+            time_and_calendar_matrix: {
+              type: "string",
+              description: "Pzt-Çar / Perşembe maaş günü / Cum-Paz, vardiya öncesi-ortası-sonrası, gece yarısı, Hafta 53 ve 2026->2027 yıl/tatil sınırlarında neyi doğruladın?"
+            },
+            user_profiles_and_legacy_state: {
+              type: "string",
+              description: "Sıfır verili yeni kullanıcı, sadece vardiyalı, tek bordrolu, çok yıllı ve eski sürümden kilitli/eksik alanlı (ör. rateSetW olmayan) profillerde neyi doğruladın?"
+            },
+            sibling_functions_and_past_slips: {
+              type: "string",
+              description: "Hangi kardeş fonksiyonları/kartları eşitledin ve geçmiş PDF bordroların 'bordro - tahmin' farkının (slipGap) 0,00€ değişmediğini + userEdited bayraklarını nasıl doğruladın?"
+            },
+            bilingual_full_sentence_check: {
+              type: "string",
+              description: "0, 1, 2, 5, 7, 30 ve uç değerler için TR ve EN tam birleşik cümlelerde tekrarlı kelime ('sonra sonra'), tekil/çoğul ('1 wks'), NaN ve EN'de Türkçe sızıntı olmadığını nasıl doğruladın?"
+            },
+            regression_test_coverage: {
+              type: "string",
+              description: "automation/adversarial_audit.js bu değişikliği nasıl kapsıyor veya hangi yeni genel test senaryosunu ekledin?"
+            }
+          },
+          required: [
+            "time_and_calendar_matrix",
+            "user_profiles_and_legacy_state",
+            "sibling_functions_and_past_slips",
+            "bilingual_full_sentence_check",
+            "regression_test_coverage"
+          ]
+        },
         edits: {
           type: "array",
           description: "Mevcut dosyalarda birebir metin değiştirme listesi (index.html gibi büyük dosyalar için idealdir; birden fazla dosyada veya aynı dosyada birden fazla değişiklik verebilirsin)",
@@ -236,17 +269,23 @@ const TOOLS = [
             required: ["path", "content"]
           }
         },
+        allow_same_version: {
+          type: "boolean",
+          description: "Yalnızca uygulama davranışına dokunmayan saf yorum/test/doküman düzeltmelerinde APP_VER artırmadan göndermek için true ver"
+        },
         branch: { type: "string", description: "Hedef dal (varsayılan: main)" }
       },
-      required: ["commit_message"]
+      required: ["commit_message", "audit_checklist"]
     }
   },
   {
     name: "github_ci_status",
-    description: "GitHub Actions (Deploy ShiftPay to Cloudflare Pages / Worker / Firebase / Chrome KV Shots) son çalışma durumunu ve adım adım sonuçlarını döndürür. Ayrıca GitHub Actions secret isimlerini listeleyebilir.",
+    description: "GitHub Actions (Pre-Deploy Safety Guard + adversarial_audit.js 4.690+ test + Cloudflare Pages/Worker/MCP + Firebase + Chrome KV Shots) çalışma durumunu döndürür. wait_for_completion:true ile devam eden yayını bekler; başarısız adım varsa tam hata logunu ([FAIL] satırlarını) otomatik çeker.",
     inputSchema: {
       type: "object",
       properties: {
+        wait_for_completion: { type: "boolean", description: "True ise devam eden CI çalışmasını (~25 sn'ye kadar) bekleyip güncel sonucu döndürür" },
+        include_failure_logs: { type: "boolean", description: "Başarısız çalışmanın ham hata satırlarını getirir (varsayılan: true)" },
         include_secrets_list: { type: "boolean", description: "True ise kayıtlı GitHub Actions secret adlarını da listeler" }
       }
     }
@@ -307,6 +346,113 @@ const TOOLS = [
     }
   }
 ];
+
+async function fetchFailedJobLogExcerpt(env, jobId) {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/jobs/${jobId}/logs`, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        "Authorization": `Bearer ${env.GITHUB_PAT}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "ShiftPay-MCP-Worker/3.0"
+      }
+    });
+    const loc = res.headers.get("location");
+    let raw = "";
+    if (loc) {
+      const logRes = await fetch(loc);
+      if (logRes.ok) raw = await logRes.text();
+    } else if (res.ok) {
+      raw = await res.text();
+    }
+    if (!raw) return "";
+    const lines = raw.split(/\r?\n/).map(l => l.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z\s*/, ""));
+    const hits = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (/\[FAIL\]|\[ADVERSARIAL AUDIT FAILED\]|AssertionError|SyntaxError|ReferenceError|TypeError:\s|Traceback|##\[error\]/.test(lines[i])) {
+        const from = Math.max(0, i - 2);
+        const to = Math.min(lines.length - 1, i + 8);
+        hits.push(lines.slice(from, to + 1).join("\n"));
+        i = to;
+        if (hits.length >= 8) break;
+      }
+    }
+    return hits.length ? hits.join("\n---\n").slice(0, 3500) : lines.slice(-35).join("\n").slice(0, 3500);
+  } catch (e) {
+    return `(Log okunamadı: ${e.message})`;
+  }
+}
+
+function validateAuditChecklist(chk) {
+  if (!chk || typeof chk !== "object") {
+    throw new Error("ZORUNLU DENETİM EKSİK: 'audit_checklist' nesnesi verilmedi! Push yapmadan önce CLAUDE.md §0'daki 5 çapraz denetim boyutunu gerçekten inceleyip doldur.");
+  }
+  const reqKeys = [
+    ["time_and_calendar_matrix", "7 gün (Pzt-Çar / Perşembe maaş günü / Cum-Paz) + yılbaşı/Hafta 53/tatil sınırları"],
+    ["user_profiles_and_legacy_state", "5 kullanıcı profili (boş, sadece vardiyalı, tek bordrolu, çok yıllı, eski kilitli/eksik alanlı)"],
+    ["sibling_functions_and_past_slips", "Kardeş fonksiyonlar + geçmiş PDF bordro farkının (slipGap) 0,00€ değişmemesi + userEdited"],
+    ["bilingual_full_sentence_check", "TR ve EN tam birleşik cümleler (0,1,2,5,7,30, tekrarlı kelime, tekil/çoğul, NaN, Türkçe sızıntı)"],
+    ["regression_test_coverage", "automation/adversarial_audit.js test kapsamı"]
+  ];
+  const lazyRx = /^(ok|tamam|sorun yok|kontrol edildi|baktim|bakildi|evet|yes|done|checked|n\/a|yok|-+|\.+)$/i;
+  for (const [k, label] of reqKeys) {
+    const v = String(chk[k] || "").trim();
+    if (v.length < 25 || lazyRx.test(v)) {
+      throw new Error(`ZORUNLU DENETİM REDDEDİLDİ ('audit_checklist.${k}' — ${label}): Yüzeysel/kısa yanıt ("${v.slice(0, 40)}") kabul edilmez! Lütfen kodda gerçekten hangi fonksiyonları ve uç durumları doğruladığını somut olarak (en az 25 karakter) yaz.`);
+    }
+  }
+}
+
+async function validatePrePushIntegrity(env, latestCommitSha, fileMap, allowSameVersion) {
+  const touched = Array.from(fileMap.keys());
+  const touchesCode = touched.some(p => /^(index\.html|sw\.js|server\/.*\.js|firestore\.rules)$/.test(p));
+  if (!touchesCode) return;
+
+  if (fileMap.has("index.html")) {
+    const newHtml = fileMap.get("index.html");
+    const oldHtml = await readRawGitHubFile(env, "index.html", latestCommitSha);
+    const mNew = /APP_VER\s*=\s*'([^']+)'/.exec(newHtml);
+    const mOld = /APP_VER\s*=\s*'([^']+)'/.exec(oldHtml);
+    if (!mNew) throw new Error("PRE-PUSH ENGELİ: index.html içinde APP_VER bulunamadı!");
+    const newVer = mNew[1], oldVer = mOld ? mOld[1] : "";
+    if (newVer === oldVer && !allowSameVersion) {
+      throw new Error(`PRE-PUSH ENGELİ: index.html değiştirildi ama APP_VER artırılmadı ('${newVer}')! 7 dosyada (index.html, version.json, sw.js, README.md, CLAUDE.md, AI-CONTEXT.md, AI-HANDOFF.md) yeni sürüme yükselt.`);
+    }
+    // Check all 7 versioned files match newVer
+    const verFiles = ["version.json", "sw.js", "README.md", "CLAUDE.md", "AI-CONTEXT.md", "AI-HANDOFF.md"];
+    const missingVer = [];
+    for (const vf of verFiles) {
+      const content = fileMap.has(vf) ? fileMap.get(vf) : await readRawGitHubFile(env, vf, latestCommitSha);
+      if (!content.includes(newVer)) missingVer.push(vf);
+    }
+    if (missingVer.length) {
+      throw new Error(`PRE-PUSH SÜRÜM EŞİTLEME ENGELİ: APP_VER='${newVer}' ancak şu dosyalarda bu sürüm etiketi yok: ${missingVer.join(", ")}. Tüm 7 dosyayı aynı atomik commit içinde güncelle!`);
+    }
+    // Check I18N_EN JSON & Turkish character leak in English values
+    const i18nM = /var I18N_EN = (\{[\s\S]*?\});\s*\r?\n/.exec(newHtml);
+    if (!i18nM) throw new Error("PRE-PUSH ENGELİ: index.html içinde 'var I18N_EN = {...};' bulunamadı!");
+    let dict;
+    try { dict = JSON.parse(i18nM[1]); } catch (e) { throw new Error(`PRE-PUSH ENGELİ: I18N_EN geçerli JSON değil: ${e.message}`); }
+    const trLeaks = Object.keys(dict).filter(k => /[ğşıİöüçĞŞÖÜÇ]/.test(dict[k]));
+    if (trLeaks.length) {
+      throw new Error(`PRE-PUSH I18N_EN ENGELİ: İngilizce çeviri değerlerinde Türkçe karakter bulundu (ilk örnekler: ${trLeaks.slice(0, 4).map(k => `${k} -> ${dict[k]}`).join(" | ")})!`);
+    }
+    // Check duplicate static HTML IDs outside <script>
+    const staticHtml = newHtml.replace(/<script[\s\S]*?<\/script>/gi, "");
+    const seenIds = new Set(), dupIds = [];
+    let idM;
+    const idRx = /\sid="([^"]+)"/g;
+    while ((idM = idRx.exec(staticHtml))) {
+      if (seenIds.has(idM[1])) dupIds.push(idM[1]);
+      seenIds.add(idM[1]);
+    }
+    if (dupIds.length) {
+      throw new Error(`PRE-PUSH HTML ENGELİ: index.html statik DOM içinde tekrarlı id bulundu: ${dupIds.join(", ")}`);
+    }
+  }
+}
 
 async function readRawGitHubFile(env, filePath, ref = "main") {
   const cleanPath = filePath.replace(/^\/+/, "");
@@ -616,6 +762,15 @@ async function runTool(name, args, env) {
       throw new Error("En az bir 'edits' veya 'files' öğesi verilmelidir.");
     }
 
+    const plannedPaths = [
+      ...fullFiles.map(f => (f.path || "").replace(/^\/+/, "")),
+      ...edits.map(e => (e.path || "").replace(/^\/+/, ""))
+    ];
+    const touchesCode = plannedPaths.some(p => /^(index\.html|sw\.js|server\/.*\.js|firestore\.rules|automation\/.*\.js)$/.test(p));
+    if (touchesCode) {
+      validateAuditChecklist(args.audit_checklist);
+    }
+
     const refData = await ghReq(env, `/git/ref/heads/${branch}`);
     const latestCommitSha = refData.object.sha;
     const commitData = await ghReq(env, `/git/commits/${latestCommitSha}`);
@@ -636,6 +791,8 @@ async function runTool(name, args, env) {
       }
       fileMap.set(p, cur.replace(ed.old_text, () => ed.new_text));
     }
+
+    await validatePrePushIntegrity(env, latestCommitSha, fileMap, !!args.allow_same_version);
 
     const treeItems = [];
     for (const [p, content] of fileMap.entries()) {
@@ -663,28 +820,78 @@ async function runTool(name, args, env) {
       body: { sha: newCommit.sha, force: false }
     });
 
+    // Wait up to ~24s for GitHub Actions Pre-Deploy Safety Guard (node automation/adversarial_audit.js — 4,690+ tests!)
+    let guardNote = "⏳ GitHub Actions tetiklendi; kullanıcıya 'tamam' demeden önce MUTLAKA 'github_ci_status' (wait_for_completion:true) ve 'live_site_visual_check' (desktop + mobile) çağır!";
+    if (touchesCode && branch === "main") {
+      for (let poll = 0; poll < 8; poll++) {
+        await new Promise(r => setTimeout(r, 3000));
+        try {
+          const runs = await ghReq(env, `/actions/runs?head_sha=${newCommit.sha}&per_page=5`);
+          const deployRun = (runs.workflow_runs || []).find(w => /Deploy ShiftPay/i.test(w.name || "")) || (runs.workflow_runs || [])[0];
+          if (!deployRun) continue;
+          const jobsRes = await ghReq(env, `/actions/runs/${deployRun.id}/jobs`);
+          const job = jobsRes.jobs?.[0];
+          const steps = job?.steps || [];
+          const guardStep = steps.find(s => /Pre-Deploy Safety Guard/i.test(s.name || ""));
+          if (deployRun.conclusion === "failure" || job?.conclusion === "failure" || guardStep?.conclusion === "failure") {
+            const logExcerpt = job?.id ? await fetchFailedJobLogExcerpt(env, job.id) : "";
+            return {
+              isError: true,
+              content: [{
+                type: "text",
+                text: `❌ YAYIN CI TARAFINDAN REDDEDİLDİ! (Commit ${newCommit.sha.slice(0, 7)} main dalında fakat Pre-Deploy Safety Guard / adversarial_audit.js HATA VERDİĞİ İÇİN CANLI SİTEYE YAYINLANMADI!)\n\n• Başarısız Çalışma: Run #${deployRun.run_number}\n• Hata Çıktısı (adversarial_audit.js / CI):\n${logExcerpt || "(detay için github_ci_status çağır)"}\n\n⚠️ KULLANICIYA ASLA 'TAMAM OLDU' DEME! Yukarıdaki [FAIL] satırını incele, hatayı kökünden düzeltip yeni sürümle tekrar gönder!`
+              }]
+            };
+          }
+          if (deployRun.status === "completed" && deployRun.conclusion === "success") {
+            guardNote = `✅ GitHub Actions Run #${deployRun.run_number} TAMAMEN BAŞARILI (Pre-Deploy Safety Guard + adversarial_audit.js 4.690+ test + Cloudflare Pages/Worker + Firebase yayınlandı)! Şimdi 'live_site_visual_check' (desktop + mobile) ile canlı görüntüyü gözünle doğrula.`;
+            break;
+          }
+          if (guardStep?.conclusion === "success") {
+            guardNote = `✅ Pre-Deploy Safety Guard & adversarial_audit.js (4.690+ çalışma zamanı testi) BAŞARIYLA GEÇTİ! Cloudflare yayını tamamlanıyor (~15 sn); şimdi 'github_ci_status' (wait_for_completion:true) ve 'live_site_visual_check' (desktop + mobile) ile canlı yayını doğrula.`;
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+
     return {
       content: [{
         type: "text",
-        text: `✅ GitHub '${branch}' dalına commit atıldı!\n• Commit SHA: ${newCommit.sha.slice(0, 7)} (${newCommit.sha})\n• Değişen Dosyalar (${fileMap.size}): ${Array.from(fileMap.keys()).join(", ")}\n• GitHub Actions otomatik yayın hattı (Pages + Worker + Firebase Rules + Gerçek Chrome Ekran Görüntüleri) tetiklendi (~40 sn içinde tamamlanır; 'github_ci_status' ile kontrol edebilirsin).`
+        text: `✅ GitHub '${branch}' dalına commit atıldı!\n• Commit SHA: ${newCommit.sha.slice(0, 7)} (${newCommit.sha})\n• Değişen Dosyalar (${fileMap.size}): ${Array.from(fileMap.keys()).join(", ")}\n• CI & Test Durumu: ${guardNote}`
       }]
     };
   }
 
   if (name === "github_ci_status") {
+    if (args?.wait_for_completion) {
+      for (let w = 0; w < 8; w++) {
+        const chk = await ghReq(env, `/actions/runs?per_page=2`);
+        const r0 = (chk.workflow_runs || [])[0];
+        if (!r0 || r0.status === "completed") break;
+        await new Promise(res => setTimeout(res, 3000));
+      }
+    }
     const runs = await ghReq(env, `/actions/runs?per_page=3`);
     const top = (runs.workflow_runs || []).slice(0, 3);
+    const includeLogs = args?.include_failure_logs !== false;
     const lines = [];
     for (const r of top) {
       let stepSummary = "";
+      let failLog = "";
       try {
         const jobs = await ghReq(env, `/actions/runs/${r.id}/jobs`);
-        const steps = jobs.jobs?.[0]?.steps || [];
-        stepSummary = steps.map(s => `    ${s.conclusion === "success" ? "✓" : s.status === "in_progress" ? "⏳" : s.conclusion || s.status} ${s.name}`).join("\n");
+        const job = jobs.jobs?.[0];
+        const steps = job?.steps || [];
+        stepSummary = steps.map(s => `    ${s.conclusion === "success" ? "✓" : s.conclusion === "failure" ? "✗" : s.status === "in_progress" ? "⏳" : s.conclusion || s.status} ${s.name}`).join("\n");
+        if (includeLogs && (r.conclusion === "failure" || job?.conclusion === "failure") && job?.id) {
+          const ex = await fetchFailedJobLogExcerpt(env, job.id);
+          if (ex) failLog = `\n    --- HATA LOGU (Run #${r.run_number}) ---\n${ex.split("\n").map(l => "    " + l).join("\n")}`;
+        }
       } catch (_) {}
-      lines.push(`• Run #${r.run_number} (${r.head_sha.slice(0, 7)} — "${r.display_title}"): status=${r.status}, conclusion=${r.conclusion || "devam ediyor"}\n${stepSummary}`);
+      lines.push(`• Run #${r.run_number} (${r.head_sha.slice(0, 7)} — "${r.display_title}"): status=${r.status}, conclusion=${r.conclusion || "devam ediyor"}\n${stepSummary}${failLog}`);
     }
-    if (args.include_secrets_list) {
+    if (args?.include_secrets_list) {
       const sec = await ghReq(env, `/actions/secrets`);
       const sNames = (sec.secrets || []).map(s => `${s.name} (güncelleme: ${s.updated_at})`).join(", ");
       lines.push(`\n🔐 Kayıtlı GitHub Actions Secret'ları: ${sNames}`);
@@ -884,8 +1091,20 @@ async function handleJsonRpcMessage(msg, env) {
       result: {
         protocolVersion: negotiated,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "shiftpay-tam-yetki", version: "2.0.0" },
-        instructions: "ShiftPay 7/24 Tam Yetkili Bulut MCP Sunucusu: GitHub okuma/arama/push, Cloudflare Worker secret & cron & yerel KV yönetimi, Firebase Firestore kural & belge yönetimi ve canlı site gerçek Google Chrome ekran görüntüsü (masaüstü & mobil, koyu & açık tema, tüm sekmeler)."
+        serverInfo: { name: "shiftpay-tam-yetki", version: "3.0.0" },
+        instructions: [
+          "ShiftPay 7/24 Tam Yetkili Bulut MCP Sunucusu (v3.0 — Zorunlu Antigravity Mühendislik Disiplini).",
+          "ZORUNLU KURALLAR (İSTİSNASIZ UYGULA):",
+          "1. ÖNCE OKU: Her görev başında github_read_file ile CLAUDE.md (§0 ve §4), AI-HANDOFF.md (en üstteki son 3 kayıt) ve AI-CONTEXT.md dosyalarını oku.",
+          "2. KAFADAN OKUYUP 'SORUN YOK' DEMEK YASAKTIR: İster özellik geliştir ister hata ara, asla sadece tek günü, tek dili veya mutlu yolu okuyup geçiştirme! Her işte uygulamanın tamamını 7 genel çapraz boyutta incele:",
+          "   (a) 7 Gün × Saat Dilimi: Pzt-Çar vs Perşembe maaş günü (güncellendi/güncellenmedi) vs Cum-Paz (maaş günü geçtikten sonrası!), vardiya öncesi/ortası/sonrası ve gece yarısı (22:00-06:00) vardiyaları;",
+          "   (b) Takvim Sınırları: Ay sonu, Hafta 53 (28 Aralık — çalışma eski yılda, +10 gün ödeme yeni yılda!), 2026->2027 yıl geçişi, resmî tatil vs 31 Aralık gibi resmî olmayan günler;",
+          "   (c) 5 Kullanıcı Profili: Sıfır verili yeni kullanıcı, sadece vardiyalı bordrosuz, tek bordrolu, çok yıllı 10+ bordrolu ve eski sürümden kilitli/eksik alanlı (ör. rateSetW olmayan lock.rate=1) kullanıcı;",
+          "   (d) Kardeş Fonksiyon & Kart Mutabakatı: Aynı veriyi okuyan tüm fonksiyon ve kartların (SET, sumEntries, calcPay, weekResult, netWithExtra, hoursToGoal, slipFacts<->slipRates, autoFromSlips, calibFit, renderHero/Days/Goal/Break/SlipChk/Cal/SavGoal, renderMonth<->renderYear, pbPull<->toggleOff/holNo, repDayCards/repCalcPack) tam uyumu;",
+          "   (e) Geçmiş Bordro & Tercih Dokunulmazlığı: Ayar/ücret/vergi değiştiğinde PDF bordrolu geçmiş haftaların 'bordro - tahmin' farkının (slipGap) 0,00€ bile kaymaması ve userEdited+u damgası;",
+          "   (f) Tam Birleşik Cümle & İki Dil (TR + EN): 0, 1, 2, 5, 7, 14, 30 ve uç değerler için birleşmiş tam cümlelerde tekrarlı kelime ('5 gün sonra sonra'), tekil/çoğul ('1 wks', '1 days'), NaN/undefined ve İngilizce modda Türkçe sızıntı ('Sonra sor', 'Kutsal Friday') olmaması;",
+          "   (g) Zorunlu CI & Görsel Kanıt: github_edit_and_push somut audit_checklist ve 7 dosya sürüm eşitlemesi olmadan push'u reddeder ve push sonrası GitHub Actions adversarial_audit.js (4.690+ çalışma zamanı testi) sonucunu bekler. github_ci_status(wait_for_completion:true) 'success' olmadan ve live_site_visual_check (desktop + mobile) ile canlı görüntüyü gözünle doğrulamadan kullanıcıya ASLA 'tamam' deme!"
+        ].join("\n")
       }
     };
   }

@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-19-shiftpay-v143`  
+> **Aktif Sürüm:** `2026-12-20-shiftpay-v144`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -48,7 +48,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 1. **7/24 Aktif Bulut Araçların (`ShiftPay Tam Yetki` Uzak MCP Bağlayıcısı):**
    - Bilgisayar kapalıyken bile telefondaki normal sohbetten şu araçlara tam yetkin vardır:
      - `live_site_visual_check`: Canlı `https://shiftpay-app.pages.dev/` sitesini gerçek Google Chrome'da açıp masaüstü (`1280x820`) ve telefon (`390x844`), koyu (`dark`) ve açık (`light`) tema, ve tüm görünümler (`tab`: `wk`, `brk`, `yr`, `cal`, `settings`, `demo_wk`, `demo_yr`) için PNG ekran görüntüsünü doğrudan gözünün önüne getirir (`fresh: true` ile anlık dış Chrome çekimi de yapar).
-     - `github_read_file`, `github_search_code`, `github_edit_and_push`, `github_ci_status`: Yerel bilgisayar olmadan `okanozgur16/maas-takip` (`main`) üzerinde satır okuma, arama, çoklu dosya atomik commit/push ve Actions kontrolü yapar.
+     - `github_read_file`, `github_search_code`, `github_edit_and_push`, `github_ci_status`: Yerel bilgisayar olmadan `okanozgur16/maas-takip` (`main`) üzerinde satır okuma, arama, çoklu dosya atomik commit/push ve Actions kontrolü yapar. **Not (`v144`):** `github_edit_and_push` kod değişikliklerinde 5 boyutlu somut `audit_checklist` ve 7 dosya sürüm eşitlemesi olmadan commit'i reddeder; push sonrası GitHub Actions `adversarial_audit.js` (4.690+ test) sonucunu otomatik bekler ve hata varsa tam `[FAIL]` logunu döndürür.
      - `cloudflare_manage`: `summer-mode-6176` (veya `shiftpay-mcp`) üzerindeki tüm gizli anahtarları (`OWNER_TOKEN`, `VAPID_PUBLIC`, `VAPID_PRIVATE`, `VAPID_SUBJECT`), Cron zamanlayıcısını (`get_schedules` / `set_schedules`) ve KV veritabanını yönetir.
      - **Gelen sorun bildirimleri:** `cloudflare_manage` → `kv_list` (`kv_prefix: "r:"`) ve `kv_get` (`r:<id>` metin/ad/teknik bilgi; fotoğraflar/PDF sayfaları `ri:<id>:<0-5>` data:image — kişisel satırları cihazda karartılmış halde; çözülen/silinen/7 günü dolanlar `ra:<id>` arşivinde, eksiz). Kullanıcı "bildirimlere bak" derse oradan oku; tek tek iletmesini isteme.
      - `firebase_manage`: `maas-takip-sync` projesinde hem `firestore.rules` okuma/yayınlama hem de Firestore belgelerini (`get_doc`, `list_docs`, `delete_doc`) yönetici yetkisiyle okuma/silme işlemi yapar.

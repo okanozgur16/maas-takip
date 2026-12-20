@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-19-shiftpay-v143`
+- **Aktif Sürüm:** `2026-12-20-shiftpay-v144`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v144 Değişiklikleri (Antigravity) — `claude.ai` Uzak MCP Sunucusuna (`shiftpay-mcp` v3.0) Zorunlu Mühendislik Kapısı Enjekte Edildi
+- **`server/shiftpay-mcp-worker.js` (`v3.0.0`):** `claude.ai` (telefon/web sohbeti) bağlandığı anda MCP `initialize` `instructions` üzerinden 7 boyutlu Antigravity çapraz denetim protokolünü doğrudan sistem talimatı olarak alır (`CLAUDE.md`'yi okumayı unutsa bile devreye girer).
+- **`github_edit_and_push` Zorunlu Ön-Kapı & CI Bekçisi:** Kod dosyaları değiştiğinde 5 boyutlu somut `audit_checklist` (`ok`/`tamam` gibi geçiştirmeleri reddeder, en az 25 karakter teknik kanıt zorunlu), 7 dosyada atomik `APP_VER` eşitlemesi, `I18N_EN` Türkçe karakter sızıntı kontrolü ve tekrarlı statik HTML `id` kontrolü commit oluşturulmadan önce denetlenir. Commit sonrası GitHub Actions `Pre-Deploy Safety Guard` (`node automation/adversarial_audit.js` — 4.690+ test) otomatik beklenir; başarısız olursa Azure log yönlendirmesinden tam `[FAIL]` satırları çekilip `isError: true` olarak Claude'un önüne düşürülür.
+- **`github_ci_status` Geliştirmesi:** `wait_for_completion: true` ve başarısız çalışmalarda otomatik `[FAIL]` hata logu çıkarma (`fetchFailedJobLogExcerpt`) eklendi.
 
 ## v143 Değişiklikleri (Antigravity) — Tam Çapraz Düzeltmeler (v142 Kalan Açıklar, Yılbaşı 2026→2027, Tatil Kartı, Metin Grameri) & Otomatik CI Çapraz Denetim Motoru (`adversarial_audit.js`)
 - **Birikim Cuma–Pazar geçmiş Perşembe ve metin tekrarı düzeltmesi:** `ugRunTrack` içinde `minPay = today > thuNow ? addDays(thuNow, 7) : thuNow` yapılarak Cuma–Pazar günlerinde o haftanın geçmiş Perşembe maaş gününün yatırılmış sayılması önlendi. `ugDurTxt(days)` saf süre birimi döndürecek şekilde düzenlendi (`days=0` için ayrı `"bugün hedefe ulaşırsın"` / `"reaches the goal today"` dalı), böylece `"5 gün sonra sonra"`, `"Bugün sonra"`, `"in in 1 day"`, `"in Today"`, `"1 wks"` ve `"1 days"` (`renderBreak` araç günü ve `renderMonth` hafta tekil/çoğul dahil) tamamen temizlendi.
