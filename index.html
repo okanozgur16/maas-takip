@@ -3046,7 +3046,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-20-shiftpay-v144';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-20-shiftpay-v145';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7218,10 +7218,10 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.8', d: '2026-12-19', tr: ['Birikimim: birikim kutusunu güncellemediğin geçmiş maaş günleri (cuma–pazar günlerinde o haftanın geçmiş perşembesi dahil) artık yatırılmış sayılmıyor ve hedef süresinde “5 gün sonra sonra” gibi tekrarlı yazımlar düzeltildi.', 'Birikimim: “Gelir ve giderlerimi de hesaba kat” açıkken de, düzenli giderlerden sonra ayırmak istediğin tutar cebine sığmıyorsa uyarı gösteriliyor.', 'Özet & Birikim › Yıl toplamları: yeni yıla geçildiğinde önceki yılın toplamlarını da görebilmen için yıl seçici (2026 / 2027) eklendi; yıl sonu haftaları maaşın yattığı yıla göre Aylık Özet ile birebir uyumlu hesaplanıyor.', 'Resmî tatil kartı: “Hayır, izinliyim” seçimi artık Planbition aktarımında korunuyor; İngilizce çeviri eksikleri giderildi.', 'Haftalık Plan › Fark nereden geliyor?: yeni saat ücreti girildiğinde bordrosu yüklenmiş haftaların kendi bordro ücreti korunuyor; fark iki güne dağılmışsa toplam süre doğru yazılıyor.'],
-    en: ['My Savings: past paydays on which you did not update your savings (including this week’s past Thursday on Friday–Sunday) are no longer counted as deposited, and duplicate duration wording when less than a week remains has been fixed.', 'My Savings: with "Include my income and expenses" on, you are now also warned when the amount you want to set aside does not fit after your regular expenses.', 'Summary & Savings › Year totals: added a year switcher (2026 / 2027) so you can still view last year’s totals in the new year, aligned with Monthly Summary by pay date.', 'Public holiday card: tapping "No, I’m off" is now preserved during Planbition imports, and missing English translations were completed.', 'Weekly Plan › Where does the difference come from?: weeks with a PDF payslip always keep their own payslip hourly wage after wage changes, and differences spread across two days show the right total time.'] },
-  { n: '2.7', d: '2026-12-16', tr: ['Haftalık Plan › Fark nereden geliyor?’da: saat farkı artık dilim dilim gösteriliyor. Farkın %100, %150 ya da %185 saatlerden mi geldiğini, her dilimde kaç saat farklı olduğunu ve kaç euro tuttuğunu görürsün. Toplam saat aynı olup saatler farklı dilime yazıldıysa bu da ayrıca belirtilir.', 'Haftalık Plan › Fark nereden geliyor?’da: artı tutarlar yeşil, eksi tutarlar kırmızı gösteriliyor.', 'Haftalık Plan › Fark nereden geliyor?’da: bordro saatlerin girdiğinden farklıysa hangi günün farklı sayıldığı da tahmin ediliyor (ör. “Paz 13 Ara: bitiş 22:00 → 22:11”). Gün kesin değilse olası günler listeleniyor.', 'Yeni yılda saat ücretin değişirse: 4 Ocak’tan itibaren Haftalık Plan’ın üstünde bir kart yeni ücretini soruyor. Ücretini yazabilir, bordro ekleyebilir ya da “Değişmedi” diyebilirsin; bordro eklersen ücret kendiliğinden güncellenir. Ücretini elle değiştirdiysen ve yeni bordronda farklı bir ücret varsa, hangisinin kullanılacağı sorulur.', 'Vergi tahmini artık yıla göre ayrı: 2027’de ödenen haftalarda (28 Aralık haftasından itibaren) 2027 vergi dilimleri ve indirimleri kullanılıyor. 2026 haftaları aynen kalıyor.'],
-    en: ['In Weekly Plan › Where does the difference come from?: the hours difference is now shown per rate band. You see whether it comes from 100%, 150% or 185% hours, how many hours differ in each band and how much that is in euros. If the total is the same but hours were paid in a different band, that is shown too.', 'In Weekly Plan › Where does the difference come from?: plus amounts are shown in green, minus amounts in red.', 'In Weekly Plan › Where does the difference come from?: if the payslip hours differ from what you entered, the app now estimates which day was counted differently (e.g. "Sun 13 Dec: end 22:00 → 22:11"). If the day is not certain, the possible days are listed.', 'If your hourly wage changes in the new year: from 4 January a card above the Weekly Plan asks for your new wage. You can enter it, add a payslip or tap "No change"; a payslip updates the wage automatically. If you changed your wage by hand and a new payslip shows a different wage, you are asked which one to use.', 'Tax estimates are now split by year: weeks paid in 2027 (from the week of 28 December) use the 2027 tax brackets and credits. 2026 weeks stay the same.'] },
+  { n: '2.8', d: '2026-12-19', tr: ['Birikimim: birikimini güncellemediğin maaş günleri artık yatırılmış sayılmıyor. Maaş günü birikimini güncellemeyi unutma.', 'Birikimim: ayırmak istediğin tutar cebine sığmıyorsa artık her durumda uyarı çıkıyor.', 'Özet & Birikim: yıl toplamlarında 2026 ile 2027 arasında geçiş yapabilirsin.', 'Resmî tatil kartı: “Hayır, izinliyim” seçimin artık silinmiyor.', 'Yeni saat ücreti girince bordrolu eski haftaların hesabı değişmiyor.'],
+    en: ['My Savings: paydays on which you did not update your savings are no longer counted as deposited. Remember to update your savings on payday.', 'My Savings: you are now always warned when the amount you want to set aside does not fit.', 'Summary & Savings: you can switch the year totals between 2026 and 2027.', 'Public holiday card: your "No, I’m off" choice is no longer removed.', 'Entering a new hourly wage no longer changes past weeks that have a payslip.'] },
+  { n: '2.7', d: '2026-12-16', tr: ['Fark nereden geliyor?: saat farkı artık %100, %150 ve %185 diye ayrı ayrı gösteriliyor. Artılar yeşil, eksiler kırmızı.', 'Fark nereden geliyor?: bordrodaki saatler girdiğinden farklıysa hangi günün farklı sayıldığını da tahmin ediyor.', '4 Ocak’tan itibaren yeni saat ücretini soran bir kart çıkacak. Ücretini yaz ya da bordronu ekle, gerisini uygulama halleder.', 'Vergi: 2027’de yatan maaşlar 2027 vergi kurallarıyla hesaplanıyor. 2026 aynı kaldı.'],
+    en: ['Where does the difference come from?: the hours difference is now shown separately for 100%, 150% and 185%. Plus amounts are green, minus amounts red.', 'Where does the difference come from?: if the payslip hours differ from what you entered, it also estimates which day was counted differently.', 'From 4 January a card will ask for your new hourly wage. Enter it or add your payslip, and the app takes care of the rest.', 'Tax: pay received in 2027 is calculated with the 2027 tax rules. 2026 stays the same.'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],
     en: ['In Summary & Savings › My Savings: the goal date no longer moves forward every day. Savings are added on pay days (Thursday) and the date is counted from the day you last updated your set-aside amount.', 'In Summary & Savings › My Savings: with "Include my income & expenses" on, only one-time income and expenses (e.g. money you send to someone) change your savings. Regular weekly/monthly items only change your pocket allowance. A one-time expense larger than a week of savings is now counted in full.', 'In Summary & Savings › My Savings: a one-time expense left without a date counts in the week it was added and is no longer taken off again every week.'] },
   { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
@@ -7858,16 +7858,29 @@ function ibZoom(ev){
 }
 
 /* ---------- v112: Herkese duyuru (yalnızca sahip yazar; herkes bir kez görür) ---------- */
-var ANN = { cur: null, loaded: false, busy: false, msg: '', ok: false, draft: '', mode: '', showing: '' };
-function annSeen(){ try { return localStorage.getItem(LS + '-annseen') || ''; } catch (e) { return ''; } }
-function annMark(id){ try { localStorage.setItem(LS + '-annseen', id || ''); } catch (e) {} }
+var ANN = { cur: null, loaded: false, busy: false, msg: '', ok: false, draft: '', mode: '', showing: '', rep: '' };
+/* v145: duyuru tekrarı. a.rep: 'once' (varsayılan) | 'daily' (günde en çok bir kez) | 'weekly' (haftada bir kez, Pazartesi'den).
+   Görülme kaydı cihazda {id, d: gösterildiği gün}; eski kayıt düz id metniydi (gün bilinmiyor → tekrarlı duyuru bir kez gösterilip yeni kayda geçer; 'bir kez' duyuru tekrar çıkmaz).
+   Yeni duyuru (yeni id) eskisinin yerini alır ve herkese bir kez hemen gösterilir; sonrası kendi tekrar ayarına göre. */
+function annSeenRec(){ try { var v = localStorage.getItem(LS + '-annseen') || ''; if (!v) return { id: '', d: '' }; if (v.charAt(0) === '{'){ var o = JSON.parse(v); return { id: String(o.id || ''), d: String(o.d || '') }; } return { id: v, d: '' }; } catch (e) { return { id: '', d: '' }; } }
+function annSeen(){ return annSeenRec().id; }
+function annMark(id){ try { localStorage.setItem(LS + '-annseen', JSON.stringify({ id: id || '', d: today })); } catch (e) {} }
+function annRep(a){ return a && (a.rep === 'daily' || a.rep === 'weekly') ? a.rep : 'once'; }
+function annDue(a){
+  if (!a || !a.id) return false;
+  var r = annSeenRec(); if (r.id !== a.id) return true;
+  var rp = annRep(a); if (rp === 'once') return false; if (!r.d) return true;
+  if (rp === 'daily') return r.d < today;
+  return weekStart(r.d) < weekStart(today);
+}
+function annRepTxt(rp){ return rp === 'daily' ? L('Her gün bir kez', 'Once a day') : rp === 'weekly' ? L('Her hafta bir kez', 'Once a week') : L('Bir kez', 'Once'); }
 function annDate(t){ try { return new Date(t).toLocaleString(LANG === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function annBoot(){
   if (navigator.onLine === false) return;
   ntfPost('/api/ann', {}).then(function(j){
     var a = j && j.ok ? j.ann : null; ANN.cur = a; ANN.loaded = true;
-    if (!a || !a.id || a.id === annSeen()) return;
-    popPush('ann', 2, function(){ if (ANN.cur && ANN.cur.id === a.id && a.id !== annSeen()) annShow(a); });
+    if (!annDue(a)) return;
+    popPush('ann', 2, function(){ if (ANN.cur && ANN.cur.id === a.id && annDue(ANN.cur)) annShow(ANN.cur); });
   }).catch(function(){});
 }
 function annShow(a){
@@ -7882,9 +7895,12 @@ function annClose(){ ovHide('ovAnn'); if (ANN.mode === 'show' && ANN.showing) an
 function annEditRender(){
   var a = ANN.cur, h = '';
   $('annTitle').textContent = L('Herkese duyuru', 'Announcement to everyone');
-  h += '<p class="note" style="margin:0">' + L('Yazdığın not, uygulamayı açan herkese bir kez gösterilir. Yeni bir not yazana kadar tekrar çıkmaz.', 'Your note is shown once to everyone who opens the app. It does not appear again until you write a new one.') + '</p>';
-  h += '<div class="ann-cur"><div class="rep-meta"><b>' + L('Şu an yayında', 'Live now') + '</b>' + (a ? '<span>· ' + esc(annDate(a.t)) + '</span>' : '') + '</div>' + (a ? '<div class="ann-tx" translate="no">' + esc(a.text) + '</div>' : '<p class="note" style="margin:0">' + (ANN.loaded ? L('Yayında duyuru yok.', 'No announcement is live.') : L('Yükleniyor…', 'Loading…')) + '</p>') + '</div>';
+  var rpSel = ANN.rep || (a ? annRep(a) : 'once');
+  h += '<p class="note" style="margin:0">' + L('Yazdığın not, uygulamayı açan herkese gösterilir. Yeni bir not yazınca eskisinin yerini alır ve herkese hemen bir kez gösterilir; sonra seçtiğin tekrara göre çıkar.', 'Your note is shown to everyone who opens the app. A new note replaces the old one and is shown to everyone once right away; after that it follows the repeat you choose.') + '</p>';
+  h += '<div class="ann-cur"><div class="rep-meta"><b>' + L('Şu an yayında', 'Live now') + '</b>' + (a ? '<span>· ' + esc(annDate(a.t)) + ' · ' + esc(annRepTxt(annRep(a))) + '</span>' : '') + '</div>' + (a ? '<div class="ann-tx" translate="no">' + esc(a.text) + '</div>' : '<p class="note" style="margin:0">' + (ANN.loaded ? L('Yayında duyuru yok.', 'No announcement is live.') : L('Yükleniyor…', 'Loading…')) + '</p>') + '</div>';
   h += '<label class="rep-f"><span>' + L('Yeni duyuru', 'New announcement') + '</span><textarea id="annText" rows="5" maxlength="1500" placeholder="' + esc(L('Örn: Bu hafta bordrolar Perşembe gelecek. Sorun olursa “Sorun bildir”den yazın.', 'E.g. Payslips arrive on Thursday this week. If anything is wrong, use “Report a problem”.')) + '">' + esc(ANN.draft) + '</textarea></label>';
+  h += '<div class="rep-f"><span>' + L('Ne sıklıkla gösterilsin?', 'How often should it be shown?') + '</span><div class="seg" role="group" aria-label="' + esc(L('Tekrar', 'Repeat')) + '">'
+    + ['once', 'daily', 'weekly'].map(function(k){ return '<button type="button" data-act="annRep" data-v="' + k + '" aria-pressed="' + (k === rpSel) + '">' + annRepTxt(k) + '</button>'; }).join('') + '</div></div>';
   if (ANN.msg) h += '<p class="' + (ANN.ok ? 'ann-ok' : 'rep-err') + '">' + esc(ANN.msg) + '</p>';
   h += '<div class="rel-acts"><button type="button" class="btn primary" data-act="annPublish"' + (ANN.busy ? ' disabled' : '') + '>' + (ANN.busy ? L('Yayınlanıyor…', 'Publishing…') : L('Herkese yayınla', 'Publish to everyone')) + '</button>'
     + (a ? '<button type="button" class="btn" data-act="annClear"' + (ANN.busy ? ' disabled' : '') + '>' + L('Duyuruyu kaldır', 'Remove announcement') + '</button>' : '') + '</div>';
@@ -7894,7 +7910,7 @@ function annEditRender(){
 function annEdit(){
   if (!isOwner()) return;
   if ($('ovRep') && !$('ovRep').hidden) repClose();
-  ANN.mode = 'edit'; ANN.msg = ''; ANN.ok = false; annEditRender(); ovShow('ovAnn');
+  ANN.mode = 'edit'; ANN.msg = ''; ANN.ok = false; ANN.rep = ''; annEditRender(); ovShow('ovAnn');
   ntfPost('/api/ann', {}).then(function(j){ if (j && j.ok){ ANN.cur = j.ann || null; ANN.loaded = true; } if (ANN.mode === 'edit'){ var t = $('annText'); if (t) ANN.draft = t.value; annEditRender(); } }).catch(function(){});
 }
 function annPublish(clear){
@@ -7905,11 +7921,12 @@ function annPublish(clear){
   if (!ownerTokGet()){ ANN.msg = L('Yetki anahtarı gerekli.', 'The access key is needed.'); ANN.ok = false; annEditRender(); return; }
   if (clear && !window.confirm(L('Yayındaki duyuru kaldırılsın mı?', 'Remove the live announcement?'))) return;
   ANN.busy = true; ANN.msg = ''; annEditRender();
-  ntfPost('/api/announce', { ownerToken: ownerTokGet(), text: text }).then(function(j){
+  var rpP = ANN.rep || (ANN.cur ? annRep(ANN.cur) : 'once');
+  ntfPost('/api/announce', { ownerToken: ownerTokGet(), text: text, rep: rpP }).then(function(j){
     ANN.busy = false;
     if (j && j.ok){
       ANN.cur = j.ann || null; ANN.ok = true;
-      if (ANN.cur){ annMark(ANN.cur.id); ANN.draft = ''; ANN.msg = L('✓ Yayınlandı. Uygulamayı açan herkes bir kez görecek.', '✓ Published. Everyone who opens the app will see it once.'); }
+      if (ANN.cur){ annMark(ANN.cur.id); ANN.draft = ''; ANN.rep = ''; var rpD = annRep(ANN.cur); ANN.msg = rpD === 'daily' ? L('✓ Yayınlandı. Uygulamayı açan herkes her gün bir kez görecek.', '✓ Published. Everyone who opens the app will see it once a day.') : rpD === 'weekly' ? L('✓ Yayınlandı. Uygulamayı açan herkes her hafta bir kez görecek.', '✓ Published. Everyone who opens the app will see it once a week.') : L('✓ Yayınlandı. Uygulamayı açan herkes bir kez görecek.', '✓ Published. Everyone who opens the app will see it once.'); }
       else ANN.msg = L('✓ Duyuru kaldırıldı.', '✓ Announcement removed.');
     } else { ANN.ok = false; ANN.msg = (j && j.http === 403) ? L('Yetki anahtarı kabul edilmedi.', 'The access key was not accepted.') : L('Yayınlanamadı. Bağlantını kontrol edip tekrar dene.', 'Could not publish. Check your connection and try again.'); }
     annEditRender();
@@ -8102,6 +8119,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'annClose'){ annClose(); }
   else if (a === 'annEdit'){ annEdit(); }
   else if (a === 'annPublish'){ annPublish(false); }
+  else if (a === 'annRep'){ var arT = $('annText'); if (arT) ANN.draft = arT.value; var arv = el.getAttribute('data-v'); ANN.rep = (arv === 'daily' || arv === 'weekly') ? arv : 'once'; annEditRender(); }
   else if (a === 'annClear'){ annPublish(true); }
   else if (a === 'annTok'){ var at = $('annText'); if (at) ANN.draft = at.value; ownerTokPrompt(); annEditRender(); }
   else if (a === 'repNewRead'){ repNewClose(false); repOpen('inbox'); }

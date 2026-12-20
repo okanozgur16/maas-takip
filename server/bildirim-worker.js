@@ -416,7 +416,10 @@ async function handle(req, env) {
     if (!ownerAuth(b, env)) return json({ ok: false }, 403, env, req);
     const text = (typeof b.text === 'string' ? b.text : '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 1500);
     if (!text) { await env.KV.delete('ann'); return json({ ok: true, ann: null }, 200, env, req); }
-    const a = { id: Date.now().toString(36), t: Date.now(), text };
+    /* v145: tekrar: 'once' | 'daily' | 'weekly'. Aynı metin yalnızca tekrarı değişerek yeniden yayınlanırsa id korunur (herkese baştan gösterilmez) */
+    const rep = (b.rep === 'daily' || b.rep === 'weekly') ? b.rep : 'once';
+    const cur = await env.KV.get('ann', { type: 'json' });
+    const a = (cur && cur.id && cur.text === text) ? { id: cur.id, t: cur.t, text, rep } : { id: Date.now().toString(36), t: Date.now(), text, rep };
     await env.KV.put('ann', JSON.stringify(a));
     return json({ ok: true, ann: a }, 200, env, req);
   }

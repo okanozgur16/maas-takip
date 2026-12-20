@@ -6,6 +6,9 @@
 
 ---
 
+## v145 (`2026-12-20-shiftpay-v145`) — **Claude Pro** — Duyuru tekrarı (Bir kez / Her gün / Her hafta; `annDue`, worker `rep`) + REL 2.7/2.8 sade metin
+- Ayrıntı: `AI-CONTEXT.md` v145.
+
 ## v144 (`2026-12-20-shiftpay-v144`) — **Antigravity** — `claude.ai` Uzak MCP Sunucusu (`server/shiftpay-mcp-worker.js` v3.0.0) güncellendi: MCP sistem `instructions` içine 7 boyutlu çapraz denetim protokolü gömüldü, `github_edit_and_push` aracına zorunlu 5-boyutlu `audit_checklist` + 7-dosya sürüm/I18N/ID ön-engeli + push sonrası otomatik `adversarial_audit.js` CI bekleme ve `[FAIL]` hata logu okuyucu eklendi
 - Ayrıntı: `AI-CONTEXT.md` v144.
 

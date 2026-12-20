@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-20-shiftpay-v144`
+- **Aktif Sürüm:** `2026-12-20-shiftpay-v145`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v145 Değişiklikleri (Claude Pro) — Duyuru tekrarı + sade güncelleme notları
+- Duyuru (`ann`) artık `rep: 'once'|'daily'|'weekly'` taşır. Worker `/api/announce` `b.rep`i doğrular; aynı metin yalnız tekrarı değişerek yayınlanırsa `id`/`t` korunur. İstemci: görülme kaydı `{id, d}` (JSON; eski düz id okunur, gün yok sayılır), `annDue(a)`: farklı id → göster; `daily` → `d < today`; `weekly` → `weekStart(d) < weekStart(today)`. Düzenleyicide Bir kez / Her gün bir kez / Her hafta bir kez seçimi (`annRep`). Gösterim `popPush('ann')` kuyruğunda (diğer pencerelerle çakışmaz).
+- REL 2.8 ve 2.7 metinleri sadeleştirildi (yeni REL yok; duyuru sahibe özel).
 
 ## v144 Değişiklikleri (Antigravity) — `claude.ai` Uzak MCP Sunucusuna (`shiftpay-mcp` v3.0) Zorunlu Mühendislik Kapısı Enjekte Edildi
 - **`server/shiftpay-mcp-worker.js` (`v3.0.0`):** `claude.ai` (telefon/web sohbeti) bağlandığı anda MCP `initialize` `instructions` üzerinden 7 boyutlu Antigravity çapraz denetim protokolünü doğrudan sistem talimatı olarak alır (`CLAUDE.md`'yi okumayı unutsa bile devreye girer).
