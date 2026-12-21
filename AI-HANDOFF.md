@@ -6,6 +6,9 @@
 
 ---
 
+## v147 (`2026-12-21-shiftpay-v147`) — **Antigravity** — Kodsuz yeni Yedekleme kartı (birleştirerek geri yükleme dahil), Akıllı Bordro Fark & Ofis Uyarı teşhisi (`slipDiagnose`), Yıl Toplamları Zorgtoeslag sınırı (bordroya göre vs tahmine göre) ve gizli şifreli Planbition penceresi (`#ovPbAuth`)
+- Ayrıntı: `AI-CONTEXT.md` v147.
+
 ## v146 (`2026-12-21-shiftpay-v146`) — **Claude Pro** — Güncelleme notları kategorili (`[new]`/`[calc]`/`[ui]`/`[fix]` → başlıklar); 2.7/2.8 kısa maddeler; CLAUDE.md §3.6 kuralı
 - **Antigravity için:** yeni REL maddelerini bu etiketlerle ve tek kısa cümleyle yaz.
 

@@ -1018,6 +1018,48 @@ details.mexp[open]>summary .mchv{transform:rotate(180deg)}
 details.mexp .mexp-in{margin-top:6px;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px;font-size:12.5px;min-width:210px}
 details.mexp .mexp-r{display:flex;justify-content:space-between;align-items:baseline;gap:14px;color:var(--muted)}
 details.mexp .mexp-r b{color:var(--ink);font-weight:700}
+
+/* v147: Sadeleştirilmiş Yedek Kartı, Akıllı Bordro Fark Uyarısı ve Yıllık Zorgtoeslag Sınır Kartı */
+.bk-card{padding:14px 15px;border-radius:15px;background:var(--surface2);border:1.5px solid var(--line);display:grid;gap:11px}
+.bk-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bk-head b{font-size:14.5px;color:var(--ink)}
+.bk-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--good)}
+.bk-pill.warn{color:var(--c150);border-color:color-mix(in srgb,var(--c150) 45%,var(--line))}
+.bk-meta{padding:9px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--muted);display:grid;gap:3px}
+.bk-meta b{color:var(--ink)}
+.bk-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bk-acts .btn{flex:1 1 155px;justify-content:center}
+.bk-pend{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--line));display:grid;gap:8px;font-size:12.8px}
+.bk-msg{font-size:12.5px;font-weight:600}
+.bk-msg.ok{color:var(--good)}
+.bk-msg.err{color:var(--bad)}
+
+.gap-smart{flex-basis:100%;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--line);font-size:12.8px;line-height:1.45;display:grid;gap:4px}
+.gap-smart.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--surface2))}
+.gap-smart.warn{border-color:color-mix(in srgb,var(--c150) 55%,var(--line));background:color-mix(in srgb,var(--c150) 9%,var(--surface2))}
+.gap-smart.info{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface2))}
+.gap-smart-h{font-weight:800;color:var(--ink);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gap-smart.bad .gap-smart-h{color:var(--bad)}
+.gap-smart-p{color:var(--ink);opacity:.92}
+.gap-smart-a{font-size:12px;color:var(--muted)}
+
+.zorg-box{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);display:grid;gap:8px}
+.zorg-box.warn{border-color:color-mix(in srgb,var(--c150) 50%,var(--line))}
+.zorg-box.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.zorg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.zorg-top b{font-size:13.5px;color:var(--ink)}
+.zorg-lim{font-size:11.5px;font-weight:700;color:var(--muted)}
+.zorg-rows{padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;gap:5px;font-size:12.5px}
+.zorg-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.zorg-r .l{color:var(--muted)}
+.zorg-r .l small{display:inline-block;margin-left:4px;opacity:.85}
+.zorg-r .v{font-weight:800;color:var(--ink)}
+.zorg-bar{height:7px;border-radius:99px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.zorg-bar i{display:block;height:100%;border-radius:99px;background:var(--good);transition:width .25s ease}
+.zorg-box.warn .zorg-bar i{background:var(--c150)}
+.zorg-box.bad .zorg-bar i{background:var(--bad)}
+.zorg-st{font-size:12.5px;line-height:1.4;color:var(--ink)}
+.zorg-note{font-size:11.3px;color:var(--muted);line-height:1.35}
 details.mexp .mexp-r.tot{padding-top:4px;margin-top:2px;border-top:1px dashed var(--line);color:var(--ink);font-weight:700}
 details.mexp .mexp-r.tot b{color:var(--c150)}
 
@@ -1839,6 +1881,15 @@ body:has(.ovx:not([hidden])){overflow:hidden}
       <button type="button" class="btn" data-act="pbConfAll">Evet, Tümünü Değiştir</button>
       <button type="button" class="btn primary" data-act="pbConfKeep">✓ Kendi Girdiğim Hariç Değiştir</button>
     </div>
+  </div>
+</div>
+
+<!-- v147: Planbition Güvenli Giriş Penceresi (şifre gizli) -->
+<div class="overlay" id="ovPbAuth" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pbAuthTitle">
+    <div class="sh-head"><h2 id="pbAuthTitle">🔄 Planbition Hesabı</h2><button class="icon" data-act="pbAuthCancel" aria-label="Kapat">✕</button></div>
+    <div class="sh-body" id="pbAuthBody" style="display:grid;gap:12px"></div>
+    <div class="sh-foot" id="pbAuthFoot" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"></div>
   </div>
 </div>
 
@@ -2968,23 +3019,92 @@ function renderHelloLocal(el){
   el.querySelector('.hl-hi').textContent = first ? 'Merhaba ' + first : 'Merhaba';
   el.classList.toggle('warn', needBk); el.hidden = false; helloClock();
 }
+var BK_PEND = null, BK_STATUS = { msg: '', err: false };
+function bkBlob(){ return new Blob([JSON.stringify(pcStrip(state), null, 1)], { type: 'application/json' }); }
+function bkFileName(){ return 'shiftpay-yedek-' + today + '.json'; }
+function bkCanShare(){
+  try {
+    if (typeof navigator === 'undefined' || !navigator.canShare || !navigator.share || typeof File !== 'function') return false;
+    var f = new File(['{}'], 'shiftpay.json', { type: 'application/json' });
+    return !!navigator.canShare({ files: [f] });
+  } catch (e) { return false; }
+}
 function bkDownload(){
   try {
-    var blob = new Blob([JSON.stringify(pcStrip(state), null, 1)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'maas-takip-yedek-' + today + '.json'; document.body.appendChild(a); a.click();
+    var blob = bkBlob(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = bkFileName(); document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     localStorage.setItem(LS + '-lastbk', String(Date.now()));
-  } catch (e) {}
-  renderHello(); var m = $('bkMsg'); if (m) m.textContent = 'Yedek dosyası indirildi.';
+    BK_STATUS = { msg: L('✓ Yedek dosyası indirildi.', '✓ Backup file downloaded.'), err: false };
+  } catch (e) {
+    BK_STATUS = { msg: L('Yedek indirilemedi.', 'Could not download backup.'), err: true };
+  }
+  renderHello();
+  if (!$('ov2').hidden && setTabSel === 'bk') renderSettings();
+}
+async function bkShare(){
+  try {
+    var file = new File([bkBlob()], bkFileName(), { type: 'application/json' });
+    await navigator.share({ files: [file], title: 'ShiftPay ' + L('Yedek', 'Backup') });
+    localStorage.setItem(LS + '-lastbk', String(Date.now()));
+    BK_STATUS = { msg: L('✓ Yedek dosyası paylaşıldı / kaydedildi.', '✓ Backup file shared / saved.'), err: false };
+    renderHello();
+    if (!$('ov2').hidden && setTabSel === 'bk') renderSettings();
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    bkDownload();
+  }
 }
 function bkFromFile(f){
   if (!f) return; var rd = new FileReader();
   rd.onload = function(){
-    var m = $('impMsg');
-    try { var o = JSON.parse(rd.result); if (!o || !Array.isArray(o.entries)) throw 0; state = normalize(o); commit(); renderSettings(); m = $('impMsg'); if (m) m.textContent = 'Yedek geri yüklendi.'; }
-    catch (e) { if (m) m.textContent = 'Bu dosya bir ShiftPay yedeği değil.'; }
+    try {
+      var o = JSON.parse(rd.result);
+      if (!o || !Array.isArray(o.entries)) throw 0;
+      var nw = normalize(o), nE = (nw.entries || []).length, nS = Object.keys(nw.slips || {}).length;
+      if (!hasData()){
+        state = nw; commit();
+        BK_PEND = null;
+        BK_STATUS = { msg: L('✓ Yedek geri yüklendi.', '✓ Backup restored.'), err: false };
+        renderSettings();
+        return;
+      }
+      BK_PEND = { nw: nw, nE: nE, nS: nS, name: f.name || '' };
+      BK_STATUS = { msg: '', err: false };
+      renderSettings();
+    } catch (e) {
+      BK_PEND = null;
+      BK_STATUS = { msg: L('Bu dosya geçerli bir ShiftPay yedeği değil.', 'This file is not a valid ShiftPay backup.'), err: true };
+      renderSettings();
+    }
   };
   rd.readAsText(f);
+}
+function bkApplyPending(mode){
+  if (!BK_PEND){ renderSettings(); return; }
+  var nw = BK_PEND.nw; BK_PEND = null;
+  if (mode === 'cancel'){ renderSettings(); return; }
+  if (mode === 'merge'){
+    state = normalize(mergeStates(state, nw));
+    commit();
+    BK_STATUS = { msg: L('✓ Yedek mevcut kayıtlarınla birleştirildi.', '✓ Backup merged with your current records.'), err: false };
+    renderSettings();
+    return;
+  }
+  var keep = {};
+  nw.entries.forEach(function(e){ keep[e.id] = 1; });
+  state.entries.forEach(function(e){ if (!keep[e.id]) tomb(e.id); });
+  Object.keys(state.slips).forEach(function(w){ if (!nw.slips[w]) tomb('slip:' + w); });
+  var del = state.del || {};
+  nw.entries.forEach(function(e){ delete del[e.id]; });
+  Object.keys(nw.slips).forEach(function(w){ delete del['slip:' + w]; });
+  nw.del = del;
+  var now = Date.now();
+  nw.entries.forEach(function(e){ e.u = now; });
+  nw.setU = now;
+  state = nw; commit();
+  BK_STATUS = { msg: L('✓ Seçilen yedeğe geri dönüldü.', '✓ Restored to the selected backup.'), err: false };
+  renderSettings();
 }
 var READ_NOW = false, READ_OPEN = false, CLK_T = 0, PCS = 0, PCS_T = 0;
 function helloClock(){
@@ -3049,7 +3169,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-21-shiftpay-v146';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-21-shiftpay-v147';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3355,6 +3475,97 @@ function gapDayGuess(ws, S, sh){
   }
   GDG_C = { k: ck, v: res };
   return res;
+}
+/* v147: PDF bordro ↔ girilen vardiya akıllı teşhis kutusu. Normal (≤€3 / küçük vergi yuvarlaması) haftalarda sessiz kalır;
+   eksik saat, eksik mesai/gece dilimi, eksik araç eki, düşük saat ücreti veya büyük mahsup varsa anlaşılır dille ve ofis yönlendirmesiyle uyarır. */
+function slipDiagnose(ws){
+  var x = state.slips && state.slips[ws];
+  if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined) return null;
+  var g; try { g = gapWhy(ws); } catch (e) { return null; }
+  if (!g) return null;
+  var S = slipFacts(ws, SET(ws)), mine = sumEntries(weekEntries(ws, 'done'), S);
+  var hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); };
+  var sg = function(v){ return (v >= 0 ? '+' : '−') + eur(Math.abs(v)); };
+
+  if (mine.any){
+    var missH = r2(g.hEnt - g.hSlip);
+    if (missH >= 0.5){
+      var dg = g.dayG, dayNote = '';
+      if (dg && dg.sure && dg.sure.length){
+        var drops = dg.sure.filter(function(v){ return v.kind === 'drop'; });
+        if (drops.length) dayNote = ' ' + L('Özellikle <b>' + drops.map(function(v){ return dlabel(v.e.date); }).join(', ') + '</b> vardiyan bordroda sayılmamış görünüyor.', 'In particular, your <b>' + drops.map(function(v){ return dlabel(v.e.date); }).join(', ') + '</b> shift appears not to be counted on the payslip.');
+        else dayNote = ' ' + L('Farkın <b>' + dg.sure.map(function(v){ return dlabel(v.e.date); }).join(', ') + '</b> gününden gelme ihtimali yüksek.', 'The gap most likely comes from <b>' + dg.sure.map(function(v){ return dlabel(v.e.date); }).join(', ') + '</b>.');
+      }
+      return {
+        lvl: 'bad',
+        title: '⚠️ ' + L('Bordroda ' + hm2(missH) + ' saat eksik görünüyor', 'Payslip shows ' + hm2(missH) + ' fewer hours') + (Math.abs(g.hPart) >= 0.5 ? ' (' + sg(g.hPart) + ')' : ''),
+        body: L('Uygulamaya <b>' + hm2(g.hEnt) + ' saat</b> girdin, bordroda <b>' + hm2(g.hSlip) + ' saat</b> ödenmiş.', 'You logged <b>' + hm2(g.hEnt) + ' hrs</b>, while the payslip paid <b>' + hm2(g.hSlip) + ' hrs</b>.') + dayNote,
+        act: L('Bu saatleri gerçekten çalıştıysan ve bordronda göremiyorsan ofisle / planlamayla görüşüp düzeltilmesini iste. Çıkış saatini yanlış girdiysen gün kartından güncelleyebilirsin.', 'If you worked these hours and do not see them on your payslip, contact the office/planning to have them corrected. If you entered the wrong finish time, update it on the day card.')
+      };
+    }
+    if (missH >= 0.20){
+      return {
+        lvl: 'warn',
+        title: '🔎 ' + L('Bordroda ' + hm2(missH) + ' saat daha az yazılmış', 'Payslip has ' + hm2(missH) + ' less time') + (Math.abs(g.hPart) >= 0.5 ? ' (' + sg(g.hPart) + ')' : ''),
+        body: L('Girdiğin süre <b>' + hm2(g.hEnt) + '</b>, bordrodaki <b>' + hm2(g.hSlip) + '</b>.', 'You logged <b>' + hm2(g.hEnt) + '</b> vs. <b>' + hm2(g.hSlip) + '</b> on the payslip.'),
+        act: L('Mola kesintisi ya da giriş-çıkış yuvarlaması olabilir; tam çalıştığından eminsen ofise sorabilirsin.', 'This may be a break deduction or clock rounding; if you worked the full time, ask the office.')
+      };
+    }
+    var sh0 = x.hours || {}, bandC = r2(g.hPart - (g.hOther || 0));
+    if (Math.abs(missH) < 0.20 && bandC <= -3 && ((mine.irr - (+sh0.irr || 0)) >= 0.25 || (mine.over - (+sh0.over || 0)) >= 0.25)){
+      return {
+        lvl: 'warn',
+        title: '⚠️ ' + L('Toplam saat tutuyor ama gece / mesai zammı eksik', 'Total hours match, but night / overtime bonus is lower') + ' (' + sg(bandC) + ')',
+        body: L('Toplam <b>' + hm2(g.hSlip) + ' saat</b> doğru; ancak zamlı saatlerinin (%150 / %185) bir kısmı bordroda normal saat (%100) olarak ödenmiş.', 'Total <b>' + hm2(g.hSlip) + ' hrs</b> match, but part of your 150% / 185% hours was paid at the regular 100% rate on the payslip.'),
+        act: L('Gece, hafta sonu veya 45 saat üstü mesai yaptıysan ofisle görüşüp saat dilimlerini kontrol ettir.', 'If you worked night, weekend or overtime hours, ask the office to check your rate bands.')
+      };
+    }
+    var drvC = (g.comp || []).filter(function(c){ return c.k === 'driver' && c.c <= -4; })[0];
+    if (drvC){
+      return {
+        lvl: 'warn',
+        title: '🚗 ' + L('Araç eki eksik yatmış görünüyor', 'Vehicle allowance looks short') + ' (' + sg(drvC.c) + ')',
+        body: L('Vardiyalarına göre <b>' + eur(drvC.est) + '</b> araç eki bekleniyordu, bordroda <b>' + eur(drvC.real) + '</b> görünüyor.', 'Based on your shifts <b>' + eur(drvC.est) + '</b> vehicle allowance was expected, while the payslip shows <b>' + eur(drvC.real) + '</b>.'),
+        act: L('O günlerde şirket aracı kullandıysan ofise bildir; kullanmadıysan gün kartından araç işaretini kaldırabilirsin.', 'If you drove the company car on those days, let the office know; otherwise untick the car mark on the day card.')
+      };
+    }
+  }
+  var st = state.settings || {}, lk = st.lock || {};
+  if (lk.rate && ws >= (st.rateSetW || '2026-12-14') && x.rate > 0 && x.rateFound !== false && (+st.rate - x.rate) >= 0.05){
+    return {
+      lvl: 'warn',
+      title: '💶 ' + L('Bordrodaki saat ücreti kaydettiğinden düşük', 'Payslip hourly wage is lower than your saved rate'),
+      body: L('Bordro <b>' + eur(x.rate) + '/saat</b> üzerinden hesaplanmış (ayarlardaki ücretin <b>' + eur(+st.rate) + '</b>).', 'This payslip was calculated at <b>' + eur(x.rate) + '/hr</b> (your saved rate is <b>' + eur(+st.rate) + '</b>).'),
+      act: L('Yeni zam bekliyorsan bordrodaki saat ücretini ofisle kontrol et.', 'If you expected a pay raise, check the hourly rate on your payslip with the office.')
+    };
+  }
+  if (mine.any){
+    var extraH = r2(g.hSlip - g.hEnt);
+    if (extraH >= 0.5){
+      return {
+        lvl: 'info',
+        title: 'ℹ️ ' + L('Bordroda girdiğinden ' + hm2(extraH) + ' saat fazla ödenmiş', 'Payslip paid ' + hm2(extraH) + ' more hours than logged') + (Math.abs(g.hPart) >= 0.5 ? ' (' + sg(g.hPart) + ')' : ''),
+        body: L('Uygulamaya <b>' + hm2(g.hEnt) + ' saat</b> girdin, bordroda <b>' + hm2(g.hSlip) + ' saat</b> var.', 'You logged <b>' + hm2(g.hEnt) + ' hrs</b>, while the payslip has <b>' + hm2(g.hSlip) + ' hrs</b>.'),
+        act: L('Uygulamaya bir vardiyayı ya da mesai uzamasını girmeyi unutmuş olabilirsin.', 'You may have forgotten to log a shift or extra overtime in the app.')
+      };
+    }
+    var dClean = r2(g.d - (g.xfx || 0));
+    if (Math.abs(g.hEnt - g.hSlip) < 0.20 && dClean <= -15){
+      var cs0 = g.corr && g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0;
+      return {
+        lvl: 'info',
+        title: '🧾 ' + L('Saatlerin tam; fark kesinti veya mahsuptan geliyor', 'Hours match; the gap comes from deductions or adjustments') + ' (' + sg(dClean) + ')',
+        body: cs0 < -1 ? L('Bordroda <b>' + sg(cs0) + '</b> mahsup/düzeltme satırı bulunuyor.', 'The payslip contains a <b>' + sg(cs0) + '</b> settlement/correction line.') : L('Çalışma saatlerin uyuşuyor; fark kira, sigorta veya vergi kesintisinden kaynaklanıyor.', 'Your hours match; the difference comes from rent, insurance or tax deductions.'),
+        act: L('Kesintinin nedenini bilmiyorsan Haftalık Döküm sekmesinden satırları inceleyip ofise sorabilirsin.', 'If you do not recognise this deduction, check the lines in Weekly Breakdown and ask the office.')
+      };
+    }
+  }
+  return null;
+}
+function gapSmartHTML(ws){
+  var d; try { d = slipDiagnose(ws); } catch (e) { d = null; }
+  if (!d) return '';
+  return '<div class="gap-smart ' + d.lvl + '" role="status"><div class="gap-smart-h"><span>' + d.title + '</span></div><div class="gap-smart-p">' + d.body + '</div>' + (d.act ? '<div class="gap-smart-a">' + d.act + '</div>' : '') + '</div>';
 }
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
@@ -3669,7 +3880,7 @@ function renderHero(){
   }
   if (slip){
     var diff = r2((p.payable - parkOf(p)) - est.payable), xfx = slipExtraFx(view.week, diff), dEx = r2(diff - xfx);
-    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(dEx) <= 3 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span>' + (xfx ? ' <span class="nowr">· ' + L('ek bordro hariç ', 'excl. extra payslip ') + sgn(dEx) + '</span>' : '') + '</span>' + gapWhyHTML(view.week);
+    h += ' <button class="btn small danger" data-act="slipDel">Bordroyu kaldır</button><span class="delta num ' + (Math.abs(dEx) <= 3 ? 'ok' : 'off') + '">' + (parkOf(p) > 0 ? 'Park hariç uygulama tahmini ' : 'Uygulama tahmini ') + eur(est.payable) + ' <span class="nowr">(' + sgn(diff) + ')</span>' + (xfx ? ' <span class="nowr">· ' + L('ek bordro hariç ', 'excl. extra payslip ') + sgn(dEx) + '</span>' : '') + '</span>' + gapSmartHTML(view.week) + gapWhyHTML(view.week);
   }
   h += '</div>';
   if (MH_AUTO_UI.msg && isOwner()){
@@ -3801,26 +4012,25 @@ function pbClearCreds(){
   try { localStorage.removeItem(LS + '-pbu'); localStorage.removeItem(LS + '-pbp'); localStorage.removeItem(LS + '-pbsec'); } catch (e) {}
   if (state.settings && state.settings.pbCreds) delete state.settings.pbCreds;
 }
-async function pbSetCreds(){
-  var creds = (state.settings && state.settings.pbCreds) || {};
-  var u0 = creds.u || '', c0 = creds.c || 'Carriere';
-  try { if (!u0) u0 = localStorage.getItem(LS + '-pbu') || ''; } catch (e) {}
-  var u = window.prompt('Planbition kullanıcı adın (örn. aliveli — boş bırakırsan kayıtlı hesap silinir):', u0);
-  if (u === null) return;
-  u = u.trim();
-  if (!u){
-    pbClearCreds();
-    PB_UI.err = false; PB_UI.msg = L('Kayıtlı Planbition hesabı kaldırıldı. Tekrar getire tıkladığında yeni hesap girebilirsin.', 'Saved Planbition account removed. Tap fetch again to enter a new account.');
-    commit(); return;
-  }
-  var p = window.prompt('Planbition şifren:', '') || '';
-  if (!p.trim()) return;
-  var c = window.prompt('Organizasyon / Ajans adı:', c0) || 'Carriere';
-  await pbSaveCreds(u, p.trim(), c.trim() || 'Carriere');
-  PB_UI.err = false; PB_UI.msg = L('✓ Planbition hesabı (' + u + ') AES-256-GCM ile şifrelenip kaydedildi. Şimdi vardiyalar getiriliyor…', '✓ Planbition account (' + u + ') saved with AES-256-GCM encryption. Fetching shifts now…');
-  commit();
-  pbPull();
+var PB_AUTH_AFTER = false, PB_PASS_VIS = false;
+async function pbOpenAuth(pullAfter){
+  PB_AUTH_AFTER = !!pullAfter; PB_PASS_VIS = false;
+  var cr = await pbLoadCreds();
+  var u0 = cr.u || '', p0 = cr.p || '', c0 = cr.c || 'Carriere';
+  var b = $('pbAuthBody'), f = $('pbAuthFoot'), o = $('ovPbAuth');
+  if (!b || !f || !o) return;
+  b.innerHTML = '<small class="fh">' + L('Bilgilerin yalnızca kendi cihazında AES-256-GCM ile şifrelenerek saklanır; şifren eşitleme sunucusuna veya yedek dosyasına asla yazılmaz.', 'Your login is stored encrypted with AES-256-GCM on this device only; your password is never written to sync or backup files.') + '</small>'
+    + '<div class="field"><label for="pbInUser">' + L('Planbition kullanıcı adın', 'Your Planbition username') + '</label><input id="pbInUser" type="text" autocomplete="username" value="' + esc(u0) + '" placeholder="' + L('Örn. aliveli', 'e.g. johndoe') + '"></div>'
+    + '<div class="field"><label for="pbInPass">' + L('Planbition şifren', 'Your Planbition password') + '</label><div style="display:flex;gap:6px"><input id="pbInPass" type="password" autocomplete="current-password" style="flex:1" value="' + esc(p0) + '" placeholder="••••••••"><button type="button" class="btn small" data-act="pbPassToggle">' + L('Göster', 'Show') + '</button></div></div>'
+    + '<div class="field"><label for="pbInCust">' + L('Organizasyon / Ajans adı', 'Organization / Agency name') + '</label><input id="pbInCust" type="text" value="' + esc(c0) + '" placeholder="Carriere"></div>'
+    + '<div id="pbAuthErr" class="sub" style="color:var(--bad);font-weight:600"></div>';
+  f.innerHTML = (u0 ? '<button type="button" class="btn danger" data-act="pbAuthClear" style="margin-right:auto">' + L('Hesabı Kaldır', 'Remove Account') + '</button>' : '')
+    + '<button type="button" class="btn" data-act="pbAuthCancel">' + L('Vazgeç', 'Cancel') + '</button>'
+    + '<button type="button" class="btn primary" data-act="pbAuthSave">' + L('Kaydet ve Getir', 'Save & Fetch') + '</button>';
+  o.hidden = false;
+  setTimeout(function(){ var inp = $(u0 ? 'pbInPass' : 'pbInUser'); if (inp) inp.focus(); }, 30);
 }
+async function pbSetCreds(){ await pbOpenAuth(false); }
 var PB_PEND = null;
 /* v34: Planbition eski kaydın yerine yenisini koyarken eski kayıt(lar)ı silinmiş sayar (bulut/diğer cihazdan geri gelmesin); yeni kimliğin silinme izini kaldırır. */
 function pbRetire(oldIds, newId){
@@ -3954,11 +4164,9 @@ async function pbPull(){
     var cr = await pbLoadCreds();
     var u = cr.u || '', p = cr.p || '', cust = cr.c || 'Carriere';
     if (!u || !p){
-      u = window.prompt('Planbition kullanıcı adın (örn. aliveli):', u || '') || '';
-      if (!u.trim()){ PB_UI.busy = false; renderDays(); return; }
-      p = window.prompt('Planbition şifren:', '') || '';
-      if (!p.trim()){ PB_UI.busy = false; renderDays(); return; }
-      u = u.trim(); p = p.trim();
+      PB_UI.busy = false; renderDays();
+      await pbOpenAuth(true);
+      return;
     }
     var res = await pbFetchDirect(u, p, cust, view.week);
     if (!res || !res.ok){
@@ -5476,8 +5684,10 @@ function slipCmpHTML(ws, cur, S, head){
   var tm = mine.norm + mine.irr + mine.over, ts = sh ? (+sh.norm || 0) + (+sh.irr || 0) + (+sh.over || 0) : null, cls, tag, msg;
   var xfx2 = slipExtraFx(ws, dPay), dAll = dPay; dPay = r2(dPay - xfx2);
   if (xfx2) rows.push('<tr><td>' + L('Ek bordro hariç (sonradan gelen ', 'Excluding extra payslip (later ') + sgn(xfx2) + ')</td><td></td><td></td><td class="d">' + sgn(dPay) + '</td></tr>');
-  if (ts !== null && tm - ts >= 0.25){ cls = 'bad'; tag = L('Saat eksik', 'Hours missing'); msg = L('Bordroda, girdiğin vardiyalardan <b>' + hm(tm - ts) + ' saat eksik</b> görünüyor. Girdiğin saatler doğruysa bordroyu veren ajansa sor.', 'The payslip shows <b>' + hm(tm - ts) + ' hours fewer</b> than your logged shifts. If your hours are right, ask the agency that issued the payslip.'); }
+  var bandLoss = (sh && ts !== null && Math.abs(tm - ts) < 0.25 && ((mine.irr - (+sh.irr || 0)) >= 0.25 || (mine.over - (+sh.over || 0)) >= 0.25) && dPay <= -3);
+  if (ts !== null && tm - ts >= 0.25){ cls = 'bad'; tag = L('Saat eksik', 'Hours missing'); msg = L('Bordroda, girdiğin vardiyalardan <b>' + hm(tm - ts) + ' saat eksik</b> görünüyor. Bu saatleri çalıştıysan ofisle / ajansla görüş.', 'The payslip shows <b>' + hm(tm - ts) + ' hours fewer</b> than your logged shifts. If you worked these hours, contact the office/agency.'); }
   else if (ts !== null && ts - tm >= 0.25){ cls = 'warn'; tag = L('Saat fazla', 'Extra hours'); msg = L('Bordroda, girdiğinden <b>' + hm(ts - tm) + ' saat fazla</b> var. Bir vardiyayı girmeyi unutmuş olabilirsin.', 'The payslip has <b>' + hm(ts - tm) + ' more hours</b> than you logged. You may have forgotten to enter a shift.'); }
+  else if (bandLoss){ cls = 'warn'; tag = L('Dilim farkı', 'Rate band gap'); msg = L('Toplam saat tutuyor ama zamlı saatlerinin (%150 / %185) bir kısmı bordroda normal saat (%100) sayılmış. Gece veya hafta sonu çalıştıysan ofisle görüş.', 'Total hours match, but part of your 150% / 185% hours was counted as regular 100% hours on the payslip. If you worked night or weekend hours, check with the office.'); }
   else if (Math.abs(dPay) <= 3){ cls = 'good'; tag = L('✓ Uyuşuyor', '✓ Matches'); msg = L('Bordro, girdiğin vardiyalarla uyuşuyor.', 'The payslip matches your logged shifts.') + (xfx2 ? ' ' + L('Sonradan gelen ek bordro (' + sgn(xfx2) + ') ayrıca yattı.', 'An extra payslip (' + sgn(xfx2) + ') was paid on top.') : ''); }
   else { cls = 'warn'; tag = L('Tutar farkı', 'Amount gap'); msg = L('Saatler uyuşuyor. Tutardaki <b>' + sgn(dPay) + '</b> fark genelde vergi tahmininden, kesintilerden ya da mahsuptan gelir.', 'Hours match. The <b>' + sgn(dPay) + '</b> difference usually comes from the tax estimate, deductions or adjustments.'); }
   return '<details class="cmp cmp-' + cls + '"><summary>' + title + '<span class="cmp-end"><span class="cmp-tag">' + tag + '</span><span class="cmp-more"><span class="mo-c">' + L('Detayları gör', 'See details') + '</span><span class="mo-o">' + L('Gizle', 'Hide') + '</span></span></span></summary><p class="cmp-msg">' + msg + '</p>' + (cls !== 'good' && STANDALONE ? '<button type="button" class="btn small rep-calc-btn" data-act="repCalc" data-w="' + ws + '">🧮 ' + L('Fark yanlış mı? Bildir', 'Gap looks wrong? Report it') + '</button>' : '') +
@@ -5594,6 +5804,46 @@ function renderMonth(){
   h += '<button class="wlbtn" data-act="openWn" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span><b>Haftalık netleri görüntüle</b><small>Bu zamana kadar ' + list.length + ' hafta · haftalık ortalama ' + eur(r2((tnAll - pkAll) / bl.length)) + ' (park hariç)</small></span><span class="chev" aria-hidden="true">›</span></button>';
   el.innerHTML = h;
 }
+var ZORG_LIM = { '2026': 40857, '2027': 43017 };
+function zorgYearHTML(yr, ytdOk, y, wk, aw, a, ns, ne){
+  if (!ytdOk && !aw.length) return '';
+  var lim = ZORG_LIM[yr] || 43017;
+  var slipGross = 0, slipNote = '';
+  if (ytdOk){
+    var extraSlG = 0;
+    aw.forEach(function(r){ if (r.slip && r.w > y.asOf) extraSlG += (+r.p.gross || 0); });
+    slipGross = r2((+y.gross || 0) + extraSlG);
+    slipNote = L('Hafta ' + wk + ' bordrosuna kadar', 'through week ' + wk + ' payslip');
+  } else if (ns > 0){
+    aw.forEach(function(r){ if (r.slip) slipGross += (+r.p.gross || 0); });
+    slipGross = r2(slipGross);
+    slipNote = ns + ' ' + L('bordro', ns === 1 ? 'payslip' : 'payslips');
+  } else {
+    slipNote = L('henüz bordro yüklenmedi', 'no payslips uploaded yet');
+  }
+  var estGross = ytdOk ? r2((+y.gross || 0) + (+a.gross || 0)) : r2(aw.reduce(function(s, r){ return s + (+r.p.gross || 0); }, 0));
+  var dG = r2(estGross - slipGross);
+  var estNote = Math.abs(dG) >= 1
+    ? ((dG > 0 ? '+' : '−') + eur(Math.abs(dG)) + ' ' + L('bordrosuz haftalardan tahmin', 'estimated from weeks without a payslip'))
+    : (ytdOk || ns > 0 ? L('bordroyla aynı', 'same as payslips') : (ne + ' ' + L('hafta tahmin', ne === 1 ? 'week estimated' : 'weeks estimated')));
+  var refG = Math.max(slipGross, estGross), pctZ = Math.max(0, Math.min(100, Math.round(refG / lim * 100))), left = r2(lim - refG);
+  var cls = left < 0 ? ' bad' : (left <= 3000 ? ' warn' : '');
+  var stTxt = left < 0
+    ? ('⚠️ ' + L(yr + ' Zorgtoeslag brüt gelir sınırını (<b>' + eur(lim) + '</b>) <b>' + eur(Math.abs(left)) + '</b> aştın. Yardım alıyorsan yıl sonunda geri ödeme çıkmaması için Mijn Toeslagen’dan gelirini güncelle.', 'You passed the ' + yr + ' Zorgtoeslag gross income limit (<b>' + eur(lim) + '</b>) by <b>' + eur(Math.abs(left)) + '</b>. If you receive healthcare benefit, update your income in Mijn Toeslagen to avoid repayment.'))
+    : (left <= 3000
+      ? ('🔔 ' + L(yr + ' Zorgtoeslag sınırına (<b>' + eur(lim) + '</b>) <b>' + eur(left) + '</b> kaldı. Yıl bitmeden brüt gelirini Mijn Toeslagen’dan kontrol etmen iyi olur.', '<b>' + eur(left) + '</b> left until the ' + yr + ' Zorgtoeslag limit (<b>' + eur(lim) + '</b>). Check your estimated annual income in Mijn Toeslagen before year-end.'))
+      : ('✓ ' + L('Şu anki kayıtlarına göre ' + yr + ' Zorgtoeslag sınırının (<b>' + eur(lim) + '</b>) <b>' + eur(left) + '</b> altındasın (' + pcs(pctZ) + ').', 'Based on your records so far, you are <b>' + eur(left) + '</b> below the ' + yr + ' Zorgtoeslag limit (<b>' + eur(lim) + '</b>, ' + pcs(pctZ) + ').')));
+  return '<div class="zorg-box' + cls + '">'
+    + '<div class="zorg-top"><b>🏥 ' + L('Zorgtoeslag (Sağlık Yardımı) Yıllık Brüt Sınırı', 'Zorgtoeslag (Healthcare Benefit) Annual Gross Limit') + '</b><span class="zorg-lim num">' + L('Sınır: ', 'Limit: ') + eur(lim) + '</span></div>'
+    + '<div class="zorg-rows num">'
+      + '<div class="zorg-r"><span class="l">' + L('Yüklediğin bordrolara göre:', 'From your uploaded payslips:') + ' <small>(' + slipNote + ')</small></span><span class="v">' + eur(slipGross) + '</span></div>'
+      + '<div class="zorg-r"><span class="l">' + L('Tahmine göre (girilen vardiyalarla):', 'With estimates (incl. logged shifts):') + ' <small>(' + estNote + ')</small></span><span class="v">' + eur(estGross) + '</span></div>'
+    + '</div>'
+    + '<div class="zorg-bar" role="img" aria-label="Zorgtoeslag"><i style="width:' + Math.max(2, pctZ) + '%"></i></div>'
+    + '<div class="zorg-st">' + stTxt + '</div>'
+    + '<div class="zorg-note">' + L('Tek kişi yıllık brüt gelir (toetsingsinkomen) sınırına göre bilgilendirmedir; eşli/kayıtlı partnerli sınır daha yüksektir.', 'For information based on the single-person annual gross income (toetsingsinkomen) limit; the limit with a fiscal partner is higher.') + '</div>'
+    + '</div>';
+}
 function wYear(w, sl){ return payYrOf(w, sl || (state && state.slips && state.slips[w])); }
 function renderYear(){
   var st0 = state.settings || {}, allW = allWeekList(), yrMap = {}, curYr = wYear(weekStart(today));
@@ -5635,6 +5885,7 @@ function renderYear(){
     : ((a.acc > 0 || a.taken > 0) ? st(L('Biriken tatil hakkı', 'Holiday hours earned'), hm(a.acc) + ' ' + L('saat', 'hrs'), a.taken > 0 ? L('Kullanılan: ', 'Used: ') + hm(a.taken) : L('Tahmini', 'Estimated')) : '');
   if (!a.n) h += '<div class="empty-day" style="padding-left:0">' + (ytdOk ? L('Hafta ' + (wk + 1) + ' ve sonrasında girdiğin haftalar burada toplanır.', 'Weeks you enter from week ' + (wk + 1) + ' onwards are totalled here.') : L('Bu yıl girdiğin haftalar burada toplanır.', 'Weeks you enter this year are totalled here.')) + '</div>';
   else h += '<div class="stats">' + st(L('Net kalan (park hariç)', 'Net left (excl. parking)'), eur(r2(a.net)), a.park > 0 ? '+' + eur(r2(a.park)) + ' ' + L('park hariç', 'excl. parking') : '', 'inc') + st(L('Brüt maaş', 'Gross pay'), eur(r2(a.gross)), '', 'inc') + st(L('Gelir vergisi', 'Income tax'), eur(r2(a.tax)), '', 'exp') + st(L('Tatil parası', 'Holiday pay'), eur(r2(a.vac)), '', 'inc') + st(L('Kira', 'Rent'), eur(r2(a.rent)), '', 'exp') + st(L('Araç ek ödemesi', 'Car allowance'), eur(r2(a.drv)), '', 'inc') + vacStat + '</div>';
+  h += zorgYearHTML(yr, ytdOk, y, wk, aw, a, ns, ne);
   document.getElementById('year').innerHTML = h;
 }
 
@@ -6958,13 +7209,41 @@ function renderSettings(){
     h += '<div class="two">' + fld('morning.start', 'Sabah başlangıç', 'time', '', S) + fld('morning.end', 'Sabah bitiş', 'time', '', S) + fld('late.start', 'Öğle başlangıç', 'time', '', S) + fld('late.end', 'Öğle bitiş', 'time', '', S) + '</div>';
   } else {
     if (STANDALONE){
-      var bd = lastBkDays();
-      h += '<div class="subhead">Yedek dosyası</div><small class="fh">' + (syncOn() ? 'Verilerin cihazlarında duruyor ve şifreli eşitleniyor. Yine de ara sıra yedek almak iyi olur. ' : 'Verilerin sadece bu cihazda duruyor. ') + 'Yedek dosyasını telefonunda ya da kendi bulut hesabında sakla; telefon değişirse onunla geri yüklersin. ' + (bd < 0 ? 'Henüz yedek almadın.' : 'Son yedek: ' + (bd === 0 ? 'bugün' : bd + ' gün önce') + '.') + '</small>';
-      h += '<div class="two bkbtns"><button class="btn small primary" data-act="bkDownload">Yedeği indir</button><label class="btn small pickall">Dosyadan geri yükle<input type="file" id="bkFile" class="dropin" accept="application/json,.json" aria-label="Yedek dosyası seç"></label></div><span id="impMsg" class="sub"></span><span id="bkMsg" class="sub"></span>';
-    } else
-    h += '<div class="subhead">Otomatik yedekler</div><small class="fh">Uygulama her gün verilerinin bir kopyasını hesabına kaydeder (son 7 gün). Bir şey ters giderse buradan geri dönebilirsin.</small><div id="bkList" class="bklist"><small class="fh">' + (bkRef ? 'Yükleniyor…' : 'Otomatik yedek için hesabınla giriş yapmış olman gerekir.') + '</small></div>';
-    h += '<div class="subhead">Elle yedek</div><div class="field"><label for="bk">Verilerin (kopyalayıp sakla)</label><textarea id="bk" readonly></textarea></div><div class="two"><button class="btn small" data-act="copyBk">Kopyala</button><span id="bkMsg" class="sub"></span></div>';
-    h += '<div class="field"><label for="imp">Yedekten geri yükle</label><textarea id="imp" placeholder="Yedek metnini buraya yapıştır"></textarea></div><button class="btn small" data-act="importBk">Geri yükle</button> <span id="impMsg" class="sub"></span>';
+      var bd = lastBkDays(), sOk = syncOn(), nEnt = (state.entries || []).length, nSl = Object.keys(state.slips || {}).length;
+      var bkWarn = !sOk && (bd < 0 || bd >= 7) && (nEnt > 0 || nSl > 0);
+      var pillTxt = sOk ? ('✓ ' + L('Şifreli Eşitleme Açık', 'Encrypted Sync On')) : (bd === 0 ? ('✓ ' + L('Bugün yedeklendi', 'Backed up today')) : (bd > 0 && bd < 7 ? ('✓ ' + L('Yedek güncel', 'Backup recent')) : ('⚠️ ' + L('Yedek önerilir', 'Backup recommended'))));
+      var lastTxt = bd < 0 ? L('Henüz yedek dosyası indirmedin.', 'You have not downloaded a backup file yet.') : (bd === 0 ? L('Son yedek: bugün indirildi.', 'Last backup: downloaded today.') : L('Son yedek: ' + bd + ' gün önce indirildi.', 'Last backup: downloaded ' + bd + (bd === 1 ? ' day ago.' : ' days ago.')));
+      h += '<div class="bk-card">'
+        + '<div class="bk-head"><b>💾 ' + L('Verilerini Yedekle & Geri Yükle', 'Back Up & Restore Your Data') + '</b><span class="bk-pill' + (bkWarn ? ' warn' : '') + '">' + pillTxt + '</span></div>'
+        + '<div class="bk-meta">'
+          + '<span>' + L('Yedek dosyasının içindekiler:', 'Included in your backup file:') + ' <b>' + nEnt + ' ' + L('kayıt', nEnt === 1 ? 'entry' : 'entries') + '</b> · <b>' + nSl + ' ' + L('bordro', nSl === 1 ? 'payslip' : 'payslips') + '</b> · <b>' + L('tüm maaş ve birikim ayarların', 'all pay & savings settings') + '</b></span>'
+          + '<span>' + (sOk ? L('Cihazların şifreli eşitleniyor; istersen telefonuna veya bulutuna ek yedek dosyası da indirebilirsin. ', 'Your devices sync encrypted; you can still save an extra backup file to your phone or cloud. ') : L('Verilerin yalnızca bu cihazda duruyor; telefon değişikliği veya tarayıcı sıfırlanmasına karşı yedek dosyasını indirip sakla. ', 'Your data stays on this device only; download a backup file to keep it safe if you change phones or clear browser data. ')) + lastTxt + '</span>'
+        + '</div>'
+        + '<div class="bk-acts">'
+          + '<button type="button" class="btn small primary" data-act="bkDownload">📥 ' + L('Yedeği İndir', 'Download Backup') + '</button>'
+          + (bkCanShare() ? '<button type="button" class="btn small" data-act="bkShare">📤 ' + L('Paylaş / Telefona Kaydet', 'Share / Save to Phone') + '</button>' : '')
+          + '<label class="btn small pickall">📂 ' + L('Dosyadan Geri Yükle', 'Restore from File') + '<input type="file" id="bkFile" class="dropin" accept="application/json,.json" aria-label="' + L('Yedek dosyası seç', 'Choose backup file') + '"></label>'
+        + '</div>';
+      if (BK_PEND){
+        h += '<div class="bk-pend">'
+          + '<div><b>📂 ' + L('Seçilen yedek hazır:', 'Selected backup is ready:') + '</b> ' + (BK_PEND.name ? '<span class="muted">(' + esc(BK_PEND.name) + ')</span> ' : '') + '<b>' + BK_PEND.nE + ' ' + L('kayıt', BK_PEND.nE === 1 ? 'entry' : 'entries') + '</b>, <b>' + BK_PEND.nS + ' ' + L('bordro', BK_PEND.nS === 1 ? 'payslip' : 'payslips') + '</b>.</div>'
+          + '<div class="sub">' + L('Mevcut kayıtlarınla birleştirirsen sonradan girdiğin hiçbir vardiya kaybolmaz.', 'Merging keeps any newer shifts you entered on this device.') + '</div>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
+            + '<button type="button" class="btn small primary" data-act="bkPendMerge">🔄 ' + L('Mevcut Kayıtlarla Birleştir (Önerilen)', 'Merge with Current Data (Recommended)') + '</button>'
+            + '<button type="button" class="btn small danger" data-act="bkPendReplace">↩️ ' + L('Tamamen Bu Yedeğe Dön', 'Replace Everything with Backup') + '</button>'
+            + '<button type="button" class="btn small" data-act="bkPendCancel">' + L('Vazgeç', 'Cancel') + '</button>'
+          + '</div></div>';
+      }
+      if (BK_STATUS.msg){
+        h += '<div class="bk-msg ' + (BK_STATUS.err ? 'err' : 'ok') + '">' + esc(BK_STATUS.msg) + '</div>';
+      }
+      if (syncReady() && !sOk){
+        h += '<div style="padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><small class="fh" style="margin:0">' + L('Dosya indirmekle uğraşmak istemiyorsan şifreli eşitlemeyi açabilirsin.', 'Turn on encrypted sync if you prefer automatic protection without files.') + '</small><button type="button" class="btn small" data-act="setTab" data-v="sync">⇄ ' + L('Eşitleme’yi Aç', 'Open Sync') + '</button></div>';
+      }
+      h += '</div>';
+    } else {
+      h += '<div class="subhead">Otomatik yedekler</div><small class="fh">Uygulama her gün verilerinin bir kopyasını hesabına kaydeder (son 7 gün). Bir şey ters giderse buradan geri dönebilirsin.</small><div id="bkList" class="bklist"><small class="fh">' + (bkRef ? 'Yükleniyor…' : 'Otomatik yedek için hesabınla giriş yapmış olman gerekir.') + '</small></div>';
+    }
     h += '<div class="syncbox" style="margin-top:14px"><div class="subhead">🎨 ' + L('Dil, Tema & Arayüz Düzeni', 'Language, Theme & Layout') + '</div>'
       + '<div class="langrow" style="margin:6px 0 8px"><span>Dil / Language</span><div class="seg" role="group"><button type="button" data-act="lang" data-v="tr" aria-pressed="' + (LANG === 'tr') + '">Türkçe</button><button type="button" data-act="lang" data-v="en" aria-pressed="' + (LANG === 'en') + '">English</button></div></div>'
       + '<div class="langrow" style="margin:0 0 8px"><span>' + L('Tema (Beyaz / Siyah)', 'Theme (Light / Dark)') + '</span><div class="seg" role="group"><button type="button" data-act="themeSet" data-v="light" aria-pressed="' + (THEME === 'light') + '">☀️ ' + L('Açık', 'Light') + '</button><button type="button" data-act="themeSet" data-v="dark" aria-pressed="' + (THEME === 'dark') + '">🌙 ' + L('Koyu', 'Dark') + '</button><button type="button" data-act="themeSet" data-v="auto" aria-pressed="' + (THEME === 'auto') + '">💻 ' + L('Sistem', 'System') + '</button></div></div>'
@@ -6974,7 +7253,6 @@ function renderSettings(){
     }
   }
   $('setBody').innerHTML = h;
-  if ($('bk')) $('bk').value = JSON.stringify(pcStrip(state));
   if (setTabSel === 'bk') bkShow();
 }
 function onSettingInput(el){
@@ -7221,6 +7499,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],
+    en: ['[new] Paid to your account: smart alert for missing hours, rate-band or car allowance gaps with office guidance', '[new] Year totals: Zorgtoeslag gross income limit shown both from your payslips and with shift estimates', '[ui] Settings › Backup: removed raw code boxes; added clean backup download and safe merge restore', '[ui] Planbition login window now hides your password while typing'] },
   { n: '2.8', d: '2026-12-19', tr: ['[new] Özet & Birikim: yıl toplamlarında 2026 / 2027 seçimi', '[calc] Birikimim: güncellemediğin maaş günleri artık yatırılmış sayılmıyor (maaş günü birikimini güncelle)', '[calc] Yeni saat ücreti girince bordrolu eski haftalar değişmiyor', '[ui] Birikimim: tutar cebine sığmıyorsa uyarı artık her durumda çıkıyor', '[ui] Tatil kartında “Hayır, izinliyim” seçimi artık silinmiyor'],
     en: ['[new] Summary & Savings: 2026 / 2027 switch for the year totals', '[calc] My Savings: paydays you did not update are no longer counted as deposited (update your savings on payday)', '[calc] Entering a new hourly wage no longer changes past weeks with a payslip', '[ui] My Savings: the warning now always shows when the amount does not fit', '[ui] Holiday card: your "No, I’m off" choice is no longer removed'] },
   { n: '2.7', d: '2026-12-16', tr: ['[new] Fark nereden geliyor?: farkın %100, %150 ya da %185 saatlerden mi geldiği gösteriliyor', '[new] Fark nereden geliyor?: farkın hangi günden geldiği tahmin ediliyor', '[new] 4 Ocak’tan itibaren yeni saat ücretini soran kart', '[calc] 2027’de yatan maaşlar 2027 vergisiyle hesaplanıyor (2026 aynı kaldı)', '[ui] Fark nereden geliyor?: artılar yeşil, eksiler kırmızı'],
@@ -8113,6 +8393,34 @@ document.addEventListener('click', function(ev){
   else if (a === 'pwaSnooze'){ try { sessionStorage.setItem(LS + '-pwa-hide', '1'); } catch (e) {} PWA_HELP = false; renderPwaBanner(); }
   else if (a === 'pbPull'){ pbPull(); }
   else if (a === 'pbSet'){ pbSetCreds(); }
+  else if (a === 'pbPassToggle'){
+    var pIn = $('pbInPass');
+    if (pIn){ PB_PASS_VIS = !PB_PASS_VIS; pIn.type = PB_PASS_VIS ? 'text' : 'password'; el.textContent = PB_PASS_VIS ? L('Gizle', 'Hide') : L('Göster', 'Show'); }
+  }
+  else if (a === 'pbAuthCancel'){ var oPa = $('ovPbAuth'); if (oPa) oPa.hidden = true; PB_AUTH_AFTER = false; }
+  else if (a === 'pbAuthClear'){
+    pbClearCreds();
+    var oPc = $('ovPbAuth'); if (oPc) oPc.hidden = true;
+    PB_AUTH_AFTER = false;
+    PB_UI.err = false; PB_UI.msg = L('Kayıtlı Planbition hesabı kaldırıldı.', 'Saved Planbition account removed.');
+    commit();
+  }
+  else if (a === 'pbAuthSave'){
+    var uIn = $('pbInUser'), pIn2 = $('pbInPass'), cIn = $('pbInCust'), errEl = $('pbAuthErr');
+    var uv = uIn ? uIn.value.trim() : '', pv2 = pIn2 ? pIn2.value.trim() : '', cv2 = (cIn && cIn.value.trim()) ? cIn.value.trim() : 'Carriere';
+    if (!uv || !pv2){
+      if (errEl) errEl.textContent = L('Kullanıcı adı ve şifre alanlarını doldur.', 'Enter both your username and password.');
+      if (!uv && uIn) uIn.focus(); else if (pIn2) pIn2.focus();
+      return;
+    }
+    var oPs = $('ovPbAuth'); if (oPs) oPs.hidden = true;
+    var goPull = true; PB_AUTH_AFTER = false;
+    pbSaveCreds(uv, pv2, cv2).then(function(){
+      PB_UI.err = false; PB_UI.msg = L('✓ Planbition hesabı şifrelenip kaydedildi. Vardiyalar getiriliyor…', '✓ Planbition account saved encrypted. Fetching shifts…');
+      commit();
+      if (goPull) pbPull();
+    });
+  }
   else if (a === 'ntfOn') ntfOn();
   else if (a === 'ntfOff') ntfOff();
   else if (a === 'ntfTest') ntfTest();
@@ -8391,6 +8699,10 @@ document.addEventListener('click', function(ev){
   else if (a === 'helloTips'){ var tp = $('helloTipsBox'); if (tp){ tp.hidden = !tp.hidden; el.setAttribute('aria-expanded', String(!tp.hidden)); el.textContent = tp.hidden ? L('Burayı oku', 'Read this') : L('Kapat', 'Close'); el.classList.remove('pulse'); el.classList.add('seen'); READ_NOW = true; READ_OPEN = !tp.hidden; } }
   else if (a === 'bkSnooze'){ try { localStorage.setItem(LS + '-bksnooze', String(Date.now())); } catch (e) {} renderHello(); }
   else if (a === 'bkDownload'){ bkDownload(); }
+  else if (a === 'bkShare'){ bkShare(); }
+  else if (a === 'bkPendMerge'){ bkApplyPending('merge'); }
+  else if (a === 'bkPendReplace'){ bkApplyPending('replace'); }
+  else if (a === 'bkPendCancel'){ bkApplyPending('cancel'); }
   else if (a === 'syncStart'){ el.disabled = true; el.textContent = 'Başlatılıyor…'; syncStart(); }
   else if (a === 'syncJoin'){ var cv = $('syncCode') ? $('syncCode').value : ''; el.disabled = true; el.textContent = 'Bağlanıyor…'; syncJoin(cv); }
   else if (a === 'syncShow'){ sync.show = !sync.show; renderSettings(); clearTimeout(sync.hideT); if (sync.show) sync.hideT = setTimeout(function(){ sync.show = false; if (setTabSel === 'sync' && !$('ov2').hidden) renderSettings(); }, 60000); }
@@ -8401,8 +8713,6 @@ document.addEventListener('click', function(ev){
   else if (a === 'syncAskNo'){ sync.ask = ''; renderSettings(); }
   else if (a === 'syncRotateYes'){ el.disabled = true; el.textContent = 'Yenileniyor…'; syncRotate(); }
   else if (a === 'syncDeleteYes'){ el.disabled = true; el.textContent = 'Siliniyor…'; syncDelete(); }
-  else if (a === 'copyBk'){ try { navigator.clipboard.writeText(JSON.stringify(pcStrip(state))).then(function(){ $('bkMsg').textContent = 'Kopyalandı'; }, function(){ $('bkMsg').textContent = 'Kopyalanamadı, metni elle seç'; }); } catch (e) { $('bkMsg').textContent = 'Kopyalanamadı, metni elle seç'; } }
-  else if (a === 'importBk'){ try { var o = JSON.parse($('imp').value); if (!o || !Array.isArray(o.entries)) throw 0; state = normalize(o); commit(); renderSettings(); $('impMsg').textContent = 'Geri yüklendi'; } catch (e) { $('impMsg').textContent = 'Yedek okunamadı'; } }
 });
 document.addEventListener('input', function(ev){
   var t = ev.target;

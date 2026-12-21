@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-21-shiftpay-v146`
+- **Aktif Sürüm:** `2026-12-21-shiftpay-v147`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v147 Değişiklikleri (Antigravity) — Kodsuz Yedekleme Tasarımı, Akıllı Bordro Fark Teşhisi, Yıllık Zorgtoeslag Sınır Kartı ve Gizli Şifreli Planbition Penceresi
+- **Ayarlar › Yedek (`setTabSel === 'bk'`):** Ham JSON gösteren `#bk` ve `#imp` metin kutuları (`Elle yedek` / `copyBk` / `importBk`) tamamen kaldırıldı. Yerine durum rozetli, içerik özetli (`X kayıt · Y bordro · ayarlar`), tek tıkla dosya indirme / mobil paylaşım (`bkShare`) ve dosya seçildiğinde mevcut kayıtları kaybetmeden **`Mevcut Kayıtlarla Birleştir (Önerilen)`** veya **`Tamamen Bu Yedeğe Dön`** seçenekleri sunan güvenli önizleme (`BK_PEND`) kartı eklendi.
+- **Akıllı Bordro & Vardiya Fark Teşhisi (`slipDiagnose` / `gapSmartHTML` & `slipCmpHTML`):** Normal haftalarda (`≤ €3`) sessiz kalır; PDF bordro ile girilen vardiyalar arasında eksik saat (`≥ 0.5 sa` kritik + gün tahmini / `0.20–0.49 sa` uyarı), toplam saat aynı olup `%150/%185` zamlı saatlerin `%100` normal saate yazılması (`slipCmpHTML` dahil), eksik araç eki, ayardaki kilitli ücretten düşük bordro saat ücreti, fazla saat veya büyük mahsup kesintisi varsa anlaşılır dille ve *"bu saatleri çalıştıysan ofisle görüş"* yönlendirmesiyle bildirir. Mevcut `gapWhyHTML` dilim dökümü altında aynen korunur; çekirdek maaş motoruna dokunulmadı.
+- **Yıl Toplamları › Zorgtoeslag Brüt Sınır Kartı (`zorgYearHTML`):** Seçili yılda veri varsa resmi Belastingdienst tek kişi Zorgtoeslag yıllık brüt gelir sınırına (`2026: €40.857`, `2027: €43.017`) göre iki sade satır gösterir: (1) **Yüklediğin bordrolara göre** (`ytd.gross` / yüklenen bordrolar), (2) **Tahmine göre (girilen vardiyalarla)** (`+bordrosuz haftaların tahmini`). İnce ilerleme çubuğu ve tek cümlelik durum notuyla karmaşıklık yaratmadan bilgilendirir.
+- **Planbition Güvenli Giriş Penceresi (`#ovPbAuth`):** Şifreyi düz yazı gösteren 3 ardışık `window.prompt()` kaldırıldı; şifresi gizli (`type="password"`, Göster/Gizle düğmeli) tek bir uygulama içi modal pencereye taşındı. `REL` 2.9 eklendi ve `adversarial_audit.js` yeni testlerle genişletildi.
 
 ## v146 Değişiklikleri (Claude Pro) — Kategorik güncelleme notları
 - `relList`: madde başındaki `[new]`/`[calc]`/`[ui]`/`[fix]` etiketine göre ✨ Yenilikler / 🧮 Hesaplama düzeltmeleri / 🎨 Arayüz düzeltmeleri / 🔧 Diğer düzeltmeler başlıkları altında gruplar (`REL_CATS`, `.rel-cat`); etiketsiz eski notlar düz liste. REL 2.8 ve 2.7 kısa, etiketli maddelerle yeniden yazıldı. CLAUDE.md §3.6'ya kural eklendi.

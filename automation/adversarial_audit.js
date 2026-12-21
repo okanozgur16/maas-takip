@@ -263,6 +263,8 @@ function makeSandbox(initLang, initDateIso) {
     weekEntries: weekEntries, weekResult: weekResult, allWeekList: allWeekList, parkOf: parkOf,
     netWithExtra: netWithExtra, hoursToGoal: hoursToGoal,
     slipFacts: slipFacts, slipRates: slipRates, slipGap: slipGap, fairGap: fairGap, calibFit: calibFit,
+    slipDiagnose: slipDiagnose, gapSmartHTML: gapSmartHTML, zorgYearHTML: zorgYearHTML,
+    bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth,
     autoFromSlips: autoFromSlips, applySlip: applySlip, parseSlipPages: parseSlipPages,
     rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
     ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
@@ -589,6 +591,55 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.renderHol();
   ok(els.holAsk.innerHTML.includes('Yılbaşı gecesi'), 'Dec 31 New Year’s Eve card renders on Dec 30');
   ok(!els.holAsk.innerHTML.includes('Resmî tatilde çalışırsan ek ücret'), 'Dec 31 non-holiday card does not show contradictory public-holiday extra-pay footer');
+
+  // v147 checks: (a) Backup UI has zero raw JSON <textarea>, (b) slipDiagnose catches 2h missing hours & stays quiet when matching, (c) Zorgtoeslag card shows both slip & estimate gross, (d) Planbition modal uses masked password
+  sp.fireClick('setTab', { 'data-v': 'bk' });
+  ok(!/<textarea/i.test(els.setBody.innerHTML) && els.setBody.innerHTML.includes('bkDownload') && els.setBody.innerHTML.includes('bkFile'), 'Backup tab renders clean card without raw JSON textareas');
+
+  sp.setToday('2026-12-19');
+  const S0d = Object.assign({}, sp.DEFAULTS, { rate: 15.40, housingTotal: 147.35, housingGross: 86.71, utilities: 12.5, insurance: 38.01, driverDay: 5 });
+  const p38 = sp.calcPay({ norm: 38, irr: 0, over: 0, vacH: 0, driverDays: 5, count: 5, any: true, noAutoVac: true }, S0d);
+  sp.setState({
+    v: 3,
+    settings: { rate: 15.40, driverMode: 'on', driverAns: 'yes' },
+    entries: [0, 1, 2, 3, 4].map(i => ({ id: 'd' + i, type: 'shift', shift: 'morning', date: sp.addDays('2026-12-07', i), start: '06:00', end: '14:30', breakMin: 30, driver: true })), // 5 x 8h = 40h logged!
+    slips: {
+      '2026-12-07': {
+        week: 50, source: 'pdf', num: 50, date: '2026-12-17', rate: 15.40, rateFound: true,
+        hours: { norm: 38, irr: 0, over: 0, vac: 0 }, vacAccH: 3.5, // 38h on payslip -> 2:00h missing!
+        lines: { wN: 585.2, wI: 0, wO: 0, leer: 0, vacPay: 0, vacGeld: p38.vacGeld, advPay: p38.advPay, pensComp: p38.pensComp, housingGross: p38.housingGross, gross: p38.gross, paww: p38.paww, azv: p38.azv, stipp: p38.stipp, wia: p38.wia, lbT: p38.tax, lbB: 0, whk: p38.whk, netLoon: p38.netLoon, housingNet: p38.housingNet, driver: 25, utilities: 12.5, insurance: 38.01, extraIns: 0, extraTravel: 0, payable: p38.payable },
+        payable: p38.payable, corr: [], other: [], parts: [{ num: 50, date: '2026-12-17', paid: p38.payable }]
+      }
+    },
+    ytd: { asOf: '2026-12-07', gross: 39200, tax: 4100, ins: 1900, vacBal: 50 }
+  });
+  const diag2h = sp.slipDiagnose('2026-12-07');
+  ok(!!(diag2h && diag2h.lvl === 'bad' && /2:00/.test(diag2h.title) && /ofis/i.test(diag2h.act)), 'slipDiagnose flags 2:00 missing hours with office guidance');
+
+  // Matching 38h week -> slipDiagnose returns null (quiet, no clutter, even when vacPayPct is unlearned!)
+  sp.getState().entries[4].end = '12:30'; // 4x8 + 6 = 38h exact %100
+  eq(sp.slipDiagnose('2026-12-07'), null, 'slipDiagnose stays silent when logged hours & pay match the payslip');
+
+  // Same 38h total, but Sunday 6h (%150) logged while payslip paid all 38h at 100% -> slipDiagnose flags rate-band mismatch!
+  sp.getState().entries[4].date = '2026-12-13'; // Sunday! 6h at 150%, total still 38h
+  const diagBand = sp.slipDiagnose('2026-12-07');
+  ok(!!(diagBand && diagBand.lvl === 'warn' && /150/.test(diagBand.body)), 'slipDiagnose flags missing 150% rate band when total hours match');
+
+  // Add an unslipped week in 2026 after 2026-12-07 -> Zorgtoeslag card shows both slip gross (39.200) and higher estimated gross, plus near-limit warning!
+  sp.getState().entries.push({ id: 'w51x', type: 'shift', shift: 'morning', date: '2026-12-14', start: '06:00', end: '14:30', breakMin: 30, driver: true });
+  sp.renderYear();
+  ok(els.year.innerHTML.includes('Zorgtoeslag') && els.year.innerHTML.includes('39.200,00') && els.year.innerHTML.includes('40.857,00'), 'Year Totals renders Zorgtoeslag card with payslip gross, estimate gross, and 2026 official limit');
+
+  // Over-limit Zorgtoeslag state (> €40.857) -> renders 'bad' alert class & Mijn Toeslagen advice
+  sp.getState().ytd.gross = 41500;
+  sp.getState().ytdByYear['2026'].gross = 41500;
+  sp.renderYear();
+  ok(els.year.innerHTML.includes('zorg-box bad') && els.year.innerHTML.includes('Mijn Toeslagen'), 'Zorgtoeslag card switches to red warning when annual gross exceeds limit');
+
+  // Empty year -> Zorgtoeslag card hidden (zero clutter)
+  sp.setState({ v: 3, settings: {}, entries: [], slips: {} });
+  sp.renderYear();
+  ok(!els.year.innerHTML.includes('zorg-box'), 'Zorgtoeslag card stays hidden when no shifts or payslips exist');
 }
 
 /* --------------------------------------------------------------------------
