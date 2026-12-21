@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-21-shiftpay-v147`
+- **Aktif Sürüm:** `2026-12-21-shiftpay-v148`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v148 Değişiklikleri (Antigravity) — Sonuç-Öncelikli Modern `Birikimim & Hedefim` Tasarımı, Penceresiz Hızlı Ekle/Düş ve Tüm Sekmelerdeki Etkileşim Düzeltmeleri
+- **Birikimim & Hedefim (`#savGoal`):** Uzun 6 kutulu form yığını yerine en üste **Sonuç-Öncelikli Hedef Panosu** (`.savg-hero`) getirildi: halka göstergesi (`sim.regularCash <= 0` iken tek temiz halka; yalnızca ayrı ana birikim `sim.regularCash > 0` varsa çift halka ve `"Ana birikimine dokunmadan"` karşılaştırması — `totalCash=0` iken çıkan yanıltıcı *"Kenardaki ana birikimine (€0,00) hiç dokunmadan"* cümlesi kaldırıldı), ulaşma tarihi ve **3'lü özet şeridi** (`Birikim Hızı`, `Kalan Tutar + canlı TL karşılığı`, `Cebe Kalan Harçlık`). Hedef ve birikim hızı ayarları `🎯 Hedef & Birikim Hızı` çekmecesine (`#ug_edit_drw`, hedef yoksa otomatik açık, varsa tek dokunuşla açılır) sade etiketlerle (`Hedef adı`, `Hedef tutarı (€)`, `Şu an biriken (€)`, `Hedef tarih`, birleşik kaydırıcı + `0 €` destekli hız kutusu, isteğe bağlı `Bankadaki toplam param`) taşındı.
+- **Penceresiz Hızlı Birikim Ekle/Düş & Güvenli Sıfırlama:** `+ Birikime Ekle` (`ugAdd`) ve `ugReset` içindeki tarayıcı `window.prompt()` / `window.confirm()` pencereleri kaldırıldı; tek dokunuşla `+€50`, `+€100`, `+€200`, `+€500` veya özel tutar ekleme/düşme çubuğu (`.savg-qadd`) ve `savedAt = today` damgalayan satır içi 2 adımlı sıfırlama eklendi. Mobilde canlı döviz şeridi 3 sütunlu kompakt hap görünümüne alındı.
+- **Tüm Sekmelerde Etkileşim Düzeltmeleri:** (1) `Haftalık Plan`: yeni vardiya eklerken (`#ov`) tarih veya `Sabah/Öğle` değiştirildiğinde `Planlı` durumu otomatik güncellenir (`syncAutoPlanned`); `Haftalık Hedef` (`renderGoal`) planlı vardiyalardaki özel mola süresini (`pe.breakMin`) korur; `#ovPbAuth` `Escape`/arka plan/Enter tuşu desteği ve geçmiş haftada ayar kaydederken yanlış kilit hatası vermeme düzeltildi. (2) `Haftalık Döküm`: `renderBreak` geçmiş PDF bordrolarda `slipFacts` uygulayarak o bordronun kendi saat ücreti/ADV/tatil oranını gösterir; `renderSlipChk` her hafta için kendi `SET(w)` ayarını kullanır. (3) `Takvim`: seçilen günün vardiya/izin/elle saat satırları doğrudan tıklanarak (`data-act="edit"`) düzenlenebilir hale getirildi. `REL` 3.0 eklendi.
 
 ## v147 Değişiklikleri (Antigravity) — Kodsuz Yedekleme Tasarımı, Akıllı Bordro Fark Teşhisi, Yıllık Zorgtoeslag Sınır Kartı ve Gizli Şifreli Planbition Penceresi
 - **Ayarlar › Yedek (`setTabSel === 'bk'`):** Ham JSON gösteren `#bk` ve `#imp` metin kutuları (`Elle yedek` / `copyBk` / `importBk`) tamamen kaldırıldı. Yerine durum rozetli, içerik özetli (`X kayıt · Y bordro · ayarlar`), tek tıkla dosya indirme / mobil paylaşım (`bkShare`) ve dosya seçildiğinde mevcut kayıtları kaybetmeden **`Mevcut Kayıtlarla Birleştir (Önerilen)`** veya **`Tamamen Bu Yedeğe Dön`** seçenekleri sunan güvenli önizleme (`BK_PEND`) kartı eklendi.

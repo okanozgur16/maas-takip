@@ -989,7 +989,10 @@ details.foot-more .foot-body{margin-top:6px;padding-top:6px;border-top:1px dashe
 .savg-tl-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:5px;border-top:1px dashed var(--line)}
 .savg-tl-r:first-of-type{border-top:0;padding-top:0}
 @media (max-width:680px){
-  .savg-fx-grid{grid-template-columns:1fr}
+  .savg-fx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .savg-fx-pill{flex-direction:column;align-items:flex-start;padding:7px 9px;gap:2px}
+  .savg-fx-pill .k{font-size:11px}
+  .savg-fx-pill .v{font-size:13px}
   .savg-irow{padding:11px 12px;gap:9px}
   .savg-irow-grid{grid-template-columns:1fr 1fr;gap:8px}
   .savg-irow-grid .c-name{grid-column:1}
@@ -1403,8 +1406,60 @@ details.chk-drawer .chk-body{padding:10px 13px 12px;border-top:1px solid var(--l
 details.savg-how>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:4px 0;list-style:none;display:inline-flex;align-items:center;gap:4px;user-select:none}
 details.savg-how[open]>summary .savg-drw-chv{transform:rotate(180deg)}
 details.savg-how>summary::-webkit-details-marker{display:none}
-.savg-reset{display:flex;justify-content:flex-end;margin-top:4px}
-.savg-reset .btn{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.savg-reset{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.savg-reset .btn.rst-trig{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+/* v148: Modern Sonuç-Öncelikli Birikimim Panosu + Hızlı Ekleme Çubuğu + Tıklanabilir Takvim Satırı */
+.savg-qadd{margin:0 0 12px;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface2));border:1.5px solid color-mix(in srgb,var(--accent) 42%,var(--line));display:grid;gap:8px}
+.savg-qadd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.8px}
+.savg-qadd-chips{display:flex;gap:6px;flex-wrap:wrap}
+.savg-qadd-chips .btn{flex:1 1 64px;justify-content:center;font-weight:700}
+.savg-qadd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.savg-qadd-row input{flex:1 1 120px;min-width:110px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px}
+.savg-hero{padding:16px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 9%,var(--surface2)),var(--surface2));border:1.5px solid color-mix(in srgb,var(--accent) 42%,var(--line));display:grid;grid-template-columns:196px minmax(0,1fr);gap:16px;align-items:center;margin:0 0 10px}
+.savg-hero.ok{border-color:color-mix(in srgb,var(--good) 52%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--good) 11%,var(--surface2)),var(--surface2))}
+.savg-hero.warn{border-color:color-mix(in srgb,var(--c150) 52%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--c150) 9%,var(--surface2)),var(--surface2))}
+.savg-hero.empty{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+.savg-ring-side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.savg-ring-side .savg-ring-wrap{width:164px;height:164px;margin:0 auto}
+.savg-ring-side .savg-ring-wrap svg{width:164px;height:164px}
+.savg-mini-leg{width:100%;display:grid;gap:4px;font-size:11.5px}
+.savg-mini-leg div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.savg-mini-leg .k{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-weight:600}
+.savg-mini-leg .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.savg-hero-main{display:flex;flex-direction:column;gap:9px;min-width:0}
+.savg-title-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--ink);padding:3px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);max-width:100%}
+.savg-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px}
+.savg-kpi{padding:9px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.savg-kpi .k{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savg-kpi .v{font-family:var(--display);font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
+.savg-kpi .s{font-size:11px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savg-hero-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.savg-vault-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--good-soft);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 38%,var(--line))}
+.savg-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.savg-grid2 .field,.savg-opt-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.savg-grid2 .field label,.savg-opt-box label{font-size:11.8px;font-weight:700;color:var(--muted);margin-bottom:3px;display:block}
+.savg-grid2 .field input,.savg-opt-box input{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-weight:700;font-size:15px;width:100%}
+.savg-pace{padding:11px 13px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:grid;gap:9px}
+.savg-pace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.savg-pace-lbl{display:flex;flex-direction:column;gap:1px}
+.savg-pace-lbl label{font-size:12.5px;font-weight:800;color:var(--ink);margin:0}
+.savg-pace-in{width:126px;padding:7px 10px;border-radius:9px;border:1.5px solid color-mix(in srgb,var(--accent) 42%,var(--line));background:var(--surface2);color:var(--ink);font-weight:800;font-size:15.5px;text-align:right}
+.savg-pace input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:6px;cursor:pointer}
+@media (max-width:740px){
+  .savg-hero{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+  .savg-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .savg-kpi{padding:8px 7px}
+  .savg-kpi .v{font-size:13.5px}
+}
+@media (max-width:520px){
+  .savg-grid2{grid-template-columns:1fr;gap:8px}
+  .savg-kpis{grid-template-columns:1fr 1fr}
+  .savg-kpis .savg-kpi:last-child{grid-column:1 / -1}
+}
+.cal-dr-btn{width:100%;background:transparent;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:7px 6px;margin:0 -6px;transition:background .14s ease}
+.cal-dr-btn:first-of-type{border-top:0}
+.cal-dr-btn:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cal-ed{font-size:12px;color:var(--accent);opacity:.8;margin-left:2px}
 /* v69: Takvim aç/kapa + gün ayrıntısı */
 .cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cal-top h2{margin:0}
@@ -3169,7 +3224,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-21-shiftpay-v147';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-21-shiftpay-v148';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -4024,9 +4079,10 @@ async function pbOpenAuth(pullAfter){
     + '<div class="field"><label for="pbInPass">' + L('Planbition şifren', 'Your Planbition password') + '</label><div style="display:flex;gap:6px"><input id="pbInPass" type="password" autocomplete="current-password" style="flex:1" value="' + esc(p0) + '" placeholder="••••••••"><button type="button" class="btn small" data-act="pbPassToggle">' + L('Göster', 'Show') + '</button></div></div>'
     + '<div class="field"><label for="pbInCust">' + L('Organizasyon / Ajans adı', 'Organization / Agency name') + '</label><input id="pbInCust" type="text" value="' + esc(c0) + '" placeholder="Carriere"></div>'
     + '<div id="pbAuthErr" class="sub" style="color:var(--bad);font-weight:600"></div>';
+  var canFetchNow = pullAfter && view.week >= weekStart(today);
   f.innerHTML = (u0 ? '<button type="button" class="btn danger" data-act="pbAuthClear" style="margin-right:auto">' + L('Hesabı Kaldır', 'Remove Account') + '</button>' : '')
     + '<button type="button" class="btn" data-act="pbAuthCancel">' + L('Vazgeç', 'Cancel') + '</button>'
-    + '<button type="button" class="btn primary" data-act="pbAuthSave">' + L('Kaydet ve Getir', 'Save & Fetch') + '</button>';
+    + '<button type="button" class="btn primary" data-act="pbAuthSave">' + (canFetchNow ? L('Kaydet ve Getir', 'Save & Fetch') : L('Kaydet', 'Save')) + '</button>';
   o.hidden = false;
   setTimeout(function(){ var inp = $(u0 ? 'pbInPass' : 'pbInUser'); if (inp) inp.focus(); }, 30);
 }
@@ -4334,7 +4390,7 @@ function renderGoal(){
       var cl = classifyShift({ date: dj, shift: 'late', start: S.late.start, end: S.late.end }, S);
       capN += Math.max(cm.norm, cl.norm); capI += Math.max(cm.irr, cl.irr); capO += Math.max(cm.over, cl.over);
       var pe = planMode ? plannedMap[dj] : null, dsh = pe ? pe.shift : gs;
-      var cg = pe ? classifyShift({ date: dj, shift: pe.shift, start: pe.start || S[pe.shift].start, end: S[pe.shift].end }, S) : (gs === 'late' ? cl : cm); fN += cg.norm; fI += cg.irr; fO += cg.over;
+      var cg = pe ? classifyShift({ date: dj, shift: pe.shift, start: pe.start || S[pe.shift].start, end: S[pe.shift].end, breakMin: pe.breakMin }, S) : (gs === 'late' ? cl : cm); fN += cg.norm; fI += cg.irr; fO += cg.over;
       freeDays.push(dj); fdays.push({ d: dj, c: cg, sun: parseISO(dj).getDay() === 0, sh: dsh });
       if (parseISO(dj).getDay() === 0) sunFree = true;
     }
@@ -4352,7 +4408,7 @@ function renderGoal(){
         x.maxEnd = x.sh === 'late' ? '00:00' : '15:00';
         x.maxH = Math.max(0, (((toMin(x.maxEnd) - toMin(x.baseEnd)) % 1440) + 1440) % 1440 / 60);
         if (x.maxH > 3) x.maxH = 0;
-        x.cls = function(h){ return classifyShift({ date: x.d, shift: x.sh, start: x.start, end: toStr(toMin(x.baseEnd) + h * 60) }, S); };
+        x.cls = function(h){ return classifyShift({ date: x.d, shift: x.sh, start: x.start, end: toStr(toMin(x.baseEnd) + h * 60), breakMin: x.pe ? x.pe.breakMin : undefined }, S); };
       };
       fdays.forEach(initDay);
       var exItems = planMode ? plannedExtra.map(function(pe2){ return { d: pe2.date, c: entryHours(pe2, S) }; }) : [];
@@ -4487,7 +4543,8 @@ function renderGoal(){
 }
 function row(l, v, cls, sub){ return '<div class="row ' + (cls || '') + '"><div class="l">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="v num">' + v + '</div></div>'; }
 function renderBreak(){
-  var S = SET(), cur = weekResult(view.week, state.ui.mode), p = cur.p, t = cur.t, slip = cur.slip;
+  var S = SET(view.week), cur = weekResult(view.week, state.ui.mode), p = cur.p, t = cur.t, slip = cur.slip;
+  if (slip) S = slipFacts(view.week, S);
   var h = '<h2>🧾 Maaş Dökümü</h2>';
   if (p.empty){ document.getElementById('brk').innerHTML = h + '<div class="empty-day">Saat girince döküm burada görünür.</div>'; return; }
   var bsec = function(title, sum, cls, body){ return '<div class="bsec"><div class="bh"><span class="t">' + title + '</span><span class="s ' + cls + ' num">' + sum + '</span></div><div class="rows">' + body + '</div></div>'; };
@@ -4732,7 +4789,7 @@ function userGoalObj(){
       active: x ? x.active !== false : true
     };
   }) : [];
-  var wkS = (ug.weeklySave === undefined || ug.weeklySave === null || ug.weeklySave === '') ? 150 : Math.max(5, +ug.weeklySave || 0);
+  var wkS = (ug.weeklySave === undefined || ug.weeklySave === null || ug.weeklySave === '' || isNaN(+ug.weeklySave)) ? 150 : Math.max(0, +ug.weeklySave);
   return {
     totalCash: Math.max(0, +ug.totalCash || 0),
     saved: Math.max(0, +ug.saved || 0),
@@ -4907,7 +4964,7 @@ function ugDeadlineHTML(ug, payInfo, sim){
   var isMo = ug.period === 'month', per = isMo ? L('aylık', 'per month') : L('haftalık', 'per week'), perT = isMo ? L('Aylık', 'Monthly') : L('Haftalık', 'Weekly');
   var dsp = function(wk){ return isMo ? Math.ceil(wk * 52 / 12) : Math.ceil(wk); };
   var dl = ugDateFull(ug.deadline);
-  if (dc.past) return '<div class="savg-dl bad"><div class="savg-tip-h">⏰ ' + L('Son tarih (' + dl + ') geçmiş.', 'The deadline (' + dl + ') has passed.') + '</div><div class="savg-tip-b">' + L('Yukarıdan yeni bir tarih seç ya da alanı temizle.', 'Pick a new date above or clear the field.') + '</div></div>';
+  if (dc.past) return '<div class="savg-dl bad"><div class="savg-tip-h">⏰ ' + L('Son tarih (' + dl + ') geçmiş.', 'The deadline (' + dl + ') has passed.') + '</div><div class="savg-tip-b">' + L('Aşağıdaki hedef ayarlarından yeni bir tarih seç ya da alanı temizle.', 'Pick a new date in goal settings below or clear the field.') + '</div></div>';
   var pf = sim.planFixed, curD = isMo ? Math.round(ug.weeklySave * 52 / 12) : r2(ug.weeklySave);
   var onTime = !pf.unreachable && pf.dateIso <= ug.deadline;
   var diffD = pf.unreachable ? 0 : Math.round(Math.abs(parseISO(ug.deadline) - parseISO(pf.dateIso)) / 86400000);
@@ -5050,7 +5107,7 @@ function ugSimulate(ug, payInfo){
     phases: planFixed.phases
   };
 }
-var UG_DRAWER_OPEN = false, UG_HOW_OPEN = false, UG_KEEP = false;
+var UG_DRAWER_OPEN = false, UG_HOW_OPEN = false, UG_KEEP = false, UG_EDIT_OPEN = null, UG_ADD_OPEN = false, UG_RST_ASK = false;
 function ugCommitKeep(){ UG_KEEP = true; try { commit(); } finally { UG_KEEP = false; } }
 function renderSavGoal(force){
   try { userGoalObj(); if (UG_STAMP_DIRTY){ UG_STAMP_DIRTY = false; saveLocal(); } } catch (eSt) {}
@@ -5063,8 +5120,11 @@ function renderSavGoal(force){
   }
   var prevDrw = $('ug_drawer');
   if (prevDrw) UG_DRAWER_OPEN = !!prevDrw.open;
+  var prevEd = $('ug_edit_drw');
+  if (prevEd) UG_EDIT_OPEN = !!prevEd.open;
   var ug = userGoalObj(), payInfo = ugAvgPayInfo(), isMo = ug.period === 'month';
   var dispSaveVal = isMo ? r2(ug.weeklySave * 52 / 12) : r2(ug.weeklySave);
+  var editOpen = !(ug.targetAmt > 0) ? true : (UG_EDIT_OPEN !== null ? UG_EDIT_OPEN : false);
 
   var h = '<div class="savg-head"><h2>💰 ' + L('Birikimim & Hedefim', 'My Savings & Goal') + '</h2>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
@@ -5072,38 +5132,64 @@ function renderSavGoal(force){
         '<button type="button" data-act="ugPeriod" data-v="week" aria-pressed="' + (!isMo) + '">' + L('Haftalık', 'Weekly') + '</button>' +
         '<button type="button" data-act="ugPeriod" data-v="month" aria-pressed="' + isMo + '">' + L('Aylık', 'Monthly') + '</button>' +
       '</div>' +
-      '<button type="button" class="btn small primary" data-act="ugAdd">+ ' + L('Birikime Ekle', 'Add Savings') + '</button>' +
+      '<button type="button" class="btn small' + (UG_ADD_OPEN ? '' : ' primary') + '" data-act="ugAdd" aria-expanded="' + UG_ADD_OPEN + '">' + (UG_ADD_OPEN ? '✕ ' + L('Kapat', 'Close') : '+ ' + L('Birikime Ekle', 'Add Savings')) + '</button>' +
     '</div></div>';
 
-  /* v68: 1) Hedefim — en önemli ayarlar her zaman açık ve sonucun ÜSTÜNDE */
-  var slMin = isMo ? 50 : 15, slMax = isMo ? 2600 : 600, slStep = isMo ? 25 : 5;
-  var slVal = Math.min(slMax, Math.max(slMin, Math.round(dispSaveVal)));
-  h += '<div class="savg-core">' +
-    '<div class="savg-core-h">🎯 ' + L('Hedef', 'Goal') + '</div>' +
-    '<div class="savg-grid3 savg-core-g">' +
-      '<div class="field"><label for="ug_title">' + L('Ne için?', 'What for?') + '</label><input id="ug_title" type="text" maxlength="45" value="' + esc(ug.title) + '" placeholder="' + L('Örn. Tatil, Araba…', 'e.g. Holiday, Car…') + '"><small class="fh">' + L('Hedef adı', 'Goal title') + '</small></div>' +
-      '<div class="field"><label for="ug_target">' + L('Ne kadar? (€)', 'How much? (€)') + '</label><input id="ug_target" type="text" inputmode="decimal" value="' + (ug.targetAmt > 0 ? esc(String(ug.targetAmt).replace('.', ',')) : '') + '" placeholder="' + L('Örneğin 1500 Euro', 'e.g. 1500 Euro') + '"><small class="fh num" id="ug_gap_hint"></small></div>' +
-      '<div class="field savg-dl-f"><label for="ug_deadline">' + L('Ne zamana kadar? (isteğe bağlı)', 'By when? (optional)') + '</label><input id="ug_deadline" type="date" min="' + addDays(today, 1) + '" value="' + esc(ug.deadline || '') + '"><small class="fh num" id="ug_dl_hint"></small></div>' +
-    '</div>' +
-    '<div class="savg-core-h">💶 ' + L('Param', 'My money') + '</div>' +
-    '<div class="savg-grid3 savg-core-g">' +
-      '<div class="field"><label for="ug_total">' + L('Toplam param (€)', 'All my money (€)') + '</label><input id="ug_total" type="text" inputmode="decimal" value="' + (ug.totalCash > 0 ? esc(String(ug.totalCash).replace('.', ',')) : '') + '" placeholder="' + L('Örneğin 1000 Euro', 'e.g. 1000 Euro') + '"><small class="fh num" id="ug_reg_hint"></small></div>' +
-      '<div class="field"><label for="ug_saved">' + L('Toplam parandan dahil etmek istediğin tutar (€)', 'Amount of your total you want to include (€)') + '</label><input id="ug_saved" type="text" inputmode="decimal" value="' + (ug.saved > 0 ? esc(String(ug.saved).replace('.', ',')) : '') + '" placeholder="' + L('Örn. 500', 'e.g. 500') + '"><small class="fh">' + L('Toplam paranın bu hedefe katılacak kısmı', 'The part of your total that counts toward this goal') + '</small></div>' +
-    '</div>' +
-    '<div class="savg-split" id="ug_split"></div>' +
-    '<div class="savg-core-h">📈 ' + L('Birikim hızı', 'Saving pace') + '</div>' +
-    '<div class="savg-grid3 savg-core-g savg-core-1">' +
-      '<div class="field"><label for="ug_wk_in">' + (isMo ? L('Aylık Ayıracağım (€/ay)', 'Monthly Saving (€/mo)') : L('Haftalık Ayıracağım (€/hf)', 'Weekly Saving (€/wk)')) + '</label><input id="ug_wk_in" type="text" inputmode="decimal" value="' + esc(String(dispSaveVal).replace('.', ',')) + '" placeholder="' + (isMo ? L('Örneğin 1000 Euro', 'e.g. 1000 Euro') : L('Örneğin 250 Euro', 'e.g. 250 Euro')) + '"><small class="fh num" id="ug_per_hint"></small></div>' +
-    '</div>' +
-      '<div class="savg-sl" style="margin:0"><div class="t"><span id="ug_wklbl"></span><span class="num" id="ug_molbl"></span></div>' +
-        '<input type="range" id="ug_wk" min="' + slMin + '" max="' + slMax + '" step="' + slStep + '" value="' + slVal + '" aria-label="' + L('Birikim tutarı kaydırıcısı', 'Saving amount slider') + '"></div>' +
-    '<label class="savg-incl" for="ug_incl"><input type="checkbox" id="ug_incl"' + (ug.incl ? ' checked' : '') + '><span class="savg-incl-t"><b>' + L('Gelir ve giderlerimi de hesaba kat', 'Include my income & expenses') + '</b><small id="ug_incl_hint"></small></span></label>' +
-  '</div>';
+  if (UG_ADD_OPEN){
+    h += '<div class="savg-qadd">' +
+      '<div class="savg-qadd-top"><span>💰 ' + L('Şu an biriken:', 'Saved so far:') + ' <b class="num">' + eur(ug.saved) + '</b></span>' +
+      (ug.totalCash > 0 ? '<small class="fh" style="margin:0">' + L('Toplam paran da aynı miktarda güncellenir.', 'Your total money updates by the same amount.') + '</small>' : '') + '</div>' +
+      '<div class="savg-qadd-chips num">' +
+        [50, 100, 200, 500].map(function(v){ return '<button type="button" class="btn small" data-act="ugQuickAdd" data-v="' + v + '">+€' + v + '</button>'; }).join('') +
+      '</div>' +
+      '<div class="savg-qadd-row">' +
+        '<input id="ug_add_in" type="text" inputmode="decimal" placeholder="' + L('Özel tutar (€)', 'Custom amount (€)') + '" aria-label="' + L('Tutar (€)', 'Amount (€)') + '">' +
+        '<button type="button" class="btn small primary" data-act="ugAddApply" data-m="add">+ ' + L('Ekle', 'Add') + '</button>' +
+        (ug.saved > 0 ? '<button type="button" class="btn small" data-act="ugAddApply" data-m="sub">− ' + L('Düş', 'Subtract') + '</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
 
-  /* v68: 2) Tek sonuç kartı (halka + hedef tarihi) */
+  /* v148: 1) Sonuç-öncelikli modern hedef panosu en üstte */
   h += '<div id="ug_out"></div>';
 
-  /* v68: 3) Gelişmiş ayarlar: toplam para, net maaş bilgisi, ek gelir/giderler, sıfırla */
+  /* v148: 2) Sade ve anlaşılır Hedef & Birikim Hızı düzenleyici (hedef girilmemişse kendiliğinden açık, girilmişse tek dokunuşla açılır) */
+  var baseMax = isMo ? 2600 : 600, payCeil = Math.ceil(Math.max(dispSaveVal, isMo ? payInfo.netMo : payInfo.netWk) / 100) * 100;
+  var slMin = 0, slMax = Math.max(baseMax, payCeil || baseMax), slStep = isMo ? 25 : 5;
+  var slVal = Math.min(slMax, Math.max(slMin, Math.round(dispSaveVal)));
+  h += '<details class="savg-drawer savg-edit-drw" id="ug_edit_drw"' + (editOpen ? ' open' : '') + '>' +
+    '<summary>' +
+      '<div class="savg-drw-l">' +
+        '<span>🎯 ' + L('Hedef & Birikim Hızı', 'Goal & Saving Pace') + '</span>' +
+        '<span class="savg-drw-pills num" id="ug_edit_pills"></span>' +
+      '</div>' +
+      '<span class="savg-drw-btn">✏️ ' + L('Düzenle', 'Edit') + ' <span class="savg-drw-chv">▾</span></span>' +
+    '</summary>' +
+    '<div class="savg-drw-body">' +
+      '<div class="savg-grid2">' +
+        '<div class="field"><label for="ug_title">' + L('Hedef adı', 'Goal name') + '</label><input id="ug_title" type="text" maxlength="45" value="' + esc(ug.title) + '" placeholder="' + L('Örn. Araba, Tatil, Ev…', 'e.g. Car, Holiday, Home…') + '"></div>' +
+        '<div class="field"><label for="ug_target">' + L('Hedef tutarı (€)', 'Target amount (€)') + '</label><input id="ug_target" type="text" inputmode="decimal" value="' + (ug.targetAmt > 0 ? esc(String(ug.targetAmt).replace('.', ',')) : '') + '" placeholder="' + L('Örn. 1500', 'e.g. 1500') + '"><small class="fh num" id="ug_gap_hint"></small></div>' +
+        '<div class="field"><label for="ug_saved">' + L('Şu an biriken (€)', 'Saved so far (€)') + '</label><input id="ug_saved" type="text" inputmode="decimal" value="' + (ug.saved > 0 ? esc(String(ug.saved).replace('.', ',')) : '') + '" placeholder="' + L('Örn. 500', 'e.g. 500') + '"><small class="fh">' + L('Bu hedef için kenardaki paran', 'Money already set aside for this goal') + '</small></div>' +
+        '<div class="field savg-dl-f"><label for="ug_deadline">' + L('Hedef tarih (isteğe bağlı)', 'Target date (optional)') + '</label><input id="ug_deadline" type="date" min="' + addDays(today, 1) + '" value="' + esc(ug.deadline || '') + '"><small class="fh num" id="ug_dl_hint"></small></div>' +
+      '</div>' +
+      '<div class="savg-pace">' +
+        '<div class="savg-pace-top">' +
+          '<div class="savg-pace-lbl"><label for="ug_wk_in">📈 ' + (isMo ? L('Aylık Ayıracağım (€/ay)', 'Monthly Saving (€/mo)') : L('Haftalık Ayıracağım (€/hf)', 'Weekly Saving (€/wk)')) + '</label><small class="fh num" id="ug_per_hint" style="margin:0"></small></div>' +
+          '<input id="ug_wk_in" class="savg-pace-in num" type="text" inputmode="decimal" value="' + esc(String(dispSaveVal).replace('.', ',')) + '" placeholder="' + (isMo ? '1000' : '250') + '">' +
+        '</div>' +
+        '<input type="range" id="ug_wk" min="' + slMin + '" max="' + slMax + '" step="' + slStep + '" value="' + slVal + '" aria-label="' + L('Birikim tutarı kaydırıcısı', 'Saving amount slider') + '">' +
+      '</div>' +
+      '<div class="savg-opt-box">' +
+        '<label for="ug_total">🏦 ' + L('Bankadaki toplam param (€) — isteğe bağlı', 'All my money (€) — optional') + '</label>' +
+        '<input id="ug_total" type="text" inputmode="decimal" value="' + (ug.totalCash > 0 ? esc(String(ug.totalCash).replace('.', ',')) : '') + '" placeholder="' + L('Ayrı bir ana birikimin varsa toplam paranı yaz (boş bırakabilirsin)', 'Optional: total cash on hand if you keep separate main savings') + '">' +
+        '<small class="fh num" id="ug_reg_hint" style="display:none"></small>' +
+        '<div class="savg-split" id="ug_split" style="margin:6px 0 0"></div>' +
+      '</div>' +
+      '<label class="savg-incl" for="ug_incl" style="margin:0"><input type="checkbox" id="ug_incl"' + (ug.incl ? ' checked' : '') + '><span class="savg-incl-t"><b>' + L('Gelir ve giderlerimi de hesaba kat', 'Include my income & expenses') + '</b><small id="ug_incl_hint"></small></span></label>' +
+    '</div>' +
+  '</details>';
+
+  /* 3) Gelişmiş ayarlar: net maaş ortalaması, ek gelir/giderler, sıfırla */
   h += '<details class="savg-drawer" id="ug_drawer"' + (UG_DRAWER_OPEN ? ' open' : '') + '>' +
     '<summary>' +
       '<div class="savg-drw-l">' +
@@ -5133,11 +5219,13 @@ function renderSavGoal(force){
         '<div id="ug_items_list" style="display:grid;gap:7px">' + renderSavGoalItemsHTML(ug) + '</div>' +
         '<div id="ug_tl_box"></div>' +
       '</div>' +
-      '<div class="savg-reset"><button type="button" class="btn small" data-act="ugReset">' + L('Ayırdığım birikimi sıfırla…', 'Reset set-aside savings…') + '</button></div>' +
+      '<div class="savg-reset">' + (UG_RST_ASK
+        ? ('<span class="sub" style="margin:0;color:var(--bad);font-weight:700">' + L('Birikim €0 yapılsın mı?', 'Reset saved amount to €0?') + '</span><button type="button" class="btn small danger" data-act="ugResetYes">' + L('Evet, sıfırla', 'Yes, reset') + '</button><button type="button" class="btn small" data-act="ugResetNo">' + L('Vazgeç', 'Cancel') + '</button>')
+        : ('<button type="button" class="btn small rst-trig" data-act="ugReset">' + L('Ayırdığım birikimi sıfırla…', 'Reset set-aside savings…') + '</button>')) + '</div>' +
     '</div>' +
   '</details>';
 
-  /* 3. Canlı Döviz & TL Çevirici (EUR / USD / GBP → TRY, 2 saatte bir otomatik güncellenir) */
+  /* 4) Canlı Döviz & TL Çevirici (EUR / USD / GBP → TRY, 2 saatte bir otomatik güncellenir) */
   h += '<div class="savg-fx">' +
     '<div class="savg-fx-top">' +
       '<div class="savg-fx-title">💱 ' + L('Canlı Döviz Kuru & TL Çevirici', 'Live Exchange Rates & TRY Converter') + '</div>' +
@@ -5165,6 +5253,8 @@ function renderSavGoal(force){
   '</div>';
 
   el.innerHTML = h;
+  var edEl = $('ug_edit_drw');
+  if (edEl) edEl.addEventListener('toggle', function(){ UG_EDIT_OPEN = !!edEl.open; });
   var drwEl = $('ug_drawer');
   if (drwEl){
     drwEl.addEventListener('toggle', function(){ UG_DRAWER_OPEN = !!drwEl.open; });
@@ -5210,6 +5300,12 @@ function renderSavGoalLive(){
   var ug = userGoalObj(), payInfo = ugAvgPayInfo(), sim = ugSimulate(ug, payInfo), isMo = ug.period === 'month';
   var wkSave = ug.weeklySave, moSave = r2(wkSave * 52 / 12);
 
+  if ($('ug_edit_pills')){
+    var ePills = [];
+    if (ug.targetAmt > 0) ePills.push('<span class="savg-drw-pill">' + L('Hedef', 'Goal') + ' <b>' + eur(ug.targetAmt) + '</b></span>');
+    ePills.push('<span class="savg-drw-pill">' + (isMo ? eur(moSave) + '/' + L('ay', 'mo') : eur(wkSave) + '/' + L('hf', 'wk')) + '</span>');
+    $('ug_edit_pills').innerHTML = ePills.join('');
+  }
   if ($('ug_drw_pills')){
     var actCnt = ug.items.filter(function(x){ return x.active && x.amt > 0; }).length;
     $('ug_drw_pills').innerHTML =
@@ -5339,54 +5435,39 @@ function renderSavGoalLive(){
 function renderSavGoalRingHTML(ug, sim){
   var target = Math.max(1, ug.targetAmt || 1);
   var saved = Math.max(0, ug.saved || 0);
+  var hasVault = sim.regularCash > 0;
   var effTotal = Math.max(saved, sim.effTotal || 0);
   var pctSaved = ug.targetAmt > 0 ? Math.min(100, Math.max(0, (saved / target) * 100)) : 0;
   var pctTotal = ug.targetAmt > 0 ? Math.min(100, Math.max(0, (effTotal / target) * 100)) : 0;
-
-  /* Geniş Çaplı (176x176) ve İnce Çizgili Halka: rOut=74 (10px), rIn=62 (5px) -> İçeride 114px net boşluk, yazıya asla değmez! */
-  var rOut = 74, rIn = 62;
-  var cOut = r2(2 * Math.PI * rOut), cIn = r2(2 * Math.PI * rIn);
-  var offOut = r2(cOut * (1 - pctTotal / 100));
-  var offIn  = r2(cIn  * (1 - pctSaved / 100));
-
-  /* Halkanın merkezi ve üst rozeti doğrudan BU HEDEF İÇİN AYRILAN BİRİKİMİ (saved) esas alır; böylece 0 ayrıldığında yanıltıcı şekilde %100 Tamamlandı demez! */
   var isGoalSavedDone = ug.targetAmt > 0 && sim.gapSaved <= 0;
   var pctSavedRound = Math.round(pctSaved);
   var pctTotalRound = Math.round(pctTotal);
-  var topBadgeHtml = isGoalSavedDone
-    ? ('<span class="savg-viz-bg num">✓ %100 ' + L('Hazır', 'Ready') + '</span>')
-    : ('<span class="savg-viz-bg pend num">' + pcs(pctSavedRound) + ' ' + L('Ayrıldı', 'Set Aside') + '</span>');
 
-  var centerSubHtml = '';
-  if (isGoalSavedDone){
-    centerSubHtml = '<span style="color:var(--good)">✓ ' + L('Tamamlandı', 'Completed') + '</span>';
-  } else if (saved <= 0){
-    centerSubHtml = '<span style="color:var(--c150)">' + L('Ayrı Birikim Yok', 'No Separate Savings') + '</span>';
-  } else {
-    centerSubHtml = '<span style="color:var(--accent)">' + L('Kalan:', 'Left:') + ' ' + eur(sim.gapSaved) + '</span>';
+  var rOut = 73, rIn = 60;
+  var cOut = r2(2 * Math.PI * rOut), cIn = r2(2 * Math.PI * rIn);
+  var offOut = r2(cOut * (1 - (hasVault ? pctTotal : pctSaved) / 100));
+  var offIn  = r2(cIn  * (1 - pctSaved / 100));
+  var mainStroke = isGoalSavedDone ? 'var(--good)' : (hasVault ? 'var(--good)' : 'var(--accent)');
+
+  var centerSubHtml = isGoalSavedDone
+    ? ('<span style="color:var(--good)">✓ ' + L('Tamamlandı', 'Completed') + '</span>')
+    : ('<span style="color:' + (saved > 0 ? 'var(--accent)' : 'var(--muted)') + '">' + pcs(pctSavedRound) + ' · ' + (saved > 0 ? L('birikti', 'saved') : L('henüz yok', 'none yet')) + '</span>');
+
+  var miniLeg = '';
+  if (hasVault){
+    miniLeg = '<div class="savg-mini-leg num">' +
+      '<div><span class="k"><i class="dot" style="background:var(--accent)"></i>' + L('Hedefe ayrılan', 'For goal') + '</span><b>' + eur(saved) + '</b></div>' +
+      '<div><span class="k"><i class="dot" style="background:var(--good)"></i>' + L('Toplam paran', 'Total cash') + ' (' + pcs(pctTotalRound) + ')</span><b style="color:var(--good)">' + eur(effTotal) + '</b></div>' +
+    '</div>';
   }
 
-  var legSavedNote = isGoalSavedDone
-    ? L('Ana birikime dokunmadan hedef birikimin tamamlandı ✓', 'Goal savings complete without touching main savings ✓')
-    : (saved <= 0
-        ? (L('Şu an bu hedef için ayrı birikimin €0,00 · Kalan: ', 'Currently €0.00 saved separately · Left: ') + '<b>' + eur(sim.gapSaved) + '</b>')
-        : (L('Ana birikime dokunmadan kalan: ', 'Left without touching main savings: ') + '<b>' + eur(sim.gapSaved) + '</b>'));
-
-  var legTotalNote = (ug.targetAmt > 0 && effTotal >= ug.targetAmt)
-    ? L('Ana birikimini kullanırsan bugün hazır', 'Ready today if you use main savings')
-    : (L('Tüm paranla kalan açık: ', 'Remaining gap with all cash: ') + '<b>' + eur(sim.gapAllCash) + '</b>');
-
-  return '<div class="savg-ring-card">' +
-    '<div class="savg-viz-top">' +
-      '<span class="savg-viz-eb">🎯 ' + L('Hedef Halkası', 'Goal Gauge') + '</span>' +
-      topBadgeHtml +
-    '</div>' +
+  return '<div class="savg-ring-side">' +
     '<div class="savg-ring-wrap">' +
       '<svg viewBox="0 0 176 176" aria-label="' + L('Birikim hedef halkası', 'Savings goal ring') + '">' +
-        '<circle cx="88" cy="88" r="' + rOut + '" fill="none" stroke="var(--line)" stroke-width="10" />' +
-        '<circle cx="88" cy="88" r="' + rIn + '" fill="none" stroke="var(--line)" stroke-width="5" opacity="0.55" />' +
-        '<circle cx="88" cy="88" r="' + rOut + '" fill="none" stroke="var(--good)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + cOut + '" stroke-dashoffset="' + offOut + '" />' +
-        '<circle cx="88" cy="88" r="' + rIn + '" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + cIn + '" stroke-dashoffset="' + offIn + '" />' +
+        '<circle cx="88" cy="88" r="' + rOut + '" fill="none" stroke="var(--line)" stroke-width="' + (hasVault ? '9' : '11') + '" />' +
+        (hasVault ? '<circle cx="88" cy="88" r="' + rIn + '" fill="none" stroke="var(--line)" stroke-width="5" opacity="0.55" />' : '') +
+        ((hasVault ? pctTotal : pctSaved) > 0 ? '<circle cx="88" cy="88" r="' + rOut + '" fill="none" stroke="' + mainStroke + '" stroke-width="' + (hasVault ? '9' : '11') + '" stroke-linecap="round" stroke-dasharray="' + cOut + '" stroke-dashoffset="' + offOut + '" />' : '') +
+        (hasVault && pctSaved > 0 ? '<circle cx="88" cy="88" r="' + rIn + '" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + cIn + '" stroke-dashoffset="' + offIn + '" />' : '') +
       '</svg>' +
       '<div class="savg-ring-center num">' +
         '<small>' + L('Hedef', 'Goal') + ' ' + eur(ug.targetAmt) + '</small>' +
@@ -5394,33 +5475,27 @@ function renderSavGoalRingHTML(ug, sim){
         centerSubHtml +
       '</div>' +
     '</div>' +
-    '<div class="savg-ring-leg num">' +
-      '<div class="savg-ring-lbox">' +
-        '<div class="savg-ring-lrow"><span class="k"><i class="dot" style="background:var(--accent)"></i>' + L('Hedef İçin Ayırdığın', 'Set Aside for Goal') + ' (' + pcs(pctSavedRound) + ')</span><b>' + eur(saved) + '</b></div>' +
-        '<small class="savg-ring-lsub">' + legSavedNote + '</small>' +
-      '</div>' +
-      '<div class="savg-ring-lbox">' +
-        '<div class="savg-ring-lrow"><span class="k"><i class="dot" style="background:var(--good)"></i>' + L('Kenardaki Toplam Paran', 'Total Cash on Hand') + ' (' + pcs(pctTotalRound) + ')</span><b style="color:var(--good)">' + eur(effTotal) + '</b></div>' +
-        '<small class="savg-ring-lsub">' + legTotalNote + '</small>' +
-      '</div>' +
-    '</div>' +
+    miniLeg +
   '</div>';
 }
 function renderSavGoalResult(ug, payInfo, sim){
-  var isMo = ug.period === 'month', title = esc(ug.title || L('Hedefim', 'My Goal'));
+  var isMo = ug.period === 'month';
+  var rawTitle = String(ug.title || '').trim();
+  var isDefTitle = !rawTitle || rawTitle === 'Hedefim' || rawTitle === 'My Goal' || rawTitle === 'Tatil ve eğlence' || rawTitle === 'Holiday & fun';
+  var titleHtml = !rawTitle ? L('Hedefim', 'My Goal') : (rawTitle === 'Tatil ve eğlence' || rawTitle === 'Holiday & fun' ? L('Tatil ve eğlence', 'Holiday & fun') : (isDefTitle ? L('Hedefim', 'My Goal') : '<span translate="no">' + esc(rawTitle) + '</span>'));
+  var hasVault = sim.regularCash > 0;
   var pFirst = sim.phases[0], pLast = sim.phases[sim.phases.length - 1] || pFirst;
   var canBuyNow = sim.effTotal >= ug.targetAmt && ug.targetAmt > 0;
   var leftAfterNow = r2(sim.effTotal - ug.targetAmt);
-  var usedSaved = Math.min(ug.saved, ug.targetAmt);
-  var usedFromRegular = Math.max(0, r2(ug.targetAmt - ug.saved));
   var dailyPace = Math.max(1, ug.weeklySave / 7);
   var isTinyGap = !canBuyNow && ug.targetAmt > 0 && (sim.gapAllCash <= Math.max(25, dailyPace * 1.5));
 
   var spendWkNow = pFirst.spendLeft, spendMoNow = r2(spendWkNow * 52 / 12);
   var spendWkEnd = pLast.spendLeft, spendMoEnd = r2(spendWkEnd * 52 / 12);
-  var spendNowTxt = isMo ? (eur(spendMoNow) + ' / ' + L('ay', 'mo')) : (eur(spendWkNow) + ' / ' + L('hafta', 'wk'));
+  var spendNowTxt = isMo ? (eur(spendMoNow) + ' / ' + L('ay', 'mo')) : (eur(spendWkNow) + ' / ' + L('hf', 'wk'));
+  var paceMainTxt = isMo ? (eur(r2(ug.weeklySave * 52 / 12)) + ' / ' + L('ay', 'mo')) : (eur(r2(ug.weeklySave)) + ' / ' + L('hf', 'wk'));
+  var paceSubTxt  = isMo ? ('≈ ' + eur(r2(ug.weeklySave)) + ' / ' + L('hf', 'wk')) : ('≈ ' + eur(r2(ug.weeklySave * 52 / 12)) + ' / ' + L('ay', 'mo'));
 
-  /* Maaştan Harcamaya Kalan Harçlığın Açık ve %100 Dinamik Matematik Dökümü (Kullanıcı Ne Yazdıysa O Görünür) */
   var payBaseVal = isMo ? payInfo.netMo : payInfo.netWk;
   var saveCutVal = isMo ? r2(pFirst.effSave * 52 / 12) : pFirst.effSave;
   var incCutVal  = isMo ? r2(pFirst.wInc * 52 / 12) : pFirst.wInc;
@@ -5463,61 +5538,96 @@ function renderSavGoalResult(ug, payInfo, sim){
     allowanceDesc += ' <b style="color:var(--good)">(' + (typeof LANG !== 'undefined' && LANG === 'en' ? ('After ' + endLbl + ' ends: ' + afterVal) : (endCap + ' bitince: ' + afterVal)) + ')</b>';
   }
 
-  /* v68: Tek sonuç — halka + ana plan kartı; "elindeki tüm parayla" yalnızca farklı bir sonuç veriyorsa tek satır */
   var altRow = '';
-  if (sim.regularCash > 0 && ug.targetAmt > 0){
+  if (hasVault && ug.targetAmt > 0){
     var ac = sim.allCashTrack, altTxt;
     if (canBuyNow) altTxt = '<b>' + L('Bugün hazır', 'Ready today') + '</b> · ' + L('sonrasında kalan', 'left afterwards') + ' <b class="num">' + eur(leftAfterNow) + '</b>';
     else if (isTinyGap) altTxt = '<b>' + L('Neredeyse hazır', 'Almost ready') + '</b> · ' + L('sadece', 'only') + ' <b class="num">' + eur(sim.gapAllCash) + '</b> ' + L('fark', 'short');
     else altTxt = '<b>' + (ac.unreachable ? L('Mevcut hızla ulaşılamıyor', 'Not reachable at current pace') : ugDateFull(ac.dateIso)) + '</b> · <span class="num">' + eur(sim.gapAllCash) + '</span> ' + L('eksik', 'short');
     altRow = '<div class="savg-alt' + (canBuyNow || isTinyGap ? ' ok' : '') + '"><span>💳 ' + L('Elindeki tüm parayı (' + eur(sim.effTotal) + ') kullanırsan', 'Using all your money (' + eur(sim.effTotal) + ')') + '</span><span>' + altTxt + '</span></div>';
   }
-  var h = '<div class="savg-main2">';
-  h += renderSavGoalRingHTML(ug, sim);
-
-  /* KART 2: Ana Birikimine Dokunmadan (Sadece Hedef İçin Ayırdığın + Maaştan Düzenli Biriktirerek) */
-  var pf = sim.planFixed;
-  var savedTiny = sim.gapSaved > 0 && sim.gapSaved <= Math.max(25, dailyPace * 1.5);
-  var badge2 = sim.gapSaved <= 0 ? ('🎉 ' + L('Hazır', 'Ready')) : savedTiny ? ('👌 ' + eur(sim.gapSaved) + ' ' + L('fark', 'diff')) : pf.unreachable ? ('⚠️ ' + L('Yetersiz', 'Low')) : ugDurTxt(pf.days);
-  var big2 = sim.gapSaved <= 0
-    ? ('🎉 ' + L('Ayırdığın Bütçe Tek Başına Yetiyor!', 'Your Allocated Budget Covers It!'))
-    : savedTiny
-      ? ('👌 ' + L('Sadece ', 'Only ') + eur(sim.gapSaved) + L(' Kaldı', ' Left'))
-      : pf.unreachable
-        ? ('⚠️ ' + L('Giderler Birikimi Aşıyor', 'Expenses Exceed Savings'))
-        : ('📅 ' + ugDateFull(pf.dateIso));
-  var sub2 = sim.gapSaved <= 0
-    ? L('Bu hedef için ayırdığın <b class="num">' + eur(ug.saved) + '</b> tek başına yetiyor; kenardaki ana birikimine hiç dokunmazsın.', 'Your <b class="num">' + eur(ug.saved) + '</b> goal budget covers it alone; your main savings stay untouched.')
-    : savedTiny
-      ? L('Ayırdığın <b class="num">' + eur(ug.saved) + '</b> neredeyse tam hedef tutarında.', 'Your allocated budget is almost at the full target.')
-      : pf.unreachable
-        ? L('Eklediğin giderler maaşından fazla olduğu için kenara para ayrılamıyor.', 'Added expenses exceed your pay.')
-        : (pf.days <= 0
-          ? L('Kenardaki ana birikimine (<b class="num">' + eur(Math.max(0, sim.regularCash)) + '</b>) hiç dokunmadan, bu hedef için ayırdığın <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından biriktirerek <b>bugün</b> hedefe ulaşırsın.', 'Leaving your main savings (<b class="num">' + eur(Math.max(0, sim.regularCash)) + '</b>) untouched, building on your <b class="num">' + eur(ug.saved) + '</b> goal budget from your pay reaches the goal <b>today</b>.')
-          : L('Kenardaki ana birikimine (<b class="num">' + eur(Math.max(0, sim.regularCash)) + '</b>) hiç dokunmadan, bu hedef için ayırdığın <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından biriktirerek <b>' + ugDurTxt(pf.days) + '</b> sonra hedefe ulaşırsın.', 'Leaving your main savings (<b class="num">' + eur(Math.max(0, sim.regularCash)) + '</b>) untouched, building on your <b class="num">' + eur(ug.saved) + '</b> goal budget from your pay reaches the goal in <b>' + ugDurTxt(pf.days) + '</b>.'));
 
   if (!(ug.targetAmt > 0)){
-    badge2 = '✏️';
-    big2 = '✏️ ' + L('Önce hedef tutarını yaz', 'Enter your goal amount first');
-    sub2 = L('Yukarıdaki "Ne kadar?" alanına hedefini yazınca ne zaman ulaşacağını hesaplarım.', 'Type your goal in the "How much?" field above to see when you will reach it.');
-  }
-  h += '<div class="savg-sc plan">' +
-    '<div class="savg-sc-top"><span class="savg-sc-eb">🎯 ' + (ug.totalCash > 0 ? L('Ana Birikimine (' + eur(Math.max(0, sim.regularCash)) + ') Dokunmadan', 'Keeping Main Savings (' + eur(Math.max(0, sim.regularCash)) + ') Untouched') : L('Maaştan Düzenli Biriktirerek', 'Saving Regularly From Pay')) + '</span><span class="savg-sc-bg num">' + badge2 + '</span></div>' +
-    '<div class="savg-sc-big num">' + big2 + '</div>' +
-    '<div class="savg-sc-sub">' + sub2 + '</div>' +
-    '<div class="savg-sc-rows num">' +
-      (addedIn + addedOut > 0 ? '<div class="savg-sc-note">ℹ️ ' + (ug.incl ? L('Tek seferlik gelirler birikimine eklendi, tek seferlik giderler düşüldü; hedef tarih buna göre hesaplandı. Düzenli (haftalık/aylık) kalemler yalnızca cebine kalan harçlığı değiştirir.', 'One-time income was added to your saving and one-time expenses were taken off; the goal date reflects that. Regular weekly/monthly items only change your pocket allowance.') : L('Hedef tarih, ayırdığın birikim hızına göre hesaplanır. Ek gelir ve giderler cebine kalan harçlığı değiştirir; harçlığın birikim hızının altına düşerse tarih uzar.', 'The goal date follows the saving pace you set. Extra income and expenses change your pocket allowance; if it drops below your saving pace the date moves later.')) + '</div>' : '') +
-      '<div class="savg-sc-r-col">' +
-        '<div class="savg-sc-r-top"><span>👛 ' + L('Maaşından Cebine Kalan Harçlık:', 'Pocket Allowance Left From Pay:') + '</span><b style="color:' + (spendWkNow >= 0 ? 'var(--good)' : 'var(--bad)') + ';font-size:14.5px">' + spendNowTxt + '</b></div>' +
-        '<details class="savg-how"' + (UG_HOW_OPEN ? ' open' : '') + '><summary>' + L('Nasıl hesaplandı?', 'How is this calculated?') + ' <span class="savg-drw-chv" aria-hidden="true">▾</span></summary><div class="savg-sc-r-sub">' + allowanceDesc + '</div></details>' +
+    return '<div class="savg-hero empty">' +
+      '<div class="savg-hero-main">' +
+        '<div class="savg-sc-top"><span class="savg-title-pill">🎯 ' + titleHtml + '</span><span class="savg-sc-bg">✏️ ' + L('Başlangıç', 'Setup') + '</span></div>' +
+        '<div class="savg-sc-big">✏️ ' + L('Önce hedef tutarını yaz', 'Enter your goal amount first') + '</div>' +
+        '<div class="savg-sc-sub">' + L('Aşağıdaki "Hedef tutarı (€)" alanına hedefini yazınca hangi maaş gününde ulaşacağını ve cebine kalan harçlığı anında görürsün.', 'Type your target in "Target amount (€)" below to see right away which payday you reach it and your pocket allowance.') + '</div>' +
       '</div>' +
-      '<div class="savg-sc-r tot"><span>' + (ug.totalCash > 0 ? L('Korunan Ana Birikimin:', 'Protected Main Savings:') : L('Biriktirilecek Kalan Tutar:', 'Remaining Amount to Save:')) + '</span><b style="color:var(--good)">' + (ug.totalCash > 0 ? eur(Math.max(0, sim.regularCash)) + ' (' + L('Sabit Kalır', 'Stays Intact') + ')' : eur(sim.gapSaved)) + '</b></div>' +
-    '</div></div>';
+    '</div>';
+  }
+
+  var pf = sim.planFixed, tBase = ug.weeklySave, tCash = r4(payInfo.netWk + sim.curIncWk - sim.curExpWk);
+  var savedTiny = sim.gapSaved > 0 && sim.gapSaved <= Math.max(25, dailyPace * 1.5);
+  var heroCls = sim.gapSaved <= 0 || savedTiny ? ' ok' : (pf.unreachable ? ' warn' : '');
+  var badge2 = sim.gapSaved <= 0 ? ('🎉 ' + L('Hazır', 'Ready')) : savedTiny ? ('👌 ' + eur(sim.gapSaved) + ' ' + L('fark', 'diff')) : pf.unreachable ? (tBase <= 0 ? ('⏸️ ' + L('Duraklatıldı', 'Paused')) : ('⚠️ ' + L('Yetersiz', 'Low'))) : ugDurTxt(pf.days);
+  var big2, sub2;
+  if (sim.gapSaved <= 0){
+    big2 = '🎉 ' + L('Hedef Tutarına Ulaştın!', 'You Reached Your Goal!');
+    sub2 = hasVault
+      ? L('Bu hedef için ayırdığın <b class="num">' + eur(ug.saved) + '</b> tek başına yetiyor; kenardaki ana birikimine hiç dokunmazsın.', 'Your <b class="num">' + eur(ug.saved) + '</b> goal savings cover it alone; your main savings stay untouched.')
+      : L('Kenardaki <b class="num">' + eur(ug.saved) + '</b> birikimin hedef tutarını tam olarak karşılıyor.', 'Your <b class="num">' + eur(ug.saved) + '</b> savings cover the full target amount.');
+  } else if (savedTiny){
+    big2 = '👌 ' + L('Sadece ', 'Only ') + eur(sim.gapSaved) + L(' Kaldı', ' Left');
+    sub2 = L('Şu anki <b class="num">' + eur(ug.saved) + '</b> birikimin neredeyse tam hedef tutarında.', 'Your current <b class="num">' + eur(ug.saved) + '</b> savings are almost at the full target.');
+  } else if (pf.unreachable){
+    if (tBase <= 0){
+      big2 = '⏸️ ' + L('Birikim Hızı €0 Seçili', 'Saving Pace Set to €0');
+      sub2 = L('Düzenli ayıracağın tutarı girince hedefe ulaşma tarihin hesaplanır.', 'Enter a regular saving amount to see when you will reach your goal.');
+    } else if (tCash <= 0){
+      big2 = '⚠️ ' + L('Giderler Geliri Aşıyor', 'Expenses Exceed Income');
+      sub2 = L('Eklediğin giderler net maaşından fazla olduğu için kenara para ayrılamıyor.', 'Your added expenses exceed your net pay, so nothing can be set aside.');
+    } else {
+      big2 = '⏳ ' + L('Mevcut Hızla Çok Uzun Sürüyor', 'Takes Too Long at Current Pace');
+      sub2 = L('Düzenli ayırdığın tutarı biraz artırırsan hedefe ulaşma tarihin netleşir.', 'Increase your regular saving amount a bit to reach this goal sooner.');
+    }
+  } else {
+    big2 = '📅 ' + ugDateFull(pf.dateIso);
+    if (hasVault){
+      sub2 = pf.days <= 0
+        ? L('Ana birikimine (<b class="num">' + eur(sim.regularCash) + '</b>) dokunmadan, ayırdığın <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından biriktirerek <b>bugün</b> hedefe ulaşırsın.', 'Leaving your main savings (<b class="num">' + eur(sim.regularCash) + '</b>) untouched, building on your <b class="num">' + eur(ug.saved) + '</b> from pay reaches the goal <b>today</b>.')
+        : L('Ana birikimine (<b class="num">' + eur(sim.regularCash) + '</b>) dokunmadan, ayırdığın <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından biriktirerek <b>' + ugDurTxt(pf.days) + '</b> sonra hedefe ulaşırsın.', 'Leaving your main savings (<b class="num">' + eur(sim.regularCash) + '</b>) untouched, building on your <b class="num">' + eur(ug.saved) + '</b> from pay reaches the goal in <b>' + ugDurTxt(pf.days) + '</b>.');
+    } else if (ug.saved > 0){
+      sub2 = pf.days <= 0
+        ? L('Şu an biriken <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından düzenli ekleyerek <b>bugün</b> hedefe ulaşırsın.', 'Building on your <b class="num">' + eur(ug.saved) + '</b> saved so far from your pay reaches the goal <b>today</b>.')
+        : L('Şu an biriken <b class="num">' + eur(ug.saved) + '</b> üzerine maaşından düzenli ekleyerek <b>' + ugDurTxt(pf.days) + '</b> sonra hedefe ulaşırsın.', 'Building on your <b class="num">' + eur(ug.saved) + '</b> saved so far from your pay reaches the goal in <b>' + ugDurTxt(pf.days) + '</b>.');
+    } else {
+      sub2 = pf.days <= 0
+        ? L('Maaşından düzenli biriktirerek <b>bugün</b> hedefe ulaşırsın.', 'Saving regularly from your pay reaches the goal <b>today</b>.')
+        : L('Maaşından düzenli biriktirerek <b>' + ugDurTxt(pf.days) + '</b> sonra hedefe ulaşırsın.', 'Saving regularly from your pay reaches the goal in <b>' + ugDurTxt(pf.days) + '</b>.');
+    }
+  }
+
+  var remTrySub = (FX_STATE.eurTry > 0 && sim.gapSaved > 0) ? ('≈ ' + fxFmtTry(r2(sim.gapSaved * FX_STATE.eurTry))) : (sim.gapSaved <= 0 ? ('✓ ' + L('Tamamlandı', 'Completed')) : (L('Hedef', 'Goal') + ' ' + eur(ug.targetAmt)));
+  var allowSub = (addedIn + addedOut > 0) ? L('maaş + ek kalemler − birikim', 'pay + extra items − saving') : L('net maaş − birikim', 'net pay − saving');
+
+  var h = '<div class="savg-hero' + heroCls + '">' +
+    renderSavGoalRingHTML(ug, sim) +
+    '<div class="savg-hero-main">' +
+      '<div class="savg-sc-top">' +
+        '<span class="savg-title-pill">🎯 ' + titleHtml + '</span>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          '<span class="savg-sc-bg num">' + badge2 + '</span>' +
+          '<button type="button" class="btn small" data-act="ugToggleEdit" style="padding:3px 9px;font-size:11.5px">✏️ ' + L('Düzenle', 'Edit') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="savg-sc-big num">' + big2 + '</div>' +
+      '<div class="savg-sc-sub">' + sub2 + '</div>' +
+      '<div class="savg-kpis num">' +
+        '<div class="savg-kpi"><span class="k">' + L('Birikim Hızı', 'Saving Pace') + '</span><b class="v">' + paceMainTxt + '</b><span class="s">' + paceSubTxt + '</span></div>' +
+        '<div class="savg-kpi"><span class="k">' + L('Kalan Tutar', 'Remaining') + '</span><b class="v" style="color:' + (sim.gapSaved <= 0 ? 'var(--good)' : 'var(--ink)') + '">' + eur(sim.gapSaved) + '</b><span class="s">' + remTrySub + '</span></div>' +
+        '<div class="savg-kpi"><span class="k">' + L('Cebe Kalan Harçlık', 'Pocket Allowance') + '</span><b class="v" style="color:' + (spendWkNow >= 0 ? 'var(--good)' : 'var(--bad)') + '">' + spendNowTxt + '</b><span class="s">' + allowSub + '</span></div>' +
+      '</div>' +
+      '<div class="savg-hero-foot">' +
+        '<details class="savg-how"' + (UG_HOW_OPEN ? ' open' : '') + '><summary>' + L('Harçlık nasıl hesaplandı?', 'How is pocket allowance calculated?') + ' <span class="savg-drw-chv" aria-hidden="true">▾</span></summary><div class="savg-sc-r-sub">' + allowanceDesc + '</div></details>' +
+        (hasVault ? '<span class="savg-vault-pill num">🛡️ ' + L('Korunan ana birikim:', 'Protected main savings:') + ' ' + eur(sim.regularCash) + '</span>' : '') +
+      '</div>' +
+    '</div>' +
+  '</div>';
 
   /* v81: Gerçekçi birikim önerisi (tüyo) — kaynak bilgisi açık, tam euro önerisi ve gerçek bitiş tarihi */
   var tipHtml = '';
-  var tBase = ug.weeklySave, tCash = r4(payInfo.netWk + sim.curIncWk - sim.curExpWk);
-  var tCap = tCash; /* v142: v136'dan beri düzenli gelir/giderler 'hesaba kat' açıkken de cebe kalanı belirler */
+  var tCap = tCash;
   var tPerW = isMo ? L('aylık', 'per month') : L('haftalık', 'per week'), tPerT = isMo ? L('Aylık', 'monthly') : L('Haftalık', 'weekly');
   var tD = function(v){ return isMo ? r2(v * 52 / 12) : v; };
   if (ug.targetAmt > 0 && sim.gapSaved > 0 && tBase > tCap + 0.5){
@@ -5531,7 +5641,6 @@ function renderSavGoalResult(ug, payInfo, sim){
     var tNew = tSugWk >= 5 ? ugRunTrack(ug.saved, ug.targetAmt, tSugWk, payInfo.netWk, ug.items, !!ug.incl, ugAnchor(ug)) : null;
     var tLater = null;
     for (var ti = 1; ti < sim.phases.length; ti++){ if (sim.phases[ti].effSave >= tBase - 0.5){ tLater = sim.phases[ti]; break; } }
-    /* Açık geçiciyse (süreli gider bitince tutar yine karşılanıyorsa) uygulama o haftalarda boşta kalanı zaten ayırır: tarih = mevcut plan, düğme yok */
     var tTemp = !!tLater && !ug.incl && !sim.planFixed.unreachable;
     if (tTemp) tNew = sim.planFixed;
     var tEndIso = tLater ? (tLater.afterUntil || addDays(tLater.fromIso, -1)) : '';
@@ -5551,16 +5660,15 @@ function renderSavGoalResult(ug, payInfo, sim){
       '<div class="savg-tip-b">' + tBody + '</div>' +
       tMainLine +
       (tLater ? '<div class="savg-tip-b">📅 ' + L(ugDateFull(tEndIso) + ' gününden sonra tekrar ' + tPerW + ' ' + eur(tBaseD) + ' ayırabilirsin.', 'After ' + ugDateFull(tEndIso) + ' you can go back to ' + eur(tBaseD) + ' ' + tPerW + '.') + (tTemp ? L(' (Yukarıdaki hedef tarih bunu zaten hesaba katıyor.)', ' (The goal date above already accounts for this.)') : '') + '</div>' : '') +
-      (tTemp ? '<div class="savg-tip-b savg-tip-m">' + L('Bu süreçte cebine harçlık kalmıyor; market ve günlük giderler için pay bırakmak istersen yukarıdan ' + tPerW + ' tutarı biraz düşürebilirsin.', 'During this period you have no pocket money left; lower your ' + tPerT + ' saving above if you want room for groceries and daily costs.') + '</div>' : '') +
+      (tTemp ? '<div class="savg-tip-b savg-tip-m">' + L('Bu süreçte cebine harçlık kalmıyor; market ve günlük giderler için pay bırakmak istersen birikim hızından ' + tPerW + ' tutarı biraz düşürebilirsin.', 'During this period you have no pocket money left; lower your ' + tPerT + ' saving pace if you want room for groceries and daily costs.') + '</div>' : '') +
       (!tTemp && tSugD > 0 && tPocketWk < 50 ? '<div class="savg-tip-b savg-tip-m">' + L('Bu tutarla cebinde ' + tPerW + ' sadece ' + eur(Math.max(0, tPocket)) + ' harçlık kalır; market ve günlük giderleri düşünerek biraz daha az ayırmak isteyebilirsin.', 'That leaves only ' + eur(Math.max(0, tPocket)) + ' ' + tPerW + ' as pocket money; you may want to set aside a bit less for groceries and daily costs.') + '</div>' : '') +
       (tSugD > 0 && !tTemp ? '<button type="button" class="btn small primary" data-act="ugApplyWk" data-v="' + tSugWk + '">' + L(tPerT + ' ' + eur(tSugD) + ' olarak ayarla', 'Set to ' + eur(tSugD) + ' ' + tPerW) + '</button>' : '') +
     '</div>';
-  } else if (ug.incl && ug.targetAmt > 0 && sim.gapSaved > 0 && sim.planFixed.unreachable && tCash > 0){
+  } else if (ug.incl && ug.targetAmt > 0 && sim.gapSaved > 0 && sim.planFixed.unreachable && tCash > 0 && tBase > 0){
     tipHtml = '<div class="savg-tip"><div class="savg-tip-h">💡 ' + L('Ek giderlerin, ayırdığın tutarı ve ek gelirlerini aşıyor; birikime bir şey kalmıyor.', 'Your extra expenses exceed your saving and extra income, so nothing goes into savings.') + '</div>' +
       '<div class="savg-tip-b">' + L(tPerT + ' ayıracağın tutarı en az ' + eur(tD(r2(sim.curExpWk - sim.curIncWk + 5))) + ' yaparsan birikimin yeniden artar. Ya da "Gelir ve giderlerimi de hesaba kat" kutusunu kapatırsan giderler sadece harçlığından düşer.', 'Raise your ' + tPerT + ' saving to at least ' + eur(tD(r2(sim.curExpWk - sim.curIncWk + 5))) + ' so your savings grow again, or untick "Include my income & expenses" so expenses only come out of your pocket money.') + '</div></div>';
   }
-  h += '</div>' + altRow + ugDeadlineHTML(ug, payInfo, sim) + tipHtml;
-  return h;
+  return h + altRow + ugDeadlineHTML(ug, payInfo, sim) + tipHtml;
 }
 var CAL_OPEN = (function(){ try { return localStorage.getItem(LS + '-calopen') === '1'; } catch (e) { return false; } })();
 var CAL_M_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -5625,11 +5733,11 @@ function calDayDetailHTML(d, byD, S){
       var sun = dw === 0, k = sun ? 'sun' : (e.shift === 'late' ? 'late' : 'morn');
       var nm = sun ? L('Pazar vardiyası', 'Sunday shift') : (e.shift === 'late' ? L('Öğle vardiyası', 'Late shift') : L('Sabah vardiyası', 'Morning shift'));
       var tags = (isLive(e) ? '<span class="cal-tag" style="color:var(--good);border-color:var(--good)">' + L('Çalışıyor', 'Working') + '</span>' : isUpcoming(e) ? '<span class="cal-tag">' + L('Planlı', 'Planned') + '</span>' : '') + ((e.pbPending || e.pbChanged) ? '<span class="cal-tag warn">' + L('Onay bekliyor', 'Awaiting approval') + '</span>' : '');
-      rows += '<div class="cal-dr"><span class="cal-dk k-' + k + '"></span><span class="cal-dn"><b>' + nm + '</b>' + tags + '</span><span class="cal-dv num">' + (e.start && e.end ? esc(e.start) + '–' + esc(e.end) + ' · ' : '') + hm(tot) + ' ' + L('saat', 'h') + '</span></div>';
+      rows += '<button type="button" class="cal-dr cal-dr-btn" data-act="edit" data-id="' + e.id + '" title="' + L('Kaydı düzenle', 'Edit entry') + '"><span class="cal-dk k-' + k + '"></span><span class="cal-dn"><b>' + nm + '</b>' + tags + '</span><span class="cal-dv num">' + (e.start && e.end ? esc(e.start) + '–' + esc(e.end) + ' · ' : '') + hm(tot) + ' ' + L('saat', 'h') + '<span class="cal-ed" aria-hidden="true">✎</span></span></button>';
     } else if (e.type === 'vacation'){
-      rows += '<div class="cal-dr"><span class="cal-dk k-vac"></span><span class="cal-dn"><b>' + L('Tatil / izin', 'Vacation / leave') + '</b></span><span class="cal-dv num">' + hm(+e.hours || 0) + ' ' + L('saat', 'h') + '</span></div>';
+      rows += '<button type="button" class="cal-dr cal-dr-btn" data-act="edit" data-id="' + e.id + '" title="' + L('Kaydı düzenle', 'Edit entry') + '"><span class="cal-dk k-vac"></span><span class="cal-dn"><b>' + L('Tatil / izin', 'Vacation / leave') + '</b></span><span class="cal-dv num">' + hm(+e.hours || 0) + ' ' + L('saat', 'h') + '<span class="cal-ed" aria-hidden="true">✎</span></span></button>';
     } else if (e.type === 'manual'){
-      rows += '<div class="cal-dr"><span class="cal-dk k-man"></span><span class="cal-dn"><b>' + L('Elle girilen saat', 'Manual hours') + '</b></span><span class="cal-dv num">' + hm(tot) + ' ' + L('saat', 'h') + '</span></div>';
+      rows += '<button type="button" class="cal-dr cal-dr-btn" data-act="edit" data-id="' + e.id + '" title="' + L('Kaydı düzenle', 'Edit entry') + '"><span class="cal-dk k-man"></span><span class="cal-dn"><b>' + L('Elle girilen saat', 'Manual hours') + '</b></span><span class="cal-dv num">' + hm(tot) + ' ' + L('saat', 'h') + '<span class="cal-ed" aria-hidden="true">✎</span></span></button>';
     }
   });
   if (!rows) rows = '<div class="cal-dr"><span class="cal-dk k-none"></span><span>' + L('Bu gün için kayıt yok', 'Nothing logged for this day') + '</span></div>';
@@ -5648,9 +5756,9 @@ function renderSlipChk(){
   var rng = function(w){ var a = parseISO(w), b = parseISO(addDays(w, 6)); return a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + MS[a.getMonth()] : '') + '–' + b.getDate() + ' ' + MS[b.getMonth()]; };
   var h = '<h2>🔍 ' + L('Bordro kontrolü', 'Payslip check') + '</h2><p class="note" style="margin:0 0 10px">' + L('Girdiğin vardiyalar ile gelen bordro karşılaştırılır. Bir haftaya dokun: ayrıntılar açılır.', 'Your logged shifts are compared with the payslip. Tap a week for details.') + '</p>';
   weeks.forEach(function(w){
-    var cur = weekResult(w, 'done'), head = L('Hafta ', 'Week ') + isoWeek(w) + ' <span class="sc-rng">' + rng(w) + '</span>';
-    if (cur.slip){ h += slipCmpHTML(w, cur, S, head); return; }
-    var due = addDays(w, 9), late = today > due, mine = sumEntries(weekEntries(w, 'done'), S);
+    var Sw = SET(w), cur = weekResult(w, 'done'), head = L('Hafta ', 'Week ') + isoWeek(w) + ' <span class="sc-rng">' + rng(w) + '</span>';
+    if (cur.slip){ h += slipCmpHTML(w, cur, Sw, head); return; }
+    var due = addDays(w, 9), late = today > due, mine = sumEntries(weekEntries(w, 'done'), Sw);
     if (!mine.any) return;
     h += '<div class="cmp sc-row' + (late ? ' cmp-warn' : '') + '"><div class="sc-line"><span class="sc-t">' + head + '</span><span class="cmp-tag">' + (late ? L('Bordro yüklenmedi', 'No payslip yet') : L('Bordro bekleniyor', 'Payslip expected')) + '</span></div>' +
       '<div class="sc-sub"><span>' + L('Tahmin', 'Estimate') + ': <b>' + eur(r2(cur.p.payable - parkOf(cur.p))) + '</b> · ' + hm(mine.norm + mine.irr + mine.over) + ' ' + L('saat', 'hours') + '</span>' +
@@ -5972,9 +6080,17 @@ function vacEndDay(){
   var v = state.entries.filter(function(x){ return x && x.type === 'vacation' && ((x.vacTo && x.vacTo >= x.date) ? x.vacTo : x.date) >= cut; }).map(function(x){ return (x.vacTo && x.vacTo >= x.date) ? x.vacTo : x.date; }).sort();
   return v.length ? v[v.length - 1] : '';
 }
+function syncAutoPlanned(){
+  if (sh.editId || sh.planTouched || !$('fDate') || !$('fPlanned')) return;
+  var d0 = $('fDate').value || today;
+  var pl = sh.tab === 'shift' ? !hasStarted({ type: 'shift', date: d0, start: $('fStart') ? $('fStart').value : '', end: $('fEnd') ? $('fEnd').value : '' }) : (d0 > today);
+  $('fPlanned').checked = pl;
+  if (!sh.drvTouched && $('fDriver')) $('fDriver').checked = drvDefault(SET(weekStart(d0)), pl);
+}
 function openSheet(o){
   var S = SET(), e = o.id ? state.entries.filter(function(x){ return x.id === o.id; })[0] : null;
   sh.editId = e ? e.id : null;
+  sh.planTouched = !!e;
   $('shTitle').textContent = e ? 'Kaydı düzenle' : 'Kayıt ekle';
   $('btnDel').hidden = !e;
   $('fDate').value = e ? e.date : (o.date || today);
@@ -7499,6 +7615,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '3.0', d: '2026-12-21', tr: ['[ui] Birikimim & Hedefim yenilendi: hedef tarihi, kalan tutar ve cebine kalan harçlık tek bakışta en üstte görünüyor', '[new] Birikimim: “+ Birikime Ekle” artık pencere sormadan tek dokunuşla (+€50, +€100, +€200, +€500) ekleme ve düşme yapıyor', '[ui] Takvimde bir güne dokunduğunda o günün vardiyasını doğrudan takvim kartından düzenleyebilirsin', '[fix] Vardiya ekleme, Haftalık Hedef mola hesabı, Planbition penceresi ve geçmiş bordro döküm etiketleri iyileştirildi'],
+    en: ['[ui] My Savings & Goal redesigned: your target date, remaining amount and pocket allowance now appear right at the top at a glance', '[new] My Savings: "+ Add Savings" now supports one-tap (+€50, +€100, +€200, +€500) top-ups and withdrawals inline without pop-up prompts', '[ui] Tapping a day on the Calendar now lets you edit its shift directly from the calendar card', '[fix] Improved shift planning auto-status, Weekly Goal custom break math, Planbition login window and historical payslip breakdown labels'] },
   { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],
     en: ['[new] Paid to your account: smart alert for missing hours, rate-band or car allowance gaps with office guidance', '[new] Year totals: Zorgtoeslag gross income limit shown both from your payslips and with shift estimates', '[ui] Settings › Backup: removed raw code boxes; added clean backup download and safe merge restore', '[ui] Planbition login window now hides your password while typing'] },
   { n: '2.8', d: '2026-12-19', tr: ['[new] Özet & Birikim: yıl toplamlarında 2026 / 2027 seçimi', '[calc] Birikimim: güncellemediğin maaş günleri artık yatırılmış sayılmıyor (maaş günü birikimini güncelle)', '[calc] Yeni saat ücreti girince bordrolu eski haftalar değişmiyor', '[ui] Birikimim: tutar cebine sığmıyorsa uyarı artık her durumda çıkıyor', '[ui] Tatil kartında “Hayır, izinliyim” seçimi artık silinmiyor'],
@@ -8237,6 +8355,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.id === 'ov4') $('ov4').hidden = true;
     if (ev.target.id === 'ov5') $('ov5').hidden = true;
     if (ev.target.id === 'ovPbConf') pbApplyPending('cancel');
+    if (ev.target.id === 'ovPbAuth'){ $('ovPbAuth').hidden = true; PB_AUTH_AFTER = false; }
     return;
   }
   var a = el.getAttribute('data-act');
@@ -8283,42 +8402,60 @@ document.addEventListener('click', function(ev){
   else if (a === 'pbConfKeep'){ pbApplyPending('keep'); }
   else if (a === 'pbConfAll'){ pbApplyPending('all'); }
   else if (a === 'pbConfCancel'){ pbApplyPending('cancel'); }
-  else if (a === 'ugEdit'){
-    var ugE = userGoalObj();
-    var editStr = window.prompt(L('Elimdeki toplam birikim tutarını doğrudan yaz (€):', 'Enter your exact total current savings (€):'), String(ugE.saved).replace('.', ','));
-    if (editStr !== null){
-      var newVal = (editStr === null || String(editStr).trim() === '') ? NaN : num(editStr);
-      if (!isNaN(newVal)){
-        state.settings = state.settings || {};
-        state.settings.userGoal = Object.assign({}, ugE, { saved: Math.max(0, r2(newVal)), savedAt: today });
-        commit();
-        renderSavGoal(true);
+  else if (a === 'ugToggleEdit'){
+    var edD = $('ug_edit_drw');
+    if (edD){
+      edD.open = !edD.open;
+      UG_EDIT_OPEN = edD.open;
+      if (edD.open){
+        setTimeout(function(){ var inpT = $((userGoalObj().targetAmt > 0) ? 'ug_wk_in' : 'ug_target'); if (inpT) inpT.focus(); }, 30);
       }
     }
   }
-  else if (a === 'ugAdd'){
-    var ug0 = userGoalObj();
-    var addStr = window.prompt(ug0.totalCash > 0
-      ? L('Bu hedef için kenara koyduğun yeni para (€)? Hedefe dahil tutar (' + eur(ug0.saved) + ') ve toplam paran (' + eur(ug0.totalCash) + ') birlikte artar.', 'New money you put aside for this goal (€)? Both the goal amount (' + eur(ug0.saved) + ') and your total money (' + eur(ug0.totalCash) + ') go up.')
-      : L('Mevcut birikimine (' + eur(ug0.saved) + ') kaç € eklensin?:', 'How much (€) do you want to add to your current savings (' + eur(ug0.saved) + ')?:'), '150');
-    if (addStr !== null){
-      var delta = (addStr === null || String(addStr).trim() === '') ? NaN : num(addStr);
-      if (!isNaN(delta)){
-        state.settings = state.settings || {};
-        state.settings.userGoal = Object.assign({}, ug0, { saved: Math.max(0, r2(ug0.saved + delta)), totalCash: ug0.totalCash > 0 ? Math.max(0, r2(ug0.totalCash + delta)) : ug0.totalCash, savedAt: today });
-        commit();
-        renderSavGoal(true);
-      }
+  else if (a === 'ugEdit' || a === 'ugAdd'){
+    UG_ADD_OPEN = !UG_ADD_OPEN;
+    renderSavGoal(true);
+    if (UG_ADD_OPEN){
+      setTimeout(function(){ var ai = $('ug_add_in'); if (ai) ai.focus(); }, 30);
+    }
+  }
+  else if (a === 'ugQuickAdd' || a === 'ugAddApply'){
+    var ug0 = userGoalObj(), rawDelta = a === 'ugQuickAdd' ? (+el.getAttribute('data-v') || 0) : num($('ug_add_in') ? $('ug_add_in').value : '');
+    var modeA = el.getAttribute('data-m') === 'sub' ? -1 : 1;
+    var delta = r2(Math.abs(rawDelta) * modeA);
+    if (Math.abs(delta) > 0){
+      state.settings = state.settings || {};
+      state.settings.userGoal = Object.assign({}, ug0, {
+        saved: Math.max(0, r2(ug0.saved + delta)),
+        totalCash: ug0.totalCash > 0 ? Math.max(0, r2(ug0.totalCash + delta)) : ug0.totalCash,
+        savedAt: today
+      });
+      UG_ADD_OPEN = false;
+      commit();
+      renderSavGoal(true);
+    } else if ($('ug_add_in')){
+      $('ug_add_in').focus();
     }
   }
   else if (a === 'ugReset'){
-    if (window.confirm(L('Ayırdığın birikim tutarın €0 olarak sıfırlansın mı?', 'Reset your set-aside savings amount to €0?'))){
-      var ug1 = userGoalObj();
-      ug1.saved = 0;
-      ugSaveObj(ug1);
-      commit();
-      renderSavGoal(true);
-    }
+    UG_DRAWER_OPEN = true;
+    UG_RST_ASK = true;
+    renderSavGoal(true);
+  }
+  else if (a === 'ugResetNo'){
+    UG_DRAWER_OPEN = true;
+    UG_RST_ASK = false;
+    renderSavGoal(true);
+  }
+  else if (a === 'ugResetYes'){
+    UG_DRAWER_OPEN = true;
+    UG_RST_ASK = false;
+    var ug1 = userGoalObj();
+    ug1.saved = 0;
+    ug1.savedAt = today;
+    ugSaveObj(ug1);
+    commit();
+    renderSavGoal(true);
   }
   else if (a === 'ugTempo'){
     var tv = Math.max(5, +el.getAttribute('data-v') || 150);
@@ -8414,9 +8551,9 @@ document.addEventListener('click', function(ev){
       return;
     }
     var oPs = $('ovPbAuth'); if (oPs) oPs.hidden = true;
-    var goPull = true; PB_AUTH_AFTER = false;
+    var goPull = PB_AUTH_AFTER && view.week >= weekStart(today); PB_AUTH_AFTER = false;
     pbSaveCreds(uv, pv2, cv2).then(function(){
-      PB_UI.err = false; PB_UI.msg = L('✓ Planbition hesabı şifrelenip kaydedildi. Vardiyalar getiriliyor…', '✓ Planbition account saved encrypted. Fetching shifts…');
+      PB_UI.err = false; PB_UI.msg = goPull ? L('✓ Planbition hesabı şifrelenip kaydedildi. Vardiyalar getiriliyor…', '✓ Planbition account saved encrypted. Fetching shifts…') : L('✓ Planbition hesabı şifrelenip kaydedildi.', '✓ Planbition account saved encrypted.');
       commit();
       if (goPull) pbPull();
     });
@@ -8481,8 +8618,8 @@ document.addEventListener('click', function(ev){
   else if (a === 'mode'){ state.ui.mode = el.getAttribute('data-v'); commit(); }
   else if (a === 'add'){ openSheet({ date: el.getAttribute('data-date'), shift: el.getAttribute('data-shift') || undefined, tab: el.getAttribute('data-tab') || 'shift' }); }
   else if (a === 'edit'){ openSheet({ id: el.getAttribute('data-id') }); }
-  else if (a === 'tab'){ showTab(el.getAttribute('data-tab')); }
-  else if (a === 'shiftType'){ setShiftType(el.getAttribute('data-v'), true); updatePreview(); }
+  else if (a === 'tab'){ showTab(el.getAttribute('data-tab')); syncAutoPlanned(); }
+  else if (a === 'shiftType'){ setShiftType(el.getAttribute('data-v'), true); syncAutoPlanned(); updatePreview(); }
   else if (a === 'save'){ saveSheet(); }
   else if (a === 'delete'){ tomb(sh.editId); state.entries = state.entries.filter(function(x){ return x.id !== sh.editId; }); closeSheet(); commit(); }
   else if (a === 'close'){ closeSheet(); }
@@ -8724,8 +8861,8 @@ document.addEventListener('input', function(ev){
     return;
   }
   if (t.id === 'ug_wk'){
-    var ugW = userGoalObj(), rawSlider = Math.max(5, +t.value || 50);
-    ugW.weeklySave = ugW.period === 'month' ? Math.max(5, Math.round(rawSlider * 12 / 52 * 1e4) / 1e4) : rawSlider;
+    var ugW = userGoalObj(), rawSlider = Math.max(0, +t.value || 0);
+    ugW.weeklySave = ugW.period === 'month' ? Math.max(0, Math.round(rawSlider * 12 / 52 * 1e4) / 1e4) : rawSlider;
     ugSaveObj(ugW);
     if ($('ug_wk_in')) $('ug_wk_in').value = String(rawSlider).replace('.', ',');
     renderSavGoalLive();
@@ -8743,9 +8880,12 @@ document.addEventListener('input', function(ev){
       ugI.customNetWk = vNet > 0 ? (ugI.period === 'month' ? Math.round(vNet * 12 / 52 * 1e4) / 1e4 : r2(vNet)) : 0;
     }
     else if (t.id === 'ug_wk_in'){
-      var vIn = Math.max(5, num(t.value) || 5);
-      ugI.weeklySave = ugI.period === 'month' ? Math.max(5, Math.round(vIn * 12 / 52 * 1e4) / 1e4) : vIn;
-      if ($('ug_wk')) $('ug_wk').value = String(Math.round(vIn));
+      var vIn = Math.max(0, num(t.value) || 0);
+      ugI.weeklySave = ugI.period === 'month' ? Math.max(0, Math.round(vIn * 12 / 52 * 1e4) / 1e4) : vIn;
+      if ($('ug_wk')){
+        if (vIn > +$('ug_wk').max) $('ug_wk').max = String(Math.ceil(vIn / 100) * 100);
+        $('ug_wk').value = String(Math.round(vIn));
+      }
     }
     ugSaveObj(ugI);
     renderSavGoalLive();
@@ -8779,7 +8919,8 @@ document.addEventListener('change', function(ev){
   else if (t.id === 'repFile'){ repImgAddFiles(t.files); t.value = ''; }
   else if (t.id === 'repWeek' || t.id === 'repCalcOn' || t.id === 'repTech'){ repSaveDraft(); repRender(); }
   else if (t.id === 'fDriver'){ sh.drvTouched = true; }
-  else if (t.id === 'fPlanned'){ if (!sh.drvTouched && !sh.editId) $('fDriver').checked = drvDefault(SET(), t.checked); }
+  else if (t.id === 'fPlanned'){ sh.planTouched = true; if (!sh.drvTouched && !sh.editId) $('fDriver').checked = drvDefault(SET(), t.checked); }
+  else if (t.id === 'fDate' || t.id === 'fStart' || t.id === 'fEnd'){ syncAutoPlanned(); updatePreview(); }
   else if (t.id === 'pdfIn' || t.id === 'pdfIn2'){ var fl = Array.prototype.slice.call(t.files || []); t.value = ''; if (fl.length) importFiles(fl); }
   else if (t.id === 'sDate'){ fillSlipForm(); }
   else if (t.id === 'wpDate'){ if (t.value){ view.week = weekStart(t.value); $('ov4').hidden = true; renderAll(); window.scrollTo({ top: 0 }); } }
@@ -8824,6 +8965,18 @@ document.addEventListener('keydown', function(ev){
     if ($('ovRel') && !$('ovRel').hidden){ relClose(); return; }
     closeSheet(); $('ov3').hidden = true; $('ov4').hidden = true; $('ov5').hidden = true;
     if ($('ovPbConf') && !$('ovPbConf').hidden) pbApplyPending('cancel');
+    if ($('ovPbAuth') && !$('ovPbAuth').hidden){ $('ovPbAuth').hidden = true; PB_AUTH_AFTER = false; }
+  } else if (ev.key === 'Enter'){
+    var et = ev.target;
+    if (et && (et.id === 'pbInUser' || et.id === 'pbInPass' || et.id === 'pbInCust')){
+      ev.preventDefault();
+      var sbPb = document.querySelector('#ovPbAuth [data-act="pbAuthSave"]');
+      if (sbPb) sbPb.click();
+    } else if (et && et.id === 'ug_add_in'){
+      ev.preventDefault();
+      var sbUg = document.querySelector('#savGoal [data-act="ugAddApply"][data-m="add"]');
+      if (sbUg) sbUg.click();
+    }
   }
 });
 

@@ -264,7 +264,7 @@ function makeSandbox(initLang, initDateIso) {
     netWithExtra: netWithExtra, hoursToGoal: hoursToGoal,
     slipFacts: slipFacts, slipRates: slipRates, slipGap: slipGap, fairGap: fairGap, calibFit: calibFit,
     slipDiagnose: slipDiagnose, gapSmartHTML: gapSmartHTML, zorgYearHTML: zorgYearHTML,
-    bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth,
+    bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth, openSheet: openSheet,
     autoFromSlips: autoFromSlips, applySlip: applySlip, parseSlipPages: parseSlipPages,
     rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
     ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
@@ -640,6 +640,98 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.setState({ v: 3, settings: {}, entries: [], slips: {} });
   sp.renderYear();
   ok(!els.year.innerHTML.includes('zorg-box'), 'Zorgtoeslag card stays hidden when no shifts or payslips exist');
+
+  // v148 checks across all tabs:
+  // (1) Birikimim: totalCash=0 never mentions "ana birikimine (€0,00)" or renders duplicate main-vault ring; inline quick-add (+€100 & subtract) + 2-step reset stamp savedAt=today; weeklySave=0 is respected without blaming expenses
+  sp.setToday('2026-12-19', '13:30');
+  sp.setState({
+    v: 3,
+    settings: {
+      rate: 15.40,
+      userGoal: { title: 'Tatil', targetAmt: 1500, totalCash: 0, saved: 500, weeklySave: 200, period: 'week', savedAt: '2026-12-01', items: [] }
+    },
+    entries: [], slips: {}
+  });
+  sp.renderSavGoal(true);
+  ok(els.ug_out.innerHTML.includes('savg-hero') && els.ug_out.innerHTML.includes('savg-kpis'), 'Birikimim renders modern result-first Hero KPI dashboard');
+  ok(!/ana birikimine/i.test(els.ug_out.innerHTML) && !els.ug_out.innerHTML.includes('savg-mini-leg'), 'Birikimim hides redundant main-savings text & dual ring when totalCash is 0');
+  sp.fireClick('ugAdd');
+  ok(els.savGoal.innerHTML.includes('savg-qadd'), '+ Birikime Ekle opens inline quick-add bar without window.prompt');
+  sp.fireClick('ugQuickAdd', { 'data-v': '100' });
+  eq(sp.getState().settings.userGoal.saved, 600, 'ugQuickAdd +€100 increments saved to €600');
+  eq(sp.getState().settings.userGoal.savedAt, '2026-12-19', 'ugQuickAdd stamps savedAt = today');
+  sp.fireClick('ugAdd');
+  els.ug_add_in.value = '50';
+  sp.fireClick('ugAddApply', { 'data-m': 'sub' });
+  eq(sp.getState().settings.userGoal.saved, 550, 'ugAddApply subtract deducts €50 cleanly');
+  sp.fireClick('ugReset');
+  sp.fireClick('ugResetYes');
+  eq(sp.getState().settings.userGoal.saved, 0, '2-step inline ugResetYes resets saved to €0');
+  eq(sp.getState().settings.userGoal.savedAt, '2026-12-19', 'ugResetYes stamps savedAt = today');
+
+  // weeklySave = 0 should show paused message, NOT "Giderler Geliri Aşıyor"
+  sp.getState().settings.userGoal.weeklySave = 0;
+  sp.renderSavGoal(true);
+  eq(sp.userGoalObj().weeklySave, 0, 'userGoalObj preserves explicit weeklySave = 0');
+  ok(els.ug_out.innerHTML.includes('Birikim Hızı €0 Seçili') && !els.ug_out.innerHTML.includes('Giderler'), 'weeklySave=0 shows paused message instead of falsely blaming expenses');
+
+  // When totalCash > saved (e.g. 2000 vs 500), dual-ring & protected main savings badge DO appear
+  sp.getState().settings.userGoal.totalCash = 2000;
+  sp.getState().settings.userGoal.saved = 500;
+  sp.getState().settings.userGoal.weeklySave = 200;
+  sp.renderSavGoal(true);
+  ok(els.ug_out.innerHTML.includes('savg-mini-leg') && els.ug_out.innerHTML.includes('1.500,00'), 'Birikimim shows dual ring and €1.500 protected main savings when totalCash > saved');
+
+  // (2) Tab 1: openSheet on today at 13:30 with morning (06:00 -> fPlanned=false), switching shiftType to late (14:30 -> fPlanned=true automatically!)
+  sp.openSheet({ date: '2026-12-19', shift: 'morning', tab: 'shift' });
+  eq(els.fPlanned.checked, false, 'Morning shift at 13:30 starts with fPlanned=false');
+  sp.fireClick('shiftType', { 'data-v': 'late' });
+  eq(els.fPlanned.checked, true, 'Switching to late shift (14:30) at 13:30 auto-ticks fPlanned=true');
+
+  // (3) Tab 1: renderGoal respects custom breakMin on planned shifts matching Hero (Planlı dahil)
+  sp.setState({
+    v: 3,
+    settings: { rate: 15.40, goalNet: 500, breakMin: 30, driverMode: 'off', driverAns: 'no' },
+    entries: [
+      { id: 'p_nb', type: 'shift', shift: 'late', date: '2026-12-20', start: '14:30', end: '23:00', breakMin: 0, planned: true }
+    ],
+    slips: {}
+  });
+  sp.getState().ui.mode = 'all';
+  sp.renderHero();
+  sp.renderGoal();
+  const heroAllPay = sp.weekResult('2026-12-14', 'all').p.payable;
+  const heroFmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'EUR' }).format(heroAllPay);
+  ok(els.goal.innerHTML.includes(heroFmt), `renderGoal planned net matches Hero (Planlı dahil) ${heroFmt} when planned shift has custom breakMin=0`);
+
+  // (4) Tab 2: renderBreak uses historical slipFacts (e.g. slip adv €1,35, not future settings adv €1,85)
+  const S_old = Object.assign({}, sp.DEFAULTS, { rate: 14.99, adv: 1.35, driverDay: 5 });
+  const pOld = sp.calcPay({ norm: 40, irr: 0, over: 0, vacH: 0, driverDays: 0, count: 5, any: true, noAutoVac: true }, S_old);
+  sp.setState({
+    v: 3,
+    settings: { rate: 16.50, adv: 1.85, lock: { rate: 1, adv: 0 } },
+    entries: [],
+    slips: {
+      '2026-11-16': {
+        week: 47, source: 'pdf', num: 47, date: '2026-11-26', rate: 14.99, rateFound: true,
+        hours: { norm: 40, irr: 0, over: 0, vac: 0 }, vacAccH: 3.5,
+        lines: { wN: 599.6, wI: 0, wO: 0, leer: 0, vacPay: 0, vacGeld: pOld.vacGeld, advPay: 54.00, pensComp: pOld.pensComp, housingGross: pOld.housingGross, gross: pOld.gross, paww: pOld.paww, azv: pOld.azv, stipp: pOld.stipp, wia: pOld.wia, lbT: pOld.tax, lbB: 0, whk: pOld.whk, netLoon: pOld.netLoon, housingNet: pOld.housingNet, driver: 0, utilities: 12.5, insurance: 38.01, extraIns: 0, extraTravel: 0, payable: pOld.payable },
+        payable: pOld.payable, corr: [], other: [], parts: [{ num: 47, date: '2026-11-26', paid: pOld.payable }]
+      }
+    }
+  });
+  sp.getView().week = '2026-11-16';
+  sp.renderBreak();
+  ok(els.brk.innerHTML.includes('1,35') && !els.brk.innerHTML.includes('1,85'), 'renderBreak displays historical payslip ADV rate (€1,35) instead of future settings ADV (€1,85)');
+
+  // (5) Tab 3: Calendar selected day renders tappable edit button for logged shift
+  sp.setState({
+    v: 3, settings: {}, slips: {},
+    entries: [{ id: 'cal_e1', type: 'shift', shift: 'morning', date: '2026-12-19', start: '06:00', end: '14:30', breakMin: 30 }]
+  });
+  sp.fireClick('calToggle');
+  sp.fireClick('calDay', { 'data-d': '2026-12-19' });
+  ok(els.cal.innerHTML.includes('data-act="edit"') && els.cal.innerHTML.includes('data-id="cal_e1"'), 'Calendar day detail renders directly tappable shift edit row');
 }
 
 /* --------------------------------------------------------------------------
@@ -658,7 +750,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     .replace(/Carrière/g, '')
     .replace(/İnternet/g, ''); // only if inside user-entered custom names, not default EN UI
 
-  const CARD_IDS = ['hero', 'days', 'goal', 'brk', 'slipChk', 'cal', 'savGoal', 'month', 'year', 'holAsk', 'rateAsk', 'hello', 'setBody'];
+  const CARD_IDS = ['hero', 'days', 'goal', 'brk', 'slipChk', 'cal', 'savGoal', 'ug_out', 'month', 'year', 'holAsk', 'rateAsk', 'hello', 'setBody'];
   const DATES = ['2026-12-17', '2026-12-19', '2026-12-24', '2026-12-28', '2027-01-05', '2027-03-25'];
 
   function buildRichState(anchorDate) {

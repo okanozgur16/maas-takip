@@ -6,6 +6,9 @@
 
 ---
 
+## v148 (`2026-12-21-shiftpay-v148`) — **Antigravity** — Modern sonuç-öncelikli `Birikimim & Hedefim` tasarımı (tek bakışta KPI panosu, penceresiz `+€50/+€100/+€200/+€500` hızlı ekle/düş, `totalCash=0` çift halka/metin düzeltmesi) ve tüm sekmelerdeki etkileşim düzeltmeleri (`renderBreak` `slipFacts`, `renderGoal` özel mola, `#ov` otomatik `Planlı`, `#calDet` tıklanabilir vardiya düzenleme, `#ovPbAuth` klavye/geçmiş hafta koruması)
+- Ayrıntı: `AI-CONTEXT.md` v148.
+
 ## v147 (`2026-12-21-shiftpay-v147`) — **Antigravity** — Kodsuz yeni Yedekleme kartı (birleştirerek geri yükleme dahil), Akıllı Bordro Fark & Ofis Uyarı teşhisi (`slipDiagnose`), Yıl Toplamları Zorgtoeslag sınırı (bordroya göre vs tahmine göre) ve gizli şifreli Planbition penceresi (`#ovPbAuth`)
 - Ayrıntı: `AI-CONTEXT.md` v147.
 
