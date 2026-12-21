@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-20-shiftpay-v145`
+- **Aktif Sürüm:** `2026-12-21-shiftpay-v146`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v146 Değişiklikleri (Claude Pro) — Kategorik güncelleme notları
+- `relList`: madde başındaki `[new]`/`[calc]`/`[ui]`/`[fix]` etiketine göre ✨ Yenilikler / 🧮 Hesaplama düzeltmeleri / 🎨 Arayüz düzeltmeleri / 🔧 Diğer düzeltmeler başlıkları altında gruplar (`REL_CATS`, `.rel-cat`); etiketsiz eski notlar düz liste. REL 2.8 ve 2.7 kısa, etiketli maddelerle yeniden yazıldı. CLAUDE.md §3.6'ya kural eklendi.
 
 ## v145 Değişiklikleri (Claude Pro) — Duyuru tekrarı + sade güncelleme notları
 - Duyuru (`ann`) artık `rep: 'once'|'daily'|'weekly'` taşır. Worker `/api/announce` `b.rep`i doğrular; aynı metin yalnız tekrarı değişerek yayınlanırsa `id`/`t` korunur. İstemci: görülme kaydı `{id, d}` (JSON; eski düz id okunur, gün yok sayılır), `annDue(a)`: farklı id → göster; `daily` → `d < today`; `weekly` → `weekStart(d) < weekStart(today)`. Düzenleyicide Bir kez / Her gün bir kez / Her hafta bir kez seçimi (`annRep`). Gösterim `popPush('ann')` kuyruğunda (diğer pencerelerle çakışmaz).

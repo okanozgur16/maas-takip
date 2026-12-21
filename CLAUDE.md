@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-20-shiftpay-v145`  
+> **Aktif Sürüm:** `2026-12-21-shiftpay-v146`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -106,6 +106,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
    - Düzeltme genel olmalı, kişiye özel sabit yazma. Yayından önce: `python3 automation/calc_replay.py /tmp/packs/*.json --base <eski index.html>` (tüm bildirim paketleri; hiçbir hafta kötüleşmemeli) + gerçek bordro testleri + sentetik maaş testi. Kötüleşen varsa yayınlama.
 6. **Güncelleme Notları (`REL`):**
    - Kullanıcının fark edeceği her değişiklikte `index.html` içindeki `REL` dizisinin en üstüne yeni sürüm (`2.1`, `2.2`…) ya da aynı günse `REL[0]`'a madde ekle (TR + EN, sade dil). Açılışta "Yenilikler" penceresi bunu bir kez gösterir. Sahibe özel özellikler ve "AI/Claude/Antigravity" kelimeleri notlara yazılmaz.
+   - **Kategorik ve kısa yaz (`v146`):** Her maddeye başına etiket koy: `[new]` ✨ Yenilikler, `[calc]` 🧮 Hesaplama düzeltmeleri, `[ui]` 🎨 Arayüz düzeltmeleri, `[fix]` 🔧 Diğer düzeltmeler (`relList` başlık altında gruplar; TR ve EN dizilerinde aynı etiketler). Madde tek kısa cümle olsun: "Ekran › ne değişti" (ör. `'[ui] Birikimim: tutar cebine sığmıyorsa uyarı artık her durumda çıkıyor'`); teknik ayrıntı, kod adı, eski hatanın alıntısı yazılmaz.
 
 ---
 

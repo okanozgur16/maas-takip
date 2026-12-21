@@ -6,6 +6,9 @@
 
 ---
 
+## v146 (`2026-12-21-shiftpay-v146`) — **Claude Pro** — Güncelleme notları kategorili (`[new]`/`[calc]`/`[ui]`/`[fix]` → başlıklar); 2.7/2.8 kısa maddeler; CLAUDE.md §3.6 kuralı
+- **Antigravity için:** yeni REL maddelerini bu etiketlerle ve tek kısa cümleyle yaz.
+
 ## v145 (`2026-12-20-shiftpay-v145`) — **Claude Pro** — Duyuru tekrarı (Bir kez / Her gün / Her hafta; `annDue`, worker `rep`) + REL 2.7/2.8 sade metin
 - Ayrıntı: `AI-CONTEXT.md` v145.
 

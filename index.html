@@ -1455,6 +1455,9 @@ details.savg-how>summary::-webkit-details-marker{display:none}
 .rel-d{font-size:12.5px;color:var(--muted)}
 .rel-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .rel-list li{position:relative;padding-left:22px;font-size:14px;line-height:1.45}
+.rel-cat{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:13.5px;font-weight:800;color:var(--ink)}
+.rel-cat:first-child{margin-top:2px}
+.rel-cat + .rel-list{padding-left:2px}
 .rel-list li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#0ea5e9)}
 .rel-acts{display:flex;gap:8px;flex-wrap:wrap}
 .rel-acts .btn{flex:1 1 auto}
@@ -3046,7 +3049,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-20-shiftpay-v145';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-21-shiftpay-v146';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7218,10 +7221,10 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '2.8', d: '2026-12-19', tr: ['Birikimim: birikimini güncellemediğin maaş günleri artık yatırılmış sayılmıyor. Maaş günü birikimini güncellemeyi unutma.', 'Birikimim: ayırmak istediğin tutar cebine sığmıyorsa artık her durumda uyarı çıkıyor.', 'Özet & Birikim: yıl toplamlarında 2026 ile 2027 arasında geçiş yapabilirsin.', 'Resmî tatil kartı: “Hayır, izinliyim” seçimin artık silinmiyor.', 'Yeni saat ücreti girince bordrolu eski haftaların hesabı değişmiyor.'],
-    en: ['My Savings: paydays on which you did not update your savings are no longer counted as deposited. Remember to update your savings on payday.', 'My Savings: you are now always warned when the amount you want to set aside does not fit.', 'Summary & Savings: you can switch the year totals between 2026 and 2027.', 'Public holiday card: your "No, I’m off" choice is no longer removed.', 'Entering a new hourly wage no longer changes past weeks that have a payslip.'] },
-  { n: '2.7', d: '2026-12-16', tr: ['Fark nereden geliyor?: saat farkı artık %100, %150 ve %185 diye ayrı ayrı gösteriliyor. Artılar yeşil, eksiler kırmızı.', 'Fark nereden geliyor?: bordrodaki saatler girdiğinden farklıysa hangi günün farklı sayıldığını da tahmin ediyor.', '4 Ocak’tan itibaren yeni saat ücretini soran bir kart çıkacak. Ücretini yaz ya da bordronu ekle, gerisini uygulama halleder.', 'Vergi: 2027’de yatan maaşlar 2027 vergi kurallarıyla hesaplanıyor. 2026 aynı kaldı.'],
-    en: ['Where does the difference come from?: the hours difference is now shown separately for 100%, 150% and 185%. Plus amounts are green, minus amounts red.', 'Where does the difference come from?: if the payslip hours differ from what you entered, it also estimates which day was counted differently.', 'From 4 January a card will ask for your new hourly wage. Enter it or add your payslip, and the app takes care of the rest.', 'Tax: pay received in 2027 is calculated with the 2027 tax rules. 2026 stays the same.'] },
+  { n: '2.8', d: '2026-12-19', tr: ['[new] Özet & Birikim: yıl toplamlarında 2026 / 2027 seçimi', '[calc] Birikimim: güncellemediğin maaş günleri artık yatırılmış sayılmıyor (maaş günü birikimini güncelle)', '[calc] Yeni saat ücreti girince bordrolu eski haftalar değişmiyor', '[ui] Birikimim: tutar cebine sığmıyorsa uyarı artık her durumda çıkıyor', '[ui] Tatil kartında “Hayır, izinliyim” seçimi artık silinmiyor'],
+    en: ['[new] Summary & Savings: 2026 / 2027 switch for the year totals', '[calc] My Savings: paydays you did not update are no longer counted as deposited (update your savings on payday)', '[calc] Entering a new hourly wage no longer changes past weeks with a payslip', '[ui] My Savings: the warning now always shows when the amount does not fit', '[ui] Holiday card: your "No, I’m off" choice is no longer removed'] },
+  { n: '2.7', d: '2026-12-16', tr: ['[new] Fark nereden geliyor?: farkın %100, %150 ya da %185 saatlerden mi geldiği gösteriliyor', '[new] Fark nereden geliyor?: farkın hangi günden geldiği tahmin ediliyor', '[new] 4 Ocak’tan itibaren yeni saat ücretini soran kart', '[calc] 2027’de yatan maaşlar 2027 vergisiyle hesaplanıyor (2026 aynı kaldı)', '[ui] Fark nereden geliyor?: artılar yeşil, eksiler kırmızı'],
+    en: ['[new] Where does the difference come from?: shows whether it comes from 100%, 150% or 185% hours', '[new] Where does the difference come from?: estimates which day the difference comes from', '[new] From 4 January a card asks for your new hourly wage', '[calc] Pay received in 2027 uses the 2027 tax rules (2026 unchanged)', '[ui] Where does the difference come from?: plus amounts green, minus amounts red'] },
   { n: '2.6', d: '2026-12-14', tr: ['Özet & Birikim › Birikimim’de: hedef tarihi artık her gün ileri kaymıyor. Birikimin maaş günlerinde (perşembe) eklenir ve tarih, ayırdığın tutarı en son güncellediğin günden hesaplanır.', 'Özet & Birikim › Birikimim’de: “Gelir ve giderlerimi de hesaba kat” açıkken artık sadece tek seferlik gelir ve giderler (ör. birine gönderdiğin para) birikiminden düşülür. Haftalık/aylık düzenli kalemler yalnızca cebine kalan harçlığı değiştirir. Haftalık birikimden büyük tek seferlik giderin tamamı da artık hesaba katılıyor.', 'Özet & Birikim › Birikimim’de: tarihi boş bırakılan tek seferlik gider, eklendiği hafta sayılır ve sonra her hafta yeniden düşülmez.'],
     en: ['In Summary & Savings › My Savings: the goal date no longer moves forward every day. Savings are added on pay days (Thursday) and the date is counted from the day you last updated your set-aside amount.', 'In Summary & Savings › My Savings: with "Include my income & expenses" on, only one-time income and expenses (e.g. money you send to someone) change your savings. Regular weekly/monthly items only change your pocket allowance. A one-time expense larger than a week of savings is now counted in full.', 'In Summary & Savings › My Savings: a one-time expense left without a date counts in the week it was added and is no longer taken off again every week.'] },
   { n: '2.5', d: '2026-12-13', tr: ['Haftalık Plan › Boş hafta’da: “Geçen haftanın planını kopyala” düğmesi kaldırıldı; vardiyalar her hafta farklı olduğu için günlere tek tek ekle ya da Planbition’dan getir.', 'Haftalık Plan › Hesabına Yatacak’ta: “Yapılan” yeşil, “Planlı dahil” mor-mavi oldu. Tutar da seçtiğin renge bürünüyor ve altında hangisini gördüğün yazıyor: “Sadece tamamlanan vardiyalar” ya da “Planlı vardiyalar dahil tahmin”.'],
@@ -7266,7 +7269,17 @@ function relDate(d){
   var M = LANG === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   return (+p[2]) + ' ' + M[(+p[1]) - 1] + ' ' + p[0];
 }
-function relList(r){ return '<ul class="rel-list">' + (LANG === 'en' ? r.en : r.tr).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+/* v146: maddeler kategoriyle başlayabilir: '[new] …', '[calc] …', '[ui] …', '[fix] …'. Etiketli maddeler başlık altında gruplanır
+   (Yenilikler → Hesaplama → Arayüz → Diğer); etiketsiz eski maddeler eskisi gibi düz liste. */
+var REL_CATS = [['new', '✨', 'Yenilikler', 'New'], ['calc', '🧮', 'Hesaplama düzeltmeleri', 'Calculation fixes'], ['ui', '🎨', 'Arayüz düzeltmeleri', 'Interface fixes'], ['fix', '🔧', 'Diğer düzeltmeler', 'Other fixes']];
+function relList(r){
+  var arr = (LANG === 'en' ? r.en : r.tr) || [], plain = [], grp = {};
+  arr.forEach(function(t){ var m = /^\[(new|calc|ui|fix)\]\s*/.exec(String(t)); if (m) (grp[m[1]] = grp[m[1]] || []).push(String(t).slice(m[0].length)); else plain.push(String(t)); });
+  var li = function(a){ return '<ul class="rel-list">' + a.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
+  var h = plain.length ? li(plain) : '';
+  REL_CATS.forEach(function(c){ if (grp[c[0]]) h += '<div class="rel-cat"><span aria-hidden="true">' + c[1] + '</span> ' + (LANG === 'en' ? c[3] : c[2]) + '</div>' + li(grp[c[0]]); });
+  return h;
+}
 function relRender(){
   var b = $('relBody'); if (!b) return;
   var r = REL[0], h = '';
