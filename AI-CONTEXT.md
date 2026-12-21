@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-21-shiftpay-v148`
+- **Aktif Sürüm:** `2026-12-21-shiftpay-v149`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v149 Değişiklikleri (Claude Pro) — Birikim ve ek bordro hesap düzeltmeleri
+- `ugAddApply`: birikim 0'a dayanınca `totalCash` yalnız gerçekten düşen tutar (`realD`) kadar azalır.
+- `ugOnceDue(it)`: tarihsiz tek seferlik kalem, eklendiği günden sonraki ilk maaş gününe kadar geçerlidir (maaş gününden önce `savedAt` güncellenince kaybolmaz); haftası geçince kalemin altında not çıkar.
+- `mergeSlip`: (1) `isApart`: ücret satırlı ama tamamı ayrıca ödenen (`paid ≈ payable`) ve saati asıl bordrodan az olan ek bordro (ör. bayram ödeneği) üstüne eklenir (`asAddOn`); haftayı baştan yazan ek bordro (`paid` = fark, gerçek nr 12/13/19) eskisi gibi yerine geçer. (2) Eşitlemede iki tarafta da olan `addOn` ikinci kez eklenmez. `healSlipAddOn` (açılışta) önceden şişmiş kaydı yalnız kesin eşleşmede düzeltir.
+- `slipDiagnose`: haftada ek bordro varsa fazla saat için "vardiya girmeyi unuttun" demez. `adversarial_audit.js`'e testleri eklendi.
+- Gerçek bir bayram bordrosu henüz görülmedi; 8 ve 15 Ocak 2027 bordrolarıyla doğrulanmalı.
 
 ## v148 Değişiklikleri (Antigravity) — Sonuç-Öncelikli Modern `Birikimim & Hedefim` Tasarımı, Penceresiz Hızlı Ekle/Düş ve Tüm Sekmelerdeki Etkileşim Düzeltmeleri
 - **Birikimim & Hedefim (`#savGoal`):** Uzun 6 kutulu form yığını yerine en üste **Sonuç-Öncelikli Hedef Panosu** (`.savg-hero`) getirildi: halka göstergesi (`sim.regularCash <= 0` iken tek temiz halka; yalnızca ayrı ana birikim `sim.regularCash > 0` varsa çift halka ve `"Ana birikimine dokunmadan"` karşılaştırması — `totalCash=0` iken çıkan yanıltıcı *"Kenardaki ana birikimine (€0,00) hiç dokunmadan"* cümlesi kaldırıldı), ulaşma tarihi ve **3'lü özet şeridi** (`Birikim Hızı`, `Kalan Tutar + canlı TL karşılığı`, `Cebe Kalan Harçlık`). Hedef ve birikim hızı ayarları `🎯 Hedef & Birikim Hızı` çekmecesine (`#ug_edit_drw`, hedef yoksa otomatik açık, varsa tek dokunuşla açılır) sade etiketlerle (`Hedef adı`, `Hedef tutarı (€)`, `Şu an biriken (€)`, `Hedef tarih`, birleşik kaydırıcı + `0 €` destekli hız kutusu, isteğe bağlı `Bankadaki toplam param`) taşındı.

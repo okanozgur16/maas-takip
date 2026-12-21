@@ -245,6 +245,7 @@ function makeSandbox(initLang, initDateIso) {
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
   window.__SP__ = {
+    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },
     getToday: function(){ return today; },
@@ -681,6 +682,34 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.getState().settings.userGoal.weeklySave = 200;
   sp.renderSavGoal(true);
   ok(els.ug_out.innerHTML.includes('savg-mini-leg') && els.ug_out.innerHTML.includes('1.500,00'), 'Birikimim shows dual ring and €1.500 protected main savings when totalCash > saved');
+
+  // v149: birikimden fazlasını düşmek toplam paradan yalnız gerçek düşüşü alır
+  sp.getState().settings.userGoal = { title: 'T', targetAmt: 3000, totalCash: 3000, saved: 1000, weeklySave: 200, period: 'week', savedAt: '2026-12-19', items: [] };
+  sp.renderSavGoal(true); sp.fireClick('ugAdd'); els.ug_add_in.value = '1500'; sp.fireClick('ugAddApply', { 'data-m': 'sub' });
+  eq(sp.getState().settings.userGoal.saved, 0, 'oversized subtract clamps saved to 0');
+  eq(sp.getState().settings.userGoal.totalCash, 2000, 'oversized subtract lowers totalCash only by the amount really removed');
+  // v149: tarihsiz tek seferlik kalem maaş gününden önceki güncellemelerde (7 gün × 7 gün) kaybolmaz ve tam bir kez sayılır
+  for (let a = 0; a < 7; a++) for (let b = 0; b < 14; b++) {
+    const added = sp.addDays('2026-12-28', a), cut = sp.addDays(added, b), it = { active: true, amt: 500, freq: 'once', kind: 'out', until: '', added };
+    let pay = sp.addDays(added, 1); while (new Date(pay + 'T12:00:00Z').getUTCDay() !== 4) pay = sp.addDays(pay, 1);
+    let pc = sp.addDays(cut, 1); while (new Date(pc + 'T12:00:00Z').getUTCDay() !== 4) pc = sp.addDays(pc, 1);
+    let sum = 0; for (let w = 0; w < 10; w++) sum += sp.ugItemWeeklyAt(it, sp.addDays(pc, w * 7 - 6), w, cut);
+    eq(sum, cut < pay ? 500 : 0, `undated one-time item added ${added}, savings updated ${cut}`);
+  }
+  // v149: ek bordro birleştirme (ayrı bayram bordrosu, park, haftayı baştan yazan ek bordro, tekrar yükleme, eşitleme)
+  {
+    const S = (num, pay, paid, wN, h, x) => ({ num, source: 'pdf', payable: pay, hours: { norm: h, irr: 0, over: 0, vac: 0 }, lines: Object.assign({ wN, wI: 0, wO: 0, vacPay: 0, leer: 0, driver: 0, extraTravel: 0, payable: pay }, x || {}), corr: [], other: [], notes: [], parts: [{ num, date: '', paid }] });
+    const main = S(41, 480, 480, 600, 40), hol = S(42, 95, 95, 120, 8), park = S(43, 50, 50, 0, 0, { extraTravel: 50 });
+    const m1 = sp.mergeSlip(main, hol), all = sp.mergeSlip(m1, park);
+    for (const [n, m, p, h] of [['main+holiday', m1, 575, 40], ['holiday first', sp.mergeSlip(hol, main), 575, 40], ['holiday re-upload', sp.mergeSlip(m1, hol), 575, 40], ['main re-upload', sp.mergeSlip(m1, main), 575, 40], ['sync same', sp.mergeSlip(m1, m1), 575, 40], ['+park', all, 625, 40], ['sync all', sp.mergeSlip(sp.mergeSlip(all, all), all), 625, 40], ['restated extra replaces', sp.mergeSlip(main, S(42, 560, 80, 720, 48)), 560, 48]]) {
+      eq(m.payable, p, 'mergeSlip payable: ' + n); eq(m.lines.payable, p, 'mergeSlip lines.payable: ' + n); eq(m.hours.norm, h, 'mergeSlip hours: ' + n);
+    }
+    const bad = JSON.parse(JSON.stringify(sp.mergeSlip(main, park))); bad.payable = bad.lines.payable = 630; bad.lines.extraTravel = 150;
+    const keep = sp.getState().slips; sp.getState().slips = { '2026-12-07': bad, '2026-12-14': JSON.parse(JSON.stringify(all)) };
+    ok(sp.healSlipAddOn('2026-12-07') && bad.payable === 530 && bad.lines.extraTravel === 50, 'healSlipAddOn repairs repeatedly synced add-on exactly');
+    ok(!sp.healSlipAddOn('2026-12-07') && !sp.healSlipAddOn('2026-12-14'), 'healSlipAddOn leaves correct slips untouched');
+    sp.getState().slips = keep;
+  }
 
   // (2) Tab 1: openSheet on today at 13:30 with morning (06:00 -> fPlanned=false), switching shiftType to late (14:30 -> fPlanned=true automatically!)
   sp.openSheet({ date: '2026-12-19', shift: 'morning', tab: 'shift' });

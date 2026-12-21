@@ -6,6 +6,9 @@
 
 ---
 
+## v149 (`2026-12-21-shiftpay-v149`) — **Claude Pro** — Birikimden fazla düşme, tarihsiz tek seferlik kalem, ayrı bayram bordrosu ve eşitlemede çift eklenen ek bordro düzeltildi
+- Ayrıntı: `AI-CONTEXT.md` v149.
+
 ## v148 (`2026-12-21-shiftpay-v148`) — **Antigravity** — Modern sonuç-öncelikli `Birikimim & Hedefim` tasarımı (tek bakışta KPI panosu, penceresiz `+€50/+€100/+€200/+€500` hızlı ekle/düş, `totalCash=0` çift halka/metin düzeltmesi) ve tüm sekmelerdeki etkileşim düzeltmeleri (`renderBreak` `slipFacts`, `renderGoal` özel mola, `#ov` otomatik `Planlı`, `#calDet` tıklanabilir vardiya düzenleme, `#ovPbAuth` klavye/geçmiş hafta koruması)
 - Ayrıntı: `AI-CONTEXT.md` v148.
 
