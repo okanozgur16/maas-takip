@@ -88,7 +88,7 @@ input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .ms.hx{margin-top:2px}.ms.hx .pos{color:var(--good)}.ms.hx .neg{color:var(--bad)}
 .check[hidden],.field[hidden]{display:none}
-.holask{margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:16px;background:var(--surface);display:grid;gap:10px}.holask[hidden]{display:none}
+.holask{margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:16px;background:var(--surface);display:grid;gap:10px}.holask[hidden]{display:none}.nynote .ny-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.nynote .ny-h b{font-size:15px;line-height:1.35;padding-top:4px}.nynote .ny-p{font-size:13.5px;line-height:1.5;color:var(--muted)}.nynote .icon{flex:none}
 .hq+.hq{border-top:1px solid var(--line);padding-top:10px}.hq-t{display:flex;gap:10px;align-items:flex-start}.hq-ic{font-size:20px;line-height:1.2}.hq-t b{display:block;font-size:15px}.hq-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.hq p{margin:8px 0 8px;font-size:14px}.hq-b{display:flex;flex-wrap:wrap;gap:8px}
 .btn.ghost{background:none;border-color:transparent;color:var(--muted)}.dayhead .d .tag.t-hol{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .sync.bad{background:var(--bad);color:var(--bad-ink);border-color:transparent}
@@ -1713,6 +1713,7 @@ body:has(.ovx:not([hidden])){overflow:hidden}
     </div>
   </div>
   <div class="hello" id="hello" hidden></div>
+  <div class="holask nynote" id="nyNote" role="note" hidden></div>
   <div class="pwabanner" id="pwaBanner" hidden></div>
   <div class="holask" id="holAsk" hidden></div>
   <div class="holask" id="rateAsk" hidden></div>
@@ -3243,6 +3244,21 @@ function helloClock(){
   if (!CLK_T){ CLK_T = setInterval(helloClock, 10000); document.addEventListener('visibilitychange', function(){ if (!document.hidden) helloClock(); }); }
 }
 function readSeen(){ return READ_NOW; }
+/* v153: yılbaşı dönemi notu. 21 Aralık 2026 – 4 Ocak 2027 (dahil) arasında her açılışta çıkar, ✕ yalnız o açılış için kapatır; 5 Ocak'ta kendiliğinden kaybolur.
+   Telefonda uygulama arka planda beklediyse 10 dakikadan sonra dönüş de yeni açılış sayılır. */
+var NY_FROM = '2026-12-21', NY_TO = '2027-01-04', nyShut = false, nyHidAt = 0;
+function renderNyNote(){
+  var el = $('nyNote'); if (!el) return;
+  var d = toISO(new Date()), on = !nyShut && d >= NY_FROM && d <= NY_TO;
+  el.hidden = !on; if (!on){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="ny-h"><b>⚠️ ' + L('Yeni yıl dönemi: hesaplamalar farklı çıkabilir', 'New year period: calculations may be off') + '</b><button type="button" class="icon" data-act="nyClose" aria-label="' + L('Kapat', 'Close') + '">✕</button></div><div class="ny-p">' +
+    L('Yeni yıl öncesinde tatil birikimleri ve gelirlerinizde değişen ödemeler nedeniyle bu haftalarda yanlış hesaplamalar olacaktır. Yeni yıldaki ücretler baz alınarak düzeltilecektir.', 'Holiday accruals and changing payments before the new year will cause some incorrect calculations in these weeks. They will be corrected based on the new year’s wages.') + '</div>';
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){ nyHidAt = Date.now(); return; }
+  if (nyHidAt && Date.now() - nyHidAt > 600000) nyShut = false;
+  renderNyNote();
+});
 function renderHello(){
   var el = $('hello'); if (!el) return;
   if (STANDALONE){ renderHelloLocal(el); return; }
@@ -3296,7 +3312,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v152';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v153';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3449,7 +3465,7 @@ function renderSecBanner(){
   }
   el.innerHTML = '<div class="sechead-l"><div class="sechead-ic" aria-hidden="true">' + ic + '</div><div class="sechead-tx"><b>' + title + '</b><small>' + desc + '</small></div></div>';
 }
-function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); renderRateAsk(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); if (typeof barCheck === 'function') barCheck(); }
+function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); renderRateAsk(); renderNyNote(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); if (typeof barCheck === 'function') barCheck(); }
 function renderHeader(){
   var ws = view.week, we = addDays(ws, 6), a = parseISO(ws), b = parseISO(we);
   var range = a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()] : a.getDate() + ' ' + MONTHS[a.getMonth()] + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()];
@@ -7857,8 +7873,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.1', d: '2026-12-22', tr: ['[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
-    en: ['[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
+  { n: '3.1', d: '2026-12-22', tr: ['[new] Yılbaşı döneminde (4 Ocak’a kadar) hesaplamaların farklı çıkabileceğini hatırlatan not', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
+    en: ['[new] A note during the new year period (until 4 January) that calculations may be off', '[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
   { n: '3.0', d: '2026-12-21', tr: ['[ui] Birikimim & Hedefim yenilendi: hedef tarihi, kalan tutar ve cebine kalan harçlık tek bakışta en üstte görünüyor', '[new] Birikimim: “+ Birikime Ekle” artık pencere sormadan tek dokunuşla (+€50, +€100, +€200, +€500) ekleme ve düşme yapıyor', '[ui] Takvimde bir güne dokunduğunda o günün vardiyasını doğrudan takvim kartından düzenleyebilirsin', '[fix] Vardiya ekleme, Haftalık Hedef mola hesabı, Planbition penceresi ve geçmiş bordro döküm etiketleri iyileştirildi', '[calc] Sonradan gelen ek bordro (bayram ödeneği, park) asıl maaşın üstüne doğru ekleniyor', '[calc] Birikimim: birikiminden fazlasını düşünce toplam paran fazladan azalmıyor', '[calc] Birikimim: tarihsiz tek seferlik kalem maaş günü gelmeden hesaptan çıkmıyor'],
     en: ['[ui] My Savings & Goal redesigned: your target date, remaining amount and pocket allowance now appear right at the top at a glance', '[new] My Savings: "+ Add Savings" now supports one-tap (+€50, +€100, +€200, +€500) top-ups and withdrawals inline without pop-up prompts', '[ui] Tapping a day on the Calendar now lets you edit its shift directly from the calendar card', '[fix] Improved shift planning auto-status, Weekly Goal custom break math, Planbition login window and historical payslip breakdown labels', '[calc] An extra payslip that arrives later (holiday pay, parking) is added correctly on top of your main pay', '[calc] My Savings: subtracting more than you saved no longer lowers your total money too much', '[calc] My Savings: a one-time item without a date stays counted until payday'] },
   { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],
@@ -9080,6 +9096,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'bkRestore'){ bkRestore(+el.getAttribute('data-i')); }
   else if (a === 'lang'){ var lv = el.getAttribute('data-v'); if (lv !== LANG){ try { localStorage.setItem(LS + '-lang', lv); } catch (e) {} location.reload(); } }
   else if (a === 'helloTips'){ var tp = $('helloTipsBox'); if (tp){ tp.hidden = !tp.hidden; el.setAttribute('aria-expanded', String(!tp.hidden)); el.textContent = tp.hidden ? L('Burayı oku', 'Read this') : L('Kapat', 'Close'); el.classList.remove('pulse'); el.classList.add('seen'); READ_NOW = true; READ_OPEN = !tp.hidden; } }
+  else if (a === 'nyClose'){ nyShut = true; renderNyNote(); }
   else if (a === 'bkSnooze'){ try { localStorage.setItem(LS + '-bksnooze', String(Date.now())); } catch (e) {} renderHello(); }
   else if (a === 'bkDownload'){ bkDownload(); }
   else if (a === 'bkShare'){ bkShare(); }

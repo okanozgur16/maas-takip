@@ -245,7 +245,7 @@ function makeSandbox(initLang, initDateIso) {
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
   window.__SP__ = {
-    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
+    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },
     getToday: function(){ return today; },
@@ -711,6 +711,17 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     sp.getState().slips = keep;
   }
 
+  // v153: yılbaşı notu yalnız 21 Aralık 2026 – 4 Ocak 2027 arasında, TR+EN, ✕ ile kapanır
+  {
+    const ny = () => { sp.renderNyNote(); return els.nyNote; };
+    for (const [d, on] of [['2026-12-20', 0], ['2026-12-21', 1], ['2026-12-31', 1], ['2027-01-01', 1], ['2027-01-04', 1], ['2027-01-05', 0], ['2027-12-25', 0]]) for (const l of ['tr', 'en']){
+      sp.setToday(d); sp.setLang(l); const e = ny(); eq(!e.hidden && /nyClose/.test(e.innerHTML), !!on, 'new year note ' + d + ' ' + l);
+      if (on && l === 'en') ok(!/[ğşıİöüçĞŞÖÜÇ]/.test(e.innerHTML), 'new year note EN has no Turkish');
+    }
+    sp.setLang('tr'); sp.setToday('2026-12-22'); ny(); sp.fireClick('nyClose'); eq(ny().hidden, true, 'new year note closes with X');
+    sp.setToday('2026-12-19');
+  }
+
   // v150: resmî tatil haftası — hangi günler sayılır, kart metni (TR+EN), bordrodan algılama, öğrenme ve saat koruması
   {
     const J = a => sp.holsIn(a).map(h => h.d).join(',');
@@ -915,7 +926,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     .replace(/Carrière/g, '')
     .replace(/İnternet/g, ''); // only if inside user-entered custom names, not default EN UI
 
-  const CARD_IDS = ['hero', 'days', 'goal', 'brk', 'slipChk', 'cal', 'savGoal', 'ug_out', 'month', 'year', 'holAsk', 'rateAsk', 'hello', 'setBody'];
+  const CARD_IDS = ['hero', 'days', 'goal', 'brk', 'slipChk', 'cal', 'savGoal', 'ug_out', 'month', 'year', 'holAsk', 'rateAsk', 'hello', 'nyNote', 'setBody'];
   const DATES = ['2026-12-17', '2026-12-19', '2026-12-24', '2026-12-28', '2027-01-05', '2027-03-25'];
 
   function buildRichState(anchorDate) {

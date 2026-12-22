@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v152`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v153`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v153 Değişiklikleri (Claude Pro)
+- `renderNyNote` / `#nyNote`: tarih aralığı `NY_FROM`–`NY_TO`; kapatma yalnız bellekte (`nyShut`), sonraki açılışta ya da arka planda 10 dk sonra yeniden çıkar. 4 Ocak 2027'den sonra kod ve öğe silinebilir.
 
 ## v152 Değişiklikleri (Antigravity) — Bayram Bordroları, Ayrı Ek Bordro Dökümü & `pdf_parser.py` Tam Uyum Düzeltmeleri
 - **`holSplit` & `holGross` çalışılmamış/ayrı satırlı bayram ve park ek bordrosu uyumu:** (1) `holSplit(x, p)` artık `Loon normale/onregelmatige/overwerk` dışında ayrı brüt satır olarak gelen bayram ödemelerini (`Loon feestdagen`, `Feestdaguren`, `1e Kerstdag`, `Feestdag 100%` vb.) de idempotent biçimde `p.holPay` ve `p.wages` içinde gösterir (ET-regeling `housingGross` düşülmüş brütte bile korunur; ayrı `addOn` bordrosuna ait satırlar atlanır). (2) `holGross(x)` yalnızca `x.addOn` içindeki ayrı ek bordro satırlarını dışlar; böylece aynı haftada **park ek bordrosu** (`Paid Parking`) yüklü olsa bile ana bordrodaki bayram ödemesinin net etkisi (`gapWhy.holC`) doğru hesaplanır ve sahte `"ayarlarını kontrol et"` (`slipGap.big`) uyarısı çıkmaz.
