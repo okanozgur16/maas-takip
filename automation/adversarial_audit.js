@@ -709,7 +709,7 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.fireClick('calDay', { 'data-d': '2026-12-19' });
   ok(els.cal.innerHTML.includes('data-act="edit"') && els.cal.innerHTML.includes('data-id="cal_e1"'), 'Calendar day detail renders directly tappable shift edit row');
 
-  // (6) v157: Week 53 YTD rollover renders "Hafta 1" (never "Hafta 54"), Wednesday Datum verloning (06-01-2027) maps YTD asOf to Week 53 (2026-12-28), and Frosted Glass / Matte surface toggle works
+  // (6) v157/v158: Week 53 YTD rollover renders "Hafta 1" (never "Hafta 54") and Wednesday Datum verloning (06-01-2027) maps YTD asOf to Week 53 (2026-12-28)
   sp.setToday('2027-01-08');
   sp.setState({ v: 3, settings: { rate: 15 }, entries: [], slips: {} });
   // Separate holiday add-on for Week 52 issued on Wednesday 06-01-2027 whose 2027 cumulative gross (720) already covers Week 53 (600) + add-on (120)
@@ -730,11 +730,6 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.renderYear();
   ok(els.year.innerHTML.includes('Hafta 1 ve sonrasında') && !els.year.innerHTML.includes('Hafta 54'), 'renderYear after Week 53 YTD displays "Hafta 1 ve sonrasında" instead of non-existent "Hafta 54"');
   delete sp.getView().yrSel;
-  ok(!els.html.classList.contains('ui-matte'), 'Frosted Glass (BF1 HUD) surface style is active by default');
-  sp.fireClick('uiGlass', { 'data-v': 'matte' });
-  ok(els.html.classList.contains('ui-matte') && sp.getState().ui.glass === 'matte', 'Switching surface style to Classic Matte toggles html.ui-matte and persists state.ui.glass');
-  sp.fireClick('uiGlass', { 'data-v': 'glass' });
-  ok(!els.html.classList.contains('ui-matte') && sp.getState().ui.glass === 'glass', 'Switching surface style back to Frosted Glass removes html.ui-matte');
   sp.setToday('2026-12-19');
 }
 

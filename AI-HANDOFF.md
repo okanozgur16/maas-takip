@@ -6,8 +6,8 @@
 
 ---
 
-## v157 (`2026-12-22-shiftpay-v157`) — **Antigravity** — Battlefield 1 füme buzlu cam (Frosted Glass HUD) teması (+ Ayarlar'da `Saydam Cam / Klasik Mat` anahtarı), `renderYear` Hafta 53→Hafta 1 (`"Hafta 54"` düzeltmesi), Çarşamba `Datum verloning` (`-9`) `ytdTake` kapsamı, `#nyNote` güven veren metin ve `pdf_parser._merge_slip0` çift öncül ek bordro tam eşliği
-- Ayrıntı: `AI-CONTEXT.md` v157. (`v156`'da açık bırakılan `pdf_parser._merge_slip0` öncül çift ek bordro dalı da kapatıldı.)
+## v158 (`2026-12-22-shiftpay-v158`) — **Antigravity** — Arayüz `v156` orijinal görünümüne geri alındı; `renderYear` Hafta 53→Hafta 1 (`"Hafta 54"` düzeltmesi), Çarşamba `Datum verloning` (`-9`) `ytdTake` kapsamı, `#nyNote` metni ve `pdf_parser._merge_slip0` çift öncül ek bordro eşliği korundu
+- Ayrıntı: `AI-CONTEXT.md` v158. (`v157`'deki saydam cam CSS/JS tamamen geri alındı.)
 
 ## v156 (`2026-12-22-shiftpay-v156`) — **Claude Pro** — Sanal kullanıcı ordusu + ikinci bağımsız hesap motoru; ordunun bulduğu 5 hata düzeltildi
 - Çalıştır: `node automation/simulate_users.js 60 1 --v` (kişi, tohum; `--html eski.html` ile eski sürüm). CI her push'ta 15 kişilik ordu koşturur. Ayrıntı: `AI-CONTEXT.md` v156.
