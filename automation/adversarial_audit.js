@@ -883,6 +883,15 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   }
 }
 
+// v159: tema yalnız görünümdür; bildirimler, sekmeler ve kartlar aynı sırada kalır
+{
+  const body = html.slice(html.indexOf('<body>'));
+  const order = ['id="hello"', 'id="nyNote"', 'id="pwaBanner"', 'id="holAsk"', 'id="rateAsk"', 'id="maasSubBar"', 'id="secBanner"', 'id="hero"', 'id="goal"', 'id="brk"', 'id="cal"', 'id="slipChk"', 'id="savGoal"', 'id="month"', 'id="year"', 'id="days"'].map((k) => body.indexOf(k));
+  ok(order.every((x, i) => x > 0 && (!i || x > order[i - 1])), 'v159: cards and notices keep their order');
+  const tabs = body.slice(body.indexOf('id="maasSubTabs"'), body.indexOf('id="secBanner"'));
+  ok(/data-v="wk"[\s\S]*data-v="brk"[\s\S]*data-v="yr"/.test(tabs) && (tabs.match(/class="lic"/g) || []).length === 6, 'v159: three tabs with line icons');
+  ok(['Haftalık Plan', 'Haftalık Döküm', 'Takvim, Aylık & Birikim'].every((k) => html.includes('"' + k + '": "')), 'v159: tab names translated without emoji');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

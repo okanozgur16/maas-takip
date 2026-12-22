@@ -6,6 +6,9 @@
 
 ---
 
+## v159 (`2026-12-22-shiftpay-v159`) — **Claude Pro** — Hollanda gecesi teması: yalnız görünüm (renk, yazı tipi, manzara, çizgi simgeler); düzen aynı
+- **Antigravity için:** Okan bu görünümü seçti; düzen, kart ve sekme yerlerini değiştirme, ikinci bir tema ekleme. Ayrıntı: `AI-CONTEXT.md` v159.
+
 ## v158 (`2026-12-22-shiftpay-v158`) — **Antigravity** — Arayüz `v156` orijinal görünümüne geri alındı; `renderYear` Hafta 53→Hafta 1 (`"Hafta 54"` düzeltmesi), Çarşamba `Datum verloning` (`-9`) `ytdTake` kapsamı, `#nyNote` metni ve `pdf_parser._merge_slip0` çift öncül ek bordro eşliği korundu
 - Ayrıntı: `AI-CONTEXT.md` v158. (`v157`'deki saydam cam CSS/JS tamamen geri alındı.)
 
