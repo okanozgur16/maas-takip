@@ -6,6 +6,8 @@
 
 ---
 
+## v154 (`2026-12-22-shiftpay-v154`) — **Claude Pro** — Yılbaşı notunun son günü 8 Ocak 2027 (dahil); v153'teki üç açık sorun hâlâ geçerli
+
 ## v153 (`2026-12-22-shiftpay-v153`) — **Claude Pro** — Yılbaşı dönemi notu (`#nyNote`, 21 Aralık 2026 – 4 Ocak 2027 dahil, her açılışta, ✕ ile kapanır)
 - v152 incelemesinde bulunan, **henüz düzeltilmeyen**: (1) 2027'de ödenen ayrı bayram bordrosu (hafta 52/53) `applySlip` içinde `ytdByYear[2026]`'nın üzerine 2027 kümülatifini yazabilir; (2) `ugBaseNet` izinli günün bayram ödemesini fazladan para sayıp birikim ortalamasını düşürüyor; (3) bayram + park bordrosu asıl bordrodan önce yüklenirse biri kayboluyor.
 

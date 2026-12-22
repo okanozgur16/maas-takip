@@ -711,10 +711,10 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     sp.getState().slips = keep;
   }
 
-  // v153: yılbaşı notu yalnız 21 Aralık 2026 – 4 Ocak 2027 arasında, TR+EN, ✕ ile kapanır
+  // v153: yılbaşı notu yalnız 21 Aralık 2026 – 8 Ocak 2027 arasında, TR+EN, ✕ ile kapanır
   {
     const ny = () => { sp.renderNyNote(); return els.nyNote; };
-    for (const [d, on] of [['2026-12-20', 0], ['2026-12-21', 1], ['2026-12-31', 1], ['2027-01-01', 1], ['2027-01-04', 1], ['2027-01-05', 0], ['2027-12-25', 0]]) for (const l of ['tr', 'en']){
+    for (const [d, on] of [['2026-12-20', 0], ['2026-12-21', 1], ['2026-12-31', 1], ['2027-01-01', 1], ['2027-01-04', 1], ['2027-01-08', 1], ['2027-01-09', 0], ['2027-12-25', 0]]) for (const l of ['tr', 'en']){
       sp.setToday(d); sp.setLang(l); const e = ny(); eq(!e.hidden && /nyClose/.test(e.innerHTML), !!on, 'new year note ' + d + ' ' + l);
       if (on && l === 'en') ok(!/[ğşıİöüçĞŞÖÜÇ]/.test(e.innerHTML), 'new year note EN has no Turkish');
     }
