@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v154`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v155`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v155 Değişiklikleri (Claude Pro) — Uygulama turu
+- `tourSteps/tourGo/tourPos/tourEnd`, `#ovTour` (`.overlay`): 8 adım, sekmeye geçer, hedefi aydınlatır; hiçbir kaydı değiştirmez. Düğme "Burayı oku" içinde (`tourBtnHTML`).
+- `tourAsk`: yalnız kaydı olmayan yeni kullanıcıya bir kez (`-tour` anahtarı), kurulum sorularından sonra `popPush('tour', 0)`; ona o açılışta "Yenilikler" gösterilmez. CI ekran görüntüsünde `-tour=1`.
+- Tur açıkken `.app *{animation:none}`: duraklatılan giriş animasyonu kartı görünmez bırakıyordu.
 
 ## v153 Değişiklikleri (Claude Pro)
 - `renderNyNote` / `#nyNote`: tarih aralığı `NY_FROM`–`NY_TO`; kapatma yalnız bellekte (`nyShut`), sonraki açılışta ya da arka planda 10 dk sonra yeniden çıkar. 8 Ocak 2027'den sonra (v154'te 4 Ocak'tan uzatıldı) kod ve öğe silinebilir.

@@ -6,6 +6,9 @@
 
 ---
 
+## v155 (`2026-12-22-shiftpay-v155`) — **Claude Pro** — Uygulama turu ("Uygulamayı kullanmayı öğren"), ayrıntı `AI-CONTEXT.md` v155
+- Tasarım/düğme değişirse `tourSteps()` içindeki `q` seçicilerini güncelle. v153'teki üç açık hesap sorunu hâlâ geçerli.
+
 ## v154 (`2026-12-22-shiftpay-v154`) — **Claude Pro** — Yılbaşı notunun son günü 8 Ocak 2027 (dahil); v153'teki üç açık sorun hâlâ geçerli
 
 ## v153 (`2026-12-22-shiftpay-v153`) — **Claude Pro** — Yılbaşı dönemi notu (`#nyNote`, 21 Aralık 2026 – 4 Ocak 2027 dahil, her açılışta, ✕ ile kapanır)

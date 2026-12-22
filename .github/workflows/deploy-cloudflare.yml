@@ -404,7 +404,7 @@ jobs:
               await cdp("Page.enable");
               await cdp("Runtime.enable");
               await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
-              await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try{sessionStorage.setItem('maas-takip-v1-wzlater','1');localStorage.setItem('maas-takip-v1-wzlater-ts',String(Date.now()))}catch(e){}" });
+              await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try{sessionStorage.setItem('maas-takip-v1-wzlater','1');localStorage.setItem('maas-takip-v1-wzlater-ts',String(Date.now()));localStorage.setItem('maas-takip-v1-tour','1')}catch(e){}" });
               await cdp("Page.navigate", { url: process.env.TARGET_URL });
               await new Promise(r => setTimeout(r, 2400));
 

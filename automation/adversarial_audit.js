@@ -245,7 +245,7 @@ function makeSandbox(initLang, initDateIso) {
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
   window.__SP__ = {
-    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
+    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, tourSteps: tourSteps, tourBtnHTML: tourBtnHTML, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },
     getToday: function(){ return today; },
@@ -709,6 +709,21 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     ok(sp.healSlipAddOn('2026-12-07') && bad.payable === 530 && bad.lines.extraTravel === 50, 'healSlipAddOn repairs repeatedly synced add-on exactly');
     ok(!sp.healSlipAddOn('2026-12-07') && !sp.healSlipAddOn('2026-12-14'), 'healSlipAddOn leaves correct slips untouched');
     sp.getState().slips = keep;
+  }
+
+  // v155: uygulama turu — adımlar iki dilde dolu, sekmeler geçerli, hedef düğme/kart adları sayfada var
+  {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+    for (const l of ['tr', 'en']){
+      sp.setLang(l); const T = sp.tourSteps(); eq(T.length, 8, 'tour has 8 steps ' + l);
+      T.forEach((x, i) => {
+        ok(x.t && x.p && /^(wk|brk|yr)$/.test(x.s) && x.q.length > 0, 'tour step ' + (i + 1) + ' complete ' + l);
+        if (l === 'en') ok(!/[ğşıİöüçĞŞÖÜÇ]/.test(x.t + x.p), 'tour step ' + (i + 1) + ' EN has no Turkish');
+        const m = /data-act="(\w+)"|#(\w+)$/.exec(x.q[x.q.length - 1]); if (m) ok(src.includes(m[1] ? 'data-act="' + m[1] + '"' : 'id="' + m[2] + '"'), 'tour step ' + (i + 1) + ' target exists');
+      });
+      ok(/tourStart/.test(sp.tourBtnHTML()), 'tour button ' + l);
+    }
+    sp.setLang('tr');
   }
 
   // v153: yılbaşı notu yalnız 21 Aralık 2026 – 8 Ocak 2027 arasında, TR+EN, ✕ ile kapanır
