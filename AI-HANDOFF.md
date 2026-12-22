@@ -6,6 +6,8 @@
 
 ---
 
+## v160 (`2026-12-22-shiftpay-v160`) — **Claude Pro** — Hesaba yatacak tutar yeniden yeşil; ayrıntı `AI-CONTEXT.md` v160
+
 ## v159 (`2026-12-22-shiftpay-v159`) — **Claude Pro** — Hollanda gecesi teması: yalnız görünüm (renk, yazı tipi, manzara, çizgi simgeler); düzen aynı
 - **Antigravity için:** Okan bu görünümü seçti; düzen, kart ve sekme yerlerini değiştirme, ikinci bir tema ekleme. Ayrıntı: `AI-CONTEXT.md` v159.
 

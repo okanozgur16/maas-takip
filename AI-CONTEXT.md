@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v159`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v160`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v160 Değişiklikleri (Claude Pro)
+- `#hero .big`: hesaba yatacak tutar her iki kipte yeşil (`--good`), eksi kırmızı, boş soluk. Kart manzarasının ışığı kenarda yumuşak biter.
 
 ## v159 Değişiklikleri (Claude Pro) — Hollanda gecesi teması (yalnız görünüm)
 - Tamamı `index.html` stil bölümünün SONUNDAKİ tek blokta (`/* v159: Hollanda gecesi teması */`): renk değişkenleri, `--sil` (özgün siluet, iki tema için data SVG), `body::before` sabit manzara, `#hero .hero-top::before`. Kart/düğme/sekme sırası ve yerleri değişmedi; Okan bunu özellikle istedi, yer değiştirme.
