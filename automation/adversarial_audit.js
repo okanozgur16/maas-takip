@@ -892,6 +892,24 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   ok(/data-v="wk"[\s\S]*data-v="brk"[\s\S]*data-v="yr"/.test(tabs) && (tabs.match(/class="lic"/g) || []).length === 6, 'v159: three tabs with line icons');
   ok(['Haftalık Plan', 'Haftalık Döküm', 'Takvim, Aylık & Birikim'].every((k) => html.includes('"' + k + '": "')), 'v159: tab names translated without emoji');
 }
+// v161: Felemenkçe eksiksiz mi? (her L çağrısında nl, REL'de nl, ekranda Türkçe kalıntı yok)
+{
+  const relM = /var REL = (\[[\s\S]*?\n\]);/.exec(html.replace(/\r\n/g, '\n'));
+  const REL = require('vm').runInNewContext(relM[1]);
+  ok(REL.every((r) => Array.isArray(r.nl) && r.nl.length === r.en.length && r.nl.every((x, i) => (/^\[\w+\]/.exec(x) || [''])[0] === (/^\[\w+\]/.exec(r.en[i]) || [''])[0])), 'v161: REL notes have Dutch text with the same tags');
+  const nlM = /var I18N_NL = (\{[\s\S]*?\});\s*\r?\n/.exec(html); const NLD = require('vm').runInNewContext('(' + nlM[1] + ')');
+  ok(Object.keys(NLD).length > 800 && Object.values(NLD).every((v) => !/[ğĞşŞıİçÇ]/.test(v)), 'v161: Dutch dictionary has no Turkish letters');
+  // L( çağrılarında üst düzey virgül say: en az 3 argüman
+  const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n'); let two = [];
+  for (const m of code.matchAll(/(?<![\w$.])L\(/g)) { if (code.slice(m.index - 9, m.index) === 'function ') continue; let i = m.index + 2, d = 1, q = '', n = 1; for (; i < code.length && d; i++) { const c = code[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; else if (c === ',' && d === 1) n++; } if (n < 3) two.push(code.slice(m.index, m.index + 70)); }
+  eq(two.length, 0, 'v161: every L() has a Dutch text' + (two.length ? ' -> ' + two.slice(0, 3).join(' | ') : ''));
+  const N = makeSandbox('nl', '2026-12-22');
+  ok(N.sp.L('a', 'b', 'c') === 'c' && N.sp.L('a', 'b') === 'b' && N.sp.tx('Haftalık Plan') === 'Weekplan' && N.sp.pct(1.5) === '150%', 'v161: Dutch mode uses Dutch text');
+  const nlTexts = Object.values(NLD).concat(REL.flatMap((r) => r.nl), [...code.matchAll(/, '((?:[^'\\]|\\.)*)'\)/g)].map((m) => m[1]).filter((v) => /\b(de|het|een|je|per|niet|van|voor)\b/i.test(v)));
+  const clash = nlTexts.filter((v) => N.sp.tx(v) !== v); eq(clash.length, 0, 'v161: Dutch text is not translated twice' + (clash.length ? ' -> ' + clash.slice(0, 3).join(' | ') : ''));
+  ok(N.sp.L('', '', 'laatste 1 weken') === 'laatste 1 week' && N.sp.L('', '', 'laatste 51 weken') === 'laatste 51 weken' && N.sp.L('', '', '2 dagen, 1 dagen') === '2 dagen, 1 dag', 'v161: Dutch singular');
+  const EN2 = makeSandbox('en', '2026-12-22'); ok(EN2.sp.tx('Not now') === 'Not now' && EN2.sp.tx('Not') === 'Note' && EN2.sp.tx('Per 24') === 'Thu 24', 'v161: "Not now" stays English');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

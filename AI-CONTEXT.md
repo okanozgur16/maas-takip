@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v160`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v161`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v161 Değişiklikleri (Claude Pro) — Felemenkçe (üçüncü dil) + depo manzarası
+- `LANG` = `tr` | `en` | `nl` (`-lang` anahtarı). `L(tr, en, nl)`; üçüncü argüman yoksa İngilizce. Ekranda çevrilen parçalar: `TRD` = `I18N_EN` üstüne `I18N_NL`. Yeni metin eklerken üç dili de yaz; CI'daki v161 testi eksik `nl` argümanını yakalar.
+- Tarih adları `DAYS_NL/DAYS_LONG_NL/MONTHS_NL/CAL_M_NL`; yüzde `100%`, ondalık virgül. `REL` maddelerinde `nl` dizisi. Bildirim sunucusu `TXT.nl`.
+- Sayfa manzarası `--sil-top` (depo, tırlar, vinç, türbin) + daha mat ışık (`--g1/--g2/--bm`); maaş kartı kendi çizimini (`--sil`) korur, zemini %95 opak.
 
 ## v160 Değişiklikleri (Claude Pro)
 - `#hero .big`: hesaba yatacak tutar her iki kipte yeşil (`--good`), eksi kırmızı, boş soluk. Kart manzarasının ışığı kenarda yumuşak biter.

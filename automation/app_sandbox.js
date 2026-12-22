@@ -219,7 +219,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
     rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
     ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
     userGoalObj: userGoalObj, ugDeadlineCalc: ugDeadlineCalc,
-    tx: tx,
+    tx: tx, L: L, pct: pct,
     renderAll: renderAll, renderHero: renderHero, renderDays: renderDays, renderGoal: renderGoal,
     renderBreak: renderBreak, renderSlipChk: renderSlipChk, renderCal: renderCal,
     renderSavGoal: renderSavGoal, renderMonth: renderMonth, renderYear: renderYear,

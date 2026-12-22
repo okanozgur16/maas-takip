@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-22-shiftpay-v160`  
+> **Aktif Sürüm:** `2026-12-22-shiftpay-v161`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -90,7 +90,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 ## 3. Kritik Kurallar & CI Kırmızı Çizgileri
 
 1. **İngilizce Çeviri (`I18N_EN`) Kuralı (CI Kırıcı!):**
-   - `index.html` içindeki `var I18N_EN = {...};` nesnesinin **değerlerinde (sağ tarafta)** tek bir Türkçe karakter (`ğ, ş, ı, İ, ö, ü, ç, Ğ, Ş, Ö, Ü, Ç`) bile bulunursa GitHub Actions yayını reddeder. Yeni metinlerde `L('Türkçe metin', 'English text')` kullan veya `I18N_EN` içine saf İngilizce karşılık ekle.
+   - `index.html` içindeki `var I18N_EN = {...};` nesnesinin **değerlerinde (sağ tarafta)** tek bir Türkçe karakter (`ğ, ş, ı, İ, ö, ü, ç, Ğ, Ş, Ö, Ü, Ç`) bile bulunursa GitHub Actions yayını reddeder. Yeni metinlerde **üç dil** yaz: `L('Türkçe metin', 'English text', 'Nederlandse tekst')` (`v161`; sözlük: `I18N_EN` + `I18N_NL`, `REL` maddelerinde `nl`) veya `I18N_EN` içine saf İngilizce karşılık ekle.
 2. **Gizlilik & Güvenlik:**
    - Ham eşitleme kodu, e-posta, şifre, `OWNER_TOKEN` (`sp_...`) veya API anahtarı **ASLA** koda ya da dokümanlara yazılmaz.
    - Sahibe özel özellikler (`mhAutoPull`, `copyAiCtx`, owner Planbition push) istemcide çift SHA-256 `OWNER_HASH` (`isOwner()`) ve sunucuda sabit zamanlı `env.OWNER_TOKEN` ile korunur.

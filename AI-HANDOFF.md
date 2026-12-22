@@ -6,6 +6,9 @@
 
 ---
 
+## v161 (`2026-12-22-shiftpay-v161`) — **Claude Pro** — Uygulamanın tamamı Felemenkçe (`nl`); üst manzara depo, arka plan bir tık mat
+- **Antigravity için:** artık üç dil var: `L('tr', 'en', 'nl')`, `REL` için `nl: [...]`. Ayrıntı `AI-CONTEXT.md` v161.
+
 ## v160 (`2026-12-22-shiftpay-v160`) — **Claude Pro** — Hesaba yatacak tutar yeniden yeşil; ayrıntı `AI-CONTEXT.md` v160
 
 ## v159 (`2026-12-22-shiftpay-v159`) — **Claude Pro** — Hollanda gecesi teması: yalnız görünüm (renk, yazı tipi, manzara, çizgi simgeler); düzen aynı

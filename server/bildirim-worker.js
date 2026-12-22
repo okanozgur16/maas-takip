@@ -88,7 +88,7 @@ function cleanSync(b, env) {
   if (b.sub.keys.p256dh.length > 100 || b.sub.keys.auth.length > 40 || b.sub.endpoint.length > 600 || !okTz(b.tz)) return null;
   const days = Array.isArray(b.days) ? [...new Set(b.days.map(Number).filter(n => n >= 0 && n <= 6))] : [1, 2, 3, 4, 5, 6];
   const plan = (Array.isArray(b.plan) ? b.plan : []).slice(0, 8).filter(p => p && rxD.test(p.d)).map(p => ({ d: p.d, s: p.s ? 1 : 0, e: typeof p.e === 'string' && rxDT.test(p.e) ? p.e : null, b: typeof p.b === 'string' && rxDT.test(p.b) ? p.b : null }));
-  return { ve: (typeof b.ve === 'string' && rxD.test(b.ve)) ? b.ve : '', sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, tz: b.tz, lang: b.lang === 'en' ? 'en' : 'tr', days, at: rxT.test(b.at) ? b.at : '07:00', rel: b.rel ? 1 : 0, plan, own: ownerAuth(b, env) ? 1 : 0 };
+  return { ve: (typeof b.ve === 'string' && rxD.test(b.ve)) ? b.ve : '', sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, tz: b.tz, lang: (b.lang === 'en' || b.lang === 'nl') ? b.lang : 'tr', days, at: rxT.test(b.at) ? b.at : '07:00', rel: b.rel ? 1 : 0, plan, own: ownerAuth(b, env) ? 1 : 0 };
 }
 
 /* ---------- Zaman ---------- */
@@ -102,7 +102,8 @@ const addDaysISO = (iso, n) => { const p = iso.split('-').map(Number); const d =
 /* ---------- Metinler ---------- */
 const TXT = {
   tr: { v: () => ['Tatilin bitti', 'Güncel tatil saatlerin ve doğru hesaplamalar için yeni gelecek bordronu ekle.'], a: ['Vardiyanı ayarla', 'Bugün için vardiya girilmemiş. Vardiyanı ayarla ki tahmin doğru çıksın.'], b: (t, m) => ['Vardiyan ' + (m >= 50 ? '1 saat' : m + ' dk') + ' sonra başlıyor', 'Planlanan vardiyan ' + t + ' gibi başlıyor. Saat değiştiyse uygulamada güncelle.'], e: t => ['Bu saatte mi çıktın?', 'Vardiyan ' + t + ' gibi bitiyordu. Gerçek çıkış saatini güncelle, tahmin doğru çıksın.'], t: ['Deneme bildirimi', 'ShiftPay bildirimleri aktif!'] },
-  en: { v: () => ['Your holiday is over', 'Add your next payslip for up-to-date holiday hours and accurate figures.'], a: ['Set your shift', 'No shift is set for today. Set it so your estimate stays accurate.'], b: (t, m) => ['Your shift starts in ' + (m >= 50 ? '1 hour' : m + ' min'), 'Your planned shift starts around ' + t + '. If the time changed, update it in the app.'], e: t => ['Did you leave at this time?', 'Your shift was due to end around ' + t + '. Update the real finishing time so your estimate stays accurate.'], t: ['Test notification', 'ShiftPay notifications are working!'] }
+  en: { v: () => ['Your holiday is over', 'Add your next payslip for up-to-date holiday hours and accurate figures.'], a: ['Set your shift', 'No shift is set for today. Set it so your estimate stays accurate.'], b: (t, m) => ['Your shift starts in ' + (m >= 50 ? '1 hour' : m + ' min'), 'Your planned shift starts around ' + t + '. If the time changed, update it in the app.'], e: t => ['Did you leave at this time?', 'Your shift was due to end around ' + t + '. Update the real finishing time so your estimate stays accurate.'], t: ['Test notification', 'ShiftPay notifications are working!'] },
+  nl: { v: () => ['Je vakantie is voorbij', 'Voeg je volgende loonstrook toe voor actuele vakantie-uren en juiste bedragen.'], a: ['Vul je dienst in', 'Voor vandaag is geen dienst ingevuld. Vul die in, dan blijft je schatting kloppen.'], b: (t, m) => ['Je dienst begint over ' + (m >= 50 ? '1 uur' : m + ' min'), 'Je geplande dienst begint rond ' + t + '. Is de tijd veranderd, pas die dan aan in de app.'], e: t => ['Ben je op deze tijd gestopt?', 'Je dienst eindigde rond ' + t + '. Vul je echte eindtijd in, dan blijft je schatting kloppen.'], t: ['Testmelding', 'Meldingen van ShiftPay werken!'] }
 };
 
 /* ---------- Karar ---------- */
@@ -364,7 +365,7 @@ async function handle(req, env) {
     const text = clean(b && b.text, 2000);
     if (text.length < 3) return json({ ok: false }, 400, env, req);
     const imgs = Math.max(0, Math.min(6, parseInt(b.imgs, 10) || 0));
-    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: b.lang === 'en' ? 'en' : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000), calcj: clean(b.calcj, 30000) };
+    const r = { t: now, text, name: clean(b.name, 60), tech: clean(b.tech, 2500), ver: clean(b.ver, 40).replace(/[^\w.-]/g, ''), lang: (b.lang === 'en' || b.lang === 'nl') ? b.lang : 'tr', done: 0, imgs, cat: ['calc', 'bug', 'idea'].includes(b.cat) ? b.cat : '', calc: clean(b.calc, 5000), calcj: clean(b.calcj, 30000) };
     if (imgs) { const kb = crypto.getRandomValues(new Uint8Array(16)); r.k = Array.from(kb, x => (x % 36).toString(36)).join(''); }
     const l = await env.KV.list({ prefix: 'r:', limit: MAX_REPORTS + 1 });
     if (l.keys.length >= MAX_REPORTS) return json({ ok: false, full: true }, 503, env, req);
@@ -373,7 +374,7 @@ async function handle(req, env) {
     try {
       await pushOwners(env, u => {
         const en = u.lang === 'en';
-        return { title: en ? 'New problem report' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (r.cat === 'calc' ? '🧮 ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' };
+        return { title: en ? 'New problem report' : u.lang === 'nl' ? 'Nieuwe probleemmelding' : 'Yeni sorun bildirimi', body: (r.name ? r.name + ': ' : '') + (r.cat === 'calc' ? '🧮 ' : '') + (imgs ? '📷 ' : '') + text.slice(0, 140), tag: 'report' };
       });
     } catch (e) {}
     return json(imgs ? { ok: true, id, k: r.k } : { ok: true, id }, 200, env, req);
