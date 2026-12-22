@@ -14,6 +14,6 @@ ShiftPay bağımsız ve açık kaynaklı bir çalışan aracıdır; hiçbir ajan
 
 ## Sürüm & Sistem Durumu
 
-- **Aktif Sürüm:** `2026-12-21-shiftpay-v149` ([Canlı Uygulama](https://shiftpay-app.pages.dev/))
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v150` ([Canlı Uygulama](https://shiftpay-app.pages.dev/))
 - **Otomatik Yayın & Test Kapısı:** Her `main` commit'inde GitHub Actions (`deploy-cloudflare.yml`) V8 JS sözdizimi, `calcPay()` maaş matematiği regresyon testi, `automation/adversarial_audit.js` (4.680+ çapraz çalışma zamanı, zaman yolculuğu ve TR/EN cümle denetimi), sürüm senkronizasyonu, tekrarlı ID ve gizli anahtar taraması yaparak Cloudflare Pages'e otomatik yayınlar.
 - **Geliştirici Notları:** Bkz. [`AI-HANDOFF.md`](AI-HANDOFF.md).

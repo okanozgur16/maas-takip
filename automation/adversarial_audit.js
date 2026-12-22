@@ -245,7 +245,7 @@ function makeSandbox(initLang, initDateIso) {
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
   window.__SP__ = {
-    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose,
+    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },
     getToday: function(){ return today; },
@@ -709,6 +709,39 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     ok(sp.healSlipAddOn('2026-12-07') && bad.payable === 530 && bad.lines.extraTravel === 50, 'healSlipAddOn repairs repeatedly synced add-on exactly');
     ok(!sp.healSlipAddOn('2026-12-07') && !sp.healSlipAddOn('2026-12-14'), 'healSlipAddOn leaves correct slips untouched');
     sp.getState().slips = keep;
+  }
+
+  // v150: resmî tatil haftası — hangi günler sayılır, kart metni (TR+EN), bordrodan algılama, öğrenme ve saat koruması
+  {
+    const J = a => sp.holsIn(a).map(h => h.d).join(',');
+    eq(J('2026-12-21'), '2026-12-25,2026-12-26', 'holsIn Christmas week'); eq(J('2026-12-28'), '2027-01-01', 'holsIn week 53 crosses year, 31 Dec excluded'); eq(J('2026-12-07'), '', 'holsIn normal week empty');
+    const st = sp.getState(), keep = { e: st.entries, s: st.slips }, sh = d => ({ id: 'h' + d, date: d, type: 'shift', shift: 'morning', start: '06:00', end: '14:30', breakMin: 30, u: 1 });
+    const es = []; for (let w = 1; w <= 14; w++) for (let i = 0; i < 5; i++) es.push(sh(sp.addDays('2026-12-21', -7 * w + i)));
+    const wk = [0, 1, 2, 3].map(i => sh(sp.addDays('2026-12-21', i)));
+    const box = l => { sp.setLang(l); const h = sp.holNoticeHTML('2026-12-21', sp.SETw('2026-12-21')); sp.setLang('tr'); return h; };
+    const slip = (num, pay, h, det, tab) => [['Periode: 21-12-2026 t/m 27-12-2026', 'Nummer loonspecificatie : ' + num, 'Loon normale uren ' + h + ':00 15,00 ' + (h * 15) + ',00'].concat(det, ['Omschrijving R T', 'Loon normale uren 7T ' + (h * 15) + ',00 ' + (h * 15) + ',00'], tab, ['Netto loon ' + pay + ',00', 'Netto te betalen ' + pay + ',00']), ['Te betalen € ' + pay + ',00']];
+    st.slips = {}; st.entries = es.concat(wk);
+    let b = box('tr'); ok(/hol-note/.test(b) && /normal ücretle ödenmesi beklenir/.test(b) && /ödenmeyebilir \(son 13 haftada 0 kez\)/.test(b), 'holiday card: off + regular Friday / irregular Saturday');
+    st.entries = es.concat(wk, [sh('2026-12-26')]); b = box('tr'); ok(/%200 ödenirse net/.test(b), 'holiday card: worked day mentions 200%');
+    st.entries = wk; ok(/O gün düzenli çalışıyorsan/.test(box('tr')), 'holiday card: short history makes no claim');
+    st.entries = []; for (const l of ['tr', 'en']){ b = box(l); ok(/hol-note/.test(b) && !/NaN|undefined|null|≈/.test(b), 'holiday card without entries is clean: ' + l); }
+    for (const e of [[], wk, es.concat(wk), es.concat(wk, [sh('2026-12-26')])]){ st.entries = e; ok(!/[ğşıİöüçĞŞÖÜÇ]/.test(box('en').replace(/<[^>]+>/g, '')), 'holiday card EN has no Turkish'); }
+    st.entries = es.concat(wk, [sh('2026-12-26')]);
+    const r = sp.parseSlipPages(slip(41, 700, 32, ['Loon onregelmatige uren 8:00 à 200,00% 15,00 240,00'], ['Loon onregelmatige uren 7T 240,00 240,00']));
+    ok(!r.err && r.slip.hol && r.slip.hol.length === 1, '200% line in holiday week detected as holiday pay'); eq(r.slip.hours.norm + r.slip.hours.irr, 40, '200% holiday hours counted as real hours');
+    const q = { wN: 480, wI: 240, wO: 0 }; sp.holSplit(r.slip, q); eq(q.wN + q.wI + q.holPay, 720, 'holSplit keeps the total'); eq(q.holPay, 120, 'holSplit separates the extra part');
+    eq(sp.slipRates(r.slip, sp.SETw('2026-12-21')).mIrr, null, 'irregular multiplier is not learned from a holiday week');
+    sp.setToday('2027-01-20');
+    r.slip.source = 'pdf'; st.slips = { '2026-12-21': r.slip }; ok(sp.gapWhyF('2026-12-21').holC > 0 && /Bayram ödemesi/.test(sp.gapWhyH('2026-12-21')), 'gap explanation names holiday pay'); sp.setToday('2026-12-22'); eq(box('tr'), '', 'holiday card hidden once a payslip exists'); sp.setToday('2027-01-20');
+    const n0 = sp.parseSlipPages(slip(41, 480, 32, [], [])); ok(!n0.err && !n0.slip.hol, 'normal payslip has no holiday pay'); n0.slip.source = 'pdf';
+    const h1 = { num: 42, source: 'pdf', rate: 15, payable: 95, hours: { norm: 8, irr: 0, over: 0, vac: 0 }, lines: { wN: 120, payable: 95, netLoon: 95 }, corr: [], other: [], notes: [], parts: [{ num: 42, date: '', paid: 95 }], hol: [{ l: 'Loon feestdagen', h: 8, pct: 100, a: 120, w: 0, n: 42 }] };
+    const m = sp.mergeSlip(n0.slip, h1), m2 = sp.mergeSlip(m, m), m3 = sp.mergeSlip(m, h1);
+    for (const [n, x] of [['add', m], ['sync', m2], ['re-upload', m3]]){ eq(x.payable, 575, 'separate holiday payslip total: ' + n); eq(x.hours.norm, 32, 'separate holiday payslip hours: ' + n); eq(x.hol.length, 1, 'separate holiday payslip once: ' + n); }
+    st.entries = es.concat(wk); st.slips = { '2026-12-21': m }; const g = sp.gapWhyF('2026-12-21'), S0 = sp.weekResult('2026-12-21', 'done'); eq(S0.est.customIn, 0, 'separate holiday payslip stays out of the estimate');
+    st.slips = { '2026-12-21': n0.slip }; eq(sp.weekResult('2026-12-21', 'done').est.payable, S0.est.payable, 'estimate identical with and without the separate holiday payslip');
+    ok(sp.oneOffLb('Ek bordro (bayram ödeneği)') && sp.oneOffLb('Loon feestdagen') && !sp.oneOffLb('Reiskosten'), 'one-off labels are not learned as weekly income');
+    sp.setToday('2026-12-19');
+    st.entries = keep.e; st.slips = keep.s;
   }
 
   // (2) Tab 1: openSheet on today at 13:30 with morning (06:00 -> fPlanned=false), switching shiftType to late (14:30 -> fPlanned=true automatically!)

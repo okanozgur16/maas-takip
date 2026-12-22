@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-21-shiftpay-v149`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v150`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v150 Değişiklikleri (Claude Pro) — Resmî tatil ödemesi
+- `holsIn`/`holDay`/`holNoticeHTML`: bordrosu olmayan tatil haftasında kart (çalışıyor / izinli ve o gün düzenli çalışıyor / düzenli değil / bilinmiyor). Tahmine eklenmez. Hak kuralı: önceki 13 haftada o gün ≥7 kez; kısa geçmişte haftaların yarısından çoğu.
+- `slipHolLines` → `slip.hol` (`feest|kerst|nieuwjaar` ya da tatil haftasında ≥%190 satır). `holFixHours` %200 satırını gerçek saate çevirir, `holSplit` dökümde "Bayram ödemesi"ni ayırır.
+- `gapWhy.holC` (nete etkisi), `holWhyLines`, `slipDiagnose` bayram dalı; `slipGap.big` bayramla açıklanan farkta false (`d` değişmez).
+- Öğrenme koruması: `oneOffLb`, `slipRates` ve `slipFullKeys` bayram haftalarını atlar. Ayrı ek bordro (`Ek bordro…`) `slipFacts` tahminine katılmaz.
 
 ## v149 Değişiklikleri (Claude Pro) — Birikim ve ek bordro hesap düzeltmeleri
 - `ugAddApply`: birikim 0'a dayanınca `totalCash` yalnız gerçekten düşen tutar (`realD`) kadar azalır.
