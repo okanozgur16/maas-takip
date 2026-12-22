@@ -915,6 +915,21 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   eq(['1 zmian', '2 zmian', '5 zmian', '12 zmian', '22 zmian', 'z ostatnich 3 pasków', '1 dni', '8:32 zmian'].map((x) => P.sp.L('', '', '', x)).join('|'), '1 zmiana|2 zmiany|5 zmian|12 zmian|22 zmiany|z ostatnich 3 pasków|1 dzień|8:32 zmian', 'v162: Polish plurals');
   const EN2 = makeSandbox('en', '2026-12-22'); ok(EN2.sp.tx('Not now') === 'Not now' && EN2.sp.tx('Not') === 'Note' && EN2.sp.tx('Per 24') === 'Thu 24', 'v161: "Not now" stays English');
 }
+// v163: Modern / Eski tasarım: ayrı stil bloğu, çizimden önce uygulanır, seçim kalıcı, veriye dokunmaz
+{
+  const h = html.replace(/\r\n/g, '\n'), a = h.indexOf('<style>'), b = h.indexOf('<style id="cssModern">'), body = h.indexOf('<body>');
+  const base = h.slice(a, b), mod = h.slice(b, h.indexOf('</style>', b)), boot = h.slice(h.indexOf('</style>', b), body);
+  ok(a > 0 && b > a && body > b && /localStorage\.getItem\('maas-takip-v1-look'\) === 'old'\) lookApply\(true\)/.test(boot), 'v163: look is applied before first paint');
+  ok(!/--sil|--pane|cssModern/.test(base) && mod.includes('--sil-top') && mod.includes('--pane'), 'v163: modern theme lives only in cssModern');
+  const used = [...new Set([...base.matchAll(/var\((--f\d+)\)/g)].map((m) => m[1]))];
+  ok(used.length === 7 && used.every((v) => new RegExp(v + ':1[01](\\.\\d)?px').test(base) && mod.includes(v + ':12px')), 'v163: small text sizes defined for both looks');
+  ok((base.match(/\{/g) || []).length === (base.match(/\}/g) || []).length && (mod.match(/\{/g) || []).length === (mod.match(/\}/g) || []).length, 'v163: braces balanced in both style blocks');
+  const { sp } = makeSandbox('tr', '2026-12-22');
+  const before = JSON.stringify(sp.state);
+  sp.fireClick('look', { 'data-v': 'old' }); sp.fireClick('look', { 'data-v': 'new' });
+  eq(JSON.stringify(sp.state), before, 'v163: switching the look does not touch user data');
+  ok(/setItem\(LS \+ '-look', LOOK\)/.test(h) && (h.match(/class="emj"/g) || []).length === 6, 'v163: choice is saved, both icon sets present');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

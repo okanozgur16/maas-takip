@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v162`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v163`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v163 Değişiklikleri (Claude Pro) — Tasarım seçimi (Modern / Eski)
+- Ayarlar'ın en üstünde "Tasarım" anahtarı (`data-act="look"`, `setLook`). Seçim `localStorage` `maas-takip-v1-look` (`old`/`new`) içinde, cihaz başına; veriye, eşitlemeye ve hesaba dokunmaz. Dil (`-lang`) ve açık/koyu tema (`-theme`) ile bağımsızdır, hepsi kalıcıdır.
+- Eski görünüm = temel `<style>`; modern = `<style id="cssModern">` (kapalıyken `media="not all"`). `<head>` sonundaki küçük betik (`lookApply`) seçimi sayfa çizilmeden uygular. Küçük yazı boyları `--f10…--f118` değişkenleridir (eski boy / modernde 12px). Sekme simgeleri iki takım: `.emj` (eski) ve `.lic` (modern).
+- Yeni bir arayüz parçası eklerken iki tasarımda da bak: eski görünüm v158 ile aynı kalmalı.
 
 ## v162 Değişiklikleri (Claude Pro) — Lehçe (dördüncü dil)
 - `L(tr, en, nl, pl)`; `I18N_PL`; `REL[].pl`; bildirim sunucusu `TXT.pl`; tarih adları `DAYS_PL/DAYS_LONG_PL/MONTHS_PL`, `CAL_M_PL` (tarih içinde, tamlayan hali) ve `CAL_N_PL` (başlıkta).

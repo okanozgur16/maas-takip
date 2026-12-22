@@ -6,6 +6,9 @@
 
 ---
 
+## v163 (`2026-12-22-shiftpay-v163`) — **Claude Pro** — Ayarlar › Tasarım: Modern / Eski (v156 görünümü)
+- **Antigravity için:** modern tema artık ayrı `<style id="cssModern">` içinde; temel `<style>` eski görünümdür. Yeni ortak stil temel bloğa, yalnız modern olan `cssModern`e yazılır. Ayrıntı `AI-CONTEXT.md` v163.
+
 ## v162 (`2026-12-22-shiftpay-v162`) — **Claude Pro** — Lehçe eklendi; yeni metin artık dört dilde: `L('tr', 'en', 'nl', 'pl')`, `REL` için `nl` + `pl`
 - CI eksik dili yakalar. `cloudflare_manage prod_worker_health` 1042 hatası arıza değildir (worker'lar birbirini workers.dev adresinden çağıramaz); dışarıdan `GET /` ile bak.
 

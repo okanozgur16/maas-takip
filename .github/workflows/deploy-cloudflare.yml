@@ -100,7 +100,7 @@ jobs:
               print(res_m.stdout.strip())
 
           # 4. Duplicate HTML IDs check
-          body = html[html.find('<body>'):html.find('<script')]
+          body = html[html.find('<body>'):html.find('<script', html.find('<body>'))]
           ids = re.findall(r'\bid="([^"]+)"', body)
           dups = sorted(set(x for x in ids if ids.count(x) > 1))
           assert not dups, f"Duplicate HTML IDs found: {dups}"

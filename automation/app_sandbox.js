@@ -188,6 +188,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
   // Extract inline scripts (skip external src= scripts)
   const scriptRx = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
   const scripts = [];
+  scriptRx.lastIndex = Math.max(0, html.indexOf('<body>')); /* v163: head'deki görünüm betiği motor değildir */
   while ((m = scriptRx.exec(html))) scripts.push(m[1]);
   if (scripts.length < 2) throw new Error('Expected at least 2 inline scripts in index.html');
 
