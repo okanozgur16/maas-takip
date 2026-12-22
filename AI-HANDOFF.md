@@ -6,6 +6,8 @@
 
 ---
 
+## v151 (`2026-12-22-shiftpay-v151`) — **Claude Pro** — Öğle vardiyası hızlı çıkış saatleri 22:00 / 23:00 / 00:00 (`QT.late.end`); varsayılan 14:30–00:00 ve kayıtlı vardiyalar aynı
+
 ## v150 (`2026-12-22-shiftpay-v150`) — **Claude Pro** — Resmî tatil haftası notu + bordrodan bayram ödemesi algılama ("Fark nereden geliyor?")
 - Ayrıntı: `AI-CONTEXT.md` v150. Gerçek bayram bordrosu henüz görülmedi (8 ve 15 Ocak 2027'de beklenen): satır adı farklıysa `slipHolLines` kalıbını genişlet.
 - `automation/pdf_parser.py` `merge_slip` v149/v150 kurallarını henüz içermiyor.

@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v150`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v151`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v151 Değişiklikleri (Claude Pro)
+- `QT.late.end` = 22:00 / 23:00 / 00:00. Yalnız düğmeler değişti; listede olmayan kayıtlı saat (ör. 23:45) kutuda aynen kalır, hiçbir düğme seçili görünmez.
 
 ## v150 Değişiklikleri (Claude Pro) — Resmî tatil ödemesi
 - `holsIn`/`holDay`/`holNoticeHTML`: bordrosu olmayan tatil haftasında kart (çalışıyor / izinli ve o gün düzenli çalışıyor / düzenli değil / bilinmiyor). Tahmine eklenmez. Hak kuralı: önceki 13 haftada o gün ≥7 kez; kısa geçmişte haftaların yarısından çoğu.

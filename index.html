@@ -3275,7 +3275,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v150';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v151';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6262,7 +6262,7 @@ function readSheet(){
   if (a + b + c <= 0) return { err: 'En az bir saat alanını doldur.' };
   return { e: Object.assign(base, { type: 'manual', h100: a, h150: b, h185: c, driverDays: S0drv() ? Math.max(0, +$('fDrv').value || 0) : 0, label: $('fLabel').value.trim() }) };
 }
-var QT = { morning: { start: ['06:00', '06:15', '06:30'], end: ['14:00', '14:30', '15:00'] }, late: { start: ['14:15', '14:30', '14:45'], end: ['23:30', '23:45', '00:00'] } };
+var QT = { morning: { start: ['06:00', '06:15', '06:30'], end: ['14:00', '14:30', '15:00'] }, late: { start: ['14:15', '14:30', '14:45'], end: ['22:00', '23:00', '00:00'] } };
 var QT_DEPTS = ['HB Picken', 'HB Fullen', 'HB Coel', 'Emballage', 'Bulk Circuit', 'Houdbaar'];
 function renderTimeChips(){
   var q = QT[sh.shift] || QT.late;
@@ -7792,8 +7792,8 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.1', d: '2026-12-22', tr: ['[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor?: bordrodaki bayram ödemesi ve o gün çalışıp çalışmadığın yazıyor', '[calc] Bayram ödemesi sonraki haftaların tahminini değiştirmiyor', '[fix] Fark bayramdan geliyorsa “ayarlarını kontrol et” uyarısı çıkmıyor'],
-    en: ['[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from?: shows holiday pay on the payslip and whether you worked that day', '[calc] Holiday pay no longer affects later estimates', '[fix] No "check your settings" warning when the difference comes from holiday pay'] },
+  { n: '3.1', d: '2026-12-22', tr: ['[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor?: bordrodaki bayram ödemesi ve o gün çalışıp çalışmadığın yazıyor', '[calc] Bayram ödemesi sonraki haftaların tahminini değiştirmiyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa “ayarlarını kontrol et” uyarısı çıkmıyor'],
+    en: ['[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from?: shows holiday pay on the payslip and whether you worked that day', '[calc] Holiday pay no longer affects later estimates', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay'] },
   { n: '3.0', d: '2026-12-21', tr: ['[ui] Birikimim & Hedefim yenilendi: hedef tarihi, kalan tutar ve cebine kalan harçlık tek bakışta en üstte görünüyor', '[new] Birikimim: “+ Birikime Ekle” artık pencere sormadan tek dokunuşla (+€50, +€100, +€200, +€500) ekleme ve düşme yapıyor', '[ui] Takvimde bir güne dokunduğunda o günün vardiyasını doğrudan takvim kartından düzenleyebilirsin', '[fix] Vardiya ekleme, Haftalık Hedef mola hesabı, Planbition penceresi ve geçmiş bordro döküm etiketleri iyileştirildi', '[calc] Sonradan gelen ek bordro (bayram ödeneği, park) asıl maaşın üstüne doğru ekleniyor', '[calc] Birikimim: birikiminden fazlasını düşünce toplam paran fazladan azalmıyor', '[calc] Birikimim: tarihsiz tek seferlik kalem maaş günü gelmeden hesaptan çıkmıyor'],
     en: ['[ui] My Savings & Goal redesigned: your target date, remaining amount and pocket allowance now appear right at the top at a glance', '[new] My Savings: "+ Add Savings" now supports one-tap (+€50, +€100, +€200, +€500) top-ups and withdrawals inline without pop-up prompts', '[ui] Tapping a day on the Calendar now lets you edit its shift directly from the calendar card', '[fix] Improved shift planning auto-status, Weekly Goal custom break math, Planbition login window and historical payslip breakdown labels', '[calc] An extra payslip that arrives later (holiday pay, parking) is added correctly on top of your main pay', '[calc] My Savings: subtracting more than you saved no longer lowers your total money too much', '[calc] My Savings: a one-time item without a date stays counted until payday'] },
   { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],
