@@ -740,7 +740,110 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     st.entries = es.concat(wk); st.slips = { '2026-12-21': m }; const g = sp.gapWhyF('2026-12-21'), S0 = sp.weekResult('2026-12-21', 'done'); eq(S0.est.customIn, 0, 'separate holiday payslip stays out of the estimate');
     st.slips = { '2026-12-21': n0.slip }; eq(sp.weekResult('2026-12-21', 'done').est.payable, S0.est.payable, 'estimate identical with and without the separate holiday payslip');
     ok(sp.oneOffLb('Ek bordro (bayram ödeneği)') && sp.oneOffLb('Loon feestdagen') && !sp.oneOffLb('Reiskosten'), 'one-off labels are not learned as weekly income');
+    ok(sp.oneOffLb('2e Paasdag') && sp.oneOffLb('Hemelvaartsdag') && sp.oneOffLb('2e Pinksterdag') && sp.oneOffLb('Koningsdag'), 'all Dutch public holiday keywords recognized as one-off');
+
+    // v152 (a): holNoticeHTML distinguishes unlogged holiday ("henüz vardiya girilmedi") vs explicitly marked off ("çalışmıyorsun (izinli)")
+    sp.setToday('2026-12-22');
+    st.slips = {};
+    st.entries = wk;
+    ok(/henüz vardiya girilmedi/.test(box('tr')) && /no shift logged yet/.test(box('en')), 'holNoticeHTML shows unlogged phrasing when holiday has no entry yet');
+    st.entries = wk.concat([{ id: 'off_xmas', date: '2026-12-25', type: 'off', userEdited: true, u: 2 }]);
+    ok(/çalışmıyorsun \(izinli\)/.test(box('tr')) && /you are off\./.test(box('en')), 'holNoticeHTML shows off phrasing once day is marked off');
+
+    // v152 (b): Single payslip with unworked holiday lines (no "à", "1e/2e Kerstdag", decimal hours, + summed Omschrijving line + ET housingGross + parking add-on)
+    const xmasPages = [
+      [
+        'Periode: 21-12-2026 t/m 27-12-2026',
+        'Tijdvak: Week 52',
+        'Nummer loonspecificatie : 52',
+        'Datum verloning : 31-12-2026',
+        'Loon normale uren 32:00 15,00 480,00',
+        '1e Kerstdag 8,00 100,00% 15,00 120,00',
+        '2e Kerstdag 8:00 15,00 120,00',
+        'Omschrijving R T',
+        'Loon normale uren 7T 480,00 480,00',
+        'Loon feestdagen 7T 240,00 240,00',
+        'Vakantiegeld 57,60',
+        'Belaste ADV-toeslag 43,20',
+        'ET-uitruil huisvesting -132,00',
+        'Totaal bruto loon 688,80',
+        'Loonheffingen (Week wit) -88,80',
+        'Netto loon 600,00',
+        'Inhouding ET-uitruil huisvesting -15,35',
+        'Inhouding verzekeringen -38,01',
+        'Netto te betalen 546,64'
+      ],
+      ['Te betalen € 546,64']
+    ];
+    const rx = sp.parseSlipPages(xmasPages);
+    ok(!rx.err && rx.slip && rx.slip.hol && rx.slip.hol.length === 2, '1e/2e Kerstdag (decimal + no-à) parsed without double-counting summed Loon feestdagen 240,00');
+    eq(rx.slip.hours.norm, 32, 'unworked 100% holiday lines do not inflate worked norm hours (stays 32h)');
+    const park53 = {
+      week: 52, source: 'pdf', num: 53, date: '2026-12-31', rate: 15, rateFound: false,
+      hours: { norm: 0, irr: 0, over: 0, vac: 0 }, vacAccH: null,
+      lines: { wN: 0, wI: 0, wO: 0, leer: 0, vacPay: 0, vacGeld: 0, advPay: 0, pensComp: 0, housingGross: 0, gross: 0, paww: 0, azv: 0, stipp: 0, wia: 0, lbT: 0, lbB: 0, whk: 0, netLoon: 0, housingNet: 0, driver: 0, utilities: 0, insurance: 0, extraIns: 0, extraTravel: 45, payable: 45 },
+      payable: 45, corr: [], other: [], notes: [], parts: [{ num: 53, date: '2026-12-31', paid: 45 }]
+    };
+    const rxWithPark = sp.mergeSlip(rx.slip, park53);
+    sp.setToday('2027-01-10');
+    st.entries = es.concat(wk);
+    st.slips = { '2026-12-21': rxWithPark };
+    sp.getView().week = '2026-12-21';
+    sp.renderHero();
+    sp.renderBreak();
+    ok(els.brk.innerHTML.includes('Bayram ödemesi') && els.brk.innerHTML.includes('240,00') && els.hero.innerHTML.includes('Bayram ödemesi'), 'holSplit surfaces €240,00 unworked holiday pay in both Hero and Break despite ET housingGross');
+    const gx = sp.gapWhyF('2026-12-21'), sgx = sp.slipGap('2026-12-21');
+    ok(gx && gx.holC > 100 && sgx && !sgx.big, 'parking add-on alongside main-slip holiday pay preserves holC and does not trigger false slipGap.big warning');
+
+    // v152 (c): Separate holiday add-on payslip renders as "Ek bordro (bayram ödeneği)" in Break (NOT "Düzeltme ve mahsup"), counts in Month/Year/Zorgtoeslag gross, and does not inflate ugAvgPayInfo
+    const hAdd = {
+      week: 52, num: 42, source: 'pdf', date: '2026-12-31', rate: 15, rateFound: true, payable: 95,
+      hours: { norm: 8, irr: 0, over: 0, vac: 0 },
+      lines: { wN: 120, wI: 0, wO: 0, vacPay: 0, leer: 0, gross: 120, lbT: 0, lbB: 25, netLoon: 95, driver: 0, extraTravel: 0, payable: 95 },
+      corr: [], other: [], notes: [], parts: [{ num: 42, date: '2026-12-31', paid: 95 }],
+      hol: [{ l: 'Feestdag 100%', h: 8, pct: 100, a: 120, w: 0, n: 42 }]
+    };
+    n0.slip.date = '2026-12-31';
+    n0.slip.lines.gross = 480;
+    n0.slip.lines.lbT = 0;
+    n0.slip.lines.lbB = 0;
+    const mSep = sp.mergeSlip(n0.slip, hAdd);
+    st.slips = { '2026-12-21': mSep };
+    st.ytd = { asOf: '', gross: 0, tax: 0, ins: 0, vacBal: 0 };
+    st.ytdByYear = {};
+    sp.getView().week = '2026-12-21';
+    sp.getView().yrSel = '2026';
+    sp.renderBreak();
+    sp.renderMonth();
+    sp.renderYear();
+    ok(els.brk.innerHTML.includes('Ek bordro (bayram ödeneği)') && !els.brk.innerHTML.includes('Düzeltme ve mahsup'), 'separate holiday add-on renders as "Ek bordro (bayram ödeneği)" instead of "Düzeltme ve mahsup"');
+    ok(els.month.innerHTML.includes('600,00') && els.year.innerHTML.includes('600,00'), 'Month, Year and Zorgtoeslag gross totals include separate holiday add-on gross (480 + 120 = €600,00)');
+    near(sp.ugAvgPayInfo().rawWk, 480, 0.05, 'ugAvgPayInfo excludes one-off holiday add-on bonus even with a single payslip');
+
+    // Also verify real parseSlipPages -> mergeSlip when separate holiday payslip uses "Feestdag 100%" (wN=0, wages=0) instead of "Loon normale uren"
+    const hAddParsed = sp.parseSlipPages([
+      [
+        'Periode: 21-12-2026 t/m 27-12-2026',
+        'Nummer loonspecificatie : 44',
+        'Datum verloning : 31-12-2026',
+        'Feestdag 100% 8:00 15,00 120,00',
+        'Omschrijving R T',
+        'Feestdag 100% 7T 120,00 120,00',
+        'Totaal bruto loon 120,00',
+        'Loonheffingen (bijz. tarief) -25,00',
+        'Netto loon 95,00',
+        'Netto te betalen 95,00'
+      ],
+      ['Te betalen € 95,00']
+    ]);
+    ok(!hAddParsed.err && hAddParsed.slip.hol && hAddParsed.slip.hol.length === 1, 'Feestdag 100% separate payslip parsed cleanly');
+    const mSepParsed = sp.mergeSlip(n0.slip, hAddParsed.slip);
+    st.slips = { '2026-12-21': mSepParsed };
+    sp.renderBreak();
+    ok(els.brk.innerHTML.includes('Ek bordro (bayram ödeneği)') && !els.brk.innerHTML.includes('Düzeltme ve mahsup'), 'parsed Feestdag 100% separate payslip (wN=0) also renders as "Ek bordro (bayram ödeneği)"');
+
     sp.setToday('2026-12-19');
+    delete sp.getView().yrSel;
     st.entries = keep.e; st.slips = keep.s;
   }
 

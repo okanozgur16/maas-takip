@@ -1,5 +1,5 @@
 """
-ShiftPay PDF Parser (100% Parity with Frontend parseSlipPages + mergeSlip + slipAutoNotes)
+ShiftPay PDF Parser (100% Parity with Frontend parseSlipPages + mergeSlip + slipAutoNotes — v152)
 Extracts weekly payslip numbers from Dutch Uitzendbureau PDFs (Carrière, Easyflex, etc.)
 Strict privacy: Never stores or extracts BSN, IBAN, names, or addresses.
 """
@@ -30,9 +30,9 @@ SLIP_ROWS = [
     ('whk', re.compile(r'^Gediff\. premie Whk', re.I)),
     ('netLoon', re.compile(r'^Netto loon', re.I)),
     ('housingNet', re.compile(r'^(Inhouding|Vergoeding) ET-uitruil huisvesting', re.I)),
-    ('driver', re.compile(r'^Chauffeursvergoeding', re.I)),
-    ('utilities', re.compile(r'^Inhouding nutsvoorzieningen', re.I)),
-    ('insurance', re.compile(r'^Inhouding verzekeringen', re.I)),
+    ('driver', re.compile(r'^(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)', re.I)),
+    ('utilities', re.compile(r'^(Inhouding nutsvoorzieningen|Nutsvoorzieningen)', re.I)),
+    ('insurance', re.compile(r'^(Inhouding verzekeringen|Zorgverzekering|Ziektekostenverzekering)', re.I)),
     ('extraIns', re.compile(r'^Inhoudinge aanvullende verzekering', re.I)),
     ('extraTravel', re.compile(r'^(Tijdelijke extra reiskosten|Paid Parking|Parkeerkosten|Parkeervergoeding|Vergoeding parkeren)', re.I)),
     ('payable', re.compile(r'^Netto te betalen', re.I)),
@@ -47,9 +47,15 @@ ALL_LINE_KEYS = [
     'extraIns', 'extraTravel'
 ]
 
+HOL_KW = re.compile(r'feest|kerst|nieuwjaar|paas|pasen|pinkster|hemelvaart|koningsdag|bevrijdingsdag', re.I)
+
 
 def r2(x: float) -> float:
     return round((x + 1e-12) * 100) / 100
+
+
+def add_days(iso_str: str, n: int) -> str:
+    return (datetime.date.fromisoformat(iso_str) + datetime.timedelta(days=n)).isoformat()
 
 
 def week_start(iso_str: str) -> str:
@@ -61,6 +67,51 @@ def week_start(iso_str: str) -> str:
 def iso_week_of(iso_str: str) -> int:
     d = datetime.date.fromisoformat(iso_str)
     return d.isocalendar()[1]
+
+
+def easter_sunday(y: int) -> str:
+    a = y % 19
+    b = y // 100
+    c = y % 100
+    d = b // 4
+    e = b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i = c // 4
+    k = c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mo = (h + l - 7 * m + 114) // 31
+    da = ((h + l - 7 * m + 114) % 31) + 1
+    return f"{y:04d}-{mo:02d}-{da:02d}"
+
+
+def nl_official_holidays(y: int) -> list:
+    e = easter_sunday(y)
+    king = f"{y:04d}-04-27"
+    if datetime.date.fromisoformat(king).weekday() == 6:  # Sunday
+        king = f"{y:04d}-04-26"
+    # Official holidays without workplace-dependent note (matches holsIn in index.html)
+    return [
+        f"{y:04d}-01-01",
+        e,
+        add_days(e, 1),
+        king,
+        add_days(e, 39),
+        add_days(e, 49),
+        add_days(e, 50),
+        f"{y:04d}-12-25",
+        f"{y:04d}-12-26",
+    ]
+
+
+def hols_in(ws: str, back: int = 0) -> list:
+    a = add_days(ws, -back) if back else ws
+    z = add_days(ws, 6)
+    y0, y1 = int(a[:4]), int(z[:4])
+    days = nl_official_holidays(y0) + (nl_official_holidays(y1) if y1 != y0 else [])
+    return [d for d in days if a <= d <= z]
 
 
 def slip_nums(s: str):
@@ -100,6 +151,81 @@ def corr_tr(name: str) -> str:
     return n
 
 
+def slip_hol_lines(top: list, other: list, ws: str, max_reg_pct: float = 185.0) -> list:
+    out = []
+    idx = {}
+    has_hol = len(hols_in(ws)) > 0
+    top_re = re.compile(
+        r'^((?:[12]e\s+)?[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()%]*?)\s+'
+        r'(-?\d+(?::\d\d|,\d\d))'
+        r'(?:\s+(?:[^\d\s%]+\s+)?(\d+(?:[.,]\d+)?)\s*%)?\s+'
+        r'(\d+,\d\d)\s+'
+        r'(-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d\d)(?:\s|$)'
+    )
+    for l in (top or []):
+        m = top_re.match(l)
+        if not m:
+            continue
+        lbl_raw = m.group(1)
+        p_in_lb = re.search(r'(\d+(?:[.,]\d+)?)\s*%', lbl_raw) if not m.group(3) else None
+        if m.group(3):
+            pc = float(m.group(3).replace('.', '').replace(',', '.'))
+        elif p_in_lb:
+            pc = float(p_in_lb.group(1).replace(',', '.'))
+        else:
+            pc = 100.0
+        nm = bool(HOL_KW.search(lbl_raw))
+        if not nm and not (has_hol and re.match(r'^Loon\b', lbl_raw, re.I) and pc >= 190 and pc > max_reg_pct + 1):
+            continue
+        raw_h = m.group(2).lstrip('-')
+        sgn_h = -1.0 if m.group(2).startswith('-') else 1.0
+        if ':' in raw_h:
+            hp = raw_h.split(':')
+            h = (int(hp[0]) + int(hp[1]) / 60.0) * sgn_h
+        else:
+            h = float(raw_h.replace(',', '.')) * sgn_h
+        a = float(m.group(5).replace('.', '').replace(',', '.'))
+        k = f"{lbl_raw}|{pc}"
+        if k not in idx:
+            idx[k] = {'l': slip_clean(lbl_raw)[:48], 'h': 0.0, 'pct': pc, 'a': 0.0, 'w': 1 if pc >= 190 else 0}
+            out.append(idx[k])
+        idx[k]['h'] = round((idx[k]['h'] + h) * 60) / 60.0
+        idx[k]['a'] = r2(idx[k]['a'] + a)
+
+    out = [q for q in out if q['a'] > 0.05 and q['h'] > 0]
+    top_sum = sum(q['a'] for q in out)
+    for o in (other or []):
+        if (
+            o.get('s') == 'bruto'
+            and (o.get('a') or 0) > 0.05
+            and HOL_KW.search(o.get('l') or '')
+            and not any(abs(q['a'] - o['a']) < 0.05 or q['l'].lower() == (o.get('l') or '').lower() for q in out)
+            and not (len(out) > 0 and abs(top_sum - o['a']) < 0.05)
+        ):
+            out.append({'l': o['l'], 'h': 0.0, 'pct': 0, 'a': o['a'], 'w': 0})
+    return out
+
+
+def hol_fix_hours(hours: dict, L: dict, rate: float, hol: list):
+    mm = lambda v: max(0.0, round(v * 60) / 60.0)
+    for q in (hol or []):
+        lbl = q.get('l') or ''
+        if re.match(r'^Loon onregelmatige', lbl, re.I):
+            k = ('wI', 'irr', 1.5)
+        elif re.match(r'^Loon overwerk', lbl, re.I):
+            k = ('wO', 'over', 1.85)
+        elif re.match(r'^Loon normale', lbl, re.I):
+            k = ('wN', 'norm', 1.0)
+        else:
+            k = None
+        if k:
+            if (L.get(k[0]) or 0) < (q.get('a') or 0) - 0.02:
+                continue
+            hours[k[1]] = mm((hours.get(k[1]) or 0) - (q.get('a') or 0) / (k[2] * rate))
+        if q.get('w'):
+            hours['norm'] = mm((hours.get('norm') or 0) + (q.get('h') or 0))
+
+
 def slip_auto_notes(s: dict, driver_day: float = 5.0) -> list:
     L = s.get('lines') or {}
     n = []
@@ -117,8 +243,6 @@ def slip_auto_notes(s: dict, driver_day: float = 5.0) -> list:
     if L.get('extraIns'):
         n.append(f"Ek sigorta kesintisi −€{f(L['extraIns'])} kesildi.")
 
-    hrs = s.get('hours') or {}
-    worked = (hrs.get('norm', 0) + hrs.get('irr', 0) + hrs.get('over', 0)) > 0
     drv = L.get('driver', 0) or 0
     if drv > 0:
         nd = drv / driver_day if driver_day else 0
@@ -168,75 +292,187 @@ def slip_auto_notes(s: dict, driver_day: float = 5.0) -> list:
     return n
 
 
-def merge_slip(old: dict, nw: dict) -> dict:
+def _merge_slip0(old: dict, nw: dict) -> dict:
     if not old or old.get('source') == 'elle' or not old.get('parts'):
         return nw
+
+    def same_part(p, q):
+        pn, qn = p.get('num') or 0, q.get('num') or 0
+        if pn > 0 or qn > 0:
+            return pn == qn
+        return p.get('date') == q.get('date') and p.get('paid') == q.get('paid')
+
     old_parts = old.get('parts') or []
     nw_parts = nw.get('parts') or []
-    parts = [p for p in old_parts if not any(q.get('num') == p.get('num') for q in nw_parts)] + nw_parts
+    parts = [p for p in old_parts if not any(same_part(p, q) for q in nw_parts)] + list(nw_parts)
     parts.sort(key=lambda x: x.get('num') or 0)
 
     def wages(x):
-        L = x.get('lines') or {}
+        L = (x or {}).get('lines') or {}
         return (L.get('wN') or 0) + (L.get('wI') or 0) + (L.get('wO') or 0) + (L.get('vacPay') or 0) + (L.get('leer') or 0)
 
-    old_num = old.get('num') or 0
-    nw_num = nw.get('num') or 0
-    old_et = (old.get('lines') or {}).get('extraTravel') or 0
-    nw_et = (nw.get('lines') or {}).get('extraTravel') or 0
+    def is_add_on(x):
+        if not x or not x.get('lines') or wages(x) > 0 or (x.get('corr') and len(x['corr']) > 0):
+            return False
+        L = x['lines']
+        return (
+            (L.get('extraTravel') or 0) > 0
+            or (L.get('driver') or 0) > 0
+            or any(o and o.get('s') == 'net' and (o.get('a') or 0) != 0 for o in (x.get('other') or []))
+            or (x.get('payable') or 0) > 0
+        )
 
-    if wages(old) == 0 and wages(nw) > 0 and old_et > 0 and old_num > nw_num and not (old.get('corr')):
+    def own_part(x):
+        xn = x.get('num') or 0
+        for q in (x.get('parts') or []):
+            if (q.get('num') or 0) > 0 and (q.get('num') or 0) == xn:
+                return q
+        return None
+
+    def hrs(x):
+        h = (x or {}).get('hours') or {}
+        return (h.get('norm') or 0) + (h.get('irr') or 0) + (h.get('over') or 0)
+
+    def is_apart(hi, lo):
+        if not hi or not lo:
+            return False
+        hn, ln = hi.get('num') or 0, lo.get('num') or 0
+        if not (hn > ln and ln > 0) or hi.get('addOn') or not (wages(lo) > 0) or not (wages(hi) > 0) or (hi.get('corr') and len(hi['corr']) > 0):
+            return False
+        a, b = own_part(hi), own_part(lo)
+        return bool(
+            a and b
+            and (b.get('paid') or 0) > 0.05
+            and (hi.get('payable') or 0) > 0.05
+            and abs((a.get('paid') or 0) - (hi.get('payable') or 0)) <= 0.05
+            and hrs(hi) < hrs(lo) - 0.25
+        )
+
+    def as_add_on(x):
+        c = copy.deepcopy(x)
+        Lx = c['lines']
+        for k in ('wN', 'wI', 'wO', 'vacPay', 'leer'):
+            Lx[k] = 0.0
+        rest = r2((c.get('payable') or 0) - (Lx.get('extraTravel') or 0) - (Lx.get('driver') or 0))
+        lbl = 'Ek bordro (bayram ödeneği)' if (c.get('hol') and len(c['hol']) > 0) else 'Ek bordro'
+        c['other'] = [{'l': lbl, 'a': rest, 's': 'net'}] if abs(rest) >= 0.01 else []
+        c['notes'] = []
+        return c
+
+    if is_apart(nw, old):
+        nw = as_add_on(nw)
+    elif is_apart(old, nw):
+        old = as_add_on(old)
+
+    def norm_add_on(x):
+        Lx = (x or {}).get('lines') or {}
+        net_oth = sum((o.get('a') or 0) for o in (x.get('other') or []) if o and o.get('s') == 'net')
+        rest = r2((x.get('payable') or 0) - (Lx.get('extraTravel') or 0) - (Lx.get('driver') or 0) - net_oth)
+        if abs(rest) < 0.01:
+            return x
+        c = copy.deepcopy(x)
+        lbl = 'Ek bordro (bayram ödeneği)' if (c.get('hol') and len(c['hol']) > 0) else 'Ek bordro'
+        c['other'] = [o for o in (c.get('other') or []) if o and o.get('s') == 'net'] + [{'l': lbl, 'a': rest, 's': 'net'}]
+        c['notes'] = []
+        return c
+
+    def already_has(base, cand):
+        return any(same_part(q, p) for q in (base.get('parts') or []) for p in (cand.get('parts') or []))
+
+    def make_addon_entry(src):
+        Ls = (src or {}).get('lines') or {}
+        return {
+            'num': src.get('num') or 0,
+            'extraTravel': Ls.get('extraTravel') or 0,
+            'driver': Ls.get('driver') or 0,
+            'payable': src.get('payable') or 0,
+            'gross': Ls.get('gross') or 0,
+            'tax': r2((Ls.get('lbT') or 0) + (Ls.get('lbB') or 0)),
+        }
+
+    if is_add_on(old) and wages(nw) > 0:
+        old = norm_add_on(old)
         base = copy.deepcopy(nw)
-        adds0 = old.get('addOn') or [{
-            'num': old_num,
-            'extraTravel': old_et,
-            'driver': (old.get('lines') or {}).get('driver') or 0,
-            'payable': old.get('payable') or 0
-        }]
+        adds0 = old.get('addOn') or [make_addon_entry(old)]
         base['addOn'] = adds0
         base['parts'] = parts
+        base['other'] = (nw.get('other') or []) + (old.get('other') or [])
         for a in adds0:
-            base['lines']['extraTravel'] = r2((base['lines'].get('extraTravel') or 0) + a['extraTravel'])
-            base['lines']['driver'] = r2((base['lines'].get('driver') or 0) + a['driver'])
-            base['payable'] = base['lines']['payable'] = r2((base.get('payable') or 0) + a['payable'])
-        notes = (old.get('notes') or []) + (nw.get('notes') or [])
-        base['notes'] = list(dict.fromkeys(notes))
+            base['lines']['extraTravel'] = r2((base['lines'].get('extraTravel') or 0) + (a.get('extraTravel') or 0))
+            base['lines']['driver'] = r2((base['lines'].get('driver') or 0) + (a.get('driver') or 0))
+            base['payable'] = base['lines']['payable'] = r2((base.get('payable') or 0) + (a.get('payable') or 0))
+        base['notes'] = list(dict.fromkeys((old.get('notes') or []) + (nw.get('notes') or [])))
         return base
 
-    max_num = max([q.get('num') or 0 for q in old_parts] + [old_num])
-    if wages(nw) == 0 and wages(old) > 0 and nw_num > max_num and not (nw.get('corr')) and nw_et > 0:
+    if is_add_on(nw) and wages(old) > 0 and not already_has(old, nw):
+        nw = norm_add_on(nw)
         out = copy.deepcopy(old)
         for k in ('extraTravel', 'driver'):
             out['lines'][k] = r2((out['lines'].get(k) or 0) + ((nw.get('lines') or {}).get(k) or 0))
         out['payable'] = out['lines']['payable'] = r2((old.get('payable') or 0) + (nw.get('payable') or 0))
         out['other'] = (old.get('other') or []) + (nw.get('other') or [])
         out['corr'] = (old.get('corr') or []) + (nw.get('corr') or [])
-        out['addOn'] = (old.get('addOn') or []) + [{
-            'num': nw_num,
-            'extraTravel': nw_et,
-            'driver': (nw.get('lines') or {}).get('driver') or 0,
-            'payable': nw.get('payable') or 0
-        }]
+        out['addOn'] = (old.get('addOn') or []) + [make_addon_entry(nw)]
         out['parts'] = parts
-    elif wages(nw) == 0 and wages(old) > 0 and nw_et > 0 and any(q.get('num') == nw_num for q in old_parts):
+    elif is_add_on(nw) and wages(old) > 0 and already_has(old, nw):
         out = copy.deepcopy(old)
         out['parts'] = parts
     else:
-        main = nw if nw_num >= old_num else old
+        main = nw if (nw.get('num') or 0) >= (old.get('num') or 0) else old
         out = copy.deepcopy(main)
         out['parts'] = parts
-        adds = [a for a in (old.get('addOn') or []) if a.get('num', 0) > (out.get('num') or 0)]
+        main_addons = main.get('addOn') or []
+
+        def in_main(a):
+            return any((q.get('num') or 0) == (a.get('num') or 0) and abs((q.get('payable') or 0) - (a.get('payable') or 0)) < 0.01 for q in main_addons)
+
+        adds = [a for a in (old.get('addOn') or []) if ((a.get('num') or 0) == 0 or (a.get('num') or 0) > (out.get('num') or 0)) and not in_main(a)]
         if adds:
-            out['addOn'] = adds
+            out['addOn'] = list(main_addons) + adds
             for a in adds:
-                out['lines']['extraTravel'] = r2((out['lines'].get('extraTravel') or 0) + a['extraTravel'])
-                out['lines']['driver'] = r2((out['lines'].get('driver') or 0) + a['driver'])
-                out['payable'] = out['lines']['payable'] = r2((out.get('payable') or 0) + a['payable'])
+                out['lines']['extraTravel'] = r2((out['lines'].get('extraTravel') or 0) + (a.get('extraTravel') or 0))
+                out['lines']['driver'] = r2((out['lines'].get('driver') or 0) + (a.get('driver') or 0))
+                out['payable'] = out['lines']['payable'] = r2((out.get('payable') or 0) + (a.get('payable') or 0))
 
     keep = [x for x in (old.get('notes') or []) if not re.match(r'^Bu hafta \d+ ayrı bordro', x)]
     auto_n = slip_auto_notes(out)
-    merged_notes = keep + [x for x in auto_n if x not in keep]
-    out['notes'] = list(dict.fromkeys(merged_notes))
+    out['notes'] = list(dict.fromkeys(keep + [x for x in auto_n if x not in keep]))
+    return out
+
+
+def merge_slip(old: dict, nw: dict) -> dict:
+    out = _merge_slip0(old, nw)
+    if not old or old.get('source') == 'elle' or not old.get('parts'):
+        return out
+    old_hol = old.get('hol') or []
+    nw_hol = nw.get('hol') or []
+    if not old_hol and not nw_hol:
+        return out
+
+    def hkey(q):
+        return f"{q.get('l')}|{q.get('pct')}|{(q.get('h') or 0):.3f}|{q.get('a')}"
+
+    have = set()
+    un = []
+    miss = []
+    for q in (out.get('hol') or []):
+        k = hkey(q)
+        if k not in have:
+            have.add(k)
+            un.append(q)
+    for q in list(old_hol) + list(nw_hol):
+        k = hkey(q)
+        if k not in have:
+            have.add(k)
+            un.append(q)
+            miss.append(q)
+
+    addon_nums = {a.get('num') or 0 for a in (out.get('addOn') or [])}
+    out_num = out.get('num') or 0
+    fix = [q for q in miss if (q.get('n') or 0) > 0 and (q.get('n') or 0) < out_num and (q.get('n') or 0) not in addon_nums]
+    if fix:
+        hol_fix_hours(out['hours'], out['lines'], out.get('rate') or 1.0, fix)
+    out['hol'] = un
     return out
 
 
@@ -250,9 +486,16 @@ def parse_slip_pages(pages_lines: list):
     if not m:
         m = re.search(r'Periode:\s*(\d\d)-(\d\d)-(\d{4})', txt)
     if not m:
-        return None, "Bordro dönemi bulunamadı."
+        alt_wk = re.search(r'Tijdvak:\s*Week\s*(\d+)\s*\((\d{4})\)', txt, re.I)
+        if alt_wk:
+            wn, yr = int(alt_wk.group(1)), int(alt_wk.group(2))
+            approx = datetime.date(yr, 1, 1) + datetime.timedelta(days=(wn - 1) * 7)
+            ws = week_start(approx.isoformat())
+        else:
+            return None, "Bordro dönemi bulunamadı."
+    else:
+        ws = week_start(f"{m.group(3)}-{m.group(2)}-{m.group(1)}")
 
-    ws = week_start(f"{m.group(3)}-{m.group(2)}-{m.group(1)}")
     wk = re.search(r'Tijdvak:\s*Week\s*(\d+)', txt)
     nm = re.search(r'Nummer loonspecificatie\s*:\s*(\d+)', txt)
     dt = re.search(r'Datum verloning\s*:\s*(\d\d)-(\d\d)-(\d{4})', txt)
@@ -263,13 +506,9 @@ def parse_slip_pages(pages_lines: list):
 
     rate = None
     for l in p1[:ti]:
-        r_m = re.search(r'Loon\s+.+?\s+-?\d+:\d\d(?:\s+\S+\s+[\d,]+%)?\s+(\d+,\d\d)\s', l)
+        r_m = re.match(r'^Loon\s+.+?\s+-?\d+(?::\d\d|,\d\d)(?:\s+(?:[^\d\s%]+\s+)?[\d.,]+\s*%)?\s+(\d+,\d\d)\s', l)
         if r_m and rate is None:
             rate = float(r_m.group(1).replace(',', '.'))
-    if rate is None:
-        m_min = re.search(r'Minimumuurloon:\s*€\s*(\d+,\d\d)', txt)
-        if m_min:
-            rate = float(m_min.group(1).replace(',', '.'))
 
     L = {}
     corr = []
@@ -282,6 +521,8 @@ def parse_slip_pages(pages_lines: list):
         hit = False
         for k, pat in SLIP_ROWS:
             if pat.search(l):
+                if k == 'housingGross' and sec == 'net':
+                    k = 'housingNet'
                 hit = True
                 if k == 'gross':
                     sec = 'ded'
@@ -309,9 +550,19 @@ def parse_slip_pages(pages_lines: list):
                 corr.append(f"{c.group(1)} {slip_clean(c.group(2))} {cn[-1] if cn else ''}".strip())
             elif sec != 'end':
                 on = slip_nums(l)
-                lb = re.match(r'^([A-Za-zÀ-ÿ][^\d€]*?)\s+(?:-?\d|€)', l)
+                lb = re.match(r'^((?:[12]e\s+)?[A-Za-zÀ-ÿ][^\d€]*(?:\d+(?:[.,]\d+)?%\s*)?)\s+(?:-?\d|€)', l)
                 if on and lb and not re.match(r'^(Totaal|Subtotaal|Omschrijving|Netto|Bruto|Fiscaal|Tarief|Uren|Aantal|Loon voor loonbelasting)\b', lb.group(1), re.I) and slip_safe(lb.group(1)):
                     other.append({'l': slip_clean(lb.group(1))[:48], 'a': on[-1], 's': sec})
+
+    if not (L.get('driver') or 0) > 0:
+        drv_re = re.compile(r'(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$', re.I)
+        for l in list(p1[ti + 1:]) + list(p1[:ti]):
+            dm = drv_re.search(l)
+            if dm:
+                ns = slip_nums(dm.group(0))
+                if ns and ns[-1] > 0:
+                    L['driver'] = ns[-1]
+                    break
 
     if 'payable' not in L:
         return None, "Netto te betalen satırı bulunamadı."
@@ -361,6 +612,12 @@ def parse_slip_pages(pages_lines: list):
             if p_nums:
                 paid_now = p_nums[0]
 
+    hol = slip_hol_lines(p1[:ti], other, ws)
+    if hol:
+        hol_fix_hours(hours, L, r_, hol)
+    if hours['norm'] + hours['irr'] + hours['over'] == 0:
+        warn.append('Saat satırları okunamadı veya bu bordroda saat yok.')
+
     slip_num = int(nm.group(1)) if nm else 0
     slip_date = f"{dt.group(3)}-{dt.group(2)}-{dt.group(1)}" if dt else ''
     slip = {
@@ -369,6 +626,7 @@ def parse_slip_pages(pages_lines: list):
         'num': slip_num,
         'date': slip_date,
         'rate': r_,
+        'rateFound': rate is not None,
         'hours': hours,
         'vacAccH': vac_acc,
         'lines': L,
@@ -377,6 +635,10 @@ def parse_slip_pages(pages_lines: list):
         'other': other,
         'parts': [{'num': slip_num, 'date': slip_date, 'paid': paid_now}]
     }
+    if hol:
+        for q in hol:
+            q['n'] = slip_num
+        slip['hol'] = hol
     slip['notes'] = slip_auto_notes(slip)
 
     return {

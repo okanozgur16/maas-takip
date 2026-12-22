@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v151`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v152`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v152 Değişiklikleri (Antigravity) — Bayram Bordroları, Ayrı Ek Bordro Dökümü & `pdf_parser.py` Tam Uyum Düzeltmeleri
+- **`holSplit` & `holGross` çalışılmamış/ayrı satırlı bayram ve park ek bordrosu uyumu:** (1) `holSplit(x, p)` artık `Loon normale/onregelmatige/overwerk` dışında ayrı brüt satır olarak gelen bayram ödemelerini (`Loon feestdagen`, `Feestdaguren`, `1e Kerstdag`, `Feestdag 100%` vb.) de idempotent biçimde `p.holPay` ve `p.wages` içinde gösterir (ET-regeling `housingGross` düşülmüş brütte bile korunur; ayrı `addOn` bordrosuna ait satırlar atlanır). (2) `holGross(x)` yalnızca `x.addOn` içindeki ayrı ek bordro satırlarını dışlar; böylece aynı haftada **park ek bordrosu** (`Paid Parking`) yüklü olsa bile ana bordrodaki bayram ödemesinin net etkisi (`gapWhy.holC`) doğru hesaplanır ve sahte `"ayarlarını kontrol et"` (`slipGap.big`) uyarısı çıkmaz.
+- **Genişletilmiş Hollanda Tatil Ayrıştırıcısı (`HOL_KW`, `slipHolLines`, `oneOffLb`, `parseSlipPages`):** `à` işareti olmayan (`8:00 100,00%`), açıklama içinde yüzde taşıyan (`Feestdag 100% 8:00`), ondalık saatli (`8,00`), `1e ` / `2e ` önekli (`1e Kerstdag`, `2e Kerstdag`) ve tüm Hollanda resmî tatil adlarını (`pasen/paas`, `pinkster`, `hemelvaart`, `koningsdag`, `bevrijdingsdag`) kapsayan satır okuma eklendi; üst tabloda iki ayrı tatil günü (`120 + 120`) varken alttaki `Omschrijving` özet satırının (`240`) ikinci kez sayılması engellendi.
+- **Ayrı Ek Bordro (`isApart` / `asAddOn`) Döküm, Yıllık Brüt/Zorgtoeslag ve Birikim Ortalaması Uyumu:** `renderBreak` içinde `Ek bordro` satırları yanıltıcı `"Düzeltme ve mahsup (Önceki haftalardan ya da borçtan)"` satırından ayrılıp **`Ek bordro (bayram ödeneği)`** / **`Sonradan gelen ek bordro`** olarak gösterilir. `mergeSlip0` `addOn` kayıtlarında `gross` ve `tax` saklar; `weekResult` `p.addOnGross` / `p.addOnTax` üzerinden ana bordro farkını bozmadan `Aylık Özet`, `Yıl Toplamları` ve `Zorgtoeslag` yıllık brüt sınırına dahil eder. `ugAvgPayInfo` (`ugBaseNet`) tek seferlik bayram/ek bordro sıçramalarını ayıklayarak `1–3` bordrolu kullanıcılarda haftalık birikim kapasitesinin şişmesini önler.
+- **Tatil Kartı Çelişkisi & `automation/pdf_parser.py` Tam `v152` Eşliği:** `holNoticeHTML` henüz vardiya girilmemiş tatil günlerinde (`!i.markedOff`) `#holAsk` (*"O gün çalışıyor musun?"*) ile çelişen `"çalışmıyorsun"` yerine `"henüz vardiya girilmedi (çalışmazsan)"`, izinli işaretlendiğinde `"çalışmıyorsun (izinli)"` yazar. `automation/pdf_parser.py` ön yüzdeki `v101/v131/v149/v150/v152` kurallarının tamamıyla birebir eşitlendi ve `adversarial_audit.js` genişletildi.
 
 ## v151 Değişiklikleri (Claude Pro)
 - `QT.late.end` = 22:00 / 23:00 / 00:00. Yalnız düğmeler değişti; listede olmayan kayıtlı saat (ör. 23:45) kutuda aynen kalır, hiçbir düğme seçili görünmez.

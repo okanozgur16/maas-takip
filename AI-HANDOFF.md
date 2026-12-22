@@ -6,11 +6,13 @@
 
 ---
 
+## v152 (`2026-12-22-shiftpay-v152`) — **Antigravity** — Bayram bordroları (`Loon feestdagen`/`1e-2e Kerstdag`/`à`-siz `%`/tüm NL tatilleri + çift tatil tekrarsız okuma), park ek bordrolu haftada bayram farkı (`holGross`/`gapWhy`), ayrı bayram ek bordrosunun Döküm/Aylık/Yıllık/Zorgtoeslag/Birikim uyumu, tatil kartı metin çelişkisi ve `automation/pdf_parser.py` tam `v152` eşliği tamamlandı
+- Ayrıntı: `AI-CONTEXT.md` v152. (`automation/pdf_parser.py` artık `v149`–`v152` tüm `parseSlipPages` + `mergeSlip` + bayram kurallarıyla %100 uyumludur.)
+
 ## v151 (`2026-12-22-shiftpay-v151`) — **Claude Pro** — Öğle vardiyası hızlı çıkış saatleri 22:00 / 23:00 / 00:00 (`QT.late.end`); varsayılan 14:30–00:00 ve kayıtlı vardiyalar aynı
 
 ## v150 (`2026-12-22-shiftpay-v150`) — **Claude Pro** — Resmî tatil haftası notu + bordrodan bayram ödemesi algılama ("Fark nereden geliyor?")
 - Ayrıntı: `AI-CONTEXT.md` v150. Gerçek bayram bordrosu henüz görülmedi (8 ve 15 Ocak 2027'de beklenen): satır adı farklıysa `slipHolLines` kalıbını genişlet.
-- `automation/pdf_parser.py` `merge_slip` v149/v150 kurallarını henüz içermiyor.
 
 ## v149 (`2026-12-21-shiftpay-v149`) — **Claude Pro** — Birikimden fazla düşme, tarihsiz tek seferlik kalem, ayrı bayram bordrosu ve eşitlemede çift eklenen ek bordro düzeltildi
 - Ayrıntı: `AI-CONTEXT.md` v149.
