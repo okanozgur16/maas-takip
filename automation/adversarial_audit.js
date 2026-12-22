@@ -901,13 +901,18 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   ok(Object.keys(NLD).length > 800 && Object.values(NLD).every((v) => !/[ğĞşŞıİçÇ]/.test(v)), 'v161: Dutch dictionary has no Turkish letters');
   // L( çağrılarında üst düzey virgül say: en az 3 argüman
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n'); let two = [];
-  for (const m of code.matchAll(/(?<![\w$.])L\(/g)) { if (code.slice(m.index - 9, m.index) === 'function ') continue; let i = m.index + 2, d = 1, q = '', n = 1; for (; i < code.length && d; i++) { const c = code[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; else if (c === ',' && d === 1) n++; } if (n < 3) two.push(code.slice(m.index, m.index + 70)); }
-  eq(two.length, 0, 'v161: every L() has a Dutch text' + (two.length ? ' -> ' + two.slice(0, 3).join(' | ') : ''));
+  for (const m of code.matchAll(/(?<![\w$.])L\(/g)) { if (code.slice(m.index - 9, m.index) === 'function ') continue; let i = m.index + 2, d = 1, q = '', n = 1; for (; i < code.length && d; i++) { const c = code[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; else if (c === ',' && d === 1) n++; } if (n < 4) two.push(code.slice(m.index, m.index + 70)); }
+  eq(two.length, 0, 'v162: every L() has Dutch and Polish text' + (two.length ? ' -> ' + two.slice(0, 3).join(' | ') : ''));
   const N = makeSandbox('nl', '2026-12-22');
   ok(N.sp.L('a', 'b', 'c') === 'c' && N.sp.L('a', 'b') === 'b' && N.sp.tx('Haftalık Plan') === 'Weekplan' && N.sp.pct(1.5) === '150%', 'v161: Dutch mode uses Dutch text');
   const nlTexts = Object.values(NLD).concat(REL.flatMap((r) => r.nl), [...code.matchAll(/, '((?:[^'\\]|\\.)*)'\)/g)].map((m) => m[1]).filter((v) => /\b(de|het|een|je|per|niet|van|voor)\b/i.test(v)));
   const clash = nlTexts.filter((v) => N.sp.tx(v) !== v); eq(clash.length, 0, 'v161: Dutch text is not translated twice' + (clash.length ? ' -> ' + clash.slice(0, 3).join(' | ') : ''));
   ok(N.sp.L('', '', 'laatste 1 weken') === 'laatste 1 week' && N.sp.L('', '', 'laatste 51 weken') === 'laatste 51 weken' && N.sp.L('', '', '2 dagen, 1 dagen') === '2 dagen, 1 dag', 'v161: Dutch singular');
+  const plM = /var I18N_PL = (\{[\s\S]*?\});\s*\r?\n/.exec(html); const PLD = require('vm').runInNewContext('(' + plM[1] + ')');
+  ok(Object.keys(NLD).every((k) => PLD[k] !== undefined) && Object.values(PLD).every((v) => !/[ğĞşŞıİçÇüÜöÖ]/.test(v)), 'v162: Polish dictionary is complete, no Turkish letters');
+  ok(REL.every((r) => Array.isArray(r.pl) && r.pl.length === r.en.length), 'v162: REL notes have Polish text');
+  const P = makeSandbox('pl', '2026-12-22'); const plC = Object.values(PLD).concat(REL.flatMap((r) => r.pl)).filter((v) => P.sp.tx(v) !== v && P.sp.tx(v) !== P.sp.L('', '', '', v)); eq(plC.length, 0, 'v162: Polish text is not translated twice' + (plC.length ? ' -> ' + plC.slice(0, 3).join(' | ') : ''));
+  eq(['1 zmian', '2 zmian', '5 zmian', '12 zmian', '22 zmian', 'z ostatnich 3 pasków', '1 dni', '8:32 zmian'].map((x) => P.sp.L('', '', '', x)).join('|'), '1 zmiana|2 zmiany|5 zmian|12 zmian|22 zmiany|z ostatnich 3 pasków|1 dzień|8:32 zmian', 'v162: Polish plurals');
   const EN2 = makeSandbox('en', '2026-12-22'); ok(EN2.sp.tx('Not now') === 'Not now' && EN2.sp.tx('Not') === 'Note' && EN2.sp.tx('Per 24') === 'Thu 24', 'v161: "Not now" stays English');
 }
 if (failures > 0) {

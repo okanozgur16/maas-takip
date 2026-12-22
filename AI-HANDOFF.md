@@ -6,6 +6,9 @@
 
 ---
 
+## v162 (`2026-12-22-shiftpay-v162`) — **Claude Pro** — Lehçe eklendi; yeni metin artık dört dilde: `L('tr', 'en', 'nl', 'pl')`, `REL` için `nl` + `pl`
+- CI eksik dili yakalar. `cloudflare_manage prod_worker_health` 1042 hatası arıza değildir (worker'lar birbirini workers.dev adresinden çağıramaz); dışarıdan `GET /` ile bak.
+
 ## v161 (`2026-12-22-shiftpay-v161`) — **Claude Pro** — Uygulamanın tamamı Felemenkçe (`nl`); üst manzara depo, arka plan bir tık mat
 - **Antigravity için:** artık üç dil var: `L('tr', 'en', 'nl')`, `REL` için `nl: [...]`. Ayrıntı `AI-CONTEXT.md` v161.
 

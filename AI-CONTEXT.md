@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v161`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v162`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v162 Değişiklikleri (Claude Pro) — Lehçe (dördüncü dil)
+- `L(tr, en, nl, pl)`; `I18N_PL`; `REL[].pl`; bildirim sunucusu `TXT.pl`; tarih adları `DAYS_PL/DAYS_LONG_PL/MONTHS_PL`, `CAL_M_PL` (tarih içinde, tamlayan hali) ve `CAL_N_PL` (başlıkta).
+- `pl1()` sayıya göre çoğul (1 zmiana / 2 zmiany / 5 zmian). Metni tamlayan çoğulla yaz; "ostatnich N" ve "z N" kalıplarına dokunmaz.
+- Hiç verisi olmayan yeni kullanıcıda tarayıcı dili Lehçe ya da Felemenkçeyse uygulama o dilde açılır (Türkçe de listedeyse Türkçe); mevcut kullanıcının dili değişmez.
+- `trLetter` bütün Latin harflerini kapsar: Türkçe sözlük parçaları başka dilin kelimesinin içine giremez.
 
 ## v161 Değişiklikleri (Claude Pro) — Felemenkçe (üçüncü dil) + depo manzarası
 - `LANG` = `tr` | `en` | `nl` (`-lang` anahtarı). `L(tr, en, nl)`; üçüncü argüman yoksa İngilizce. Ekranda çevrilen parçalar: `TRD` = `I18N_EN` üstüne `I18N_NL`. Yeni metin eklerken üç dili de yaz; CI'daki v161 testi eksik `nl` argümanını yakalar.

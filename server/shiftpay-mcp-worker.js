@@ -983,7 +983,7 @@ async function runTool(name, args, env) {
       const out = [];
       try {
         const r1 = await fetch(`${PROD_WORKER_URL}/api/vapid`);
-        out.push(`• GET /api/vapid -> ${r1.status}: ${(await r1.text()).slice(0, 200)}`);
+        const b1 = (await r1.text()).slice(0, 200); out.push(/1042/.test(b1) ? '• Bildirim sunucusu: buradan ölçülemez (1042: worker\'lar birbirini workers.dev adresinden çağıramaz, arıza değildir). Dışarıdan GET / ile veya get_schedules ile kontrol et.' : `• GET /api/vapid -> ${r1.status}: ${b1}`);
       } catch (e) {
         out.push(`• GET /api/vapid hata: ${e.message}`);
       }
