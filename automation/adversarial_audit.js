@@ -708,6 +708,34 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
   sp.fireClick('calToggle');
   sp.fireClick('calDay', { 'data-d': '2026-12-19' });
   ok(els.cal.innerHTML.includes('data-act="edit"') && els.cal.innerHTML.includes('data-id="cal_e1"'), 'Calendar day detail renders directly tappable shift edit row');
+
+  // (6) v157: Week 53 YTD rollover renders "Hafta 1" (never "Hafta 54"), Wednesday Datum verloning (06-01-2027) maps YTD asOf to Week 53 (2026-12-28), and Frosted Glass / Matte surface toggle works
+  sp.setToday('2027-01-08');
+  sp.setState({ v: 3, settings: { rate: 15 }, entries: [], slips: {} });
+  // Separate holiday add-on for Week 52 issued on Wednesday 06-01-2027 whose 2027 cumulative gross (720) already covers Week 53 (600) + add-on (120)
+  sp.applySlip({
+    ws: '2026-12-21',
+    slip: {
+      week: 52, source: 'pdf', num: 2, date: '2027-01-06', rate: 15, rateFound: true,
+      hours: { norm: 8, irr: 0, over: 0, vac: 0 }, vacAccH: null,
+      lines: { wN: 0, wI: 0, wO: 0, leer: 0, vacPay: 0, vacGeld: 0, advPay: 0, pensComp: 0, housingGross: 0, gross: 120, paww: 0, azv: 0, stipp: 0, wia: 0, lbT: 0, lbB: 25, whk: 0, netLoon: 95, housingNet: 0, driver: 0, utilities: 0, insurance: 0, extraIns: 0, extraTravel: 0, payable: 95 },
+      payable: 95, corr: [], other: [{ l: 'Feestdag 100%', a: 120, s: 'bruto' }], parts: [{ num: 2, date: '2027-01-06', paid: 95 }],
+      hol: [{ l: 'Feestdag 100%', h: 8, pct: 100, a: 120, w: 0, n: 2 }]
+    },
+    cum: { gross: 720, tax: 95, ins: 38.01, vacBal: 40 },
+    warn: []
+  });
+  eq(sp.getState().ytdByYear['2027'].asOf, '2026-12-28', 'Wednesday 06-01-2027 Datum verloning maps 2027 YTD asOf to Week 53 (2026-12-28), preventing Week 53 double-count');
+  sp.getView().yrSel = '2027';
+  sp.renderYear();
+  ok(els.year.innerHTML.includes('Hafta 1 ve sonrasında') && !els.year.innerHTML.includes('Hafta 54'), 'renderYear after Week 53 YTD displays "Hafta 1 ve sonrasında" instead of non-existent "Hafta 54"');
+  delete sp.getView().yrSel;
+  ok(!els.html.classList.contains('ui-matte'), 'Frosted Glass (BF1 HUD) surface style is active by default');
+  sp.fireClick('uiGlass', { 'data-v': 'matte' });
+  ok(els.html.classList.contains('ui-matte') && sp.getState().ui.glass === 'matte', 'Switching surface style to Classic Matte toggles html.ui-matte and persists state.ui.glass');
+  sp.fireClick('uiGlass', { 'data-v': 'glass' });
+  ok(!els.html.classList.contains('ui-matte') && sp.getState().ui.glass === 'glass', 'Switching surface style back to Frosted Glass removes html.ui-matte');
+  sp.setToday('2026-12-19');
 }
 
 /* --------------------------------------------------------------------------

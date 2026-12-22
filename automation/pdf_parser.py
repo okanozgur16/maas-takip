@@ -359,6 +359,31 @@ def _merge_slip0(old: dict, nw: dict) -> dict:
         c['notes'] = []
         return c
 
+    def make_addon_entry(src):
+        Ls = (src or {}).get('lines') or {}
+        return {
+            'num': src.get('num') or 0,
+            'extraTravel': Ls.get('extraTravel') or 0,
+            'driver': Ls.get('driver') or 0,
+            'payable': src.get('payable') or 0,
+            'gross': Ls.get('gross') or 0,
+            'tax': r2((Ls.get('lbT') or 0) + (Ls.get('lbB') or 0)),
+        }
+
+    # v156/v157: if a small holiday slip already had a parking add-on attached before the main slip arrives, unwrap both as add-ons
+    if old.get('addOn') and len(old['addOn']) > 0 and wages(old) > 0 and wages(nw) > 0:
+        bare = copy.deepcopy(old)
+        ad_o = bare.pop('addOn')
+        for a in ad_o:
+            bare['lines']['extraTravel'] = r2((bare['lines'].get('extraTravel') or 0) - (a.get('extraTravel') or 0))
+            bare['lines']['driver'] = r2((bare['lines'].get('driver') or 0) - (a.get('driver') or 0))
+            bare['payable'] = bare['lines']['payable'] = r2((bare.get('payable') or 0) - (a.get('payable') or 0))
+        if is_apart(bare, nw):
+            bare = as_add_on(bare)
+            bare['addOn'] = [make_addon_entry(bare)] + list(ad_o)
+            bare['other'] = list(bare.get('other') or []) + [o for o in (old.get('other') or []) if o and o.get('s') == 'net']
+            old = bare
+
     if is_apart(nw, old):
         nw = as_add_on(nw)
     elif is_apart(old, nw):
@@ -379,16 +404,21 @@ def _merge_slip0(old: dict, nw: dict) -> dict:
     def already_has(base, cand):
         return any(same_part(q, p) for q in (base.get('parts') or []) for p in (cand.get('parts') or []))
 
-    def make_addon_entry(src):
-        Ls = (src or {}).get('lines') or {}
-        return {
-            'num': src.get('num') or 0,
-            'extraTravel': Ls.get('extraTravel') or 0,
-            'driver': Ls.get('driver') or 0,
-            'payable': src.get('payable') or 0,
-            'gross': Ls.get('gross') or 0,
-            'tax': r2((Ls.get('lbT') or 0) + (Ls.get('lbB') or 0)),
-        }
+    if is_add_on(old) and is_add_on(nw):
+        if already_has(old, nw):
+            return copy.deepcopy(old if len(old.get('parts') or []) >= len(nw.get('parts') or []) else nw)
+        old = norm_add_on(old)
+        nw = norm_add_on(nw)
+        out = copy.deepcopy(old)
+        out['addOn'] = list(old.get('addOn') or [make_addon_entry(old)]) + list(nw.get('addOn') or [make_addon_entry(nw)])
+        for k in ('extraTravel', 'driver', 'gross', 'lbT', 'lbB'):
+            out['lines'][k] = r2(((old.get('lines') or {}).get(k) or 0) + ((nw.get('lines') or {}).get(k) or 0))
+        out['payable'] = out['lines']['payable'] = r2((old.get('payable') or 0) + (nw.get('payable') or 0))
+        out['other'] = list(old.get('other') or []) + list(nw.get('other') or [])
+        out['parts'] = parts
+        out['num'] = max(old.get('num') or 0, nw.get('num') or 0)
+        out['notes'] = list(dict.fromkeys((old.get('notes') or []) + (nw.get('notes') or [])))
+        return out
 
     if is_add_on(old) and wages(nw) > 0:
         old = norm_add_on(old)
@@ -486,7 +516,7 @@ def ytd_take(store: dict, r: dict) -> None:
     day = lambda iso, n: (datetime.date.fromisoformat(iso) + datetime.timedelta(days=n)).isoformat()
     at = slip.get('date') if re.match(r'^\d{4}-\d\d-\d\d$', slip.get('date') or '') else day(ws, 10)
     yr, num = at[:4], int(slip.get('num') or 0)
-    as_of = max(week_start(day(at, -11)), ws)
+    as_of = max(week_start(day(at, -9)), ws)
 
     def year_of(o):
         if not o or not o.get('asOf'):

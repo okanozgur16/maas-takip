@@ -1702,6 +1702,161 @@ body:has(.ovx:not([hidden])){overflow:hidden}
 .ann-cur{display:grid;gap:6px}
 .ann-ok{margin:0;color:var(--good);font-size:13px;font-weight:600}
 .hl-ann{font-weight:600}
+
+/* v157: Battlefield 1 Füme Buzlu Cam (Frosted HUD) Teması — html:not(.ui-matte) */
+html:not(.ui-matte),html:not(.ui-matte)[data-theme="light"]{
+  --bg:#eaf0f8;
+  --surface:rgba(255,255,255,.64);
+  --surface2:rgba(15,23,42,.042);
+  --line:rgba(15,23,42,.10);
+  --glass-card:rgba(255,255,255,.66);
+  --glass-nav:rgba(255,255,255,.72);
+  --glass-sheet:rgba(248,250,255,.86);
+  --glass-sub:rgba(255,255,255,.48);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.88);
+  --shadow:0 10px 30px rgba(15,23,42,.065),0 1px 2px rgba(15,23,42,.04);
+}
+@media (prefers-color-scheme:dark){
+  html:not(.ui-matte):not([data-theme="light"]){
+    --bg:#080c14;
+    --surface:rgba(20,27,41,.56);
+    --surface2:rgba(255,255,255,.044);
+    --line:rgba(255,255,255,.105);
+    --glass-card:rgba(16,22,34,.58);
+    --glass-nav:rgba(13,18,29,.66);
+    --glass-sheet:rgba(14,19,30,.82);
+    --glass-sub:rgba(255,255,255,.034);
+    --glass-edge:inset 0 1px 0 rgba(255,255,255,.09);
+    --shadow:0 12px 34px rgba(0,0,0,.38),0 1px 2px rgba(0,0,0,.28);
+  }
+}
+html:not(.ui-matte)[data-theme="dark"]{
+  --bg:#080c14;
+  --surface:rgba(20,27,41,.56);
+  --surface2:rgba(255,255,255,.044);
+  --line:rgba(255,255,255,.105);
+  --glass-card:rgba(16,22,34,.58);
+  --glass-nav:rgba(13,18,29,.66);
+  --glass-sheet:rgba(14,19,30,.82);
+  --glass-sub:rgba(255,255,255,.034);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.09);
+  --shadow:0 12px 34px rgba(0,0,0,.38),0 1px 2px rgba(0,0,0,.28);
+}
+html:not(.ui-matte) body{background:transparent;position:relative}
+html:not(.ui-matte) body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 76% 56% at 14% 8%,rgba(67,97,238,.13),transparent 68%),
+    radial-gradient(ellipse 64% 48% at 86% 14%,rgba(14,165,233,.10),transparent 66%),
+    radial-gradient(ellipse 72% 54% at 88% 92%,rgba(234,152,62,.09),transparent 68%),
+    linear-gradient(155deg,#eef3fa 0%,#e6edf7 50%,#eaf0f8 100%);
+}
+@media (prefers-color-scheme:dark){
+  html:not(.ui-matte):not([data-theme="light"]) body::before{
+    background:
+      radial-gradient(ellipse 78% 58% at 14% 8%,rgba(68,118,204,.24),transparent 68%),
+      radial-gradient(ellipse 62% 46% at 85% 16%,rgba(56,189,248,.105),transparent 66%),
+      radial-gradient(ellipse 74% 54% at 88% 92%,rgba(224,136,54,.135),transparent 68%),
+      radial-gradient(ellipse 60% 44% at 48% 42%,rgba(99,102,241,.09),transparent 72%),
+      linear-gradient(155deg,#070b13 0%,#0c1321 48%,#090e18 100%);
+  }
+}
+html:not(.ui-matte)[data-theme="dark"] body::before{
+  background:
+    radial-gradient(ellipse 78% 58% at 14% 8%,rgba(68,118,204,.24),transparent 68%),
+    radial-gradient(ellipse 62% 46% at 85% 16%,rgba(56,189,248,.105),transparent 66%),
+    radial-gradient(ellipse 74% 54% at 88% 92%,rgba(224,136,54,.135),transparent 68%),
+    radial-gradient(ellipse 60% 44% at 48% 42%,rgba(99,102,241,.09),transparent 72%),
+    linear-gradient(155deg,#070b13 0%,#0c1321 48%,#090e18 100%);
+}
+/* Ana cam paneller: bulanıklık yalnız üst kapsayıcılarda çalışır (mobilde 60/120 FPS akıcılık) */
+html:not(.ui-matte) .top,
+html:not(.ui-matte) .card,
+html:not(.ui-matte) .holask,
+html:not(.ui-matte) .sechead,
+html:not(.ui-matte) .pwabanner,
+html:not(.ui-matte) .app-footer{
+  background:var(--glass-card);
+  backdrop-filter:blur(22px) saturate(1.35);
+  -webkit-backdrop-filter:blur(22px) saturate(1.35);
+  box-shadow:var(--shadow),var(--glass-edge);
+}
+html:not(.ui-matte) .hello{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--glass-card)),var(--glass-card));
+  backdrop-filter:blur(22px) saturate(1.35);
+  -webkit-backdrop-filter:blur(22px) saturate(1.35);
+  box-shadow:var(--shadow),var(--glass-edge);
+}
+html:not(.ui-matte) .weeknav{
+  background:var(--glass-sub);
+  box-shadow:var(--glass-edge);
+}
+@media (min-width:960px){
+  html:not(.ui-matte):not(.ui-classic) .maassubtabs{
+    background:var(--glass-nav);
+    backdrop-filter:blur(24px) saturate(1.35);
+    -webkit-backdrop-filter:blur(24px) saturate(1.35);
+    box-shadow:var(--shadow),var(--glass-edge);
+  }
+  html:not(.ui-matte):not(.ui-classic) .maassubtabs button[aria-pressed="true"]{
+    background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent),rgba(255,255,255,.03));
+    border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  }
+  html:not(.ui-matte):not(.ui-classic) .maassubtabs button[aria-pressed="true"]::before{
+    box-shadow:0 0 12px color-mix(in srgb,var(--accent) 70%,transparent);
+  }
+}
+@media (max-width:959px){
+  html:not(.ui-matte):not(.ui-classic) .maassubbar{
+    background:var(--glass-nav) !important;
+    backdrop-filter:blur(24px) saturate(1.45);
+    -webkit-backdrop-filter:blur(24px) saturate(1.45);
+  }
+}
+/* İç HUD kutuları: çift blur olmadan ince yarı-saydam BF1 katman derinliği */
+html:not(.ui-matte) .day,
+html:not(.ui-matte) .item,
+html:not(.ui-matte) .savg-kpi,
+html:not(.ui-matte) .savg-fx-pill,
+html:not(.ui-matte) .savg-fx-conv,
+html:not(.ui-matte) .brk-drow:not(.good),
+html:not(.ui-matte) .zorg-rows,
+html:not(.ui-matte) .savg-sc-rows{
+  background:var(--glass-sub);
+}
+html:not(.ui-matte) .item:hover,
+html:not(.ui-matte) .btn:hover{
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface2));
+}
+html:not(.ui-matte) .btn:not(.primary):not(.btn-emerald):not(.btn-pb){
+  background:var(--glass-sub);
+}
+/* Açılır pencereler ve yapışkan başlık/alt çubuklar: okunaklı füme cam */
+html:not(.ui-matte) .sheet,
+html:not(.ui-matte) .wz,
+html:not(.ui-matte) .tour-box{
+  background:var(--glass-sheet);
+  backdrop-filter:blur(26px) saturate(1.35);
+  -webkit-backdrop-filter:blur(26px) saturate(1.35);
+  box-shadow:0 24px 60px rgba(0,0,0,.42),var(--glass-edge);
+}
+html:not(.ui-matte) .sh-head,
+html:not(.ui-matte) .ovx .sh-head,
+html:not(.ui-matte) .sh-foot{
+  background:var(--glass-sheet);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+/* Windows/Android açılır <select> menülerinde şeffaf zemin yüzünden yazı kaybolmasın */
+html:not(.ui-matte) select option{background:#ffffff;color:#141824}
+@media (prefers-color-scheme:dark){
+  html:not(.ui-matte):not([data-theme="light"]) select option{background:#121826;color:#eef0f7}
+}
+html:not(.ui-matte)[data-theme="dark"] select option{background:#121826;color:#eef0f7}
+@media (prefers-reduced-transparency:reduce){
+  html:not(.ui-matte){--glass-card:var(--surface);--glass-nav:var(--surface);--glass-sheet:var(--surface)}
+  html:not(.ui-matte) .top,html:not(.ui-matte) .card,html:not(.ui-matte) .hello,html:not(.ui-matte) .sheet{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -2378,6 +2533,27 @@ function setUiVer(v){
   if ($('ov2') && !$('ov2').hidden) renderSettings();
 }
 applyUiVer();
+
+var UI_GLASS = (function(){
+  try {
+    var saved = localStorage.getItem(LS + '-ui-glass');
+    if (saved === 'matte' || saved === 'glass') return saved;
+    if (state && state.ui && (state.ui.glass === 'matte' || state.ui.glass === 'glass')) return state.ui.glass;
+    return 'glass';
+  } catch (e) { return 'glass'; }
+})();
+function applyUiGlass(){
+  try { document.documentElement.classList.toggle('ui-matte', UI_GLASS === 'matte'); } catch (e) {}
+}
+function setUiGlass(v){
+  UI_GLASS = v === 'matte' ? 'matte' : 'glass';
+  try { localStorage.setItem(LS + '-ui-glass', UI_GLASS); } catch (e) {}
+  if (state && state.ui){ state.ui.glass = UI_GLASS; }
+  applyUiGlass();
+  commit();
+  if ($('ov2') && !$('ov2').hidden) renderSettings();
+}
+applyUiGlass();
 
 var THEME = (function(){ try { var t = localStorage.getItem(LS + '-theme'); return (t === 'light' || t === 'dark') ? t : 'auto'; } catch (e) { return 'auto'; } })();
 function isDarkNow(){
@@ -3266,8 +3442,8 @@ function renderNyNote(){
   var el = $('nyNote'); if (!el) return;
   var d = toISO(new Date()), on = !nyShut && d >= NY_FROM && d <= NY_TO;
   el.hidden = !on; if (!on){ el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="ny-h"><b>⚠️ ' + L('Yeni yıl dönemi: hesaplamalar farklı çıkabilir', 'New year period: calculations may be off') + '</b><button type="button" class="icon" data-act="nyClose" aria-label="' + L('Kapat', 'Close') + '">✕</button></div><div class="ny-p">' +
-    L('Yeni yıl öncesinde tatil birikimleri ve gelirlerinizde değişen ödemeler nedeniyle bu haftalarda yanlış hesaplamalar olacaktır. Yeni yıldaki ücretler baz alınarak düzeltilecektir.', 'Holiday accruals and changing payments before the new year will cause some incorrect calculations in these weeks. They will be corrected based on the new year’s wages.') + '</div>';
+  el.innerHTML = '<div class="ny-h"><b>⚠️ ' + L('Yeni yıl dönemi: bordro ve tahmin farklı çıkabilir', 'New year period: payslips and estimates may differ') + '</b><button type="button" class="icon" data-act="nyClose" aria-label="' + L('Kapat', 'Close') + '">✕</button></div><div class="ny-p">' +
+    L('Yıl sonu tatil ödemeleri, izin birikimleri ve yeni yıl ücret zamları işyerine göre değiştiği için bu haftalarda tahmin ile bordro arasında fark oluşabilir. Yeni yılın ilk bordrosunu eklediğinde güncel ücretin otomatik öğrenilir.', 'Year-end holiday pay, leave accruals and new-year wage changes vary by workplace, so your estimate and payslip may differ in these weeks. Once you add your first new-year payslip, your updated rate is learned automatically.') + '</div>';
 }
 document.addEventListener('visibilitychange', function(){
   if (document.hidden){ nyHidAt = Date.now(); return; }
@@ -3327,7 +3503,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v156';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v157';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -6174,7 +6350,8 @@ function renderYear(){
   var vacStat = ytdOk
     ? st(L('Tatil bakiyesi', 'Holiday balance'), hm((+y.vacBal || 0) + a.acc - a.taken) + ' ' + L('saat', 'hrs'), L('Tahmini', 'Estimated'))
     : ((a.acc > 0 || a.taken > 0) ? st(L('Biriken tatil hakkı', 'Holiday hours earned'), hm(a.acc) + ' ' + L('saat', 'hrs'), a.taken > 0 ? L('Kullanılan: ', 'Used: ') + hm(a.taken) : L('Tahmini', 'Estimated')) : '');
-  if (!a.n) h += '<div class="empty-day" style="padding-left:0">' + (ytdOk ? L('Hafta ' + (wk + 1) + ' ve sonrasında girdiğin haftalar burada toplanır.', 'Weeks you enter from week ' + (wk + 1) + ' onwards are totalled here.') : L('Bu yıl girdiğin haftalar burada toplanır.', 'Weeks you enter this year are totalled here.')) + '</div>';
+  var nextWk = ytdOk ? isoWeek(addDays(y.asOf, 7)) : 1;
+  if (!a.n) h += '<div class="empty-day" style="padding-left:0">' + (ytdOk ? L('Hafta ' + nextWk + ' ve sonrasında girdiğin haftalar burada toplanır.', 'Weeks you enter from week ' + nextWk + ' onwards are totalled here.') : L('Bu yıl girdiğin haftalar burada toplanır.', 'Weeks you enter this year are totalled here.')) + '</div>';
   else h += '<div class="stats">' + st(L('Net kalan (park hariç)', 'Net left (excl. parking)'), eur(r2(a.net)), a.park > 0 ? '+' + eur(r2(a.park)) + ' ' + L('park hariç', 'excl. parking') : '', 'inc') + st(L('Brüt maaş', 'Gross pay'), eur(r2(a.gross)), '', 'inc') + st(L('Gelir vergisi', 'Income tax'), eur(r2(a.tax)), '', 'exp') + st(L('Tatil parası', 'Holiday pay'), eur(r2(a.vac)), '', 'inc') + st(L('Kira', 'Rent'), eur(r2(a.rent)), '', 'exp') + st(L('Araç ek ödemesi', 'Car allowance'), eur(r2(a.drv)), '', 'inc') + vacStat + '</div>';
   h += zorgYearHTML(yr, ytdOk, y, wk, aw, a, ns, ne);
   document.getElementById('year').innerHTML = h;
@@ -6795,7 +6972,7 @@ function healSlipDriver(ws){
    ocakta ödenir ve üzerinde yeni yılın toplamı vardır → eski yılın toplamını ezmez. En yeni tarihli bordro geçerlidir (at + num); asOf = toplamın kapsadığı son hafta. */
 function ytdTake(r){
   var at = /^\d{4}-\d\d-\d\d$/.test(r.slip.date || '') ? r.slip.date : addDays(r.ws, 10), yr = at.slice(0, 4), num = +r.slip.num || 0;
-  var cov = weekStart(addDays(at, -11)), asOf = cov > r.ws ? cov : r.ws;
+  var cov = weekStart(addDays(at, -9)), asOf = cov > r.ws ? cov : r.ws;
   var put = function(o, same){
     var newer = !o || !o.asOf || ytdNewer({ at: at, num: num, asOf: r.ws, gross: r.cum.gross }, o);
     if (!newer){ if (same && r.ws > o.asOf) o.asOf = r.ws; return o; }
@@ -7660,6 +7837,7 @@ function renderSettings(){
     h += '<div class="syncbox" style="margin-top:14px"><div class="subhead">🎨 ' + L('Dil, Tema & Arayüz Düzeni', 'Language, Theme & Layout') + '</div>'
       + '<div class="langrow" style="margin:6px 0 8px"><span>Dil / Language</span><div class="seg" role="group"><button type="button" data-act="lang" data-v="tr" aria-pressed="' + (LANG === 'tr') + '">Türkçe</button><button type="button" data-act="lang" data-v="en" aria-pressed="' + (LANG === 'en') + '">English</button></div></div>'
       + '<div class="langrow" style="margin:0 0 8px"><span>' + L('Tema (Beyaz / Siyah)', 'Theme (Light / Dark)') + '</span><div class="seg" role="group"><button type="button" data-act="themeSet" data-v="light" aria-pressed="' + (THEME === 'light') + '">☀️ ' + L('Açık', 'Light') + '</button><button type="button" data-act="themeSet" data-v="dark" aria-pressed="' + (THEME === 'dark') + '">🌙 ' + L('Koyu', 'Dark') + '</button><button type="button" data-act="themeSet" data-v="auto" aria-pressed="' + (THEME === 'auto') + '">💻 ' + L('Sistem', 'System') + '</button></div></div>'
+      + '<div class="langrow" style="margin:0 0 8px"><span>' + L('Yüzey Görünümü', 'Surface Style') + '</span><div class="seg" role="group"><button type="button" data-act="uiGlass" data-v="glass" aria-pressed="' + (UI_GLASS !== 'matte') + '">✨ ' + L('Saydam Cam', 'Frosted Glass') + '</button><button type="button" data-act="uiGlass" data-v="matte" aria-pressed="' + (UI_GLASS === 'matte') + '">◼️ ' + L('Klasik Mat', 'Classic Matte') + '</button></div></div>'
       + '<small class="fh">' + L('Kategori sekmeli görünüm ile tüm kartların alt alta sıralandığı görünüm arasında tek dokunuşla geçiş yapabilirsin.', 'Switch anytime between the category-tabbed layout and the sequential all-in-one layout with one tap.') + '</small><div class="seg" role="group" style="margin-top:6px"><button type="button" data-act="uiVer" data-v="v2" aria-pressed="' + (UI_VER !== 'classic') + '">✨ ' + L('Kategori Tasarımı', 'Category Layout') + '</button><button type="button" data-act="uiVer" data-v="classic" aria-pressed="' + (UI_VER === 'classic') + '">📋 ' + L('Sıralamalı Tasarım', 'Sequential Layout') + '</button></div></div>';
     if (isOwner()){
       h += '<div class="syncbox" style="margin-top:12px"><div class="subhead">🤖 ' + L('Yapay Zeka (Claude / GPT / Gemini / Antigravity) Köprüsü (Özel)', 'Universal AI Continuation Bridge (Private)') + '</div><small class="fh">' + L('Sadece senin şifreleme kodunla görünür. Telefondan veya bilgisayardan herhangi bir yapay zekada projeye kaldığın yerden sıfır veri ve sürüm kaybıyla devam etmek için kopyalayıp yapıştır.', 'Private to owner. Copy the universal AI context prompt to continue development from any AI assistant.') + '</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-act="copyAiCtx">📋 ' + L('AI Devam Kodunu Kopyala', 'Copy AI Context Prompt') + '</button><a class="btn small" href="https://github.com/okanozgur16/maas-takip" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a><span id="aiCtxMsg" class="sub"></span></div></div>';
@@ -7831,8 +8009,13 @@ function applyTab(){
     if (savedLay === 'classic' || savedLay === 'v2') UI_VER = savedLay;
     else if (state && state.ui && (state.ui.uiVer === 'classic' || state.ui.uiVer === 'v2')) UI_VER = state.ui.uiVer;
     else UI_VER = 'v2';
+    var savedGl = localStorage.getItem(LS + '-ui-glass');
+    if (savedGl === 'matte' || savedGl === 'glass') UI_GLASS = savedGl;
+    else if (state && state.ui && (state.ui.glass === 'matte' || state.ui.glass === 'glass')) UI_GLASS = state.ui.glass;
+    else UI_GLASS = 'glass';
   } catch (e) {}
   applyUiVer();
+  applyUiGlass();
   applyMaasSub();
 }
 
@@ -7995,8 +8178,8 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.1', d: '2026-12-22', tr: ['[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) hesaplamaların farklı çıkabileceğini hatırlatan not', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[calc] Yıl toplamları: ocakta ödenen ek bordro artık 2026 toplamını değiştirmiyor', '[calc] Birikimim: tatil gününün yerine ödenen bayram parası ortalamayı düşürmüyor', '[calc] Haftalık fazla mesai ve tatil saati bordrolardan daha doğru öğreniliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
-    en: ['[new] Read this › “Learn how to use the app”: a step-by-step tour that shows what is where', '[new] A note during the new year period (until 8 January) that calculations may be off', '[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[calc] Year totals: an extra payslip paid in January no longer changes the 2026 total', '[calc] My Savings: holiday pay for a missed day no longer lowers the average', '[calc] Weekly overtime and holiday hours are learned more accurately from payslips', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
+  { n: '3.1', d: '2026-12-22', tr: ['[ui] Yeni füme buzlu cam (saydam HUD) arayüz teması eklendi (istersen Ayarlar › Yedek’ten Klasik Mat görünüme geçebilirsin)', '[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) bordro ve tahmin farklarını açıklayan bilgilendirme notu', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[calc] Yıl toplamları: ocakta ödenen ek bordro artık 2026 toplamını değiştirmiyor ve Hafta 53 sonrası Hafta 1 geçişi düzeltildi', '[calc] Birikimim: tatil gününün yerine ödenen bayram parası ortalamayı düşürmüyor', '[calc] Haftalık fazla mesai ve tatil saati bordrolardan daha doğru öğreniliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
+    en: ['[ui] New frosted-glass translucent HUD interface theme (you can switch to Classic Matte anytime in Settings › Backup)', '[new] Read this › “Learn how to use the app”: a step-by-step tour that shows what is where', '[new] An informational note during the new year period (until 8 January) explaining year-end payslip differences', '[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[calc] Year totals: an extra payslip paid in January no longer changes the 2026 total and Week 53 → Week 1 rollover is fixed', '[calc] My Savings: holiday pay for a missed day no longer lowers the average', '[calc] Weekly overtime and holiday hours are learned more accurately from payslips', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
   { n: '3.0', d: '2026-12-21', tr: ['[ui] Birikimim & Hedefim yenilendi: hedef tarihi, kalan tutar ve cebine kalan harçlık tek bakışta en üstte görünüyor', '[new] Birikimim: “+ Birikime Ekle” artık pencere sormadan tek dokunuşla (+€50, +€100, +€200, +€500) ekleme ve düşme yapıyor', '[ui] Takvimde bir güne dokunduğunda o günün vardiyasını doğrudan takvim kartından düzenleyebilirsin', '[fix] Vardiya ekleme, Haftalık Hedef mola hesabı, Planbition penceresi ve geçmiş bordro döküm etiketleri iyileştirildi', '[calc] Sonradan gelen ek bordro (bayram ödeneği, park) asıl maaşın üstüne doğru ekleniyor', '[calc] Birikimim: birikiminden fazlasını düşünce toplam paran fazladan azalmıyor', '[calc] Birikimim: tarihsiz tek seferlik kalem maaş günü gelmeden hesaptan çıkmıyor'],
     en: ['[ui] My Savings & Goal redesigned: your target date, remaining amount and pocket allowance now appear right at the top at a glance', '[new] My Savings: "+ Add Savings" now supports one-tap (+€50, +€100, +€200, +€500) top-ups and withdrawals inline without pop-up prompts', '[ui] Tapping a day on the Calendar now lets you edit its shift directly from the calendar card', '[fix] Improved shift planning auto-status, Weekly Goal custom break math, Planbition login window and historical payslip breakdown labels', '[calc] An extra payslip that arrives later (holiday pay, parking) is added correctly on top of your main pay', '[calc] My Savings: subtracting more than you saved no longer lowers your total money too much', '[calc] My Savings: a one-time item without a date stays counted until payday'] },
   { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],
@@ -8765,6 +8948,7 @@ document.addEventListener('click', function(ev){
     barShow();
   }
   else if (a === 'uiVer'){ setUiVer(el.getAttribute('data-v')); }
+  else if (a === 'uiGlass'){ setUiGlass(el.getAttribute('data-v')); }
   else if (a === 'themeSet'){ setTheme(el.getAttribute('data-v')); }
   else if (a === 'themeCycle'){ cycleTheme(); }
   else if (a === 'mhAutoPull'){ mhAutoPull(); }

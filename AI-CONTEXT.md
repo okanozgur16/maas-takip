@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v156`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v157`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v157 Değişiklikleri (Antigravity) — Battlefield 1 Füme Buzlu Cam (Frosted HUD) Teması, Hafta 53→1 Yıl Toplamı, Çarşamba `Datum verloning` YTD ve `pdf_parser.py` Çift Öncül Ek Bordro Eşliği
+- **Battlefield 1 Füme Buzlu Cam Arayüz Teması (`html:not(.ui-matte)` + `UI_GLASS`):** Atmosferik ufuk ışığı arka planı (`body::before`, sabit GPU katmanı — `0 KB` saf CSS, %100 çevrimdışı, hem Koyu hem Açık temaya özel kalibre edilmiş çelik mavisi ve sıcak kehribar geçişi), üst düzey panellerde (`backdrop-filter: blur(22px) saturate(1.35)` + ince `1px` parlak cam kesiti) füme buzlu cam derinliği ve kart içi öğelerde çift bulanıklık yaratmayan yarı-saydam katmanlar eklendi. `Ayarlar › Yedek ve Diğerleri › Dil, Tema & Arayüz Düzeni` altına tek dokunuşla **`✨ Saydam Cam` / `◼️ Klasik Mat`** (`data-act="uiGlass"`, `LS + '-ui-glass'`, `state.ui.glass`) geçişi ve Windows/Android `<select> <option>` okunabilirlik + `prefers-reduced-transparency` korumaları eklendi.
+- **`renderYear` Hafta 53 → Hafta 1 Geçişi (`"Hafta 54"` Düzeltmesi):** `y.asOf` Hafta 53 (`2026-12-28`) olduğunda `wk + 1` yerine `isoWeek(addDays(y.asOf, 7))` kullanılarak `2027 toplamları`nda takvimde olmayan `"Hafta 54"` yerine doğru şekilde **`"Hafta 1 ve sonrasında..."`** gösterilmesi sağlandı.
+- **Çarşamba `Datum verloning` YTD Kapsamı (`ytdTake` / `ytd_take`) & `pdf_parser.py` Tam `v157` Eşliği:** Gerçek Hollanda bordrolarında kesim tarihi (`Datum verloning`) Çarşamba (`ws + 9` gün, ör. `06-01-2027`) olduğu için `ytdTake` içindeki `addDays(at, -11)` ofseti `-9` yapıldı; böylece Çarşamba kesimli Ocak ek bordrolarının `asOf` haftasını Hafta 52'de bırakıp Hafta 53 brütünü çift sayması önlendi. Ayrıca `automation/pdf_parser.py` `_merge_slip0` içine asıl bordrodan önce yüklenen birden çok ek bordro (`is_add_on(old) and is_add_on(nw)`) dalı eklenerek ön yüzle %100 eşitlendi.
+- **Yılbaşı Notu (`#nyNote`) Metin İyileştirmesi:** Kullanıcıda hata algısı yaratan *"yanlış hesaplamalar olacaktır"* ifadesi, yıl sonu tatil ödemeleri / izin birikimleri / yeni yıl zamlarının işyerine göre değiştiğini ve ilk yeni yıl bordrosuyla güncel ücretin otomatik öğrenileceğini anlatan güven verici Türkçe/İngilizce metinle güncellendi.
 
 ## v156 Değişiklikleri (Claude Pro) — Ordu ve ikinci motor
 - `automation/pay_engine2.js`: index.html'den kod almayan denetim motoru (BigInt kesir, aralık kesişimi, marjinal vergi). Uygulamaya yüklenmez. `calcPay`/`taxNormal`/`classifyShift`/`sumEntries` değişirse bu da kuraldan güncellenmeli (kopyalayarak değil).
