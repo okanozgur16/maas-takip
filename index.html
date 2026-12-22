@@ -2180,6 +2180,12 @@ function payYrOf(w, sl){
   if (sl && typeof sl.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(sl.date)) return sl.date.slice(0, 4);
   return /^\d{4}-\d\d-\d\d$/.test(w || '') ? addDays(w, 10).slice(0, 4) : '';
 }
+/* Yıl toplamı kaydının yılı ve hangisinin daha yeni olduğu (eski kayıtlarda y/at yoktur → haftaya bakılır) */
+function ytdYr(o, slips){ if (!o || !o.asOf) return ''; return o.y || payYrOf(o.asOf, (slips || (state && state.slips) || {})[o.asOf]); }
+function ytdNewer(a, b){
+  if (a.at && b.at){ if (a.at !== b.at) return a.at > b.at; if ((+a.num || 0) !== (+b.num || 0)) return (+a.num || 0) > (+b.num || 0); return true; }
+  return (a.asOf || '') >= (b.asOf || '');
+}
 function normalize(s){
   var b = seed();
   s = s && typeof s === 'object' ? s : b;
@@ -2187,8 +2193,8 @@ function normalize(s){
   s.slips = s.slips || {}; s.ytd = s.ytd || b.ytd; s.ytdByYear = (s.ytdByYear && typeof s.ytdByYear === 'object' && !Array.isArray(s.ytdByYear)) ? s.ytdByYear : {};
   s.ui = Object.assign({}, b.ui, s.ui || {});
   if (s.ytd && s.ytd.asOf){
-    var py0 = payYrOf(s.ytd.asOf, s.slips[s.ytd.asOf]);
-    if (py0 && (!s.ytdByYear[py0] || (s.ytd.asOf >= (s.ytdByYear[py0].asOf || '')))) s.ytdByYear[py0] = cloneJ(s.ytd);
+    var py0 = ytdYr(s.ytd, s.slips);
+    if (py0 && (!s.ytdByYear[py0] || !s.ytdByYear[py0].asOf || ytdNewer(s.ytd, s.ytdByYear[py0]))) s.ytdByYear[py0] = cloneJ(s.ytd);
   }
   s.updated = s.updated || 0;
   /* Bordrodan kalan gereksiz ara toplam satırı ve kişisel veri olabilecek satırlar temizlenir (sadece ekleme/temizlik, veri kaybı yok) */
@@ -2580,12 +2586,13 @@ function mergeStates(a, b){
     else if (aNew) sl[w] = as;
   });
   var ytdB = b.ytd || {}, ytdA = a.ytd || {};
-  var ytd = ((ytdB.asOf || '') > (ytdA.asOf || '') || ((ytdB.asOf || '') === (ytdA.asOf || '') && (+ytdB.gross || 0) > (+ytdA.gross || 0))) ? ytdB : ytdA;
+  var ytdWin = function(x, y){ if (x.at && y.at) return (y.at !== x.at || (+y.num || 0) !== (+x.num || 0)) ? (ytdNewer(y, x) ? y : x) : ((y.asOf || '') > (x.asOf || '') ? y : x); return ((y.asOf || '') > (x.asOf || '') || ((y.asOf || '') === (x.asOf || '') && (+y.gross || 0) > (+x.gross || 0))) ? y : x; };
+  var ytd = ytdWin(ytdA, ytdB);
   var yby = {}, ybA = (a.ytdByYear && typeof a.ytdByYear === 'object') ? a.ytdByYear : {}, ybB = (b.ytdByYear && typeof b.ytdByYear === 'object') ? b.ytdByYear : {};
   Object.keys(ybB).concat(Object.keys(ybA)).forEach(function(yk){
     if (!/^\d{4}$/.test(yk) || yby[yk]) return;
     var ya0 = ybA[yk] || {}, yb0 = ybB[yk] || {};
-    yby[yk] = ((yb0.asOf || '') > (ya0.asOf || '') || ((yb0.asOf || '') === (ya0.asOf || '') && (+yb0.gross || 0) > (+ya0.gross || 0))) ? yb0 : ya0;
+    yby[yk] = ytdWin(ya0, yb0);
   });
   var au = a.setU || 0, bu = b.setU || 0;
   var setN = au !== bu ? (au > bu ? a.settings : b.settings) : (aNew ? a.settings : b.settings);
@@ -3320,7 +3327,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v155';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v156';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -4994,8 +5001,17 @@ function ugAvgPayInfo(){
   var ugBaseNet = function(r){
     var v = r.p.payable - parkOf(r.p);
     if (!r.slip) return v;
-    var adN = (r.slip.addOn || []).reduce(function(s, a){ return s + Math.max(0, (+a.payable || 0) - (+a.extraTravel || 0) - (+a.driver || 0)); }, 0);
-    var hG = holGross(r.slip), hN = hG > 0.5 ? r2(hG * (1 - (+S.bTaxRate || 0.3875))) : 0;
+    /* v156: tatil günü çalışmayana ödenen bayram ücreti fazladan para değildir, o hafta eksik kalan saatin yerine geçer → eksik saat kadarı düşülmez.
+       Haftası zaten tam olanda (ya da tatilde çalışıp zam alanda) tamamı fazladandır. Olağan saat: bayramsız bordroların ortancası, yoksa 40 */
+    var hAll = Array.isArray(r.slip.hol) ? r.slip.hol : [], hrsOf = function(x){ return (+x.t.norm || 0) + (+x.t.irr || 0) + (+x.t.over || 0); }, keepS = 0, plain = hAll.filter(function(q){ return !q.w; });
+    if (plain.length){
+      var us = slips.filter(function(x){ return !(x.slip.hol && x.slip.hol.length) && hrsOf(x) >= 16; }).slice(-8).map(hrsOf).sort(function(a, b){ return a - b; }), usual = us.length ? us[Math.floor(us.length / 2)] : 40;
+      var hH = plain.reduce(function(a, q){ return a + (+q.h || (+r.slip.rate > 0 ? (+q.a || 0) / r.slip.rate : 0)); }, 0);
+      keepS = hH > 0 ? Math.max(0, Math.min(1, (usual - hrsOf(r)) / hH)) : 0;
+    }
+    var isPl = function(n){ return n > 0 && plain.some(function(q){ return +q.n === n; }); };
+    var adN = (r.slip.addOn || []).reduce(function(s, a){ return s + (isPl(+a.num) ? 1 - keepS : 1) * Math.max(0, (+a.payable || 0) - (+a.extraTravel || 0) - (+a.driver || 0)); }, 0);
+    var hW = holGross(Object.assign({}, r.slip, { hol: hAll.filter(function(q){ return q.w; }) })), hG = r2(hW + (holGross(r.slip) - hW) * (1 - keepS)), hN = hG > 0.5 ? r2(hG * (1 - (+S.bTaxRate || 0.3875))) : 0;
     return Math.max(0, r2(v - adN - hN));
   };
   var rawWk = 0, parkAvgWk = 0, poolHasRent = false, exclCnt = 0;
@@ -6125,14 +6141,14 @@ function renderYear(){
   yrMap[curYr] = 1;
   allW.forEach(function(r){ var yk = wYear(r.w); if (yk) yrMap[yk] = 1; });
   Object.keys(state.ytdByYear || {}).forEach(function(yk){ if (/^\d{4}$/.test(yk) && state.ytdByYear[yk] && state.ytdByYear[yk].asOf) yrMap[yk] = 1; });
-  if (state.ytd && state.ytd.asOf){ var yk0 = wYear(state.ytd.asOf); if (yk0) yrMap[yk0] = 1; }
+  if (state.ytd && state.ytd.asOf){ var yk0 = ytdYr(state.ytd); if (yk0) yrMap[yk0] = 1; }
   var yrs = Object.keys(yrMap).sort();
   var hasDataYr = function(yk){
-    return allW.some(function(r){ return wYear(r.w) === yk; }) || !!((state.ytdByYear && state.ytdByYear[yk] && state.ytdByYear[yk].asOf) || (state.ytd && state.ytd.asOf && wYear(state.ytd.asOf) === yk));
+    return allW.some(function(r){ return wYear(r.w) === yk; }) || !!((state.ytdByYear && state.ytdByYear[yk] && state.ytdByYear[yk].asOf) || (ytdYr(state.ytd) === yk));
   };
   var yr = (view.yrSel && yrMap[view.yrSel]) ? view.yrSel : (!hasDataYr(curYr) && yrMap[String(+curYr - 1)] && hasDataYr(String(+curYr - 1)) ? String(+curYr - 1) : curYr);
-  var y = (state.ytdByYear && state.ytdByYear[yr] && state.ytdByYear[yr].asOf) ? state.ytdByYear[yr] : ((state.ytd && state.ytd.asOf && wYear(state.ytd.asOf) === yr) ? state.ytd : null);
-  var weeks = {}, ytdOk = !!(y && y.asOf) && wYear(y.asOf) === yr;
+  var y = (state.ytdByYear && state.ytdByYear[yr] && state.ytdByYear[yr].asOf) ? state.ytdByYear[yr] : (ytdYr(state.ytd) === yr ? state.ytd : null);
+  var weeks = {}, ytdOk = !!(y && y.asOf) && ytdYr(y) === yr;
   var from = ytdOk ? y.asOf : '';
   var hxMoY = homeExpTotal(), hxWkY = r2(hxMoY * 12 / 52);
   var privRentWk = (st0.housingMode === 'none') ? r2(homeMonthlyActiveTotal(st0) * 12 / 52) : (st0.housingMode === 'monthly' ? r2(Math.abs(+st0.rentMonthly || 0) * 12 / 52) : 0);
@@ -6649,6 +6665,13 @@ function mergeSlip0(old, nw){
     var rest = Math.round(((+c.payable || 0) - (+Lx.extraTravel || 0) - (+Lx.driver || 0)) * 100) / 100;
     c.other = Math.abs(rest) >= 0.01 ? [{ l: 'Ek bordro' + (c.hol && c.hol.length ? ' (bayram ödeneği)' : ''), a: rest, s: 'net' }] : []; c.notes = []; return c;
   };
+  var mkAdd = function(x){ return { num: +x.num || 0, extraTravel: +x.lines.extraTravel || 0, driver: +x.lines.driver || 0, payable: +x.payable || 0, gross: +x.lines.gross || 0, tax: r2((+x.lines.lbT || 0) + (+x.lines.lbB || 0)) }; };
+  /* v156: asıl bordro gelmeden üstüne ek eklenmiş küçük bordro (ör. bayram + park): ekler ayrılır, hepsi ek bordro olarak tek listede toplanır */
+  if (old.addOn && old.addOn.length && wages(old) > 0 && wages(nw) > 0){
+    var bare = JSON.parse(JSON.stringify(old)), adO = bare.addOn; delete bare.addOn;
+    adO.forEach(function(a){ bare.lines.extraTravel = r2((+bare.lines.extraTravel || 0) - a.extraTravel); bare.lines.driver = r2((+bare.lines.driver || 0) - a.driver); bare.payable = bare.lines.payable = r2((+bare.payable || 0) - a.payable); });
+    if (isApart(bare, nw)){ bare = asAddOn(bare); bare.addOn = [mkAdd(bare)].concat(adO); bare.other = bare.other.concat((old.other || []).filter(function(o){ return o && o.s === 'net'; })); old = bare; }
+  }
   if (isApart(nw, old)) nw = asAddOn(nw); else if (isApart(old, nw)) old = asAddOn(old);
   var normAddOn = function(x){
     var Lx = x.lines || {}, netOth = (x.other || []).reduce(function(s, o){ return s + (o && o.s === 'net' ? (+o.a || 0) : 0); }, 0);
@@ -6660,6 +6683,16 @@ function mergeSlip0(old, nw){
   };
   var alreadyHas = function(base, cand){ return (base.parts || []).some(function(q){ return (cand.parts || []).some(function(p){ return samePart(q, p); }); }); };
   var out;
+  if (isAddOn(old) && isAddOn(nw)){
+    if (alreadyHas(old, nw)){ out = JSON.parse(JSON.stringify((old.parts || []).length >= (nw.parts || []).length ? old : nw)); return out; }
+    old = normAddOn(old); nw = normAddOn(nw); out = JSON.parse(JSON.stringify(old));
+    out.addOn = (old.addOn || [mkAdd(old)]).concat(nw.addOn || [mkAdd(nw)]);
+    ['extraTravel', 'driver', 'gross', 'lbT', 'lbB'].forEach(function(k){ out.lines[k] = r2((+old.lines[k] || 0) + (+nw.lines[k] || 0)); });
+    out.payable = out.lines.payable = r2((+old.payable || 0) + (+nw.payable || 0));
+    out.other = (old.other || []).concat(nw.other || []); out.parts = parts; out.num = Math.max(+old.num || 0, +nw.num || 0);
+    out.notes = (old.notes || []).concat(nw.notes || []).filter(function(x, i, a){ return a.indexOf(x) === i; });
+    return out;
+  }
   /* Önce ek bordro (park, araç eki veya ek net ödeme) yüklendiyse, sonra gelen asıl bordro temel olur ve ek bordro üstüne eklenir */
   if (isAddOn(old) && wages(nw) > 0){
     old = normAddOn(old);
@@ -6758,6 +6791,22 @@ function healSlipDriver(ws){
   var k = res / per; if (k < 0.99 || k > 7.01 || Math.abs(k - Math.round(k)) > 0.01){ k = res / 5; if (k < 0.99 || k > 7.01 || Math.abs(k - Math.round(k)) > 0.01) return false; }
   Lx.driver = res; x.drvHealed = 1; x.u = Date.now(); return true;
 }
+/* v156: Bordrodaki yıl toplamı, o bordronun KENDİ tarihindeki yıla aittir (haftanın yılına değil). Ayrı gelen bayram bordrosu hafta 52'ye yazılır ama
+   ocakta ödenir ve üzerinde yeni yılın toplamı vardır → eski yılın toplamını ezmez. En yeni tarihli bordro geçerlidir (at + num); asOf = toplamın kapsadığı son hafta. */
+function ytdTake(r){
+  var at = /^\d{4}-\d\d-\d\d$/.test(r.slip.date || '') ? r.slip.date : addDays(r.ws, 10), yr = at.slice(0, 4), num = +r.slip.num || 0;
+  var cov = weekStart(addDays(at, -11)), asOf = cov > r.ws ? cov : r.ws;
+  var put = function(o, same){
+    var newer = !o || !o.asOf || ytdNewer({ at: at, num: num, asOf: r.ws, gross: r.cum.gross }, o);
+    if (!newer){ if (same && r.ws > o.asOf) o.asOf = r.ws; return o; }
+    var v = function(k){ return r.cum[k] !== undefined ? r.cum[k] : (same && o ? +o[k] || 0 : 0); };
+    return { asOf: same && o && o.asOf > asOf ? o.asOf : asOf, y: yr, at: at, num: num, gross: v('gross'), tax: v('tax'), ins: v('ins'), vacBal: r.cum.vacBal !== undefined ? r.cum.vacBal : (+(o && o.vacBal) || +(state.ytd && state.ytd.vacBal) || 0) };
+  };
+  state.ytdByYear = state.ytdByYear || {};
+  var py = state.ytdByYear[yr] || (ytdYr(state.ytd) === yr ? cloneJ(state.ytd) : null);
+  state.ytdByYear[yr] = put(py, true);
+  state.ytd = put(state.ytd, ytdYr(state.ytd) === yr);
+}
 function applySlip(r){
   var old = state.slips[r.ws], prevD;
   if (old && old.source === 'pdf' && !(old.parts || []).some(function(q){ return q && q.num && q.num === r.slip.num; })){ try { var pg = slipGap(r.ws); if (pg) prevD = pg.d; } catch (e) {} }
@@ -6767,30 +6816,7 @@ function applySlip(r){
   m.u = Date.now();
   if (prevD !== undefined && m !== r.slip && Array.isArray(m.parts)){ var lp = m.parts.filter(function(q){ return q && q.num === r.slip.num; }).pop(); if (lp && lp.prevD === undefined) lp.prevD = prevD; }
   state.slips[r.ws] = m; if (state.del) delete state.del['slip:' + r.ws];
-  if (r.cum.gross !== undefined || r.cum.tax !== undefined){
-    var syr = wYear(r.ws, m);
-    state.ytdByYear = state.ytdByYear || {};
-    var py = state.ytdByYear[syr] || ((state.ytd && state.ytd.asOf && wYear(state.ytd.asOf) === syr) ? state.ytd : null);
-    if (!py || r.ws >= (py.asOf || '')){
-      state.ytdByYear[syr] = {
-        asOf: r.ws,
-        gross: r.cum.gross !== undefined ? r.cum.gross : (py ? +py.gross || 0 : 0),
-        tax: r.cum.tax !== undefined ? r.cum.tax : (py ? +py.tax || 0 : 0),
-        ins: r.cum.ins !== undefined ? r.cum.ins : (py ? +py.ins || 0 : 0),
-        vacBal: r.cum.vacBal !== undefined ? r.cum.vacBal : (py ? +py.vacBal || 0 : +(state.ytd && state.ytd.vacBal) || 0)
-      };
-    }
-    var y = state.ytd || {}, sameY = !!(y.asOf && wYear(y.asOf) === syr);
-    if (r.ws >= (y.asOf || '')){
-      state.ytd = {
-        asOf: r.ws,
-        gross: r.cum.gross !== undefined ? r.cum.gross : (sameY ? +y.gross || 0 : 0),
-        tax: r.cum.tax !== undefined ? r.cum.tax : (sameY ? +y.tax || 0 : 0),
-        ins: r.cum.ins !== undefined ? r.cum.ins : (sameY ? +y.ins || 0 : 0),
-        vacBal: r.cum.vacBal !== undefined ? r.cum.vacBal : (+y.vacBal || 0)
-      };
-    }
-  }
+  if (r.cum.gross !== undefined || r.cum.tax !== undefined) ytdTake(r);
 }
 
 /* ---------- Bordrodan otomatik ayar ---------- */
@@ -7140,7 +7166,9 @@ function autoFromSlips(force){
   }
   if (last.rate > 0 && last.rateFound !== false) put('rate', last.rate, L('saatlik ücret ', 'hourly wage ') + e2(last.rate));
   /* Haftalık otomatik tatil saati oranı: son bordroların ortancası (izin alınan haftalar hariç tutulsun diye %5 üstü atılır) */
-  var vr = keys.slice(-6).map(function(w){ var hh = state.slips[w].hours, wk = hh.norm + hh.irr + hh.over; return wk > 0 ? (+hh.vac || 0) / wk : null; }).filter(function(x){ return x !== null && x < 0.05; }).sort(function(a, b){ return a - b; });
+  /* v156: bayram ödemesi aynı bordrodaysa tatil saati o parayı da kapsar ama çalışılan saat azdır → oran şişik çıkar; o haftalar (yeterli başka bordro varsa) sayılmaz */
+  var kNoHol = keys.filter(function(w){ var xh = state.slips[w]; return !(Array.isArray(xh.hol) && xh.hol.some(function(q){ return !(xh.addOn || []).some(function(a){ return +a.num === +q.n; }); })); });
+  var vr = (kNoHol.length >= 2 ? kNoHol : keys).slice(-6).map(function(w){ var hh = state.slips[w].hours, wk = hh.norm + hh.irr + hh.over; return wk > 0 ? (+hh.vac || 0) / wk : null; }).filter(function(x){ return x !== null && x < 0.05; }).sort(function(a, b){ return a - b; });
   if (vr.length >= 2){ var med = vr[Math.floor(vr.length / 2)]; put('vacPayPct', Math.round(med * 10000) / 10000, L('haftalık tatil saati ödemesi ', 'weekly vacation hours pay ') + pcs1(med)); }
   var hg = +LN.housingGross || 0, hn = +LN.housingNet || 0, hasH = hg > 0 || hn > 0;
   var prev = keys.length > 1 ? state.slips[keys[keys.length - 2]].lines : null, prevH = prev && ((+prev.housingGross || 0) + (+prev.housingNet || 0)) > 0;
@@ -7189,22 +7217,25 @@ function autoFromSlips(force){
    hesaplanan %185'ten fazlaysa sınır = toplam − fark (38–60 sa arasıysa); sınırı aşıp hiç fazla mesai ödenmeyen hafta varsa kapat (0). Son kanıt geçerli. */
 function otLearn(ch){
   var st = state.settings || {}; if (st.lock && st.lock.otWeekH) return false;
-  var cand = null;
+  var cand = null, base = +st.otWeekH > 0 ? +st.otWeekH : DEFAULTS.otWeekH; /* v156: "kapalı" (0) yanlış öğrenilmiş olabilir → her seferinde kanıttan yeniden kurulur; elle seçilen ayar kilitlidir */
   Object.keys(state.slips || {}).sort().forEach(function(w){
     var x = state.slips[w], hh = x && x.hours; if (!hh || x.source !== 'pdf' || (x.corr && x.corr.length)) return;
     var S = Object.assign({}, SET(w), { otWeekH: 0 }), me = sumEntries(weekEntries(w, 'done'), S);
     var mt = me.norm + me.irr + me.over, tt = (+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0);
     if (!me.any || tt < 16 || Math.abs(mt - tt) > 0.3) return;
-    var extra = (+hh.over || 0) - me.over, lim = cand === null ? (st.otWeekH !== undefined ? +st.otWeekH : DEFAULTS.otWeekH) : cand;
+    var extra = (+hh.over || 0) - me.over, lim = cand === null ? base : cand;
     if (extra > 0.2){
       /* Bordrodaki %185 saati veren sınırı ara (Pazar gecesi gibi zaten %185 olan saatlerle çakışabilir); 45'e en yakın eşleşen seçilir */
       var best = null;
       for (var c = 38; c <= 60; c += 0.25){ var o = sumEntries(weekEntries(w, 'done'), Object.assign({}, S, { otWeekH: c })).over; if (Math.abs(o - (+hh.over || 0)) <= 0.1 && (best === null || Math.abs(c - 45) < Math.abs(best - 45))) best = c; }
       if (best !== null) cand = best;
     }
-    else if (Math.abs(extra) <= 0.2 && lim > 0 && tt > lim + 0.3) cand = 0;
+    /* v156: pazar gecesi gibi zaten %185 olan saatler sınırı aşan kısmı karşılıyorsa bordroda ek %185 görünmez; bu "fazla mesai yok" demek değildir.
+       Yalnız sınırın vermesi gereken %185 bordroda gerçekten eksikse kapatılır */
+    else if (Math.abs(extra) <= 0.2 && lim > 0 && tt > lim + 0.3 && sumEntries(weekEntries(w, 'done'), Object.assign({}, S, { otWeekH: lim })).over - (+hh.over || 0) > 0.2) cand = 0;
   });
   var cur = st.otWeekH !== undefined ? +st.otWeekH : DEFAULTS.otWeekH;
+  if (cand === null && cur === 0 && Object.keys(state.slips || {}).length) cand = base;
   if (cand === null || Math.abs(cand - cur) < 0.01) return false;
   st.otWeekH = cand;
   if (ch) ch.push(cand ? L('haftalık fazla mesai sınırı ' + cand + ' saat', 'weekly overtime limit ' + cand + ' hours') : L('haftalık fazla mesai yok', 'no weekly overtime'));
@@ -7964,8 +7995,8 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.1', d: '2026-12-22', tr: ['[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) hesaplamaların farklı çıkabileceğini hatırlatan not', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
-    en: ['[new] Read this › “Learn how to use the app”: a step-by-step tour that shows what is where', '[new] A note during the new year period (until 8 January) that calculations may be off', '[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
+  { n: '3.1', d: '2026-12-22', tr: ['[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) hesaplamaların farklı çıkabileceğini hatırlatan not', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[calc] Yıl toplamları: ocakta ödenen ek bordro artık 2026 toplamını değiştirmiyor', '[calc] Birikimim: tatil gününün yerine ödenen bayram parası ortalamayı düşürmüyor', '[calc] Haftalık fazla mesai ve tatil saati bordrolardan daha doğru öğreniliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
+    en: ['[new] Read this › “Learn how to use the app”: a step-by-step tour that shows what is where', '[new] A note during the new year period (until 8 January) that calculations may be off', '[new] Public holiday weeks now show why pay may differ and the approximate effect', '[new] Where does the difference come from? & Pay Breakdown: all public holiday lines and separate holiday payslips are shown as distinct items', '[calc] Holiday pay does not inflate later estimates or your average savings pace, while still counting toward annual Zorgtoeslag gross totals', '[calc] Year totals: an extra payslip paid in January no longer changes the 2026 total', '[calc] My Savings: holiday pay for a missed day no longer lowers the average', '[calc] Weekly overtime and holiday hours are learned more accurately from payslips', '[ui] Add shift: quick end times for the late shift are now 22:00, 23:00 and 00:00', '[fix] No "check your settings" warning when the difference comes from holiday pay (even alongside a parking payslip)'] },
   { n: '3.0', d: '2026-12-21', tr: ['[ui] Birikimim & Hedefim yenilendi: hedef tarihi, kalan tutar ve cebine kalan harçlık tek bakışta en üstte görünüyor', '[new] Birikimim: “+ Birikime Ekle” artık pencere sormadan tek dokunuşla (+€50, +€100, +€200, +€500) ekleme ve düşme yapıyor', '[ui] Takvimde bir güne dokunduğunda o günün vardiyasını doğrudan takvim kartından düzenleyebilirsin', '[fix] Vardiya ekleme, Haftalık Hedef mola hesabı, Planbition penceresi ve geçmiş bordro döküm etiketleri iyileştirildi', '[calc] Sonradan gelen ek bordro (bayram ödeneği, park) asıl maaşın üstüne doğru ekleniyor', '[calc] Birikimim: birikiminden fazlasını düşünce toplam paran fazladan azalmıyor', '[calc] Birikimim: tarihsiz tek seferlik kalem maaş günü gelmeden hesaptan çıkmıyor'],
     en: ['[ui] My Savings & Goal redesigned: your target date, remaining amount and pocket allowance now appear right at the top at a glance', '[new] My Savings: "+ Add Savings" now supports one-tap (+€50, +€100, +€200, +€500) top-ups and withdrawals inline without pop-up prompts', '[ui] Tapping a day on the Calendar now lets you edit its shift directly from the calendar card', '[fix] Improved shift planning auto-status, Weekly Goal custom break math, Planbition login window and historical payslip breakdown labels', '[calc] An extra payslip that arrives later (holiday pay, parking) is added correctly on top of your main pay', '[calc] My Savings: subtracting more than you saved no longer lowers your total money too much', '[calc] My Savings: a one-time item without a date stays counted until payday'] },
   { n: '2.9', d: '2026-12-21', tr: ['[new] Hesabına Yatan: bordroda eksik saat, mesai dilimi ya da araç eki farkı varsa akıllı uyarı ve ofisle görüşme notu', '[new] Yıl toplamları: Zorgtoeslag (sağlık yardımı) brüt sınırı hem bordrolara hem vardiya tahminine göre gösteriliyor', '[ui] Ayarlar › Yedek: karmaşık kod kutuları kaldırıldı; sade yedek indirme ve birleştirerek geri yükleme eklendi', '[ui] Planbition giriş penceresinde şifre artık gizli yazılıyor'],

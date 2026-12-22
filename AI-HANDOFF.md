@@ -6,6 +6,10 @@
 
 ---
 
+## v156 (`2026-12-22-shiftpay-v156`) — **Claude Pro** — Sanal kullanıcı ordusu + ikinci bağımsız hesap motoru; ordunun bulduğu 5 hata düzeltildi
+- Çalıştır: `node automation/simulate_users.js 60 1 --v` (kişi, tohum; `--html eski.html` ile eski sürüm). CI her push'ta 15 kişilik ordu koşturur. Ayrıntı: `AI-CONTEXT.md` v156.
+- v153'teki üç açık sorun kapandı. Açık kalan: PC botu ücret yazmayan bordroda sabit ücret kullanıyor; `pdf_parser._merge_slip0` ek bordro sırasını (asıl bordrodan önce iki ek) bilmiyor (bot numaraya göre sıraladığı için pratikte çıkmaz).
+
 ## v155 (`2026-12-22-shiftpay-v155`) — **Claude Pro** — Uygulama turu ("Uygulamayı kullanmayı öğren"), ayrıntı `AI-CONTEXT.md` v155
 - Tasarım/düğme değişirse `tourSteps()` içindeki `q` seçicilerini güncelle. v153'teki üç açık hesap sorunu hâlâ geçerli.
 

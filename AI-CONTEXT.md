@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v155`
+- **Aktif Sürüm:** `2026-12-22-shiftpay-v156`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v156 Değişiklikleri (Claude Pro) — Ordu ve ikinci motor
+- `automation/pay_engine2.js`: index.html'den kod almayan denetim motoru (BigInt kesir, aralık kesişimi, marjinal vergi). Uygulamaya yüklenmez. `calcPay`/`taxNormal`/`classifyShift`/`sumEntries` değişirse bu da kuraldan güncellenmeli (kopyalayarak değil).
+- `automation/simulate_users.js`: sanal çalışanların bordrosunu ikinci motor keser, uygulama okur. `automation/app_sandbox.js`: ortak sahte sayfa.
+- `ytdTake`/`ytdYr`/`ytdNewer`: yıl toplamı bordronun kendi tarihindeki yıla yazılır (`y`, `at`, `num`), en yeni tarihli bordro geçerli, `asOf` = kapsanan son hafta. PC botlarında `ytd_take`.
+- `mergeSlip0`: asıl bordrodan önce gelen birden çok ek bordro kaybolmaz.
+- `otLearn`: sınırı aşan saat zaten %185 (pazar gecesi) ise "fazla mesai yok" öğrenilmez; yanlış öğrenilmiş 0 kendiliğinden düzelir.
+- `autoFromSlips`: `vacPayPct` bayram ödemeli haftalardan öğrenilmez. `ugBaseNet`: bayram parası, haftanın eksik saati kadar olağan gelir sayılır.
 
 ## v155 Değişiklikleri (Claude Pro) — Uygulama turu
 - `tourSteps/tourGo/tourPos/tourEnd`, `#ovTour` (`.overlay`): 8 adım, sekmeye geçer, hedefi aydınlatır; hiçbir kaydı değiştirmez. Düğme "Burayı oku" içinde (`tourBtnHTML`).

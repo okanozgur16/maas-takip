@@ -26,7 +26,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML_PATH = path.join(ROOT, 'index.html');
@@ -56,254 +55,7 @@ function near(a, b, tol, msg) {
   }
 }
 
-/* ---------- Lightweight DOM Shim for Full Card Rendering ---------- */
-function makeSandbox(initLang, initDateIso) {
-  const store = { 'maas-takip-v1-lang': initLang || 'tr' };
-  const sess = {};
-  const els = {};
-
-  function makeClassList(el) {
-    const set = new Set((el.className || '').split(/\s+/).filter(Boolean));
-    const sync = () => { el.className = [...set].join(' '); };
-    return {
-      add: (...c) => { c.forEach(x => x && set.add(x)); sync(); },
-      remove: (...c) => { c.forEach(x => set.delete(x)); sync(); },
-      toggle: (c, force) => {
-        const on = force !== undefined ? !!force : !set.has(c);
-        if (on) set.add(c); else set.delete(c);
-        sync();
-        return on;
-      },
-      contains: c => set.has(c)
-    };
-  }
-
-  function makeEl(tag, id) {
-    const attrs = {};
-    const el = {
-      nodeType: 1,
-      tagName: (tag || 'DIV').toUpperCase(),
-      nodeName: (tag || 'DIV').toUpperCase(),
-      id: id || '',
-      className: '',
-      innerHTML: '',
-      value: '',
-      checked: false,
-      hidden: false,
-      disabled: false,
-      open: false,
-      style: {},
-      dataset: {},
-      children: [],
-      parentNode: null,
-      firstChild: null,
-      nextSibling: null,
-      get textContent() {
-        return String(this.innerHTML || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
-      },
-      set textContent(v) {
-        this.innerHTML = String(v == null ? '' : v);
-      },
-      setAttribute(k, v) {
-        attrs[k] = String(v);
-        if (k === 'id') { this.id = String(v); els[this.id] = this; }
-        if (k === 'class') this.className = String(v);
-        if (k.startsWith('data-')) {
-          const dk = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-          this.dataset[dk] = String(v);
-        }
-      },
-      getAttribute(k) {
-        if (k === 'id') return this.id || null;
-        if (k === 'class') return this.className || null;
-        return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null;
-      },
-      removeAttribute(k) { delete attrs[k]; },
-      addEventListener() {},
-      removeEventListener() {},
-      appendChild(ch) { ch.parentNode = this; this.children.push(ch); this.firstChild = this.children[0] || null; return ch; },
-      replaceWith() {},
-      remove() {},
-      focus() {},
-      click() {},
-      scrollIntoView() {},
-      contains() { return false; },
-      matches() { return false; },
-      closest() { return null; },
-      getBoundingClientRect() { return { left: 0, top: 0, right: 100, bottom: 30, width: 100, height: 30 }; },
-      querySelector(sel) {
-        const idM = /^#([A-Za-z0-9_-]+)$/.exec(sel.trim());
-        if (idM) return els[idM[1]] || null;
-        return makeEl('div', '');
-      },
-      querySelectorAll() { return []; }
-    };
-    el.classList = makeClassList(el);
-    if (id) els[id] = el;
-    return el;
-  }
-
-  // Pre-seed every ID present in index.html
-  const idRx = /\bid="([^"]+)"/g;
-  let m;
-  while ((m = idRx.exec(html))) {
-    const id = m[1];
-    const el = makeEl('div', id);
-    el.parentNode = makeEl('div', id + '__parent');
-  }
-
-  // Fake clock control
-  const RealDate = Date;
-  let fakeNowMs = new RealDate((initDateIso || '2026-12-19') + 'T13:30:00+01:00').getTime();
-  function FakeDate(...args) {
-    if (!(this instanceof FakeDate)) return new FakeDate(...args).toString();
-    if (args.length === 0) return new RealDate(fakeNowMs);
-    return new RealDate(...args);
-  }
-  FakeDate.now = () => fakeNowMs;
-  FakeDate.parse = RealDate.parse.bind(RealDate);
-  FakeDate.UTC = RealDate.UTC.bind(RealDate);
-  FakeDate.prototype = RealDate.prototype;
-
-  const listeners = {};
-  const document = {
-    body: makeEl('body', 'body'),
-    documentElement: makeEl('html', 'html'),
-    title: 'ShiftPay',
-    hidden: false,
-    visibilityState: 'visible',
-    activeElement: null,
-    getElementById(id) {
-      if (!els[id]) {
-        const e = makeEl('div', id);
-        e.parentNode = makeEl('div', id + '__parent');
-      }
-      return els[id];
-    },
-    createElement(tag) { return makeEl(tag, ''); },
-    querySelector(sel) {
-      const idM = /^#([A-Za-z0-9_-]+)$/.exec(sel.trim());
-      if (idM) return els[idM[1]] || null;
-      return null;
-    },
-    querySelectorAll() { return []; },
-    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
-  };
-
-  const storageOf = obj => ({
-    getItem: k => (Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : null),
-    setItem: (k, v) => { obj[k] = String(v); },
-    removeItem: k => { delete obj[k]; },
-    clear: () => { Object.keys(obj).forEach(k => delete obj[k]); }
-  });
-
-  const sandbox = {
-    console,
-    Date: FakeDate,
-    Math, JSON, Intl, Number, String, Boolean, Array, Object, RegExp, Error, TypeError, Set, Map, Promise,
-    Uint8Array, Uint32Array, ArrayBuffer,
-    parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent,
-    btoa: s => Buffer.from(s, 'binary').toString('base64'),
-    atob: s => Buffer.from(s, 'base64').toString('binary'),
-    TextEncoder, TextDecoder,
-    Blob: function Blob(parts) { this.parts = parts; },
-    URL: Object.assign(URL, { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} }),
-    MutationObserver: function() { this.observe = function() {}; this.disconnect = function() {}; },
-    setTimeout: () => 1,
-    clearTimeout: () => {},
-    setInterval: () => 1,
-    clearInterval: () => {},
-    fetch: () => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve(null), text: () => Promise.resolve('') }),
-    localStorage: storageOf(store),
-    sessionStorage: storageOf(sess),
-    location: { protocol: 'https:', hostname: 'shiftpay-app.pages.dev', pathname: '/', search: '', hash: '', reload() {}, replace() {} },
-    history: { replaceState() {} },
-    navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605.1.15', onLine: true, maxTouchPoints: 5 },
-    matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
-    scrollTo() {},
-    scrollY: 0,
-    innerWidth: 390,
-    innerHeight: 844,
-    addEventListener() {},
-    removeEventListener() {},
-    prompt: () => null,
-    confirm: () => true,
-    alert() {},
-    crypto: require('crypto').webcrypto,
-    document
-  };
-  sandbox.window = sandbox;
-  sandbox.self = sandbox;
-  sandbox.globalThis = sandbox;
-
-  // Extract inline scripts (skip external src= scripts)
-  const scriptRx = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-  const scripts = [];
-  while ((m = scriptRx.exec(html))) scripts.push(m[1]);
-  if (scripts.length < 2) throw new Error('Expected at least 2 inline scripts in index.html');
-
-  // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
-  const hook = `
-  window.__SP__ = {
-    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, tourSteps: tourSteps, tourBtnHTML: tourBtnHTML, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
-    getState: function(){ return state; },
-    setState: function(s){ state = normalize(s); },
-    getToday: function(){ return today; },
-    setToday: function(iso, hr){
-      today = iso;
-      window.__setClock(iso + 'T' + (hr || '13:30') + ':00+01:00');
-      view.week = weekStart(iso);
-      view.calM = iso.slice(0, 7);
-    },
-    getLang: function(){ return LANG; },
-    setLang: function(l){ LANG = l; trRE = null; },
-    getView: function(){ return view; },
-    SET: SET, DEFAULTS: DEFAULTS, normalize: normalize, mergeStates: mergeStates,
-    weekStart: weekStart, addDays: addDays, parseISO: parseISO, toISO: toISO, isoWeek: isoWeek, wYear: wYear,
-    entryHours: entryHours, sumEntries: sumEntries, calcPay: calcPay, taxNormal: taxNormal,
-    weekEntries: weekEntries, weekResult: weekResult, allWeekList: allWeekList, parkOf: parkOf,
-    netWithExtra: netWithExtra, hoursToGoal: hoursToGoal,
-    slipFacts: slipFacts, slipRates: slipRates, slipGap: slipGap, fairGap: fairGap, calibFit: calibFit,
-    slipDiagnose: slipDiagnose, gapSmartHTML: gapSmartHTML, zorgYearHTML: zorgYearHTML,
-    bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth, openSheet: openSheet,
-    autoFromSlips: autoFromSlips, applySlip: applySlip, parseSlipPages: parseSlipPages,
-    rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
-    ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
-    userGoalObj: userGoalObj, ugDeadlineCalc: ugDeadlineCalc,
-    tx: tx,
-    renderAll: renderAll, renderHero: renderHero, renderDays: renderDays, renderGoal: renderGoal,
-    renderBreak: renderBreak, renderSlipChk: renderSlipChk, renderCal: renderCal,
-    renderSavGoal: renderSavGoal, renderMonth: renderMonth, renderYear: renderYear,
-    renderHol: renderHol, renderRateAsk: renderRateAsk, renderSettings: renderSettings,
-    renderHello: renderHello,
-    fireClick: function(act, attrs){
-      var btn = document.createElement('button');
-      btn.setAttribute('data-act', act);
-      Object.keys(attrs || {}).forEach(function(k){ btn.setAttribute(k, attrs[k]); });
-      btn.closest = function(sel){ return sel === '[data-act]' ? btn : null; };
-      (window.__listeners.click || []).forEach(function(fn){ fn({ target: btn, preventDefault: function(){}, stopPropagation: function(){} }); });
-    }
-  };
-})();`;
-
-  sandbox.__setClock = isoDt => { fakeNowMs = new RealDate(isoDt).getTime(); };
-  sandbox.__listeners = listeners;
-
-  let mainScript = scripts[1];
-  const marker = '/* ---------- Saat seçici (masaüstü) ---------- */';
-  const mIdx = mainScript.indexOf(marker);
-  if (mIdx < 0) throw new Error('Could not locate end of main app IIFE in index.html');
-  const beforeMarker = mainScript.slice(0, mIdx);
-  const closeIdx = beforeMarker.lastIndexOf('})();');
-  if (closeIdx < 0) throw new Error('Could not locate closing })(); of main app IIFE');
-  mainScript = beforeMarker.slice(0, closeIdx) + hook + '\n' + mainScript.slice(mIdx);
-
-  const ctx = vm.createContext(sandbox);
-  vm.runInContext(scripts[0], ctx, { filename: 'index-engine.js' });
-  vm.runInContext(mainScript, ctx, { filename: 'index-app.js' });
-
-  return { sp: sandbox.__SP__, els, document, store };
-}
+const { makeSandbox } = require('./app_sandbox.js');
 
 console.log('=== ShiftPay General Adversarial Audit ===');
 
@@ -711,6 +463,37 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     sp.getState().slips = keep;
   }
 
+  // v156: ikinci bağımsız motor, ek bordro sırası, yıl toplamının yılı, fazla mesai ve tatil saati öğrenme
+  {
+    const E2 = require('./pay_engine2.js'); let seed = 11, worst = 0, wrongH = 0; const rn = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pk = a => a[Math.floor(rn() * a.length)];
+    for (let k = 0; k < 1500; k++) {
+      const S = Object.assign({}, sp.DEFAULTS, { rate: pk([14.71, 14.99, 16.27, 19.9]), advMode: pk(['non185', 'cap45']), otWeekH: pk([0, 40, 45]), vacPayPct: pk([0, 0.0182]), taxYear: pk([2026, 2027]), housingTotal: 147.35, housingGross: pk([0, 86.71]), extraIns: pk([0, 6.3]), customIn: pk([0, 12.5]), customOut: pk([0, 20]) }), L = [];
+      for (let d = 21; d < 28; d++) { if (rn() < 0.25) continue; const late = rn() < 0.5; L.push({ type: 'shift', shift: late ? 'late' : 'morning', date: '2026-12-' + d, start: late ? pk(['14:30', '22:00']) : pk(['06:00', '05:45']), end: late ? pk(['23:00', '00:00', '06:00', '01:17']) : pk(['14:30', '15:12']), breakMin: pk([30, 45, 0]), driver: rn() < 0.4 }); }
+      const t = sp.sumEntries(L, S), h = E2.weekHours(L, S), a = sp.calcPay(t, S), b = E2.payslip(h, S);
+      if (Math.abs(t.norm * 60 - h.n) + Math.abs(t.irr * 60 - h.i) + Math.abs(t.over * 60 - h.o) > 1e-6) wrongH++;
+      worst = Math.max(worst, Math.abs(a.payable - b.payable), Math.abs(a.gross - b.gross));
+    }
+    eq(wrongH, 0, 'two engines agree on hours'); ok(worst <= 0.021, 'two engines agree within 2 cents (' + worst.toFixed(3) + ')');
+    const st = sp.getState(), keep = JSON.stringify([st.entries, st.slips, st.ytd, st.ytdByYear || {}, st.settings]);
+    const mk = (num, date, pay, h, x) => Object.assign({ num, date, source: 'pdf', rate: 15, rateFound: true, payable: pay, hours: { norm: h, irr: 0, over: 0, vac: 0 }, lines: { wN: h * 15, wI: 0, wO: 0, vacPay: 0, leer: 0, driver: 0, extraTravel: 0, gross: h * 15, lbT: 0, lbB: 0, netLoon: pay, payable: pay }, corr: [], other: [], notes: [], parts: [{ num, date, paid: pay }] }, x || {});
+    const M = () => mk(41, '2026-12-31', 480, 40), H = () => mk(43, '2027-01-08', 95, 8, { hol: [{ l: 'Loon feestdagen', h: 8, pct: 100, a: 120, w: 0, n: 43 }] }), H0 = () => { const q = H(); q.lines.wN = 0; q.hours.norm = 0; return q; }, K = () => { const q = mk(44, '2027-01-14', 50, 0); q.lines.extraTravel = 50; q.lines.netLoon = 0; return q; };
+    for (const hol of [H, H0]) for (const o of [[M, hol, K], [M, K, hol], [hol, M, K], [K, M, hol], [hol, K, M], [K, hol, M]]) {
+      const r = o.map(f => f()).reduce((a, b) => sp.mergeSlip(a, b)), n = (hol === H ? 'H' : 'F') + o.map(f => f().num).join('-');
+      eq(r.payable, 625, 'upload order keeps the week total ' + n); eq(r.hours.norm, 40, 'upload order keeps hours ' + n); eq((r.addOn || []).length, 2, 'both extra payslips kept ' + n);
+      eq(sp.mergeSlip(r, r).payable, 625, 'sync of the same week adds nothing ' + n);
+    }
+    const run = arr => { st.entries = []; st.slips = {}; st.ytd = { asOf: '', gross: 0, tax: 0, ins: 0, vacBal: 0 }; st.ytdByYear = {}; arr.forEach(q => sp.applySlip(JSON.parse(JSON.stringify(q)))); return st.ytdByYear; };
+    const A = { ws: '2026-12-21', slip: M(), cum: { gross: 24600, tax: 2460 } }, B = { ws: '2026-12-28', slip: mk(42, '2027-01-07', 480, 40), cum: { gross: 600, tax: 60 } }, C = { ws: '2026-12-21', slip: H(), cum: { gross: 720, tax: 70 } };
+    for (const o of [[A, B, C], [A, C, B], [C, A, B], [B, C, A], [C, B, A]]) { const y = run(o), n = o.map(q => q.slip.num).join('-'); eq(y['2026'].gross, 24600, 'old year total untouched by a payslip paid in January ' + n); eq(y['2027'].gross, 720, 'new year total from the newest payslip ' + n); eq(y['2027'].asOf, '2026-12-28', 'new year total covers week 53 ' + n); eq(st.ytd.gross, 720, 'latest total ' + n); }
+    const N = sp.normalize(JSON.parse(JSON.stringify(st))); eq(N.ytdByYear['2026'].gross, 24600, 'reload keeps the old year total'); const Z = sp.mergeStates(JSON.parse(JSON.stringify(st)), JSON.parse(JSON.stringify(st))); eq(Z.ytdByYear['2026'].gross + Z.ytdByYear['2027'].gross, 25320, 'sync keeps both year totals');
+    /* pazar gecesi zaten %185: "fazla mesai yok" diye öğrenilmez */
+    const old = JSON.parse(keep); st.settings = Object.assign({}, old[4]); delete st.settings.otWeekH; delete st.settings.lock;
+    st.entries = [0, 1, 2, 3, 6].map(i => ({ id: 'ot' + i, date: sp.addDays('2026-11-02', i), type: 'shift', shift: 'late', start: '14:30', end: i === 6 ? '00:30' : '00:15', breakMin: 30, u: 1 }));
+    const t0 = sp.sumEntries(st.entries, sp.SETw('2026-11-02')), q1 = mk(30, '2026-11-12', 700, 0); q1.hours = { norm: t0.norm, irr: t0.irr, over: t0.over, vac: 0 }; st.slips = { '2026-11-02': q1 };
+    ok(t0.norm + t0.irr + t0.over > 45.3, 'overtime scenario is above the limit'); sp.autoFromSlips(false); ok(st.settings.otWeekH === undefined || st.settings.otWeekH === 45, 'weekly overtime limit is not switched off by Sunday-night hours');
+    [st.entries, st.slips, st.ytd, st.ytdByYear, st.settings] = JSON.parse(keep);
+  }
+
   // v155: uygulama turu — adımlar iki dilde dolu, sekmeler geçerli, hedef düğme/kart adları sayfada var
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
@@ -844,7 +627,9 @@ console.log('[5/7] Public holiday card (Christmas, New Year’s Eve, Good Friday
     sp.renderYear();
     ok(els.brk.innerHTML.includes('Ek bordro (bayram ödeneği)') && !els.brk.innerHTML.includes('Düzeltme ve mahsup'), 'separate holiday add-on renders as "Ek bordro (bayram ödeneği)" instead of "Düzeltme ve mahsup"');
     ok(els.month.innerHTML.includes('600,00') && els.year.innerHTML.includes('600,00'), 'Month, Year and Zorgtoeslag gross totals include separate holiday add-on gross (480 + 120 = €600,00)');
-    near(sp.ugAvgPayInfo().rawWk, 480, 0.05, 'ugAvgPayInfo excludes one-off holiday add-on bonus even with a single payslip');
+    /* v156: haftada 32 saat çalışılmış + 8 saat bayram = olağan 40 saat → bayram parası eksik günün yerine geçer, ortalamadan düşülmez; hafta zaten 40 saatse fazladandır, düşülür */
+    near(sp.ugAvgPayInfo().rawWk, 575, 0.05, 'holiday pay that replaces a missed day stays in the average');
+    { const full = JSON.parse(JSON.stringify(mSep)); full.hours.norm = 40; st.slips = { '2026-12-21': full }; near(sp.ugAvgPayInfo().rawWk, 480, 0.05, 'holiday pay on top of a full week is excluded from the average'); st.slips = { '2026-12-21': mSep }; }
 
     // Also verify real parseSlipPages -> mergeSlip when separate holiday payslip uses "Feestdag 100%" (wN=0, wages=0) instead of "Loon normale uren"
     const hAddParsed = sp.parseSlipPages([

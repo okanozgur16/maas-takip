@@ -15,7 +15,7 @@ import re
 import io
 import time
 import logging
-from pdf_parser import parse_payslip_pdf_all, merge_slip
+from pdf_parser import parse_payslip_pdf_all, merge_slip, ytd_take
 from sync_engine import ShiftPaySync
 
 try:
@@ -146,7 +146,6 @@ def sync_myholland(email_addr: str, password: str, sync_code: str, min_date: str
     all_parsed.sort(key=lambda r: (r["ws"], r["slip"].get("num") or 0))
     changes = 0
     weeks_updated = []
-    latest_ytd = current_store["ytd"]
 
     now_ms = int(time.time() * 1000)
     if "del" in current_store and isinstance(current_store["del"], dict):
@@ -167,18 +166,9 @@ def sync_myholland(email_addr: str, password: str, sync_code: str, min_date: str
             if merged.get("week") not in weeks_updated:
                 weeks_updated.append(merged.get("week"))
 
-        cum = r.get("cum") or {}
-        if ws >= (latest_ytd.get("asOf") or "") and ("gross" in cum or "tax" in cum):
-            latest_ytd = {
-                "asOf": ws,
-                "gross": cum.get("gross", latest_ytd.get("gross", 0)),
-                "tax": cum.get("tax", latest_ytd.get("tax", 0)),
-                "ins": cum.get("ins", latest_ytd.get("ins", 0)),
-                "vacBal": cum.get("vacBal", latest_ytd.get("vacBal", 0)),
-            }
+        ytd_take(current_store, r)
 
     if changes > 0:
-        current_store["ytd"] = latest_ytd
         current_store["updated"] = int(time.time() * 1000)
         sync.save_data(current_store)
         print(f"[BASARILI] myHolland uzerinden {changes} yeni bordro ({weeks_updated}) ShiftPay'e otomatik eklendi!")

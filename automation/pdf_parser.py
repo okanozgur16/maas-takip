@@ -476,6 +476,46 @@ def merge_slip(old: dict, nw: dict) -> dict:
     return out
 
 
+def ytd_take(store: dict, r: dict) -> None:
+    """index.html ytdTake ile ayni kural (v156): bordrodaki yil toplami, bordronun KENDI tarihindeki yila aittir.
+    Ocakta odenen ayri bayram bordrosu hafta 52'ye yazilir ama yeni yilin toplamini tasir; eski yili ezmez."""
+    cum = r.get('cum') or {}
+    if 'gross' not in cum and 'tax' not in cum:
+        return
+    slip, ws = r['slip'], r['ws']
+    day = lambda iso, n: (datetime.date.fromisoformat(iso) + datetime.timedelta(days=n)).isoformat()
+    at = slip.get('date') if re.match(r'^\d{4}-\d\d-\d\d$', slip.get('date') or '') else day(ws, 10)
+    yr, num = at[:4], int(slip.get('num') or 0)
+    as_of = max(week_start(day(at, -11)), ws)
+
+    def year_of(o):
+        if not o or not o.get('asOf'):
+            return ''
+        if o.get('y'):
+            return o['y']
+        x = (store.get('slips') or {}).get(o['asOf']) or {}
+        return (x.get('date') or day(o['asOf'], 10))[:4]
+
+    def put(o, same):
+        if o and o.get('asOf'):
+            newer = ((at, num) >= (o['at'], int(o.get('num') or 0))) if o.get('at') else ws >= o['asOf']
+            if not newer:
+                if same and ws > o['asOf']:
+                    o['asOf'] = ws
+                return o
+        base = o if (same and o) else {}
+        out = {k: cum.get(k, base.get(k, 0) or 0) for k in ('gross', 'tax', 'ins')}
+        out.update(asOf=max(as_of, base.get('asOf') or ''), y=yr, at=at, num=num,
+                   vacBal=cum.get('vacBal', (o or {}).get('vacBal') or (store.get('ytd') or {}).get('vacBal') or 0))
+        return out
+
+    ytd = store.get('ytd') if isinstance(store.get('ytd'), dict) else {}
+    by = store['ytdByYear'] = store.get('ytdByYear') if isinstance(store.get('ytdByYear'), dict) else {}
+    same = year_of(ytd) == yr
+    by[yr] = put(by.get(yr) or (dict(ytd) if same else None), True)
+    store['ytd'] = put(ytd, same)
+
+
 def parse_slip_pages(pages_lines: list):
     p1 = pages_lines[0] if len(pages_lines) > 0 else []
     p2 = pages_lines[1] if len(pages_lines) > 1 else []

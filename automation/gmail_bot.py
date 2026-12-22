@@ -12,7 +12,7 @@ from email.header import decode_header
 import io
 import time
 import logging
-from pdf_parser import parse_payslip_pdf_all, merge_slip
+from pdf_parser import parse_payslip_pdf_all, merge_slip, ytd_take
 from sync_engine import ShiftPaySync
 
 try:
@@ -112,19 +112,10 @@ def check_gmail_and_sync(gmail_user: str, gmail_app_pass: str, sync_code: str, m
 
     # Rebuild slips for each week cleanly using merge_slip
     by_week = {}
-    latest_ytd = current_store['ytd']
     for r in all_parsed:
         ws = r['ws']
         by_week[ws] = merge_slip(by_week.get(ws), r['slip'])
-        cum = r.get('cum') or {}
-        if ws >= (latest_ytd.get('asOf') or '') and ('gross' in cum or 'tax' in cum):
-            latest_ytd = {
-                'asOf': ws,
-                'gross': cum.get('gross', latest_ytd.get('gross', 0)),
-                'tax': cum.get('tax', latest_ytd.get('tax', 0)),
-                'ins': cum.get('ins', latest_ytd.get('ins', 0)),
-                'vacBal': cum.get('vacBal', latest_ytd.get('vacBal', 0)),
-            }
+        ytd_take(current_store, r)
 
     now_ms = int(time.time() * 1000)
     weeks_updated = []
@@ -147,7 +138,6 @@ def check_gmail_and_sync(gmail_user: str, gmail_app_pass: str, sync_code: str, m
         if wk not in weeks_updated:
             weeks_updated.append(wk)
 
-    current_store['ytd'] = latest_ytd
     current_store['updated'] = int(time.time() * 1000)
 
     print(f"\n[*] ShiftPay veritabanına yükleniyor ({len(weeks_updated)} hafta)...")

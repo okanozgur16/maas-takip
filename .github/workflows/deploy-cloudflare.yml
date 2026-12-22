@@ -128,6 +128,7 @@ jobs:
           print("[OK] Zero secret/PII leaks")
           EOF
           node automation/adversarial_audit.js
+          node automation/simulate_users.js 15 3
 
       - name: Prepare clean public web directory (strict, no server/ or AI docs)
         run: |
