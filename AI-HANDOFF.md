@@ -6,6 +6,9 @@
 
 ---
 
+## v166 (`2026-12-23-shiftpay-v166`) — **Claude Pro** — Üst manzara: değirmenler, köprüler ve ünlü yapılar
+- Yalnız `--sil-top` (modern tema, 3 kopya: açık, koyu, otomatik koyu) değişti; maaş kartının `--sil` çizimi, renkler ve düzen aynı. Eski tasarım etkilenmez.
+
 ## v165 (`2026-12-23-shiftpay-v165`) — **Claude Pro** — Bordro farkında "mola farklı girilmiş" sebebi
 - `gapBreak()`: ayardaki mola (ve 30 dk) uygulanınca farkın en az yarısı kapanıyorsa gösterir; yalnız açıklama, hesap ve veri değişmez. Ayrıntı `AI-CONTEXT.md` v165.
 

@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-23-shiftpay-v165`
+- **Aktif Sürüm:** `2026-12-23-shiftpay-v166`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v166 Değişiklikleri (Claude Pro) — Üst manzara
+- `--sil-top`: depo, tır, vinç ve rüzgâr türbini yerine kafesli kanatlı yel değirmenleri, kanal evleri, Utrecht Dom kulesi, Magere Brug, Erasmusbrug, Rijksmuseum, Westerkerk ve laleler. 1600 px döner karo; telefonda ortadaki 605–995 arası görünür (kanal evleri, Erasmusbrug, değirmen).
+- Kullanıcı isteği: maaş kartındaki çizim (`--sil`) değiştirilmez.
 
 ## v165 Değişiklikleri (Claude Pro) — Farkın sebebi: mola
 - `gapBreak(ws)` → `gapWhy().brk = { to, n, from, c, leftH, list }`. `slipDiagnose` kartında ve "Fark nereden geliyor?" listesinde yazılır; kalan fark için gün tahmini molalar düzeltilmiş liste üzerinden yapılır.
