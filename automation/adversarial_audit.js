@@ -959,6 +959,40 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   const merges = (html.match(/state = (?:normalize\(mergeStates\(|merged;)/g) || []).length, settles = (html.match(/slipSettle\(ps\d/g) || []).length;
   ok(merges >= 6 && settles === merges + 1, `v164: every merge path settles payslips (${merges} merges + restore, ${settles} calls)`);
 }
+// v165: mola bordrodan farklı girildiyse farkın sebebi olarak gösterilir; mola sebep değilse suçlanmaz
+{
+  const mk = (lang, brks, paidBrk, o) => {
+    o = o || {}; const { sp, els } = makeSandbox(lang, '2026-12-23'), ws = '2026-12-14';
+    const ends = o.ends || ['15:00', '14:30', '14:30', '14:30', '15:00', '23:00'], starts = ['06:00', '06:00', '06:15', '06:00', '06:00', '14:45'];
+    const wk = (w, bs) => bs.map((b, i) => ({ id: w + i, date: sp.addDays(w, i), type: 'shift', shift: i === 5 ? 'late' : 'morning', start: starts[i], end: ends[i], breakMin: b, u: 5 }));
+    const slipOf = (w, num, bs, extraMin) => {
+      const S = sp.SET(w), l = wk(w, bs); if (extraMin) l[1] = Object.assign({}, l[1], { end: sp.addMin(l[1].end, extraMin) });
+      const m = sp.sumEntries(l, S), e = sp.calcPay(m, S);
+      return { week: sp.isoWeek(w), source: 'pdf', num, date: sp.addDays(w, 9), rate: 15, rateFound: true, u: 50, payable: e.payable, corr: [], other: [], hours: { norm: m.norm, irr: m.irr, over: m.over, vac: Math.round((m.norm + m.irr + m.over) * (S.vacPayPct || 0) * 60) / 60 }, parts: [{ num, date: sp.addDays(w, 9), paid: e.payable }], lines: { gross: e.gross, netLoon: e.netLoon, housingNet: e.housingNet, housingGross: e.housingGross, utilities: e.utilities, insurance: e.insurance, extraIns: 0, extraTravel: 0, driver: 0, payable: e.payable } };
+    };
+    sp.addMin = (t, d) => { const q = t.split(':'), m = +q[0] * 60 + +q[1] + d; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
+    sp.setState({ entries: [], slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off', breakMin: o.setBrk || 30 }, ui: {}, updated: 10 });
+    const slips = { [ws]: slipOf(ws, 9, brks.map(() => paidBrk), o.extra) }; let entries = wk(ws, brks);
+    if (o.proven){ slips['2026-12-07'] = slipOf('2026-12-07', 8, brks); entries = entries.concat(wk('2026-12-07', brks)); }
+    sp.setState({ entries, slips, settings: { rate: 15, driverAns: 'no', driverMode: 'off', breakMin: o.setBrk || 30 }, ui: {}, updated: 10 });
+    const before = JSON.stringify(sp.getState()), d = sp.slipDiagnose(ws), h = sp.gapWhyHTML(ws); eq(JSON.stringify(sp.getState()), before, 'v165: diagnosis does not touch data');
+    return { d, h, sp, ws };
+  };
+  for (const lang of ['tr', 'en', 'nl', 'pl']) {
+    for (const [brks, paid, n, extra] of [[[45, 45, 45, 45, 45, 45], 30, 6, 0], [[45, 48, 30, 45, 45, 45], 30, 5, 20], [[0, 0, 0, 0, 0, 0], 30, 6, 0], [[15, 15, 30, 30, 30, 30], 30, 2, 0]]) {
+      const r = mk(lang, brks, paid, { extra }), tx = r.d ? r.d.title + ' ' + r.d.body + ' ' + r.d.act : '';
+      ok(/☕/.test(tx) && /☕/.test(r.h), `v165: ${lang} break named as the cause (${brks.join('/')})`);
+      ok(tx.includes(String(n)) && tx.includes('30') && !/NaN|undefined|\+−|−−|\+-|--/.test((tx + r.h).replace(/<[^>]+>/g, '')), `v165: ${lang} break text is clean: ${tx.replace(/<[^>]+>/g, '').slice(0, 160)}`);
+      if (lang !== 'tr') ok(!/[ğĞşŞıİ]/.test(tx + r.h.replace(/Ara|Pzt|Sal|Çar/g, '')), `v165: ${lang} break text has no Turkish`);
+    }
+    const s1 = mk(lang, [75, 30, 30, 30, 30, 30], 30); ok(s1.d && /☕/.test(s1.d.title), 'v165: a single different break is found too');
+  }
+  ok(!/☕/.test((mk('tr', [30, 30, 30, 30, 30, 30], 45).d || { title: '' }).title), 'v165: standard breaks are not blamed');
+  ok(!/☕/.test((mk('tr', [45, 45, 45, 45, 45, 45], 60).d || { title: '' }).title), 'v165: break is not blamed when 30 min makes it worse');
+  ok(!/☕/.test((mk('tr', [45, 45, 45, 45, 45, 45], 45).d || { title: '' }).title), 'v165: matching breaks are not blamed');
+  ok(!/☕/.test((mk('tr', [45, 45, 45, 45, 45, 45], 45, { proven: true, extra: 75 }).d || { title: '' }).title), 'v165: breaks proven by another payslip are not blamed');
+  ok(/☕/.test((mk('tr', [30, 30, 30, 30, 30, 30], 45, { setBrk: 45 }).d || { title: '' }).title), 'v165: works for people whose unpaid break is 45 min');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

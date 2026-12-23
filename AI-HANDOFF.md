@@ -6,6 +6,9 @@
 
 ---
 
+## v165 (`2026-12-23-shiftpay-v165`) — **Claude Pro** — Bordro farkında "mola farklı girilmiş" sebebi
+- `gapBreak()`: ayardaki mola (ve 30 dk) uygulanınca farkın en az yarısı kapanıyorsa gösterir; yalnız açıklama, hesap ve veri değişmez. Ayrıntı `AI-CONTEXT.md` v165.
+
 ## v164 (`2026-12-23-shiftpay-v164`) — **Claude Pro** — Eşitlemeyle gelen bordroda araç eki iki kez sayılıyordu
 - **Antigravity için:** bordro durumu dışarıdan geldiğinde (`mergeStates` sonrası) `slipSettle(öncekiSlipSig)` çağrılır; yeni bir birleştirme yolu eklersen onu da çağır. PC botu "WKR" adlı araç ekini `other` olarak yazıyor; uygulama artık anında düzeltiyor.
 

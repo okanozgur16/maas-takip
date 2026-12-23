@@ -3542,7 +3542,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-23-shiftpay-v164';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-23-shiftpay-v165';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3778,7 +3778,12 @@ function gapWhy(ws){
         if (Math.abs(sl - ent) >= 0.02 || Math.abs(c) >= 0.5) bands.push({ k: k, pct: Math.round((+bk[1] || 1) * 100), ent: ent, slip: sl, c: c });
       });
       out.hBands = bands;
-      try { out.dayG = gapDayGuess(ws, S, sh); } catch (eDG) { out.dayG = null; }
+      try { out.brk = gapBreak(ws, S, sh, r2(out.hPart - (out.hOther || 0)), r2(r.est.payable)); } catch (eBR) { out.brk = null; }
+      try {
+        /* tek vardiyanın molası farklıysa ve başka tek bir değişiklik farkı tam kapatıyorsa mola suçlanmaz */
+        if (out.brk && out.brk.n === 1 && Math.abs(out.brk.leftH) > 0.04){ out.dayG = gapDayGuess(ws, S, sh); if (out.dayG && out.dayG.sure.length && !out.dayG.maybe.length) out.brk = null; }
+        out.dayG = out.brk ? gapDayGuess(ws, S, sh, out.brk.list) : gapDayGuess(ws, S, sh);
+      } catch (eDG) { out.dayG = null; }
     }
   }
   var pa = Array.isArray(x.parts) ? x.parts : [];
@@ -3804,13 +3809,35 @@ function gapWhy(ws){
 /* v139: bordroda gün gün saat yok; hangi günün farklı sayıldığını tahmin et: her vardiyanın başlangıç/bitiş/molasını dakika dakika
    değiştir (ya da günü çıkar), bordrodaki %100/%150/%185 toplamlarını tutturan en küçük değişikliği bul (1 gün, yoksa 2 gün).
    Eşit uyan birden çok çözüm varsa hepsinde ortak olan "muhtemel", diğerleri "şu günlerden birinde" olarak gösterilir. */
+/* v165: girilen molalar bordronun kestiğinden farklı mı? Ayardaki mola (ve 30 dk) bütün vardiyalara uygulanır; saat farkının ve tutarın
+   en az yarısı böyle kapanıyorsa sebep moladır. Diğer bordrolu haftalarda aynı farklı molalar saati tutturuyorsa mola doğrudur, suçlanmaz. */
+function brkOf(e, S){ return (e.breakMin === undefined || e.breakMin === null || e.breakMin === '') ? (+S.breakMin || 0) : +e.breakMin || 0; }
+function brkSet(list, S, b){ var ch = []; return { list: list.map(function(e){ if (!e || e.type !== 'shift' || !e.start || !e.end || Math.abs(brkOf(e, S) - b) < 5) return e; ch.push(e); return Object.assign({}, e, { breakMin: b }); }), ch: ch }; }
+function gapBreak(ws, S, sh, hPart, estPay){
+  var n = function(v){ return +v || 0; }, list = weekEntries(ws, 'done'), sum = function(h){ return n(h.norm) + n(h.irr) + n(h.over); }, tot = sum(sh);
+  var band = function(m){ return Math.abs(n(sh.norm) - m.norm) + Math.abs(n(sh.irr) - m.irr) + Math.abs(n(sh.over) - m.over); };
+  var m0 = sumEntries(list, S), T0 = tot - sum(m0), best = null; if (Math.abs(T0) < 0.2 || !(tot > 0)) return null;
+  [+S.breakMin || 0, 30].filter(function(b, i, a){ return b > 0 && a.indexOf(b) === i; }).forEach(function(b){
+    var q = brkSet(list, S, b); if (!q.ch.length) return;
+    var m1 = sumEntries(q.list, S), T1 = tot - sum(m1), c = r2(r2(calcPay(m1, S).payable) - estPay);
+    if (Math.abs(T1) > Math.abs(T0) / 2 || band(m1) >= band(m0) || c * hPart <= 0 || Math.abs(hPart - c) > Math.abs(hPart) / 2) return;
+    var okOther = Object.keys(state.slips || {}).filter(function(w){ return w !== ws && state.slips[w] && state.slips[w].source === 'pdf' && state.slips[w].hours; }).sort().slice(-6).some(function(w){
+      var S2 = SET(w), l2 = weekEntries(w, 'done'), q2 = brkSet(l2, S2, b), hw = sum(state.slips[w].hours); if (!q2.ch.length) return false;
+      var a0 = Math.abs(hw - sum(sumEntries(l2, S2))), a1 = Math.abs(hw - sum(sumEntries(q2.list, S2))); return a0 <= 0.1 && a1 > a0 + 0.2; });
+    if (okOther || (best && Math.abs(best.leftH) <= Math.abs(T1))) return;
+    var mm = q.ch.map(function(e){ return brkOf(e, S); }), lo = Math.min.apply(null, mm), hi = Math.max.apply(null, mm);
+    best = { to: b, n: q.ch.length, from: lo === hi ? String(lo) : lo + '–' + hi, c: c, leftH: T1, list: q.list };
+  });
+  return best;
+}
+function brkTx(k){ return L(k.n + ' vardiyada molayı <b>' + k.from + ' dk</b> girmişsin, bordro <b>' + k.to + ' dk</b> kesmiş görünüyor', 'you entered a <b>' + k.from + ' min</b> break on ' + k.n + (k.n === 1 ? ' shift' : ' shifts') + ', the payslip seems to deduct <b>' + k.to + ' min</b>', 'je hebt bij ' + k.n + ' diensten <b>' + k.from + ' min</b> pauze ingevuld, de loonstrook lijkt <b>' + k.to + ' min</b> af te trekken', 'przerwa <b>' + k.from + ' min</b> wpisana przy ' + k.n + (k.n === 1 ? ' zmianie' : ' zmianach') + ', a pasek odlicza chyba <b>' + k.to + ' min</b>'); }
 var GDG_C = { k: '', v: null };
-function gapDayGuess(ws, S, sh){
-  var list = weekEntries(ws, 'done'), n = function(v){ return +v || 0; }, base = sumEntries(list, S);
+function gapDayGuess(ws, S, sh, alt){
+  var list = alt || weekEntries(ws, 'done'), n = function(v){ return +v || 0; }, base = sumEntries(list, S);
   var M = function(h){ return Math.round(h * 60); }, SL = [M(n(sh.norm)), M(n(sh.irr)), M(n(sh.over))];
   var T = [SL[0] - M(base.norm), SL[1] - M(base.irr), SL[2] - M(base.over)], tot = Math.abs(T[0]) + Math.abs(T[1]) + Math.abs(T[2]);
   if (tot <= 2 || tot > 600) return null;
-  var ck = ws + '|' + JSON.stringify(SL) + '|' + JSON.stringify(list.map(function(e){ return [e.id, e.date, e.type, e.shift, e.start, e.end, e.breakMin, e.h100, e.h150, e.h185]; })) + '|' + S.cutoff + '|' + S.breakMin + '|' + S.otWeekH;
+  var ck = ws + (alt ? '|m|' : '|') + JSON.stringify(SL) + '|' + JSON.stringify(list.map(function(e){ return [e.id, e.date, e.type, e.shift, e.start, e.end, e.breakMin, e.h100, e.h150, e.h185]; })) + '|' + S.cutoff + '|' + S.breakMin + '|' + S.otWeekH;
   if (GDG_C.k === ck) return GDG_C.v;
   var fmt = function(m){ m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
   var vars = [], otH = +S.otWeekH || 0, bH = base.norm + base.irr + base.over;
@@ -3827,7 +3854,7 @@ function gapDayGuess(ws, S, sh){
     for (var k = -90; k <= 90; k++){ if (!k) continue;
       push('start', Object.assign({}, e, { start: fmt(s0 + k) }), Math.abs(k), e.start, fmt(s0 + k));
       push('end', Object.assign({}, e, { end: fmt(e0 + k) }), Math.abs(k), e.end, fmt(e0 + k)); }
-    [0, 15, 30, 45, 60].forEach(function(b){ if (b !== b0) push('break', Object.assign({}, e, { breakMin: b }), Math.abs(b - b0), b0, b); });
+    if (!alt) [0, 15, 30, 45, 60].forEach(function(b){ if (b !== b0) push('break', Object.assign({}, e, { breakMin: b }), Math.abs(b - b0), b0, b); });
     push('drop', null, 240 + M(h0.norm + h0.irr + h0.over), '', '');
   });
   var near = function(a, b){ return Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1 && Math.abs(a[2] - b[2]) <= 1; };
@@ -3870,6 +3897,16 @@ function slipDiagnose(ws){
   var sg = function(v){ return (v >= 0 ? '+' : '−') + eur(Math.abs(v)); };
 
   if (mine.any){
+    if (g.brk){
+      var bk = g.brk, bl = r2(g.d - bk.c), bt = brkTx(bk), sgN = function(v){ return '<span class="nowr">' + sg(v) + '</span>'; };
+      return {
+        lvl: 'info',
+        title: '☕ ' + L('Fark büyük ihtimalle moladan geliyor', 'The gap most likely comes from the break', 'Het verschil komt waarschijnlijk door de pauze', 'Różnica wynika najpewniej z przerwy') + ' (' + sg(bk.c) + ')',
+        body: bt.charAt(0).toUpperCase() + bt.slice(1) + '. ' + (Math.abs(bl) < 3 ? L('Molalar ' + bk.to + ' dk olunca fark kapanıyor.', 'With ' + bk.to + ' min breaks the gap closes.', 'Met ' + bk.to + ' min pauze is het verschil weg.', 'Przy przerwie ' + bk.to + ' min różnica znika.') : L('Molalar ' + bk.to + ' dk olunca fark <b>' + sgN(g.d) + '</b> yerine <b>' + sgN(bl) + '</b> oluyor.', 'With ' + bk.to + ' min breaks the gap goes from <b>' + sgN(g.d) + '</b> to <b>' + sgN(bl) + '</b>.', 'Met ' + bk.to + ' min pauze gaat het verschil van <b>' + sgN(g.d) + '</b> naar <b>' + sgN(bl) + '</b>.', 'Przy przerwie ' + bk.to + ' min różnica zmienia się z <b>' + sgN(g.d) + '</b> na <b>' + sgN(bl) + '</b>.')),
+        act: bk.c > 0 ? L('Bundan bir kaybın yok. Vardiyaya dokunup molayı ' + bk.to + ' dk yaparsan tahmin bordroya yaklaşır.', 'You lose nothing here. Tap the shift and set the break to ' + bk.to + ' min to bring the estimate closer to the payslip.', 'Je verliest hier niets door. Tik op de dienst en zet de pauze op ' + bk.to + ' min, dan komt de schatting dichter bij de loonstrook.', 'Nic na tym nie tracisz. Dotknij zmiany i ustaw przerwę na ' + bk.to + ' min, a szacunek będzie bliższy paskowi.')
+          : L('Molan gerçekten ' + bk.to + ' dk ise vardiyaya dokunup düzelt; daha kısa mola yaptıysan ofise sor.', 'If your break really was ' + bk.to + ' min, tap the shift and correct it; if it was shorter, ask the office.', 'Was je pauze echt ' + bk.to + ' min, tik dan op de dienst en pas het aan; was die korter, vraag het dan na bij kantoor.', 'Jeśli przerwa trwała naprawdę ' + bk.to + ' min, dotknij zmiany i popraw ją; jeśli była krótsza, zapytaj w biurze.')
+      };
+    }
     var missH = r2(g.hEnt - g.hSlip);
     if (missH >= 0.5){
       var dg = g.dayG, dayNote = '';
@@ -3999,6 +4036,7 @@ function gapWhyHTML(ws){
       hl += '<br><span style="padding-left:14px;display:inline-block">◦ <b>%' + b.pct + '</b> ' + L('saatler', 'hours', 'uren', 'godziny') + ': ' + hm2(b.ent) + ' → ' + hm2(b.slip) + (Math.abs(dh) >= 0.02 ? ' (' + (dh > 0 ? '+' : '−') + hm2(dh) + ')' : '') + ' → <b class="num">' + sg(b.c) + '</b></span>'; });
     if (hb.length && Math.abs(g.hOther || 0) >= 0.5) hl += '<br><span style="padding-left:14px;display:inline-block">◦ ' + L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny') + ' → <b class="num">' + sg(g.hOther) + '</b></span>';
     var dg = g.dayG, ind = '<br><span style="padding-left:14px;display:inline-block">◦ ';
+    if (g.brk){ var bT = brkTx(g.brk); hl += ind + '☕ ' + bT.charAt(0).toUpperCase() + bT.slice(1) + ' → <b class="num">' + sg(g.brk.c) + '</b></span>'; if (dg && (dg.sure.length || dg.maybe.length)) hl += ind + L('Moladan sonra kalan ', 'Left after the break: ', 'Over na de pauze: ', 'Po uwzględnieniu przerwy zostaje ') + hm2(g.brk.leftH) + L(' saat için:', ' hrs:', ' uur:', ' godz.:') + '</span>'; }
     if (dg && (dg.sure.length || dg.maybe.length)){
       dg.sure.forEach(function(v){
         var tx = v.kind === 'start' ? L('başlangıç ', 'start ', 'begin ', 'początek ') + v.from + ' → ' + v.to : v.kind === 'end' ? L('bitiş ', 'end ', 'einde ', 'koniec ') + v.from + ' → ' + v.to : v.kind === 'break' ? L('mola ', 'break ', 'pauze ', 'przerwa ') + v.from + ' → ' + v.to + L(' dk', ' min', ' min', ' min') : L('bu gün bordroda sayılmamış', 'this day is not on the payslip', 'deze dag staat niet op de loonstrook', 'tego dnia nie ma na pasku');
@@ -8230,10 +8268,10 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.2', d: '2026-12-23', tr: ['[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor'],
-    en: ['[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days'],
-    nl: ['[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald'],
-    pl: ['[calc] Dodatek za auto nie jest już liczony podwójnie na paskach z synchronizacji; różnica od razu się zgadza', '[new] Różnica na pasku: informacja, gdy dodatek za auto zapłacono za mniej dni'] },
+  { n: '3.2', d: '2026-12-23', tr: ['[new] Bordro farkı: molayı bordrodan farklı girdiysen sebep olarak gösteriliyor', '[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor'],
+    en: ['[new] Payslip difference: a break entered differently from the payslip is now shown as the cause', '[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days'],
+    nl: ['[new] Verschil loonstrook: een anders ingevulde pauze wordt nu als oorzaak getoond', '[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald'],
+    pl: ['[new] Różnica na pasku: inaczej wpisana przerwa jest teraz podawana jako przyczyna', '[calc] Dodatek za auto nie jest już liczony podwójnie na paskach z synchronizacji; różnica od razu się zgadza', '[new] Różnica na pasku: informacja, gdy dodatek za auto zapłacono za mniej dni'] },
   { n: '3.1', d: '2026-12-22', tr: ['[new] Ayarlar › Tasarım: Modern ya da Eski görünümü seçebilirsin; seçimin açık kalır', '[new] Felemenkçe ve Lehçe eklendi: üstteki bayrağa dokununca bütün uygulama o dile geçer', '[ui] Yeni görünüm: Hollanda manzaralı arka plan, daha okunaklı yazılar ve sade kartlar; her şey eski yerinde', '[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) bordro ve tahmin farklarını açıklayan bilgilendirme notu', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[calc] Yıl toplamları: ocakta ödenen ek bordro artık 2026 toplamını değiştirmiyor ve Hafta 53 sonrası Hafta 1 geçişi düzeltildi', '[calc] Birikimim: tatil gününün yerine ödenen bayram parası ortalamayı düşürmüyor', '[calc] Haftalık fazla mesai ve tatil saati bordrolardan daha doğru öğreniliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
     nl: ['[new] Instellingen › Ontwerp: kies het moderne of het klassieke uiterlijk; je keuze blijft bewaard', '[new] Nederlands en Pools toegevoegd: tik bovenaan op een vlag om de hele app om te zetten', '[ui] Nieuwe uitstraling: Nederlandse skyline op de achtergrond, duidelijkere tekst en rustigere kaarten; alles staat nog op zijn vaste plek', '[new] Lees dit › “Leer de app gebruiken”: een rondleiding die stap voor stap laat zien waar alles staat', '[new] Uitleg rond nieuwjaar (t/m 8 januari) over verschillen tussen loonstrook en schatting', '[new] In weken met een feestdag zie je waarom je loon kan afwijken en hoeveel ongeveer', '[new] Waar komt het verschil vandaan? en Loonspecificatie: alle feestdagregels en aparte feestdagloonstroken staan als eigen onderdeel vermeld', '[calc] Feestdaggeld verhoogt latere schattingen en je spaargemiddelde niet meer, maar telt wel mee voor de bruto-inkomensgrens van de zorgtoeslag', '[calc] Jaartotalen: een extra loonstrook die in januari wordt betaald, verandert het totaal van 2026 niet meer; de overgang van week 53 naar week 1 klopt weer', '[calc] Mijn spaargeld: feestdaggeld voor een gemiste dag verlaagt het gemiddelde niet meer', '[calc] Overuren en vakantie-uren per week worden nauwkeuriger van je loonstroken geleerd', '[ui] Dienst toevoegen: snelle eindtijden voor de late dienst zijn nu 22:00, 23:00 en 00:00', '[fix] Geen melding “controleer je instellingen” meer als het verschil door feestdaggeld komt (ook naast een parkeerloonstrook)'],
     pl: ['[new] Ustawienia › Wygląd: wybierz nowy lub klasyczny; wybór zostaje zapamiętany', '[new] Nowe języki: dotknij flagi na górze, aby zobaczyć całą aplikację po niderlandzku lub po polsku', '[ui] Nowy wygląd: holenderska panorama w tle, czytelniejszy tekst i prostsze karty; wszystko jest na swoim miejscu', '[new] Przeczytaj › „Naucz się aplikacji”: przewodnik, który krok po kroku pokazuje, co gdzie jest', '[new] Informacja w okolicach Nowego Roku (do 8 stycznia) o różnicach między paskiem a szacunkiem', '[new] W tygodniach ze świętem widać, dlaczego wypłata może się różnić i o ile mniej więcej', '[new] Skąd ta różnica? i Rozliczenie wypłaty: wszystkie pozycje świąteczne i osobne paski świąteczne są pokazane oddzielnie', '[calc] Dodatek świąteczny nie zawyża kolejnych szacunków ani średniej oszczędzania, ale liczy się do limitu brutto zorgtoeslag', '[calc] Podsumowanie roku: dodatkowy pasek wypłacony w styczniu nie zmienia już sumy za 2026; przejście z tygodnia 53 na 1 jest poprawione', '[calc] Moje oszczędności: dodatek świąteczny za opuszczony dzień nie obniża już średniej', '[calc] Nadgodziny i godziny urlopu są dokładniej wyliczane z pasków', '[ui] Dodawanie zmiany: szybkie godziny końca zmiany popołudniowej to teraz 22:00, 23:00 i 00:00', '[fix] Nie ma już ostrzeżenia „sprawdź ustawienia”, gdy różnica wynika ze święta (także przy pasku parkingowym)'],

@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-23-shiftpay-v164`
+- **Aktif Sürüm:** `2026-12-23-shiftpay-v165`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v165 Değişiklikleri (Claude Pro) — Farkın sebebi: mola
+- `gapBreak(ws)` → `gapWhy().brk = { to, n, from, c, leftH, list }`. `slipDiagnose` kartında ve "Fark nereden geliyor?" listesinde yazılır; kalan fark için gün tahmini molalar düzeltilmiş liste üzerinden yapılır.
+- Yanlış suçlamamak için: saat ve tutar farkının en az yarısı kapanmalı, yönü tutmalı; başka bordrolu haftada aynı molalar saati tutturuyorsa gösterilmez; tek vardiyada başka tek değişiklik tam açıklıyorsa gösterilmez.
 
 ## v164 Değişiklikleri (Claude Pro) — Eşitlemeyle gelen bordro
 - Bordro dosya yüklemeden (bot, diğer cihaz, yedek) gelince `healSlipDriver` / `healSlipAddOn` / `healSlipHousing`, `drvFromSlip` ve `autoFromSlips` yalnız uygulama yeniden açılınca çalışıyordu; o ana kadar başka adla yatan araç eki hem araç eki hem ek gelir sayılıyordu. `slipSettle()` bunu birleştirmeden hemen sonra yapar (yalnız değişen bordroda, ikinci eşitlemede yeni gönderim üretmez).
