@@ -6,6 +6,9 @@
 
 ---
 
+## v168 (`2026-12-23-shiftpay-v168`) — **Claude Pro** — Telefon manzarasında üst üste binen yapılar ayrıldı
+- Yalnız `--sil-ph` değişti: kilise, köprü ve değirmen arasında boşluk var, köprünün arkasındaki evler kaldırıldı. Yapılar birbirinin üstüne binmemeli.
+
 ## v167 (`2026-12-23-shiftpay-v167`) — **Claude Pro** — Telefon ve bilgisayara ayrı manzara
 - Kullanıcı isteği: laleler yok, tekrar eden değirmen/köprü yok. Telefon (480 px ve altı) `--sil-ph`, daha geniş ekranlar `--sil-top` kullanır; ikisi de döşenmez.
 
