@@ -6,6 +6,9 @@
 
 ---
 
+## v164 (`2026-12-23-shiftpay-v164`) — **Claude Pro** — Eşitlemeyle gelen bordroda araç eki iki kez sayılıyordu
+- **Antigravity için:** bordro durumu dışarıdan geldiğinde (`mergeStates` sonrası) `slipSettle(öncekiSlipSig)` çağrılır; yeni bir birleştirme yolu eklersen onu da çağır. PC botu "WKR" adlı araç ekini `other` olarak yazıyor; uygulama artık anında düzeltiyor.
+
 ## v163 (`2026-12-22-shiftpay-v163`) — **Claude Pro** — Ayarlar › Tasarım: Modern / Eski (v156 görünümü)
 - **Antigravity için:** modern tema artık ayrı `<style id="cssModern">` içinde; temel `<style>` eski görünümdür. Yeni ortak stil temel bloğa, yalnız modern olan `cssModern`e yazılır. Ayrıntı `AI-CONTEXT.md` v163.
 

@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-22-shiftpay-v163`
+- **Aktif Sürüm:** `2026-12-23-shiftpay-v164`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v164 Değişiklikleri (Claude Pro) — Eşitlemeyle gelen bordro
+- Bordro dosya yüklemeden (bot, diğer cihaz, yedek) gelince `healSlipDriver` / `healSlipAddOn` / `healSlipHousing`, `drvFromSlip` ve `autoFromSlips` yalnız uygulama yeniden açılınca çalışıyordu; o ana kadar başka adla yatan araç eki hem araç eki hem ek gelir sayılıyordu. `slipSettle()` bunu birleştirmeden hemen sonra yapar (yalnız değişen bordroda, ikinci eşitlemede yeni gönderim üretmez).
+- `slip.drvMiss = { n }`: işaretli araç gününden az gün ödendiyse kaç gün işaretliydi. `slipDiagnose` bilgi kartı gösterir; ödeme sonradan tamamlanırsa silinir. Hesaba girmez.
 
 ## v163 Değişiklikleri (Claude Pro) — Tasarım seçimi (Modern / Eski)
 - Ayarlar'ın en üstünde "Tasarım" anahtarı (`data-act="look"`, `setLook`). Seçim `localStorage` `maas-takip-v1-look` (`old`/`new`) içinde, cihaz başına; veriye, eşitlemeye ve hesaba dokunmaz. Dil (`-lang`) ve açık/koyu tema (`-theme`) ile bağımsızdır, hepsi kalıcıdır.

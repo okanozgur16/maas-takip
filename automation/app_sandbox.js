@@ -216,7 +216,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
     slipFacts: slipFacts, slipRates: slipRates, slipGap: slipGap, fairGap: fairGap, calibFit: calibFit,
     slipDiagnose: slipDiagnose, gapSmartHTML: gapSmartHTML, zorgYearHTML: zorgYearHTML,
     bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth, openSheet: openSheet,
-    autoFromSlips: autoFromSlips, applySlip: applySlip, parseSlipPages: parseSlipPages,
+    autoFromSlips: autoFromSlips, applySlip: applySlip, slipSig: slipSig, slipSettle: slipSettle, drvFromSlip: drvFromSlip, parseSlipPages: parseSlipPages,
     rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
     ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
     userGoalObj: userGoalObj, ugDeadlineCalc: ugDeadlineCalc,

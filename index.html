@@ -2746,13 +2746,28 @@ function mergeStates(a, b){
   delete out.pc;
   return out;
 }
+/* v164: bordro bu cihaza dosya yüklemeden de gelebilir (eşitleme, diğer cihaz, yedek birleştirme). Yüklemedeki düzeltmeler (başka adla yatan araç eki,
+   kira, ek bordro) ve bordrodan otomatik ayar o yolda da hemen çalışır; yoksa uygulama yeniden açılana kadar fark yanlış görünür */
+function slipSig(){ var o = {}; Object.keys(state.slips || {}).forEach(function(w){ var x = state.slips[w]; if (x) o[w] = (x.u || 0) + '|' + (x.payable || 0); }); return o; }
+function slipSettle(prev){
+  try {
+    var now = slipSig(), nw = Object.keys(now).filter(function(w){ return state.slips[w].source === 'pdf' && now[w] !== prev[w]; }).sort(), healed = 0;
+    if (!nw.length) return false;
+    var before = JSON.stringify([state.slips, state.entries, state.settings]);
+    nw.forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } if (healSlipAddOn(w)) healed++; if (healSlipHousing(w)) healed++; });
+    var fk = slipFullKeys(), lw = fk.length ? fk[fk.length - 1] : '';
+    if (healed || (lw && nw.indexOf(lw) >= 0 && state.settings.autoAt !== 'Hafta ' + state.slips[lw].week)) autoFromSlips(false);
+    if (JSON.stringify([state.slips, state.entries, state.settings]) === before) return false;
+    stampChanges(); state.updated = Date.now(); return true;
+  } catch (e) { if (typeof errPush === 'function') errPush('Gelen bordro: ' + (e && e.message), 'slip'); return false; }
+}
 async function dbSave(){
   if (!docRef || noWrite) return;
   try {
     setSync('saving');
     var remote = await withTimeout(dbLoad());
     if (remote && (remote.updated || 0) > lastRemote && remote.updated !== state.updated){
-      state = normalize(mergeStates(state, remote)); state.updated = Date.now(); snapTake(); saveLocal(); renderAll();
+      var ps1 = slipSig(); state = normalize(mergeStates(state, remote)); state.updated = Date.now(); snapTake(); slipSettle(ps1); saveLocal(); renderAll();
     }
     await docRef.set({ json: JSON.stringify(state), updated: state.updated });
     lastRemote = state.updated; setSync('cloud');
@@ -2979,7 +2994,7 @@ async function syncNow(){
       var rem = sync.fresh && t === 0 ? null : await syncGet(); sync.fresh = false;
       if (rem){
         var merged = normalize(mergeStates(state, normalize(rem)));
-        if (stableStr(pcStrip(merged)) !== stableStr(pcStrip(state))){ state = merged; snapTake(); saveLocal(); renderAll(); }
+        if (stableStr(pcStrip(merged)) !== stableStr(pcStrip(state))){ var ps2 = slipSig(); state = merged; snapTake(); slipSettle(ps2); saveLocal(); renderAll(); }
         if (stableStr(pcStrip(normalize(rem))) === stableStr(pcStrip(state))){ sync.last = Date.now(); break; }
       }
       if ((await syncPut()) === 'ok'){ sync.last = Date.now(); break; }
@@ -3008,7 +3023,7 @@ async function syncJoin(code){
     var rem = await syncGet();
     if (!rem){ sync.key = null; sync.code = ''; sync.id = ''; sync.msg = 'Bu koda ait kayıt bulunamadı. Kodu diğer cihazdaki Ayarlar › Eşitleme’den kontrol et.'; if (keepCode) await syncSetCode(keepCode); setSync(syncMode); renderSettings(); return; }
     localStorage.setItem(LS + '-sync', sync.code);
-    state = normalize(mergeStates(state, normalize(rem))); snapTake(); saveLocal(); renderAll();
+    var ps3 = slipSig(); state = normalize(mergeStates(state, normalize(rem))); snapTake(); slipSettle(ps3); saveLocal(); renderAll();
     await syncNow(); sync.msg = sync.err ? 'Bağlandı ama eşitlenemedi: ' + sync.err : 'Bu cihaz bağlandı, veriler eşitlendi.';
   } catch (e) {
     sync.key = null; sync.code = ''; sync.id = ''; sync.msg = String(e.message || e);
@@ -3428,7 +3443,7 @@ function bkApplyPending(mode){
   var nw = BK_PEND.nw; BK_PEND = null;
   if (mode === 'cancel'){ renderSettings(); return; }
   if (mode === 'merge'){
-    state = normalize(mergeStates(state, nw));
+    var ps4 = slipSig(); state = normalize(mergeStates(state, nw)); slipSettle(ps4);
     commit();
     BK_STATUS = { msg: L('✓ Yedek mevcut kayıtlarınla birleştirildi.', '✓ Backup merged with your current records.', '✓ Back-up samengevoegd met je huidige gegevens.', '✓ Połączono kopię z obecnymi danymi.'), err: false };
     renderSettings();
@@ -3445,7 +3460,7 @@ function bkApplyPending(mode){
   var now = Date.now();
   nw.entries.forEach(function(e){ e.u = now; });
   nw.setU = now;
-  state = nw; commit();
+  var ps5 = slipSig(); state = nw; slipSettle(ps5); commit();
   BK_STATUS = { msg: L('✓ Seçilen yedeğe geri dönüldü.', '✓ Restored to the selected backup.', '✓ Gekozen back-up teruggezet.', '✓ Przywrócono wybraną kopię.'), err: false };
   renderSettings();
 }
@@ -3527,7 +3542,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-22-shiftpay-v163';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-23-shiftpay-v164';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3556,7 +3571,7 @@ async function pullRemote(){
     if (!r || sheetOpen()) return;
     var dirty = state.updated > lastRemote;
     if ((r.updated || 0) > state.updated){
-      state = normalize(mergeStates(state, r)); lastRemote = r.updated; snapTake();
+      var ps6 = slipSig(); state = normalize(mergeStates(state, r)); lastRemote = r.updated; snapTake(); if (slipSettle(ps6)) dirty = true;
       if (dirty){ state.updated = Date.now(); saveLocal(); renderAll(); dbSave(); }
       else { state.updated = r.updated; saveLocal(); renderAll(); setSync('cloud'); }
     } else if (dirty && syncMode !== 'saving'){ dbSave(); }
@@ -3589,7 +3604,7 @@ async function initDb(){
     try { var me = typeof user.me === 'function' ? await withTimeout(user.me()) : null; meName = (me && me.name) || ''; } catch (e9) {}
     renderHello();
     var remote = await withTimeout(dbLoad());
-    if (remote){ state = normalize(mergeStates(state, remote)); state.updated = Math.max(state.updated, remote.updated || 0) + 1; snapTake(); saveLocal(); renderAll(); }
+    if (remote){ var ps7 = slipSig(); state = normalize(mergeStates(state, remote)); state.updated = Math.max(state.updated, remote.updated || 0) + 1; snapTake(); slipSettle(ps7); saveLocal(); renderAll(); }
     await dbSave();
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) pullRemote(); });
     window.addEventListener('focus', pullRemote);
@@ -3850,7 +3865,7 @@ function slipDiagnose(ws){
   if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined) return null;
   var g; try { g = gapWhy(ws); } catch (e) { return null; }
   if (!g) return null;
-  var S = slipFacts(ws, SET(ws)), mine = sumEntries(weekEntries(ws, 'done'), S);
+  var S = slipFacts(ws, SET(ws)), mine = sumEntries(weekEntries(ws, 'done'), S), st0 = state.settings || {};
   var hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); };
   var sg = function(v){ return (v >= 0 ? '+' : '−') + eur(Math.abs(v)); };
 
@@ -3894,6 +3909,15 @@ function slipDiagnose(ws){
         title: '🚗 ' + L('Araç eki eksik yatmış görünüyor', 'Vehicle allowance looks short', 'De autotoeslag lijkt te laag', 'Dodatek za auto wydaje się za niski') + ' (' + sg(drvC.c) + ')',
         body: L('Vardiyalarına göre <b>' + eur(drvC.est) + '</b> araç eki bekleniyordu, bordroda <b>' + eur(drvC.real) + '</b> görünüyor.', 'Based on your shifts <b>' + eur(drvC.est) + '</b> vehicle allowance was expected, while the payslip shows <b>' + eur(drvC.real) + '</b>.', 'Op basis van je diensten werd <b>' + eur(drvC.est) + '</b> autotoeslag verwacht, op de loonstrook staat <b>' + eur(drvC.real) + '</b>.', 'Według zmian należy się <b>' + eur(drvC.est) + '</b> dodatku za auto, a na pasku jest <b>' + eur(drvC.real) + '</b>.'),
         act: L('O günlerde şirket aracı kullandıysan ofise bildir; kullanmadıysan gün kartından araç işaretini kaldırabilirsin.', 'If you drove the company car on those days, let the office know; otherwise untick the car mark on the day card.', 'Heb je die dagen in de bedrijfsauto gereden, meld het dan bij kantoor; zo niet, haal dan het vinkje bij auto weg op de dagkaart.', 'Jeśli w te dni prowadzisz auto firmowe, zgłoś to w biurze; jeśli nie, odznacz auto na karcie dnia.')
+      };
+    }
+    var dmN = x.drvMiss ? +x.drvMiss.n || 0 : 0, dmP = +S.driverDay > 0 ? Math.round((+x.lines.driver || 0) / +S.driverDay) : 0;
+    if (dmP > 0 && dmN > dmP && st0.driverAns !== 'no' && (st0.driverMode || 'on') !== 'off'){
+      return {
+        lvl: 'info',
+        title: '🚗 ' + L('Araç eki ' + dmN + ' gün yerine ' + dmP + ' gün ödenmiş', 'Vehicle allowance paid for ' + dmP + ' of ' + dmN + ' days', 'Autotoeslag: ' + dmP + ' van ' + dmN + ' dagen betaald', 'Dodatek za auto: opłacono ' + dmP + ' z ' + dmN + ' dni'),
+        body: L('Bordroda <b>' + eur(+x.lines.driver || 0) + '</b> var; tahmin ve araç işaretleri buna göre ayarlandı.', 'The payslip has <b>' + eur(+x.lines.driver || 0) + '</b>; the estimate and car marks were adjusted to match.', 'Op de loonstrook staat <b>' + eur(+x.lines.driver || 0) + '</b>; de schatting en de vinkjes bij auto zijn daarop aangepast.', 'Na pasku jest <b>' + eur(+x.lines.driver || 0) + '</b>; szacunek i oznaczenia auta dopasowano do paska.'),
+        act: L(dmN + ' gün de şirket aracını kullandıysan ofise bildir; kullanmadıysan bir şey yapman gerekmez.', 'If you drove the company car on all ' + dmN + ' days, let the office know; if not, there is nothing to do.', 'Heb je alle ' + dmN + ' dagen in de bedrijfsauto gereden, meld het dan bij kantoor; zo niet, dan hoef je niets te doen.', 'Jeśli auto firmowe było prowadzone przez wszystkie ' + dmN + ' dni, zgłoś to w biurze; jeśli nie, nic nie trzeba robić.')
       };
     }
   }
@@ -7463,6 +7487,9 @@ function drvFromSlip(ws){
     var n = Math.round(amt / per);
     if (!sh.length) return msg ? 'araç eki ayarın açıldı' : '';
     var k = Math.min(sh.length, n), changed = 0;
+    /* v164: işaretli günden az gün ödendiyse işaret bordroya uyar ama eksik gün unutulmaz (slipDiagnose gösterir) */
+    var was = sh.filter(function(e){ return e.driver; }).length;
+    if (was > n){ x.drvMiss = { n: was }; x.u = Date.now(); } else if (x.drvMiss && n >= x.drvMiss.n){ delete x.drvMiss; x.u = Date.now(); }
     var nowK = Date.now(); sh.forEach(function(e, i){ var want = i < k; if (!!e.driver !== want){ e.driver = want; e.u = nowK; changed++; } });
     return changed || msg ? msg + 'hafta ' + x.week + ': ' + n + ' gün' : '';
   }
@@ -8203,6 +8230,10 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
+  { n: '3.2', d: '2026-12-23', tr: ['[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor'],
+    en: ['[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days'],
+    nl: ['[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald'],
+    pl: ['[calc] Dodatek za auto nie jest już liczony podwójnie na paskach z synchronizacji; różnica od razu się zgadza', '[new] Różnica na pasku: informacja, gdy dodatek za auto zapłacono za mniej dni'] },
   { n: '3.1', d: '2026-12-22', tr: ['[new] Ayarlar › Tasarım: Modern ya da Eski görünümü seçebilirsin; seçimin açık kalır', '[new] Felemenkçe ve Lehçe eklendi: üstteki bayrağa dokununca bütün uygulama o dile geçer', '[ui] Yeni görünüm: Hollanda manzaralı arka plan, daha okunaklı yazılar ve sade kartlar; her şey eski yerinde', '[new] Burayı oku › “Uygulamayı kullanmayı öğren”: neyin nerede olduğunu ekranda adım adım gösteren tur', '[new] Yılbaşı döneminde (8 Ocak’a kadar) bordro ve tahmin farklarını açıklayan bilgilendirme notu', '[new] Resmî tatil haftalarında maaşın neden farklı çıkabileceği ve yaklaşık etkisi gösteriliyor', '[new] Fark nereden geliyor? & Maaş Dökümü: tüm resmî tatil satırları ve sonradan gelen bayram ek bordroları ayrı kalem olarak gösteriliyor', '[calc] Bayram ödemesi sonraki haftaların tahminini ve birikim ortalamasını şişirmiyor; yıllık Zorgtoeslag brüt hesabına dahil ediliyor', '[calc] Yıl toplamları: ocakta ödenen ek bordro artık 2026 toplamını değiştirmiyor ve Hafta 53 sonrası Hafta 1 geçişi düzeltildi', '[calc] Birikimim: tatil gününün yerine ödenen bayram parası ortalamayı düşürmüyor', '[calc] Haftalık fazla mesai ve tatil saati bordrolardan daha doğru öğreniliyor', '[ui] Vardiya ekleme: öğle vardiyasının hızlı çıkış saatleri 22:00, 23:00 ve 00:00 oldu', '[fix] Fark bayramdan geliyorsa (park ek bordrosu olsa bile) “ayarlarını kontrol et” uyarısı çıkmıyor'],
     nl: ['[new] Instellingen › Ontwerp: kies het moderne of het klassieke uiterlijk; je keuze blijft bewaard', '[new] Nederlands en Pools toegevoegd: tik bovenaan op een vlag om de hele app om te zetten', '[ui] Nieuwe uitstraling: Nederlandse skyline op de achtergrond, duidelijkere tekst en rustigere kaarten; alles staat nog op zijn vaste plek', '[new] Lees dit › “Leer de app gebruiken”: een rondleiding die stap voor stap laat zien waar alles staat', '[new] Uitleg rond nieuwjaar (t/m 8 januari) over verschillen tussen loonstrook en schatting', '[new] In weken met een feestdag zie je waarom je loon kan afwijken en hoeveel ongeveer', '[new] Waar komt het verschil vandaan? en Loonspecificatie: alle feestdagregels en aparte feestdagloonstroken staan als eigen onderdeel vermeld', '[calc] Feestdaggeld verhoogt latere schattingen en je spaargemiddelde niet meer, maar telt wel mee voor de bruto-inkomensgrens van de zorgtoeslag', '[calc] Jaartotalen: een extra loonstrook die in januari wordt betaald, verandert het totaal van 2026 niet meer; de overgang van week 53 naar week 1 klopt weer', '[calc] Mijn spaargeld: feestdaggeld voor een gemiste dag verlaagt het gemiddelde niet meer', '[calc] Overuren en vakantie-uren per week worden nauwkeuriger van je loonstroken geleerd', '[ui] Dienst toevoegen: snelle eindtijden voor de late dienst zijn nu 22:00, 23:00 en 00:00', '[fix] Geen melding “controleer je instellingen” meer als het verschil door feestdaggeld komt (ook naast een parkeerloonstrook)'],
     pl: ['[new] Ustawienia › Wygląd: wybierz nowy lub klasyczny; wybór zostaje zapamiętany', '[new] Nowe języki: dotknij flagi na górze, aby zobaczyć całą aplikację po niderlandzku lub po polsku', '[ui] Nowy wygląd: holenderska panorama w tle, czytelniejszy tekst i prostsze karty; wszystko jest na swoim miejscu', '[new] Przeczytaj › „Naucz się aplikacji”: przewodnik, który krok po kroku pokazuje, co gdzie jest', '[new] Informacja w okolicach Nowego Roku (do 8 stycznia) o różnicach między paskiem a szacunkiem', '[new] W tygodniach ze świętem widać, dlaczego wypłata może się różnić i o ile mniej więcej', '[new] Skąd ta różnica? i Rozliczenie wypłaty: wszystkie pozycje świąteczne i osobne paski świąteczne są pokazane oddzielnie', '[calc] Dodatek świąteczny nie zawyża kolejnych szacunków ani średniej oszczędzania, ale liczy się do limitu brutto zorgtoeslag', '[calc] Podsumowanie roku: dodatkowy pasek wypłacony w styczniu nie zmienia już sumy za 2026; przejście z tygodnia 53 na 1 jest poprawione', '[calc] Moje oszczędności: dodatek świąteczny za opuszczony dzień nie obniża już średniej', '[calc] Nadgodziny i godziny urlopu są dokładniej wyliczane z pasków', '[ui] Dodawanie zmiany: szybkie godziny końca zmiany popołudniowej to teraz 22:00, 23:00 i 00:00', '[fix] Nie ma już ostrzeżenia „sprawdź ustawienia”, gdy różnica wynika ze święta (także przy pasku parkingowym)'],

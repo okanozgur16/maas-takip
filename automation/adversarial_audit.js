@@ -930,6 +930,35 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   eq(JSON.stringify(sp.state), before, 'v163: switching the look does not touch user data');
   ok(/setItem\(LS \+ '-look', LOOK\)/.test(h) && (h.match(/class="emj"/g) || []).length === 6, 'v163: choice is saved, both icon sets present');
 }
+// v164: eşitlemeyle gelen bordro da yüklenmiş gibi işlenir (başka adla yatan araç eki iki kez sayılmaz, ayarlar güncellenir)
+{
+  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const paidDays of [3, 5, 6]) for (const label of ['Vergoedingen onbelast WKR', 'Chauffeursvergoeding extra']) {
+    const { sp } = makeSandbox(lang, '2026-12-23'); const ws = '2026-12-14';
+    const ents = [0, 1, 2, 3, 4, 5].map((i) => ({ id: 'e' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '13:30', breakMin: 30, driver: true, userEdited: true, u: 5 }));
+    sp.setState({ entries: ents, slips: {}, settings: { rate: 15, driverAns: 'yes', driverMode: 'on', driverDay: 5 }, ui: {}, updated: 10 });
+    const e = sp.calcPay({ norm: 42, irr: 0, over: 0, vacH: 0, driverDays: 0, count: 6, any: true, noAutoVac: true }, sp.SET(ws));
+    const drv = paidDays * 5, pay = Math.round((e.payable + drv) * 100) / 100;
+    const slip = { week: 51, source: 'pdf', num: 9, date: '2026-12-23', rate: 15, rateFound: true, u: 50, payable: pay, corr: [], hours: { norm: 42, irr: 0, over: 0, vac: 0 }, parts: [{ num: 9, date: '2026-12-23', paid: pay }],
+      lines: { wN: 630, wI: 0, wO: 0, gross: e.gross, netLoon: e.netLoon, housingNet: e.housingNet, housingGross: e.housingGross, utilities: e.utilities, insurance: e.insurance, extraIns: 0, extraTravel: 0, driver: 0, payable: pay }, other: [{ l: label, a: drv, s: 'net' }] };
+    const prev = sp.slipSig(), rem = JSON.parse(JSON.stringify(sp.getState())); rem.slips[ws] = slip; rem.updated = 60;
+    sp.setState(sp.mergeStates(sp.getState(), rem));
+    ok(sp.slipSettle(prev) === true, `v164: synced payslip is processed at once (${label}, ${paidDays} days)`);
+    const st = sp.getState(), x = st.slips[ws];
+    eq(x.lines.driver, drv, 'v164: allowance under another name becomes the vehicle allowance'); eq((x.other || []).length, 0, 'v164: and is not counted again as other income');
+    { // kontrol: aynı bordro araç eki kendi adıyla gelse fark ne ise o olmalı
+      const C = makeSandbox(lang, '2026-12-23').sp, ok2 = JSON.parse(JSON.stringify(slip)); ok2.lines.driver = drv; ok2.other = [];
+      C.setState({ entries: JSON.parse(JSON.stringify(ents)), slips: {}, settings: { rate: 15, driverAns: 'yes', driverMode: 'on', driverDay: 5 }, ui: {}, updated: 10 });
+      const cr = JSON.parse(JSON.stringify(C.getState())), cp = C.slipSig(); cr.slips[ws] = ok2; cr.updated = 60; C.setState(C.mergeStates(C.getState(), cr)); C.drvFromSlip(ws); C.slipSettle(cp);
+      near(sp.slipGap(ws).d, C.slipGap(ws).d, 0.011, 'v164: gap equals a payslip with a normal allowance line');
+    }
+    eq(st.settings.autoAt, 'Hafta 51', 'v164: settings follow the synced payslip'); ok(st.setU > 0, 'v164: settings change is stamped for sync');
+    eq(x.drvMiss ? x.drvMiss.n : 0, paidDays < 6 ? 6 : 0, 'v164: unpaid car days are remembered');
+    const dg = sp.slipDiagnose(ws); eq(!!(dg && /🚗/.test(dg.title)), paidDays < 6, 'v164: unpaid car days notice'); if (dg) ok(!/NaN|undefined/.test(dg.title + dg.body + dg.act), 'v164: notice text is clean');
+    eq(sp.slipSettle(sp.slipSig()), false, 'v164: unchanged payslips are left alone'); const js = JSON.stringify(st.slips); sp.slipSettle({}); eq(JSON.stringify(sp.getState().slips), js, 'v164: processing twice changes nothing');
+  }
+  const merges = (html.match(/state = (?:normalize\(mergeStates\(|merged;)/g) || []).length, settles = (html.match(/slipSettle\(ps\d/g) || []).length;
+  ok(merges >= 6 && settles === merges + 1, `v164: every merge path settles payslips (${merges} merges + restore, ${settles} calls)`);
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);
