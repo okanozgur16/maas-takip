@@ -6,6 +6,9 @@
 
 ---
 
+## v167 (`2026-12-23-shiftpay-v167`) — **Claude Pro** — Telefon ve bilgisayara ayrı manzara
+- Kullanıcı isteği: laleler yok, tekrar eden değirmen/köprü yok. Telefon (480 px ve altı) `--sil-ph`, daha geniş ekranlar `--sil-top` kullanır; ikisi de döşenmez.
+
 ## v166 (`2026-12-23-shiftpay-v166`) — **Claude Pro** — Üst manzara: değirmenler, köprüler ve ünlü yapılar
 - Yalnız `--sil-top` (modern tema, 3 kopya: açık, koyu, otomatik koyu) değişti; maaş kartının `--sil` çizimi, renkler ve düzen aynı. Eski tasarım etkilenmez.
 

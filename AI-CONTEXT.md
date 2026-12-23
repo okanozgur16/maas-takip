@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-23-shiftpay-v166`
+- **Aktif Sürüm:** `2026-12-23-shiftpay-v167`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v167 Değişiklikleri (Claude Pro) — Ayrı manzaralar
+- Telefon (`--sil-ph`, 480×170): kanal evleri, kilise, köprü, tek değirmen; açık kalan yere göre yerleştirildi. Bilgisayar (`--sil-top`, 2000×170, kenarları solar): tek değirmen, tek kilise, tek köprü, tek müze, aralarda kanal evleri ve ağaçlar; 960 px üstünde `-24px` ile kartın üstünde tamamen görünür.
+- Her manzarada her ünlü yapıdan **bir** tane olur; lale ve parlak küçük süs eklenmez (kullanıcı beğenmedi). v166 notundaki döner karo artık yok.
 
 ## v166 Değişiklikleri (Claude Pro) — Üst manzara
 - `--sil-top`: depo, tır, vinç ve rüzgâr türbini yerine kafesli kanatlı yel değirmenleri, kanal evleri, Utrecht Dom kulesi, Magere Brug, Erasmusbrug, Rijksmuseum, Westerkerk ve laleler. 1600 px döner karo; telefonda ortadaki 605–995 arası görünür (kanal evleri, Erasmusbrug, değirmen).

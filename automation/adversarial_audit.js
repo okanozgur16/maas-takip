@@ -996,10 +996,12 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 // v166: üst manzara ve maaş kartı çizimleri geçerli, üç tema bloğunda da var, kart çizimi değişmedi
 {
   const pick = (re) => [...html.matchAll(re)].map((m) => decodeURIComponent(m[1]));
-  const top = pick(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g), card = pick(/--sil:url\('data:image\/svg\+xml,(.*?)'\)/g);
+  const top = pick(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g), phone = pick(/--sil-ph:url\('data:image\/svg\+xml,(.*?)'\)/g), card = pick(/--sil:url\('data:image\/svg\+xml,(.*?)'\)/g);
   ok(top.length === 3 && card.length === 3 && top[1] === top[2] && card[1] === card[2], 'v166: both pictures exist for light, dark and auto dark');
-  for (const s of top.concat(card)) ok(/^<svg /.test(s) && /<\/svg>$/.test(s) && (s.match(/<g[ >]/g) || []).length === (s.match(/<\/g>/g) || []).length && !/NaN|undefined|<script|https?:\/\/(?!www\.w3\.org)/.test(s) && s.length < 16000, 'v166: picture is valid, small and self-contained');
-  for (const s of top) for (const id of [...s.matchAll(/href="#(\w+)"/g)].map((m) => m[1])) ok(s.includes('id="' + id + '"'), 'v166: picture reference #' + id + ' exists');
+  for (const s of top.concat(phone, card)) ok(/^<svg /.test(s) && /<\/svg>$/.test(s) && (s.match(/<g[ >]/g) || []).length === (s.match(/<\/g>/g) || []).length && !/NaN|undefined|<script|https?:\/\/(?!www\.w3\.org)/.test(s) && s.length < 16000, 'v166: picture is valid, small and self-contained');
+  ok(phone.length === 3 && phone[1] === phone[2] && /@media \(max-width:480px\)\{:root\{--sil-top:var\(--sil-ph\)!important\}/.test(html), 'v167: phones have their own picture');
+  for (const s of top.concat(phone)) eq((s.match(/href="#m"/g) || []).length, 1, 'v167: exactly one windmill per picture');
+  for (const s of top.concat(phone)) for (const id of [...s.matchAll(/href="#(\w+)"/g)].map((m) => m[1])) ok(s.includes('id="' + id + '"'), 'v166: picture reference #' + id + ' exists');
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
