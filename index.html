@@ -3559,7 +3559,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v169';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v170';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3820,6 +3820,9 @@ function gapWhy(ws){
   add('util', L('Su-elektrik', 'Utilities', 'Water en energie', 'Woda i prąd'), n(e.utilities), n(LX.utilities), -1);
   if (S.insMode !== 'self'){ add('ins', L('Sağlık sigortası', 'Health insurance', 'Zorgverzekering', 'Ubezpieczenie zdrowotne'), n(e.insurance), n(LX.insurance), -1); add('exIns', L('Ek sigorta', 'Extra insurance', 'Extra verzekering', 'Ubezpieczenie dodatkowe'), n(e.extraIns), n(LX.extraIns), -1); }
   out.comp = comp;
+  /* v170: yalnız bu bordroda olan brüt/kesinti satırları (prim, hastalık parası, sendika…): farkı açıklarken adıyla yazılır; hesap değişmez */
+  out.ox = (x.other || []).filter(function(o){ return o && (o.s === 'bruto' || o.s === 'ded') && Math.abs(+o.a || 0) >= 0.5 && !HOL_KW.test(o.l || '') && !/^Ek bordro/i.test(o.l || ''); });
+  var oxT = out.ox.reduce(function(a, o){ return a + (+o.a || 0); }, 0); out.oxFit = out.ox.length > 0 && oxT * netC > 0 && Math.abs(netC) >= Math.abs(oxT) * 0.25 && Math.abs(netC) <= Math.abs(oxT) + 1; out.oxNet = netC;
   out.rest = r2(d - out.xfx - out.hPart - (out.holC || 0) - comp.reduce(function(a, c){ return a + c.c; }, 0));
   return out;
 }
@@ -4004,6 +4007,14 @@ function slipDiagnose(ws){
       };
     }
     var dClean = r2(g.d - (g.xfx || 0));
+    if (Math.abs(g.hEnt - g.hSlip) < 0.20 && g.oxFit && Math.abs(dClean) >= 3){
+      return {
+        lvl: 'info',
+        title: '🧾 ' + (g.ox.length > 1 ? L('Bordroda ek satırlar var', 'The payslip has extra lines', 'Er staan extra regels op de loonstrook', 'Na pasku są dodatkowe pozycje') : L('Bordroda ek bir satır var', 'The payslip has an extra line', 'Er staat een extra regel op de loonstrook', 'Na pasku jest dodatkowa pozycja')) + ' (' + sg(dClean) + ')',
+        body: g.ox.slice(0, 4).map(function(o){ return oxTx(o, sg); }).join(', ') + '. ' + L('Saatlerin tutuyor; fark buradan geliyor.', 'Your hours match; this is where the gap comes from.', 'Je uren kloppen; hier komt het verschil vandaan.', 'Godziny się zgadzają; stąd bierze się różnica.'),
+        act: dClean > 0 ? L('Bir şey yapman gerekmiyor.', 'You do not need to do anything.', 'Je hoeft niets te doen.', 'Nie musisz nic robić.') : L('Bu kesintinin ne olduğunu bilmiyorsan ofise sor.', 'If you do not recognise this deduction, ask the office.', 'Herken je deze inhouding niet, vraag het dan aan kantoor.', 'Jeśli nie znasz tego potrącenia, zapytaj w biurze.')
+      };
+    }
     if (Math.abs(g.hEnt - g.hSlip) < 0.20 && dClean <= -15){
       var cs0 = g.corr && g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0;
       return {
@@ -4042,6 +4053,7 @@ function holWhyLines(ws, g, sg){
   else if (H.own && H.days.some(function(i){ return i.work || i.due; })) out.push('📅 ' + L('Bu haftada resmî tatil var', 'Public holiday in this week', 'Feestdag in deze week', 'Święto w tym tygodniu') + ': ' + holDaysTxt(H) + '. ' + L('Bordroda ayrı bir tatil ödemesi görünmüyor; sonradan ayrı bordroyla gelebilir', 'No separate holiday pay is visible on the payslip; it may arrive later on a separate payslip', 'Er staat geen apart feestdaggeld op de loonstrook; dat kan later op een aparte loonstrook komen', 'Na pasku nie widać osobnego dodatku świątecznego; może przyjść później na osobnym pasku'));
   return out;
 }
+function oxTx(o, sg){ return '“' + esc(o.l) + '” <b class="num">' + sg(+o.a) + '</b>' + (o.s === 'bruto' ? ' ' + L('brüt', 'gross', 'bruto', 'brutto') : ''); }
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
   var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ var z = Math.abs(v) < 0.005; return '<span style="white-space:nowrap' + (z ? '' : ';color:var(' + (v > 0 ? '--good' : '--bad') + ')') + '">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
@@ -4073,7 +4085,7 @@ function gapWhyHTML(ws){
       (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)', ' · veranderde het verschil niet (parkeren/extra loon wordt apart geteld)', ' · nie zmienił różnicy (parking/dodatki liczone są osobno)') : L(' · fark ', ' · difference ', ' · verschil ', ' · różnica ') + sg(q.prevD) + ' → ' + sg(g.d)) : ''));
   });
   /* mahsup satırları ancak farkı gerçekten açıklıyorsa gösterilir (önceki haftanın düzeltmesi olup birbirini götürenler karıştırmasın) */
-  (g.comp || []).forEach(function(c){ if (c.k === 'drvHint'){ li.push(c.lb); return; } li.push(c.lb + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ', 'schatting ', 'szacunek ') + eur(c.est) + L(', bordroda ', ', payslip ', ', loonstrook ', ', pasek ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>'); });
+  (g.comp || []).forEach(function(c){ if (c.k === 'drvHint'){ li.push(c.lb); return; } var oxL = c.k === 'net' ? g.ox || [] : []; li.push((oxL.length && g.oxFit ? L('Yalnız bu bordrodaki satırlar, vergi ve primden sonra', 'Lines only on this payslip, after tax and premiums', 'Regels alleen op deze loonstrook, na belasting en premies', 'Pozycje tylko na tym pasku, po podatku i składkach') : c.lb) + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ', 'schatting ', 'szacunek ') + eur(c.est) + L(', bordroda ', ', payslip ', ', loonstrook ', ', pasek ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>' + oxL.map(function(o){ return '<br><span style="padding-left:14px;display:inline-block">◦ ' + oxTx(o, sg) + '</span>'; }).join('')); });
   var cs = g.corr.length ? r2(g.corr.reduce(function(a, c){ return a + c.a; }, 0)) : 0, useC = cs && Math.abs(g.rest - cs) < Math.abs(g.rest);
   if (useC) li.push(L('Bordroda mahsup/düzeltme satırı var', 'Payslip has settlement/correction lines', 'Op de loonstrook staan verrekeningen/correcties', 'Na pasku są rozliczenia/korekty') + ': <b class="num">' + sg(cs) + '</b>');
   var rest = r2(g.rest - (useC ? cs : 0));
@@ -4100,6 +4112,8 @@ function slipGap(w){
   var lim = Math.max(30, Math.abs(real) * 0.1), big = Math.abs(d) > lim;
   /* v150: fark bayram ödemesiyle açıklanıyorsa "ayarlarını kontrol et" uyarısı çıkmaz (d değişmez) */
   if (big && d > 0) try { var g = gapWhy(w), H = holWhy(w); if (g && H){ if (g.holC > 0 && Math.abs(g.d - g.holC) <= lim) big = false; else if (H.days.length && H.own && g.hPart > 0 && Math.abs(g.d - g.hPart) <= lim) big = false; } } catch (eH) {}
+  /* v170: fark yalnız bu bordroda olan bir satırla (prim, kesinti…) açıklanıyorsa da ayar uyarısı çıkmaz */
+  if (big) try { var g2 = gapWhy(w); if (g2 && g2.oxFit && Math.abs(g2.d - g2.oxNet) <= lim) big = false; } catch (eO) {}
   return { d: d, big: big };
 }
 /* v44: Ayar kontrol listesi — mevcut ayarları madde madde gösterir; ✓ Evet doğru / ✗ Hayır, güncelle (ilgili Ayarlar sekmesini açar).
@@ -8290,10 +8304,10 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.3', d: '2026-12-24', tr: ['[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
-    en: ['[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
-    nl: ['[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
-    pl: ['[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
+  { n: '3.3', d: '2026-12-24', tr: ['[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
+    en: ['[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
+    nl: ['[new] Verschil met loonstrook: extra regels zoals bonus of ziekengeld worden nu bij naam genoemd', '[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
+    pl: ['[new] Różnica na pasku: dodatkowe pozycje, np. premia lub chorobowe, są teraz podane z nazwy', '[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
   { n: '3.2', d: '2026-12-23', tr: ['[new] Bordro farkı: molayı bordrodan farklı girdiysen sebep olarak gösteriliyor', '[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor', '[ui] Modern tasarım: üst görselde artık yel değirmenleri, köprüler ve Hollanda’nın ünlü yapıları var'],
     en: ['[new] Payslip difference: a break entered differently from the payslip is now shown as the cause', '[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days', '[ui] Modern design: the top picture now shows windmills, bridges and famous Dutch landmarks'],
     nl: ['[new] Verschil loonstrook: een anders ingevulde pauze wordt nu als oorzaak getoond', '[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald', '[ui] Modern ontwerp: bovenaan staan nu molens, bruggen en bekende Nederlandse gebouwen'],

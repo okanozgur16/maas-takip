@@ -1025,6 +1025,22 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   ok(!/var\(--mut\)/.test(html), 'v169: no undefined colour variable');
   ok(/addEventListener\('popstate'/.test(html) && /history\.pushState\(\{ ov: BKB\.n \}/.test(html) && /navigator\.standalone === true/.test(html), 'v169: back button closes the open window');
 }
+// v170: yalnız bu bordroda olan brüt/kesinti satırı farkın sebebinde adıyla yazılır; sayılar değişmez
+{
+  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const [lb, sec, a, dNet] of [['Bonus', 'bruto', 75, 45], ['Ziekengeld', 'bruto', 62, 37], ['Personeelsfonds', 'ded', -20, -20], [null, '', 0, -20], ['Bonus', 'bruto', 75, -30], ['1e Kerstdag', 'bruto', 120, 70]]) {
+    const { sp } = makeSandbox(lang, '2026-11-20'), ws = '2026-11-09', es = [0, 1, 2, 3, 4].map((i) => ({ id: 'o' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '14:30', breakMin: 30, u: 5 }));
+    sp.setState({ entries: es, slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off' }, ui: {}, updated: 10 });
+    const S = sp.SET(ws), m = sp.sumEntries(es, S), e = sp.calcPay(m, S), pay = Math.round((e.payable + dNet) * 100) / 100;
+    const slip = { week: sp.isoWeek(ws), source: 'pdf', num: 9, date: sp.addDays(ws, 9), rate: 15, rateFound: true, u: 50, payable: pay, corr: [], other: lb ? [{ l: lb, a, s: sec }] : [], hours: { norm: m.norm, irr: m.irr, over: m.over, vac: Math.round((m.norm + m.irr + m.over) * (S.vacPayPct || 0) * 60) / 60 }, parts: [{ num: 9, date: sp.addDays(ws, 9), paid: pay }], lines: Object.assign({}, e, { netLoon: Math.round((e.netLoon + dNet) * 100) / 100, payable: pay, driver: 0, extraTravel: 0 }) };
+    sp.setState({ entries: es, slips: { [ws]: slip }, settings: { rate: 15, driverAns: 'no', driverMode: 'off' }, ui: {}, updated: 10 });
+    const before = JSON.stringify(sp.getState()), h = sp.gapWhyHTML(ws), d = sp.slipDiagnose(ws), all = (h + (d ? d.title + d.body + d.act : '')).replace(/<[^>]+>/g, ''); eq(JSON.stringify(sp.getState()), before, 'v170: explanation does not touch data');
+    const fit = lb && lb !== '1e Kerstdag' && a * dNet > 0;
+    ok(!!(d && /🧾/.test(d.title) && d.body.includes('“' + lb + '”')) === !!fit, `v170: ${lang} ${lb} ${dNet}: extra line named only when it explains the gap: ${d && d.title}`);
+    { const g = sp.slipGap(ws); if (Math.abs(dNet) > 40 && lb !== '1e Kerstdag') eq(!!g.big, !fit, `v170: ${lang} ${lb} ${dNet} settings warning only for unexplained gaps`); eq(Math.round(g.d), dNet, 'v170: gap amount is unchanged'); }
+    if (fit) ok(h.includes('“' + lb + '”'), `v170: ${lang} ${lb} is named in the reasons`);
+    ok(!/NaN|undefined|\+−|−−|\+-|--/.test(all) && (lang === 'tr' || !/[ğĞşŞıİ]/.test(all.replace(/Kas|Pzt|Sal|Çar/g, ''))), `v170: ${lang} text is clean: ${all.slice(0, 200)}`);
+  }
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

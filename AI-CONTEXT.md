@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v169`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v170`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v170 Değişiklikleri (Claude Pro) — Yalnız o bordroda olan satırlar adıyla açıklanıyor
+- `gapWhy().ox` (brüt/kesinti bölümündeki tanınmayan satırlar, bayram hariç) ve `oxFit` (farkı açıklıyor mu); `gapWhyHTML` ve `slipDiagnose` adı ve tutarı yazar. Yalnız açıklama: hesap, okuma ve tahmin değişmedi.
+- `automation/simulate_lines.js`: bordro satırı askerleri (33 satır türü × 7 yazılış × 4 zaman düzeni). CI'da çalışmaz; elle: `node automation/simulate_lines.js 1 --v`. **Bilinen açık bulgular (sahip onayı bekliyor, hesaplamayı etkiler):** (1) `slipSafe` "Ver**rekening** …" satırını gizlilik süzgecine takıyor; (2) adında "vergoeding/onbelast" geçen ve 5'in katı olan satır araç eki sanılıyor (`healSlipDriver`); (3) tek seferlik brüt prim bir sonraki haftanın tahminini ~%6 oynatıyor; (4) eksi işareti sonda yazılan tutar ("45,00-") artı okunuyor.
 
 ## v169 Değişiklikleri (Claude Pro) — Genel tarama (hesaplamaya dokunulmadı)
 - **Geri tuşu:** `BKB` / `bkbSync()`: açılan her `.overlay`/`.imgbox`/`.wz-bd` için `history.pushState({ov:n})`; `popstate` üstteki pencereyi Esc ile aynı yoldan kapatır, başka yoldan kapanınca `history.go(-n)`. iPhone ana ekran uygulamasında (`navigator.standalone`) kapalı. Yeni pencere `hidden` özniteliğiyle açılıp kapanırsa kendiliğinden çalışır.

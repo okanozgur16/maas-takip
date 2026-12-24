@@ -8,6 +8,7 @@ Bu klasör ShiftPay'in isteğe bağlı arka plan senkronizasyon botlarının **%
 - `planbition_bot.py`: Planbition ESS gelecek vardiyalarını ve bölümlerini çeker (`merge_shifts` tombstone korumalı; geçmiş günlere ve `userEdited` kayıtlara asla dokunmaz).
 - `pdf_parser.py`: Hollanda uitzendbureau PDF bordro ayrıştırıcı (web istemcisiyle birebir uyumlu).
 - `sync_engine.py`: İstemci taraflı PBKDF2 + AES-256-GCM uçtan uca şifreli Firestore okuma/yazma motoru.
+- `simulate_lines.js`: bordro satırı askerleri; hiç görülmemiş satırları (ceza, avans, prim, haciz, depozito…) uygulamaya okutup ne yaptığını raporlar. Elle çalıştırılır.
 - `daemon.py`: Arka plan döngü zamanlayıcısı.
 - `config.example.env`: Örnek ortam değişkeni şablonu (`config.env` gerçek şifre içerdiği için `.gitignore` ile hariç tutulur ve ASLA repoya eklenmez).
 
