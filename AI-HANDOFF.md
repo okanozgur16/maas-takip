@@ -6,6 +6,9 @@
 
 ---
 
+## v177 (`2026-12-25-shiftpay-v177`) — **Claude Pro** — "Burayı oku" ve bildirim ayarındaki eski/yanlış bilgiler düzeltildi
+- Yalnız metin; hesaplama ve bildirim davranışı aynı. Ayrıntı `AI-CONTEXT.md` v177.
+
 ## v176 (`2026-12-24-shiftpay-v176`) — **Claude Pro** — Bulgarca eklendi; hafta/ay okları kaymıyor; sayfa yakınlaşmıyor
 - Yeni metinler artık beş dilde: `L('tr','en','nl','pl','bg')`. Hesaplama aynı. Ayrıntı `AI-CONTEXT.md` v176.
 

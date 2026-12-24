@@ -1135,6 +1135,20 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   let miss = 0; for (const m of html.matchAll(/(^|[^\w.$])L\(/g)) { let i = m.index + m[0].length, d = 1, n = 1, q = ''; const s0 = i; for (; i < html.length && d; i++) { const c = html[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; else if (c === ',' && d === 1) n++; } if (n === 4 && !/^a, b, c, d/.test(html.slice(s0, s0 + 12))) miss++; }
   if (miss) console.log(`  [UYARI] ${miss} metnin Bulgarcası yok: L('tr','en','nl','pl','bg')`);
 }
+// v177: "Burayı oku" metni ekrandaki gerçek düğme adlarını kullanır; gizlilik ve bildirim bilgisi doğru
+{
+  const plain = html.replace(/\r/g, ''), lab = (tr, k) => { const m = new RegExp("L\\('" + tr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "', '([^']*)', '([^']*)', '([^']*)', '([^']*)'\\)").exec(plain); return m ? { tr, en: m[1], nl: m[2], pl: m[3], bg: m[4] }[k] : 'YOK:' + tr; }, amp = x => x.replace(/&(?!amp;)/g, '&amp;');
+  const fn = n => { const i = plain.indexOf('function ' + n + '(){'); return plain.slice(i, plain.indexOf('\n}\n', i) + 2); };
+  for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) {
+    const { sp } = makeSandbox(l, '2026-12-25'), T = new Function('LANG', fn('USE_TIPS_SHARED') + fn('HELLO_PRIVACY_LOCAL') + 'return USE_TIPS_SHARED() + HELLO_PRIVACY_LOCAL();')(l), tx = x => l === 'tr' ? x : sp.tx(x);
+    for (const x of ['Özet & Birikim', 'Takvim, Aylık & Birikim', 'Şu an çalışıyor']) ok(T.includes(amp(tx(x))) || T.includes(tx(x)), `v177 ${l}: help names the real label "${tx(x)}"`);
+    ok(T.includes('<b>' + tx('Döküm') + ' › ' + tx('Bordro kontrolü') + '</b>'), `v177 ${l}: help names the payslip check table`);
+    for (const x of ['Fark nereden geliyor?', 'Planlanan vardiyalara göre bildirim', 'Sorun bildir']) ok(T.includes(lab(x, l)), `v177 ${l}: help names "${lab(x, l)}"`);
+    ok(T.includes(lab('Ayarlar', l) === 'YOK:Ayarlar' ? tx('Ayarlar') : lab('Ayarlar', l)) && T.includes(lab('Bildirimler', l)), `v177 ${l}: help names Settings and Notifications`);
+    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))) && /24\/31/.test(T), `v177 ${l}: privacy covers Planbition, help covers special days`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 18, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
+  }
+  const card = plain.slice(plain.indexOf('function ntfCardHTML'), plain.indexOf('var OWNER_HASH')); ok(/isOwner\(\) \? L\('Vardiya & Planbition/.test(card) && (card.match(/Planbition/g) || []).length <= 5, 'v177: Planbition alerts are only promised to the owner');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

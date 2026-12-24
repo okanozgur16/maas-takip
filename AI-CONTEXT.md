@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v176`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v177`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v177 Değişiklikleri (Claude Pro) — "Burayı oku" güncellendi
+- Beş dilde: bordro farkının sebebi, bayram/özel gün ek ücreti, dil/tema/tasarım seçimi eklendi; sekme adları telefondakiyle aynı ("Döküm", "Özet & Birikim").
+- Gizlilik: Planbition şifresi (cihazda şifreli, yalnızca Planbition'a gider), Sorun bildir ekleri (en geç 1 haftada silinir) ve bildirim açıkken sunucuya giden vardiya saatleri yazıldı. Bildirim açıksa karşılama satırı "hiçbir yere gönderilmiyor" demez.
+- Ayarlar › Bildirimler: "Planbition yeni vardiyalarını bildirir" sözü yalnız sahipte görünür (sunucu bu bildirimi yalnız `own` aboneliğe gönderir). 1 saat önce hatırlatma için `NTF.rel` düğmesi ayrıca açılmalıdır; varsayılan kapalı.
+- Bir düğme adı ya da gizlilik davranışı değişirse `USE_TIPS_SHARED` / `HELLO_PRIVACY_LOCAL` metni de değişmeli; `adversarial_audit.js` v177 bloğu adları denetler.
 
 ## v176 Değişiklikleri (Claude Pro) — Bulgarca, sabit oklar, yakınlaştırma kapalı
 - **Bulgarca:** `L(tr, en, nl, pl, bg)` (5. argüman), `I18N_BG` sözlüğü, `bg1()` tekil/çoğul düzeltmesi, `DAYS_BG`/`MONTHS_BG`/`CAL_M_BG`, tatillerde `bg`/`noteBg`, `REL[].bg` (3.0'dan eski notlar Bulgarcada listelenmez), bildirim sunucusunda `TXT.bg`. Kiril harfleri `fonts/onest-cyrillic-wght-normal.woff2` (OFL 1.1), yalnız Kiril metin görününce indirilir. Tarayıcı dili Bulgarcaysa ilk açılışta Bulgarca gelir.
