@@ -3349,7 +3349,7 @@ function USE_TIPS_SHARED(){
         'Ако не работиш този ден, докосни <b>Почивен</b>; ако смяната отпадне – <b>Отменена</b>.'], [
         'Можеш да въведеш цялата седмица предварително. Когато смяната започне, пише <b>„На работа сега“</b>, а след края ѝ парите отиват в <b>Изработени</b>.',
         'На горната карта <b>Изработени</b> показва само завършените смени, а <b>С планирани</b> – цялата седмица.',
-        'Свърши по-рано или остана повече? Докосни смяната и поправи часа в <b>Тръгнах си</b>.'])
+        'Свърши по-рано или остана повече? Докосни смяната и поправи часа, в който си тръгна.'])
       + hlSec('🔄 Как се теглят смените от Planbition?', [
         'Докосни <b>Изтегли от Planbition</b>.',
         'Първия път въведи потребителското име и паролата си за Planbition и докосни <b>Запази и изтегли</b>.',
@@ -3374,7 +3374,7 @@ function USE_TIPS_SHARED(){
         'Отвори седмицата и на горната карта виж <b>Откъде идва разликата?</b>. Там пише причината: липсващи часове, почивка, грешно въведен ден, допълнителен ред или плащане за празник.',
         'За сравнение ред по ред отвори <b>Разбивка › Проверка на фиша</b>.',
         'Ако часът или почивката са грешни, поправи смяната. Ако пак не излиза, пиши ни със <b>Съобщи проблем</b>.'])
-      + hlSec('🎄 Празници и 24/31 декември', null, [
+      + hlSec('🎄 Празници и специални дни', null, [
         'Добавката зависи от работното място, затова не влиза в прогнозата.',
         'Когато дойде фишът, се използва реалната сума.',
         'Ако плащането дойде по-късно на отделен фиш, добави и него с <b>Добави фиш</b>.'])
@@ -3397,8 +3397,8 @@ function USE_TIPS_SHARED(){
         'Името, адресът, BSN и IBAN се закриват на телефона ти преди изпращане.')
       + hlSec('💡 Добре е да знаеш', null, [
         'След първото отваряне работи и <b>без интернет</b>: можеш да въвеждаш смени и да четеш изтеглени фишове.',
-        '<b>Език:</b> знамената горе. <b>Светла/тъмна тема:</b> бутонът до тях. <b>Модерен или класически дизайн:</b> <b>Настройки</b>.',
-        '<b>Какво ново:</b> <b>Новости по версии</b> най-долу на страницата.']);
+        '<b>Език:</b> сменя се със знамената горе. <b>Светла/тъмна тема:</b> бутонът до знамената за език. <b>Дизайн на приложението:</b> можеш да го смениш от Настройки.',
+        '<b>Какво ново:</b> можеш да го следиш в <b>Новости по версии</b> най-долу на страницата.']);
   }
   if (LANG === 'pl'){
     return hlSec('👋 Do czego służy ShiftPay?', null, 'Wpisujesz zmiany i jeszcze przed paskiem widzisz, ile mniej więcej dostaniesz na konto. Z każdym dodanym paskiem szacunek jest dokładniejszy.')
@@ -3408,7 +3408,7 @@ function USE_TIPS_SHARED(){
         'Jeśli w tym dniu nie pracujesz, dotknij <b>Wolne</b>, a gdy zmiana przepadła – <b>Odwołane</b>.'], [
         'Możesz wpisać cały tydzień z góry. Gdy zmiana się zacznie, widać <b>„Teraz w pracy”</b>, a po jej końcu kwota trafia do <b>Przepracowane</b>.',
         'Na karcie u góry <b>Przepracowane</b> pokazuje tylko zakończone zmiany, a <b>Z planem</b> cały tydzień.',
-        'Kończysz wcześniej albo zostajesz dłużej? Dotknij zmiany i popraw godzinę w polu <b>Koniec</b>.'])
+        'Kończysz wcześniej albo zostajesz dłużej? Dotknij zmiany i popraw godzinę wyjścia.'])
       + hlSec('🔄 Jak pobrać zmiany z Planbition?', [
         'Dotknij <b>Pobierz z Planbition</b>.',
         'Za pierwszym razem wpisz nazwę użytkownika i hasło do Planbition, potem dotknij <b>Zapisz i pobierz</b>.',
@@ -3433,7 +3433,7 @@ function USE_TIPS_SHARED(){
         'Otwórz ten tydzień i na karcie u góry sprawdź <b>Skąd ta różnica?</b>. Tam jest przyczyna: brakujące godziny, przerwa, źle wpisany dzień, dodatkowa pozycja albo dodatek świąteczny.',
         'Porównanie pozycja po pozycji znajdziesz w <b>Rozliczenie › Kontrola paska</b>.',
         'Jeśli godzina lub przerwa jest zła, popraw zmianę. Dalej się nie zgadza? Napisz przez <b>Zgłoś problem</b>.'])
-      + hlSec('🎄 Święta i 24/31 grudnia', null, [
+      + hlSec('🎄 Święta i dni szczególne', null, [
         'Dodatek zależy od miejsca pracy, dlatego nie jest wliczany do szacunku.',
         'Po przyjściu paska używana jest prawdziwa kwota.',
         'Jeśli wypłata przyjdzie później na osobnym pasku, dodaj go też przez <b>Dodaj pasek</b>.'])
@@ -3456,8 +3456,8 @@ function USE_TIPS_SHARED(){
         'Imię, adres, BSN i IBAN są zasłaniane na Twoim telefonie przed wysłaniem.')
       + hlSec('💡 Warto wiedzieć', null, [
         'Po pierwszym otwarciu działa też <b>bez internetu</b>: możesz wpisywać zmiany i czytać pobrane paski.',
-        '<b>Język:</b> flagi u góry. <b>Jasny/ciemny motyw:</b> przycisk obok. <b>Nowy lub klasyczny wygląd:</b> <b>Ustawienia</b>.',
-        '<b>Co nowego:</b> <b>Historia wersji</b> na samym dole strony.']);
+        '<b>Język:</b> zmienisz flagami u góry. <b>Jasny/ciemny motyw:</b> przycisk obok flag. <b>Wygląd aplikacji:</b> możesz zmienić w Ustawieniach.',
+        '<b>Co nowego:</b> sprawdzisz to na samym dole strony, dotykając <b>Historia wersji</b>.']);
   }
   if (LANG === 'nl'){
     return hlSec('👋 Wat doet ShiftPay?', null, 'Je vult je diensten in en ziet al vóór je loonstrook ongeveer hoeveel je op je rekening krijgt. Met elke loonstrook die je toevoegt, past de schatting beter bij jou.')
@@ -3467,7 +3467,7 @@ function USE_TIPS_SHARED(){
         'Werk je die dag niet, tik dan op <b>Vrij</b>; gaat je dienst niet door, tik op <b>Vervallen</b>.'], [
         'Je kunt de hele week vooruit invullen. Tijdens je dienst zie je <b>“Aan het werk”</b>; daarna telt het bedrag mee bij <b>Gewerkt</b>.',
         'Op de kaart bovenaan toont <b>Gewerkt</b> alleen je afgeronde diensten en <b>Incl. gepland</b> de hele week.',
-        'Eerder klaar of langer gebleven? Tik op de dienst en pas de tijd bij <b>Gestopt</b> aan.'])
+        'Eerder klaar of langer gebleven? Tik op de dienst en pas de tijd aan waarop je bent gestopt.'])
       + hlSec('🔄 Hoe haal je diensten op uit Planbition?', [
         'Tik op <b>Ophalen uit Planbition</b>.',
         'Vul de eerste keer je gebruikersnaam en wachtwoord van Planbition in en tik op <b>Opslaan en ophalen</b>.',
@@ -3492,7 +3492,7 @@ function USE_TIPS_SHARED(){
         'Open die week en kijk op de kaart bovenaan bij <b>Waar komt het verschil vandaan?</b>. Daar staat de oorzaak: ontbrekende uren, een pauze, een verkeerd ingevulde dag, een extra regel of feestdaggeld.',
         'De vergelijking regel voor regel staat bij <b>Specificatie › Loonstrookcontrole</b>.',
         'Klopt een tijd of pauze niet, pas dan je dienst aan. Kom je er niet uit, gebruik dan <b>Probleem melden</b>.'])
-      + hlSec('🎄 Feestdagen en 24/31 december', null, [
+      + hlSec('🎄 Feestdagen en bijzondere dagen', null, [
         'De toeslag verschilt per werkplek en telt daarom niet mee in de schatting.',
         'Zodra je loonstrook er is, wordt het echte bedrag gebruikt.',
         'Komt de betaling later op een aparte loonstrook, voeg die dan ook toe met <b>Loonstrook toevoegen</b>.'])
@@ -3515,8 +3515,8 @@ function USE_TIPS_SHARED(){
         'Je naam, adres, BSN en IBAN worden vóór het versturen op je telefoon afgedekt.')
       + hlSec('💡 Goed om te weten', null, [
         'Na de eerste keer openen werkt de app ook <b>zonder internet</b>: je kunt diensten invullen en gedownloade loonstroken lezen.',
-        '<b>Taal:</b> de vlaggen bovenaan. <b>Licht/donker:</b> de knop ernaast. <b>Modern of klassiek ontwerp:</b> <b>Instellingen</b>.',
-        '<b>Wat is er nieuw:</b> <b>Versiegeschiedenis</b> onderaan de pagina.']);
+        '<b>Taal:</b> wijzig je met de vlaggen bovenaan. <b>Licht/donker thema:</b> de knop naast de taalvlaggen. <b>Ontwerp van de app:</b> kun je wijzigen bij Instellingen.',
+        '<b>Wat is er nieuw:</b> dat volg je bij <b>Versiegeschiedenis</b> helemaal onderaan de pagina.']);
   }
   if (LANG === 'en'){
     return hlSec('👋 What does ShiftPay do?', null, 'You enter your shifts and see roughly how much will reach your account before the payslip arrives. The more payslips you add, the better the estimate fits you.')
@@ -3526,7 +3526,7 @@ function USE_TIPS_SHARED(){
         'Not working that day? Tap <b>Day off</b>. Shift called off? Tap <b>Cancelled</b>.'], [
         'You can enter the whole week ahead. Once a shift starts it shows <b>“Currently working”</b>, and when it ends the money moves to <b>Worked</b>.',
         'On the card at the top, <b>Worked</b> shows finished shifts only and <b>Incl. planned</b> shows the whole week.',
-        'Finished early or stayed longer? Tap the shift and correct the <b>I left</b> time.'])
+        'Finished early or stayed longer? Tap the shift and correct the time you left.'])
       + hlSec('🔄 How do I get my shifts from Planbition?', [
         'Tap <b>Fetch from Planbition</b>.',
         'The first time, enter your Planbition username and password, then tap <b>Save &amp; Fetch</b>.',
@@ -3551,7 +3551,7 @@ function USE_TIPS_SHARED(){
         'Open that week and look at <b>Where does the difference come from?</b> on the card at the top. It names the cause: missing hours, a break, a day entered wrong, an extra line or holiday pay.',
         'For a line-by-line comparison, open <b>Breakdown › Payslip check</b>.',
         'If a time or break is wrong, correct the shift. Still does not add up? Write to us with <b>Report a problem</b>.'])
-      + hlSec('🎄 Holidays and 24/31 December', null, [
+      + hlSec('🎄 Holidays and special days', null, [
         'The extra pay depends on your workplace, so it is not added to the estimate.',
         'Once the payslip arrives, the real amount is used.',
         'If the payment comes later on a separate payslip, add that one too with <b>Add payslip</b>.'])
@@ -3574,8 +3574,8 @@ function USE_TIPS_SHARED(){
         'Your name, address, BSN and IBAN are covered on your phone before sending.')
       + hlSec('💡 Good to know', null, [
         'After the first opening it also works <b>without internet</b>: you can enter shifts and read downloaded payslips.',
-        '<b>Language:</b> the flags at the top. <b>Light/dark:</b> the button next to them. <b>Modern or classic design:</b> <b>Settings</b>.',
-        '<b>What is new:</b> <b>Release notes</b> at the very bottom of the page.']);
+        '<b>Language:</b> change it with the flags at the top. <b>Light/dark theme:</b> the button next to the language flags. <b>App design:</b> you can change it in Settings.',
+        '<b>What is new:</b> you can follow it in <b>Release notes</b> at the very bottom of the page.']);
   }
   return hlSec('👋 ShiftPay ne işe yarar?', null, 'Vardiyalarını girersin, hesabına yaklaşık ne kadar yatacağını bordro gelmeden görürsün. Bordro ekledikçe tahmin sana göre oturur.')
     + hlSec('📅 Vardiya nasıl eklenir?', [
@@ -3584,7 +3584,7 @@ function USE_TIPS_SHARED(){
       'O gün çalışmıyorsan <b>İzinli</b>, vardiyan iptal olduysa <b>İptal</b> düğmesine dokun.'], [
       'Bütün haftayı baştan girebilirsin. Vardiyan başlayınca <b>“Şu an çalışıyor”</b> yazar, bitince parası <b>Yapılan</b>’a geçer.',
       'Üstteki kartta <b>Yapılan</b> sadece biten vardiyaları, <b>Planlı dahil</b> bütün haftayı gösterir.',
-      'Erken çıktın ya da mesaiye mi kaldın? Vardiyaya dokunup <b>Çıktım</b> saatini düzelt.'])
+      'Erken çıktın ya da mesaiye mi kaldın? Vardiyaya dokunup çıktığın saati düzelt.'])
     + hlSec('🔄 Vardiyalar Planbition’dan nasıl çekilir?', [
       '<b>Planbition’dan getir</b> düğmesine dokun.',
       'İlk seferde Planbition kullanıcı adını ve şifreni yaz, <b>Kaydet ve Getir</b>’e dokun.',
@@ -3609,7 +3609,7 @@ function USE_TIPS_SHARED(){
       'O haftayı aç, üstteki kartta <b>Fark nereden geliyor?</b> bölümüne bak. Sebebi yazar: eksik saat, mola, yanlış girilmiş gün, ek satır ya da bayram ödemesi.',
       'Satır satır karşılaştırma için <b>Döküm › Bordro kontrolü</b> tablosunu aç.',
       'Saat ya da mola yanlışsa vardiyayı düzelt. Yine tutmuyorsa <b>Sorun bildir</b>’den yaz.'])
-    + hlSec('🎄 Bayramlar ve 24/31 Aralık', null, [
+    + hlSec('🎄 Bayramlar ve özel günler', null, [
       'Ek ücret işyerine göre değişir, bu yüzden tahmine eklenmez.',
       'Bordro gelince gerçek tutar kullanılır.',
       'Ödeme sonradan ayrı bordroyla gelirse onu da <b>Bordro ekle</b>’den ekle.'])
@@ -3632,8 +3632,8 @@ function USE_TIPS_SHARED(){
       'Adın, adresin, BSN ve IBAN bilgilerin gönderilmeden önce telefonunda kapatılır.')
     + hlSec('💡 Bilmen iyi olur', null, [
       'Bir kez açtıktan sonra <b>internetsiz</b> de çalışır: vardiya girebilir, indirdiğin bordroyu okutabilirsin.',
-      '<b>Dil:</b> üstteki bayraklar. <b>Açık/koyu tema:</b> yanındaki düğme. <b>Modern ya da eski tasarım:</b> <b>Ayarlar</b>.',
-      '<b>Yeni neler var:</b> sayfanın en altındaki <b>Güncelleme notları</b>.']);
+      '<b>Dil:</b> üstteki bayraklardan değişir. <b>Açık/koyu tema:</b> dil bayraklarının yanındaki düğme. <b>Arayüz tasarımı:</b> Ayarlardan değiştirebilirsin.',
+      '<b>Yeni neler var:</b> sayfanın en altındaki <b>Güncelleme notları</b>ndan takip edebilirsin.']);
 }
 function FB_NOTE_SHARED(){
   return '<p class="note credit">' + L('Hata ve geri bildirimler için üstteki “Sorun bildir” düğmesini kullanabilir ya da Okan’ı ambalajda bulabilirsiniz 😉', 'For bugs and feedback, tap “Report a problem” above or find Okan in packing 😉', 'Voor fouten en ideeën: tik hierboven op “Probleem melden” of zoek Okan op bij packing 😉', 'Błędy i pomysły: dotknij „Zgłoś problem” powyżej albo znajdź Okana na pakowaniu 😉', 'За грешки и предложения докосни „Съобщи проблем“ горе или потърси Okan в пакетирането 😉') + '</p>';
@@ -3939,7 +3939,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v178';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v179';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);

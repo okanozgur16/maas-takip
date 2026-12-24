@@ -1145,7 +1145,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(T.includes('<b>' + tx('Döküm') + ' › ' + tx('Bordro kontrolü') + '</b>'), `v177 ${l}: help names the payslip check table`);
     for (const x of ['Fark nereden geliyor?', 'Planlanan vardiyalara göre bildirim', 'Sorun bildir']) ok(T.includes(lab(x, l)), `v177 ${l}: help names "${lab(x, l)}"`);
     ok(T.includes(lab('Ayarlar', l) === 'YOK:Ayarlar' ? tx('Ayarlar') : lab('Ayarlar', l)) && T.includes(lab('Bildirimler', l)), `v177 ${l}: help names Settings and Notifications`);
-    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))) && /24\/31/.test(T), `v177 ${l}: privacy covers Planbition, help covers special days`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 55, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
+    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))), `v177 ${l}: privacy covers Planbition`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 55, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
   }
   const card = plain.slice(plain.indexOf('function ntfCardHTML'), plain.indexOf('var OWNER_HASH')); ok(/isOwner\(\) \? L\('Vardiya & Planbition/.test(card) && (card.match(/Planbition/g) || []).length <= 5, 'v177: Planbition alerts are only promised to the owner');
 }
@@ -1167,6 +1167,16 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     heads[l] = [(T.match(/<h4>/g) || []).length, (T.match(/<ol>/g) || []).length, (T.match(/<p>/g) || []).length].join('/'); eq(heads[l], heads.tr, `v178 ${l}: same topics and steps as Turkish`);
     if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v178 ${l}: no Turkish letters`); ok(!/undefined|null|yapay zeka|claude|antigravity/i.test(T), `v178 ${l}: clean text`);
     if (l !== 'tr') ok(!/Hesabı/.test(tx('🔄 Planbition Hesabı')), `v178 ${l}: Planbition window title is translated`);
+  }
+}
+// v179: kullanıcının "Burayı oku" için verdiği metinler aynen durur; her dilde bayram başlığı ve dil/tema/tasarım maddesi vardır
+{
+  const plain = html.replace(/\r/g, ''), fn = n => { const i = plain.indexOf('function ' + n + '('); return plain.slice(i, plain.indexOf('\n}\n', i) + 2); };
+  const H = { tr: '🎄 Bayramlar ve özel günler', en: '🎄 Holidays and special days', nl: '🎄 Feestdagen en bijzondere dagen', pl: '🎄 Święta i dni szczególne', bg: '🎄 Празници и специални дни' };
+  for (const l of Object.keys(H)) {
+    const T = new Function('LANG', fn('hlSec') + fn('USE_TIPS_SHARED') + 'return USE_TIPS_SHARED();')(l), P = T.replace(/<[^>]+>/g, '');
+    ok(T.includes('<h4>' + H[l] + '</h4>') && !/24\/31/.test(P), `v179 ${l}: holiday heading`);
+    if (l === 'tr') for (const x of ['Erken çıktın ya da mesaiye mi kaldın? Vardiyaya dokunup çıktığın saati düzelt.', 'Dil: üstteki bayraklardan değişir. Açık/koyu tema: dil bayraklarının yanındaki düğme. Arayüz tasarımı: Ayarlardan değiştirebilirsin.', 'Yeni neler var: sayfanın en altındaki Güncelleme notlarından takip edebilirsin.']) ok(P.includes(x), `v179: user text kept "${x.slice(0, 30)}"`);
   }
 }
 if (failures > 0) {

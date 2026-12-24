@@ -6,6 +6,10 @@
 
 ---
 
+## v179 (`2026-12-25-shiftpay-v179`) — **Claude Pro** — Burayı oku: kullanıcının kendi metinleri
+
+- Çıkış saati maddesi, "Bayramlar ve özel günler" başlığı, dil/tema/tasarım ve güncelleme notları maddeleri kullanıcının verdiği metinle değiştirildi; en/nl/pl/bg karşılıkları güncellendi. Denetimde v179 bloğu bu metinleri korur. Hesaplama değişmedi.
+
 ## v178 (`2026-12-25-shiftpay-v178`) — **Claude Pro** — Burayı oku adım adım yazıldı
 
 - "Burayı oku" 5 dilde başlık + numaralı adımlarla yeniden yazıldı (`hlSec`), hiçbir bilgi çıkarılmadı; yeni konular: vardiya düzeltme, Planbition’ın yalnızca bu/gelecek haftalarda çalışması, ayarların yeri, yedek ve iki cihaz kullanımı.
