@@ -83,7 +83,7 @@ function run(seed, line, form, when, lang, opt) {
   }
   out.marks = sp.getState().entries.filter(e => e.driver).length; return out;
 }
-const ctrl = {}, t0 = Date.now(), LG = ['tr', 'en', 'nl', 'pl'];
+const ctrl = {}, t0 = Date.now(), LG = ['tr', 'en', 'nl', 'pl', 'bg'];
 const PLAN = [];
 for (let seed = 0; seed < REP; seed++) for (const line of LINES) {
   for (const form of Object.keys(FORMS)) for (const when of (form === 'normal' ? Object.keys(WHEN) : ['tekSefer', 'herHafta'])) PLAN.push([seed, line, form, when, {}]);
@@ -92,7 +92,7 @@ for (let seed = 0; seed < REP; seed++) for (const line of LINES) {
   if (line[1] === 'bruto') for (const when of Object.keys(WHEN)) PLAN.push([seed, line, 'normal', when, { real: 1 }]);
 }
 if (!argv.includes('--karma')) for (const [seed, line, form, when, opt] of PLAN) {
-  const ck = seed + (opt.drv || ''), C = ctrl[ck] = ctrl[ck] || run(seed, null, null, null, 'tr', { drv: opt.drv }), o = run(seed, line, form, when, LG[SOL++ % 4], opt), id = `${line[0]} (${line[1]})`, how = [form, when, opt.pg, opt.drv && 'araç:' + opt.drv, opt.real && 'gerçekçi'].filter(Boolean).join('/'); if (!o.rows.length) continue;
+  const ck = seed + (opt.drv || ''), C = ctrl[ck] = ctrl[ck] || run(seed, null, null, null, 'tr', { drv: opt.drv }), o = run(seed, line, form, when, LG[SOL++ % 5], opt), id = `${line[0]} (${line[1]})`, how = [form, when, opt.pg, opt.drv && 'araç:' + opt.drv, opt.real && 'gerçekçi'].filter(Boolean).join('/'); if (!o.rows.length) continue;
   o.rows.forEach((x, j) => {
     const f = (x.r.slip.other || []).filter(q => q.s === line[1] && Math.abs(Math.abs(q.a) - Math.abs(line[2])) < 0.006), known = !f.length && ['extraTravel', 'driver', 'park'].some(k => Math.abs(Math.abs(+(x.r.slip.lines || {})[k] || 0) - Math.abs(line[2])) < 0.006);
     if (!f.length && !known) bad('Satır okunmadı', id, `${how}: ${JSON.stringify((x.r.slip.other || []).map(q => [q.l, q.a, q.s]))}`);
@@ -113,7 +113,7 @@ let sd = 7; const rnd = n => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd 
 for (let i = 0; i < 400 * REP; i++) {
   const pick = [], used = {}; while (pick.length < 2 + rnd(3)) { const m = LINES[rnd(LINES.length)]; if (!used[m[0]]) { used[m[0]] = 1; pick.push([m, Object.keys(FORMS)[rnd(Object.keys(FORMS).length)]]); } }
   const opt = { more: pick.slice(1), pg: [null, null, 'tasti', 'baslikli', 'tabloIkide', 'ekSayfa'][rnd(6)], drv: [undefined, 'yes', 'no'][rnd(3)], real: 1 }, ck = 0 + (opt.drv || ''), C = ctrl[ck] = ctrl[ck] || run(0, null, null, null, 'tr', { drv: opt.drv });
-  const o = run(0, pick[0][0], pick[0][1], 'tekSefer', LG[i % 4], opt), id = 'karma', how = pick.map(q => q[0][0] + ':' + q[1]).join(' + ') + ' / ' + (opt.pg || 'tek') + ' / araç:' + (opt.drv || '-'); SOL++; MIX++; if (!o.rows.length) continue;
+  const o = run(0, pick[0][0], pick[0][1], 'tekSefer', LG[i % 5], opt), id = 'karma', how = pick.map(q => q[0][0] + ':' + q[1]).join(' + ') + ' / ' + (opt.pg || 'tek') + ' / araç:' + (opt.drv || '-'); SOL++; MIX++; if (!o.rows.length) continue;
   const x = o.rows[0], ot = x.r.slip.other || [], amb = pick.some(q => ['isaretsiz', 'ayriEksi'].includes(q[1]) && q[0][2] < 0);
   let wrong = 0; pick.forEach(([m]) => { const f = ot.find(q => q.s === m[1] && Math.abs(q.a - m[2]) < 0.006); if (!f && !(m[1] === 'net' && Math.abs((+x.r.slip.lines.extraTravel || 0) - m[2]) < 0.006)) wrong++; });
   if (wrong) { if (amb) TIE++; else bad('Karma: satır yanlış/eksik okundu', id, how + ' → ' + JSON.stringify(ot)); }

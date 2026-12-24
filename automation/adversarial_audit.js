@@ -932,7 +932,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 }
 // v164: eşitlemeyle gelen bordro da yüklenmiş gibi işlenir (başka adla yatan araç eki iki kez sayılmaz, ayarlar güncellenir)
 {
-  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const paidDays of [3, 5, 6]) for (const label of ['Vergoedingen onbelast WKR', 'Chauffeursvergoeding extra']) {
+  for (const lang of ['tr', 'en', 'nl', 'pl', 'bg']) for (const paidDays of [3, 5, 6]) for (const label of ['Vergoedingen onbelast WKR', 'Chauffeursvergoeding extra']) {
     const { sp } = makeSandbox(lang, '2026-12-23'); const ws = '2026-12-14';
     const ents = [0, 1, 2, 3, 4, 5].map((i) => ({ id: 'e' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '13:30', breakMin: 30, driver: true, userEdited: true, u: 5 }));
     sp.setState({ entries: ents, slips: {}, settings: { rate: 15, driverAns: 'yes', driverMode: 'on', driverDay: 5 }, ui: {}, updated: 10 });
@@ -978,7 +978,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     const before = JSON.stringify(sp.getState()), d = sp.slipDiagnose(ws), h = sp.gapWhyHTML(ws); eq(JSON.stringify(sp.getState()), before, 'v165: diagnosis does not touch data');
     return { d, h, sp, ws };
   };
-  for (const lang of ['tr', 'en', 'nl', 'pl']) {
+  for (const lang of ['tr', 'en', 'nl', 'pl', 'bg']) {
     for (const [brks, paid, n, extra] of [[[45, 45, 45, 45, 45, 45], 30, 6, 0], [[45, 48, 30, 45, 45, 45], 30, 5, 20], [[0, 0, 0, 0, 0, 0], 30, 6, 0], [[15, 15, 30, 30, 30, 30], 30, 2, 0]]) {
       const r = mk(lang, brks, paid, { extra }), tx = r.d ? r.d.title + ' ' + r.d.body + ' ' + r.d.act : '';
       ok(/☕/.test(tx) && /☕/.test(r.h), `v165: ${lang} break named as the cause (${brks.join('/')})`);
@@ -1007,7 +1007,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 {
   const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const show = (sp, h) => h.replace(/>([^<]+)</g, (m, a) => '>' + sp.tx(a) + '<');
-  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const [day, n] of [['2026-12-21', 6], ['2026-12-22', 3], ['2026-12-23', 2], ['2026-12-24', 1], ['2026-12-25', 0]]) {
+  for (const lang of ['tr', 'en', 'nl', 'pl', 'bg']) for (const [day, n] of [['2026-12-21', 6], ['2026-12-22', 3], ['2026-12-23', 2], ['2026-12-24', 1], ['2026-12-25', 0]]) {
     const { sp, els } = makeSandbox(lang, day);
     const es = []; for (let i = 0; i < 6 - n; i++) es.push({ id: 'g' + i, date: sp.addDays('2026-12-21', i), type: 'shift', shift: 'morning', start: '06:00', end: '12:00', breakMin: 30, u: 5 });
     sp.setState({ entries: es, slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off', goalNet: 500 }, ui: {}, updated: 10 });
@@ -1027,7 +1027,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 }
 // v170: yalnız bu bordroda olan brüt/kesinti satırı farkın sebebinde adıyla yazılır; sayılar değişmez
 {
-  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const [lb, sec, a, dNet] of [['Bonus', 'bruto', 75, 45], ['Ziekengeld', 'bruto', 62, 37], ['Personeelsfonds', 'ded', -20, -20], [null, '', 0, -20], ['Bonus', 'bruto', 75, -30], ['1e Kerstdag', 'bruto', 120, 70]]) {
+  for (const lang of ['tr', 'en', 'nl', 'pl', 'bg']) for (const [lb, sec, a, dNet] of [['Bonus', 'bruto', 75, 45], ['Ziekengeld', 'bruto', 62, 37], ['Personeelsfonds', 'ded', -20, -20], [null, '', 0, -20], ['Bonus', 'bruto', 75, -30], ['1e Kerstdag', 'bruto', 120, 70]]) {
     const { sp } = makeSandbox(lang, '2026-11-20'), ws = '2026-11-09', es = [0, 1, 2, 3, 4].map((i) => ({ id: 'o' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '14:30', breakMin: 30, u: 5 }));
     sp.setState({ entries: es, slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off' }, ui: {}, updated: 10 });
     const S = sp.SET(ws), m = sp.sumEntries(es, S), e = sp.calcPay(m, S), pay = Math.round((e.payable + dNet) * 100) / 100;
@@ -1076,7 +1076,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   ok(/@media \(prefers-reduced-motion:no-preference\)\{\.mill-top\{animation:millT/.test(css) && (css.match(/animation:mill/g) || []).length === 2, 'v172: no rotation when reduced motion is set');
   eq((css.match(/--mlt:#/g) || []).length, 3, 'v172: blade colours in every theme'); eq((html.match(/id="millTop"/g) || []).length, 1, 'v172: one top windmill');
   for (const s of [...html.matchAll(/--sil(?:-top|-ph):url\('data:image\/svg\+xml,(.*?)'\)/g)].map((m) => decodeURIComponent(m[1]))) ok(!/rotate\(24\)|id="v"/.test(s), 'v172: static blades are removed from the picture');
-  for (const lang of ['tr', 'pl']) { const { sp, els } = makeSandbox(lang, '2026-12-24'); sp.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); sp.renderHero(); eq((els.hero.innerHTML.match(/mill-hero/g) || []).length, 1, 'v172: the pay card has one turning windmill'); }
+  for (const lang of ['tr', 'pl', 'bg']) { const { sp, els } = makeSandbox(lang, '2026-12-24'); sp.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); sp.renderHero(); eq((els.hero.innerHTML.match(/mill-hero/g) || []).length, 1, 'v172: the pay card has one turning windmill'); }
 }
 // v173: bugünü gösteren ok (modern tasarım) yeşil ve parlıyor; eski tasarımdaki ok aynı
 {
@@ -1100,7 +1100,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(!/NaN|undefined|null/.test(all), 'v175 clean text ' + (lang || 'tr')); if (lang && lang !== 'tr') ok(!/[ğşıİĞŞ]/.test(all), 'v175 no Turkish in ' + lang); sp.setLang('tr'); return { g, w, d, r };
   };
   /* 3 gün × (7:00 + 2:00 gece) = 21 + 6; 24 Aralık 14:30–00:00 = 9:00 saat */
-  const LG4 = ['tr', 'en', 'nl', 'pl'];
+  const LG4 = ['tr', 'en', 'nl', 'pl', 'bg'];
   [[1080, 'irr', 24, 12, 0, 0, 6], [1080, 'sp', 24, 6, 0, 6, 6], [1020, 'over', 23, 6, 7, 0, 7], [0, 'sp', 21, 6, 0, 9, 9], [0, 'irr', 21, 15, 0, 0, 9]].forEach((c, k) => LG4.forEach(l => {
     const o = run('00:00', [], paper(W, 60 + k, c[2], c[3], c[4], c[5]), l), e = o.g && o.g.eve; ok(!!e && !!e.o && e.o.T === c[0] && e.o.k === c[1] && Math.abs(e.z - c[6]) < 0.04 && !e.ch, 'v175 24 Dec extra pay found ' + c.join() + ' ' + l);
     ok(/🎄/.test(o.w) && (!c[0] || o.w.includes(c[0] === 1080 ? '18:00' : '17:00')), 'v175 text names the evening ' + l); if (e) { eq(Math.round(Object.values(e.fx).reduce((a, v) => a + v, 0) * 100), Math.round(e.tot * 100), 'v175 parts add up'); ok(e.fx.eve > 0, 'v175 extra pay is positive'); } ok(!!o.d && /🎄/.test(o.d.title), 'v175 info box');
@@ -1116,6 +1116,24 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   sp.setState({ entries: [0, 1, 2, 3].map(d => sh(sp.addDays(W, d), '14:30', '00:00')), slips: {}, settings: {}, ui: {}, updated: 1 }); sp.setToday('2026-12-24', '12:00'); const e0 = sp.weekResult(W, 'all').est.payable;
   LG4.forEach(l => { sp.setLang(l); const h = strip(sp.holNoticeHTML(W, sp.SETw(W))); ok(/18:00/.test(h) && !/NaN|undefined/.test(h), 'v175 notice mentions the evening ' + l); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(h), 'v175 notice no Turkish ' + l); }); sp.setLang('tr'); eq(sp.weekResult(W, 'all').est.payable, e0, 'v175 notice does not change the estimate');
   ok(/oude\?jaar/.test(html) && /oude\?jaar/.test(fs.readFileSync(path.join(__dirname, 'pdf_parser.py'), 'utf8')), 'v175 same holiday words in both payslip readers');
+}
+// v176: Bulgarca + yakınlaştırma kapalı + hafta/ay okları yerinde kalır
+{
+  const { sp, els } = makeSandbox('bg', '2026-12-24'), cyr = /[а-яА-Я]/, tr = /[ğşıİĞŞ]/, REL0 = /var REL = \[\s*\{ n: '[\d.]+'[\s\S]*?\n  \{ n: /.exec(html.replace(/\r/g, ''))[0];
+  const dict = n => JSON.parse(new RegExp('var ' + n + ' = (\\{.*?\\});\\r?\\n').exec(html)[1]), BG = dict('I18N_BG'), PL = dict('I18N_PL');
+  eq(Object.keys(PL).filter(k => !(k in BG)).join(), '', 'v176: every Polish dictionary entry also exists in Bulgarian'); eq(Object.keys(BG).filter(k => tr.test(BG[k])).join(), '', 'v176: no Turkish letters in Bulgarian values');
+  sp.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); sp.setToday('2026-12-24'); sp.renderAll(); eq(sp.L('a', 'b', 'c', 'd', 'е'), 'е', 'v176: L picks the fifth text');
+  eq(['1 смени', '2 смени', '1 дни', '1 фиша', 'последните 1 седмици', '21 дни', '8:31 смени'].map(x => sp.L('', '', '', '', x)).join('|'), '1 смяна|2 смени|1 ден|1 фиш|последната седмица|21 дни|8:31 смени', 'v176: Bulgarian singular forms');
+  ok(sp.nlHolidays(2026).every(h => cyr.test(h.bg)), 'v176: holidays have Bulgarian names'); ok(/bg: \['\[/.test(REL0), 'v176: newest release notes exist in Bulgarian');
+  const h = sp.holNoticeHTML('2026-12-21', sp.SETw('2026-12-21')).replace(/<[^>]+>/g, ''); ok(cyr.test(h) && !tr.test(h), 'v176: holiday notice in Bulgarian');
+  eq((html.match(/class="flag" data-act="lang"/g) || []).length, 5, 'v176: five language flags'); eq((html.match(/data-act="lang" data-v="bg"/g) || []).length, 2, 'v176: Bulgarian at the top and in Settings'); ok(fs.existsSync(path.join(__dirname, '..', 'fonts', 'onest-cyrillic-wght-normal.woff2')), 'v176: Cyrillic font file exists');
+  ok(/html:not\(\.ib-on\):not\(\.zoomed\),html:not\(\.ib-on\):not\(\.zoomed\) body\{touch-action:pan-x pan-y\}/.test(html) && /function ibClose\(\)\{[^\n]*zoomReset\(\)/.test(html), 'v176: page zoom is off except in the photo viewer');
+  /* oklar: görünmez satır hep bu haftanın metni; takvimde › "Bugün"den sonra gelir */
+  const wk = els['weekLabel'] || sp.els && sp.els.weekLabel; if (wk) ok(/class="wkg"/.test(wk.innerHTML), 'v176: week label keeps a fixed width'); else ok(/<small class="wkg" aria-hidden="true">/.test(html), 'v176: week label keeps a fixed width');
+  const cal = html.slice(html.indexOf('<div class="cal-nav">')); ok(cal.indexOf('data-act="calToday"') < cal.indexOf('data-act="calNext"'), 'v176: next-month arrow stays at the edge');
+  /* eksik çeviri yayını durdurmaz, yalnız uyarır (Bulgarcada İngilizcesi görünür) */
+  let miss = 0; for (const m of html.matchAll(/(^|[^\w.$])L\(/g)) { let i = m.index + m[0].length, d = 1, n = 1, q = ''; const s0 = i; for (; i < html.length && d; i++) { const c = html[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') d--; else if (c === ',' && d === 1) n++; } if (n === 4 && !/^a, b, c, d/.test(html.slice(s0, s0 + 12))) miss++; }
+  if (miss) console.log(`  [UYARI] ${miss} metnin Bulgarcası yok: L('tr','en','nl','pl','bg')`);
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);

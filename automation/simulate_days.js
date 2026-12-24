@@ -14,7 +14,7 @@ const r2 = v => Math.round(v * 100) / 100, dmy = iso => iso.split('-').reverse()
 const money = v => { const [i, f] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + f; };
 const hhmm = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 const problems = {}, bad = (k, i) => { const p = problems[k] = problems[k] || { n: 0, ex: [] }; p.n++; if (p.ex.length < 12) p.ex.push(i); };
-const SB = {}, LG = ['tr', 'en', 'nl', 'pl'];
+const SB = {}, LG = ['tr', 'en', 'nl', 'pl', 'bg'];
 let SOL = 0, SLIPS = 0, SURE = 0, TIE = 0;
 
 /* saat → bordro metni. h: {n,i,o} dakika; s200: %200 dakika; ex: [ad, dakika|0, yüzde|0, brüt] */
@@ -62,7 +62,7 @@ function run(c, lang) {
   /* sonraki normal hafta tahmini: özel gün hiçbir ayarı bozmamalı */
   const ws3 = '2027-01-11', es3 = [0, 1, 2, 3].map(d => mk(ws3, d, c.late)); put(ws3, es3); sp.setToday('2027-01-17'); out.next = sp.weekResult(ws3, 'done').est.payable; const q = sp.getState().settings; out.set = JSON.stringify([q.rate, q.mIrr, q.mOver, q.otWeekH, q.adv, q.breakMin, q.vacPayPct && r2(q.vacPayPct * 1000)]); return out;
 }
-const txt = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), D24 = { tr: '24 Ara', en: '24 Dec', nl: '24 dec', pl: '24 gru' }, D31 = { tr: '31 Ara', en: '31 Dec', nl: '31 dec', pl: '31 gru' }, junk = /undefined|NaN|\[object|null/;
+const txt = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), D24 = { tr: '24 Ara', en: '24 Dec', nl: '24 dec', pl: '24 gru', bg: '24 дек' }, D31 = { tr: '31 Ara', en: '31 Dec', nl: '31 dec', pl: '31 gru', bg: '31 дек' }, junk = /undefined|NaN|\[object|null/;
 const PLAN = []; let id = 0; const add = c => { c.id = '#' + (++id) + ' ' + ['late', 'T', 'pct', 'end', 'typed', 'w26', 'p26', 'off', 'pay', 'bi', 'brk', 'nm', 'tab', 'p200', 'rate', 'w53'].filter(k => c[k] !== undefined && c[k] !== '' && c[k] !== 0 && c[k] !== false).map(k => k + '=' + c[k]).join(' ') + (c.wrong ? ' yanlış=' + JSON.stringify(c.wrong) : ''); PLAN.push(c); };
 for (const T of [1080, 1020, 0]) for (const pct of [150, 185, 200]) for (const end of ['00:00', '20:00', '20:15', '20:30', '22:30']) for (const typed of (end === '00:00' ? [''] : ['', '00:00'])) for (const [w26, p26] of [[0, 0], [1, 0], [1, pct], [1, 200]]) for (const off of ['', 'saat', 'satir']) for (const bi of (T ? [0, 1] : [0])) add({ late: true, T, pct, end, typed, w26, p26, off, bi, pay: 'hafta' });
 for (const pct of [150, 185, 200]) for (const [w26, p26] of [[0, 0], [1, pct]]) for (const off of ['', 'saat', 'satir']) add({ late: false, T: 0, pct, end: '15:00', w26, p26, off, pay: 'hafta' });
@@ -78,7 +78,7 @@ for (const end of ['20:00', '20:15', '20:30']) add({ late: true, T: null, pct: 0
 
 const t0 = Date.now(), twin = {};
 PLAN.forEach((c, ix) => {
-  if (FAST && ix % 5 && !c.ctl) return; const lang = LG[ix % 4]; let o; try { o = run(c, lang); } catch (e) { bad('Çökme', c.id + ' ' + String(e.message).slice(0, 200)); return; } if (!o) return; SOL++;
+  if (FAST && ix % 5 && !c.ctl) return; const lang = LG[ix % 5]; let o; try { o = run(c, lang); } catch (e) { bad('Çökme', c.id + ' ' + String(e.message).slice(0, 200)); return; } if (!o) return; SOL++;
   const g = o.g, ev = g && g.eve, w = txt(o.why), all = [w, txt(o.why2), o.dg ? txt(o.dg.title + ' ' + o.dg.body + ' ' + o.dg.act) : '', o.dg2 ? txt(o.dg2.title + ' ' + o.dg2.body + ' ' + o.dg2.act) : '', txt(o.note)].join(' | ');
   if (junk.test(all)) bad('Bozuk metin', c.id + ' ' + all.match(/.{30}(undefined|NaN|\[object|null).{30}/)); if (lang !== 'tr' && /[ğışİĞŞ]/.test(all.replace(/§/g, ''))) bad('Türkçe kalıntı', c.id + ' ' + lang + ' ' + all.slice(0, 200));
   const tw = [c.late, c.rate].join(), T0 = twin[tw] = twin[tw] || run({ late: c.late, T: null, pct: 0, end: c.late ? '00:00' : '15:00', w26: 0, pay: 'hafta', rate: c.rate, id: 'ikiz' }, 'tr');

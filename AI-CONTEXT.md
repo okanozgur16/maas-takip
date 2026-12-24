@@ -1,12 +1,19 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v175`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v176`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v176 Değişiklikleri (Claude Pro) — Bulgarca, sabit oklar, yakınlaştırma kapalı
+- **Bulgarca:** `L(tr, en, nl, pl, bg)` (5. argüman), `I18N_BG` sözlüğü, `bg1()` tekil/çoğul düzeltmesi, `DAYS_BG`/`MONTHS_BG`/`CAL_M_BG`, tatillerde `bg`/`noteBg`, `REL[].bg` (3.0'dan eski notlar Bulgarcada listelenmez), bildirim sunucusunda `TXT.bg`. Kiril harfleri `fonts/onest-cyrillic-wght-normal.woff2` (OFL 1.1), yalnız Kiril metin görününce indirilir. Tarayıcı dili Bulgarcaysa ilk açılışta Bulgarca gelir.
+- 411 px ve altında bayraklar 21 px: beş bayrak üst satıra sığsın diye; üst satır iki sıraya inerse yerleşim bozulur.
+- **Hafta okları:** `#weekLabel` içinde görünmez `.wkg` satırı genişliği sabit tutar. Önceden ilk dokunuşta yazı kısalıp ok kayıyor, ikinci dokunuş "Bu hafta" düğmesine ya da boşluğa geliyordu (iPhone'da ekran yakınlaşıyordu). Takvimde "Bugün" düğmesi artık › okunun solunda.
+- **Yakınlaştırma:** sayfada çift dokunma ve iki parmakla yakınlaştırma kapalı (`touch-action`, `gesturestart`); fotoğraf/PDF büyütme penceresinde (`html.ib-on`) açık, pencere kapanınca `zoomReset()`.
+- `gapEve`: zam yokken hem bitiş saati hem tatil ödemesi değiştirilerek açıklama kurulmaz.
 
 ## v175 Değişiklikleri (Claude Pro) — 24/31 Aralık ve bayram zammı farkta tanınıyor
 - **Yalnız açıklama:** tahmin, saat hesabı ve öğrenilen ayarlar değişmedi. Sahipten gelen bilgi söylenti düzeyinde (24 Aralık'ta 17:00 / 18:00 sonrası ya da bütün gün %100 üstü, ödeme 8 Ocak civarı). AH Logistiek cao'su madde 2.5'te 24 ve 31 Aralık 18:00 sonrası için %100 zam var; ama bu cao e-ticaret/ajans çalışanını kapsamayabilir → tahmine ekleme.

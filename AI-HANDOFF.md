@@ -6,6 +6,9 @@
 
 ---
 
+## v176 (`2026-12-24-shiftpay-v176`) — **Claude Pro** — Bulgarca eklendi; hafta/ay okları kaymıyor; sayfa yakınlaşmıyor
+- Yeni metinler artık beş dilde: `L('tr','en','nl','pl','bg')`. Hesaplama aynı. Ayrıntı `AI-CONTEXT.md` v176.
+
 ## v175 (`2026-12-24-shiftpay-v175`) — **Claude Pro** — Bordro farkı 24/31 Aralık zammını, erken bitişi ve sonradan gelen bayram ödemesini tanıyor
 - Yalnız açıklama; tahmin ve öğrenilen ayarlar aynı. Yeni test aracı `automation/simulate_days.js`. İlk gerçek kanıt 52. hafta bordrosu (30 Aralık) ve 8 Ocak civarı gelebilecek ek bordro olacak; o bordrolar gelince `gapEve` sonucunu gerçek satırla karşılaştırın. Ayrıntı `AI-CONTEXT.md` v175.
 
