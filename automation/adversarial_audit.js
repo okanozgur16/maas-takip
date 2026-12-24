@@ -1003,6 +1003,28 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   for (const s of top.concat(phone)) eq((s.match(/href="#m"/g) || []).length, 1, 'v167: exactly one windmill per picture');
   for (const s of top.concat(phone)) for (const id of [...s.matchAll(/href="#(\w+)"/g)].map((m) => m[1])) ok(s.includes('id="' + id + '"'), 'v166: picture reference #' + id + ' exists');
 }
+// v169: genel tarama düzeltmeleri (dil satırı, tatil kartı, hedef cümlesi, geri tuşu)
+{
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const show = (sp, h) => h.replace(/>([^<]+)</g, (m, a) => '>' + sp.tx(a) + '<');
+  for (const lang of ['tr', 'en', 'nl', 'pl']) for (const [day, n] of [['2026-12-21', 6], ['2026-12-22', 3], ['2026-12-23', 2], ['2026-12-24', 1], ['2026-12-25', 0]]) {
+    const { sp, els } = makeSandbox(lang, day);
+    const es = []; for (let i = 0; i < 6 - n; i++) es.push({ id: 'g' + i, date: sp.addDays('2026-12-21', i), type: 'shift', shift: 'morning', start: '06:00', end: '12:00', breakMin: 30, u: 5 });
+    sp.setState({ entries: es, slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off', goalNet: 500 }, ui: {}, updated: 10 });
+    for (const pm of [false, true]) {
+      sp.getState().ui.planMode = pm; sp.renderGoal(); const t = plain(show(sp, els.goal.innerHTML));
+      ok(!/NaN|undefined|\.\.|\b1 (working days|werkdagen|dni)\b|do celu[^.]*do celu/i.test(t), `v169: ${lang} ${day} goal text is clean: ${t.slice(0, 200)}`);
+      if (lang !== 'tr') ok(!/[ğĞşŞıİ]|\b(saat|kaldı|vardiya|çalışma)\b/.test(t), `v169: ${lang} ${day} goal text has no Turkish: ${t.slice(0, 200)}`);
+    }
+    sp.renderDays(); const dd = plain(show(sp, els.days.innerHTML));
+    ok(!/150% (days|dagen|dni)/.test(dd), `v169: ${lang} Sunday tag is singular`);
+    ok(!/\d+ [A-Za-zğüşıöçĞÜŞİÖÇ]+ (Yarın|Bugün)/.test(plain(els.holAsk ? els.holAsk.innerHTML : '')), `v169: ${lang} holiday card date order`);
+  }
+  const NL = makeSandbox('nl', '2026-12-24').sp; ok(NL.tx('Takvim, Aylık & Birikim').length > 5, 'v169: Dutch tab name exists');
+  ok(/langrow lg4/.test(html) && /@media \(max-width:480px\)\{[^@]*\.langrow\.lg4 \.seg\{flex:1 1 100%/.test(html), 'v169: language buttons get their own row on phones');
+  ok(!/var\(--mut\)/.test(html), 'v169: no undefined colour variable');
+  ok(/addEventListener\('popstate'/.test(html) && /history\.pushState\(\{ ov: BKB\.n \}/.test(html) && /navigator\.standalone === true/.test(html), 'v169: back button closes the open window');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

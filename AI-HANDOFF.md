@@ -6,6 +6,9 @@
 
 ---
 
+## v169 (`2026-12-24-shiftpay-v169`) — **Claude Pro** — Baştan sona tarama: geri tuşu, dar ekran taşmaları, yazım/çeviri
+- Hesaplama fonksiyonları değişmedi (eski/yeni karşılaştırması aynı). Geri tuşu artık açık pencereyi kapatır (`BKB`). Ayrıntı `AI-CONTEXT.md` v169.
+
 ## v168 (`2026-12-23-shiftpay-v168`) — **Claude Pro** — Telefon manzarasında üst üste binen yapılar ayrıldı
 - Yalnız `--sil-ph` değişti: kilise, köprü ve değirmen arasında boşluk var, köprünün arkasındaki evler kaldırıldı. Yapılar birbirinin üstüne binmemeli.
 

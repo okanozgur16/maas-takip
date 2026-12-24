@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-23-shiftpay-v168`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v169`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v169 Değişiklikleri (Claude Pro) — Genel tarama (hesaplamaya dokunulmadı)
+- **Geri tuşu:** `BKB` / `bkbSync()`: açılan her `.overlay`/`.imgbox`/`.wz-bd` için `history.pushState({ov:n})`; `popstate` üstteki pencereyi Esc ile aynı yoldan kapatır, başka yoldan kapanınca `history.go(-n)`. iPhone ana ekran uygulamasında (`navigator.standalone`) kapalı. Yeni pencere `hidden` özniteliğiyle açılıp kapanırsa kendiliğinden çalışır.
+- **Yerleşim:** temel `<style>` sonundaki v169 bloğu (iki tasarımda geçerli): dil düğmeleri telefonda ayrı satır (`.langrow.lg4`), vardiya düğmeleri ve Birikimim kutucukları dar alanda satıra iner, eksi işareti tutardan ayrılmaz, selam satırındaki ayraç noktası satır başında kalmaz (`.hl-dt .dts`). Manzara 481–1199 px arasında `--silx` ile sağa kayar (logo arkasında değirmen kalmasın).
+- **Metin:** hedef cümlesi (`renderGoal`) dört dilde `L()` ile kurulur (tekil/çoğul doğru); tatil kartında "Yarın, 25 Aralık"; Pazar etiketi "150% day / 150%-dag / dzień 150%"; aylık özet ay adları dile göre.
 
 ## v167 Değişiklikleri (Claude Pro) — Ayrı manzaralar
 - Telefon (`--sil-ph`, 480×170): kanal evleri, kilise, köprü, tek değirmen; açık kalan yere göre yerleştirildi. Bilgisayar (`--sil-top`, 2000×170, kenarları solar): tek değirmen, tek kilise, tek köprü, tek müze, aralarda kanal evleri ve ağaçlar; 960 px üstünde `-24px` ile kartın üstünde tamamen görünür.
