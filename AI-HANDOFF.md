@@ -6,6 +6,9 @@
 
 ---
 
+## v174 (`2026-12-24-shiftpay-v174`) — **Claude Pro** — Bugün oku: dış parıltı kalktı, ışık üçgenin içinde, ok hareketli
+- Yalnız stil (modern tasarım).
+
 ## v173 (`2026-12-24-shiftpay-v173`) — **Claude Pro** — Bugünü gösteren ok yeşil, büyük ve parlıyor
 - Yalnız stil (modern tasarım); hesap ve yerleşim aynı.
 

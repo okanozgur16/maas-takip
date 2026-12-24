@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v173`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v174`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v174 Değişiklikleri (Claude Pro) — Ok net, ışık yalnız içinden geçiyor
+- Sahip dıştaki parıltıyı bulanık buldu: `.tarrow` çevresine ışık/gölge ekleme. Üçgen maskeyle kesilir, `::after` ışığı içinden geçer (`tshine`, renk `--tsh`), ok ±3 px oynar (`tmove`).
 
 ## v173 Değişiklikleri (Claude Pro) — Bugünü gösteren ok
 - Modern tasarımda `.tarrow` artık yeşil, 16×19 px ve arkasında parlayan ışık var (`::before` ok, `::after` ışık, `tglow`). Toplam genişliği eski okla aynı tutuldu; büyütülürse tatil + "Bugün" etiketli günlerde başlık iki satıra iner. Eski tasarımdaki ok değişmedi.

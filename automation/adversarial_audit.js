@@ -1081,7 +1081,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 // v173: bugünü gösteren ok (modern tasarım) yeşil ve parlıyor; eski tasarımdaki ok aynı
 {
   const k = html.indexOf('<style id="cssModern">'), css = html.slice(k, html.indexOf('</style>', k)), base = html.slice(0, k);
-  ok(/\.dayhead \.d \.tarrow\{position:relative;width:16px;height:19px;font-size:0;color:var\(--good\)/.test(css) && /prefers-reduced-motion:no-preference\)\{\.dayhead \.d \.tarrow::after\{animation:tglow/.test(css), 'v173: today arrow is green and glows only when motion is allowed');
+  ok(/\.dayhead \.d \.tarrow\{position:relative;width:16px;height:19px;font-size:0;color:var\(--good\)/.test(css) && /prefers-reduced-motion:no-preference\)\{\.dayhead \.d \.tarrow\{animation:tmove/.test(css) && !/tglow|\.tarrow[^{]*\{[^}]*(box-shadow|drop-shadow|blur)/.test(css) && (css.match(/--tsh:#/g) || []).length === 3, 'v174: today arrow is green, crisp (no outer glow) and moves only when motion is allowed');
   ok(/\.dayhead \.d \.tarrow\{font-style:normal;color:var\(--accent\);font-size:12px/.test(base), 'v173: old design keeps its arrow');
 }
 if (failures > 0) {
