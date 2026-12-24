@@ -6,6 +6,9 @@
 
 ---
 
+## v173 (`2026-12-24-shiftpay-v173`) — **Claude Pro** — Bugünü gösteren ok yeşil, büyük ve parlıyor
+- Yalnız stil (modern tasarım); hesap ve yerleşim aynı.
+
 ## v172 (`2026-12-24-shiftpay-v172`) — **Claude Pro** — Üst görselde ve para kartında yel değirmeni dönüyor
 - Hesaplamaya dokunulmadı; görsellerin kanat dışındaki çizimi aynı. Ayrıntı `AI-CONTEXT.md` v172.
 

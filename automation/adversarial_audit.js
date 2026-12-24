@@ -1078,6 +1078,12 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   for (const s of [...html.matchAll(/--sil(?:-top|-ph):url\('data:image\/svg\+xml,(.*?)'\)/g)].map((m) => decodeURIComponent(m[1]))) ok(!/rotate\(24\)|id="v"/.test(s), 'v172: static blades are removed from the picture');
   for (const lang of ['tr', 'pl']) { const { sp, els } = makeSandbox(lang, '2026-12-24'); sp.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); sp.renderHero(); eq((els.hero.innerHTML.match(/mill-hero/g) || []).length, 1, 'v172: the pay card has one turning windmill'); }
 }
+// v173: bugünü gösteren ok (modern tasarım) yeşil ve parlıyor; eski tasarımdaki ok aynı
+{
+  const k = html.indexOf('<style id="cssModern">'), css = html.slice(k, html.indexOf('</style>', k)), base = html.slice(0, k);
+  ok(/\.dayhead \.d \.tarrow\{position:relative;width:16px;height:19px;font-size:0;color:var\(--good\)/.test(css) && /prefers-reduced-motion:no-preference\)\{\.dayhead \.d \.tarrow::after\{animation:tglow/.test(css), 'v173: today arrow is green and glows only when motion is allowed');
+  ok(/\.dayhead \.d \.tarrow\{font-style:normal;color:var\(--accent\);font-size:12px/.test(base), 'v173: old design keeps its arrow');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

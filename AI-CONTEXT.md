@@ -1,12 +1,15 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v172`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v173`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v173 Değişiklikleri (Claude Pro) — Bugünü gösteren ok
+- Modern tasarımda `.tarrow` artık yeşil, 16×19 px ve arkasında parlayan ışık var (`::before` ok, `::after` ışık, `tglow`). Toplam genişliği eski okla aynı tutuldu; büyütülürse tatil + "Bugün" etiketli günlerde başlık iki satıra iner. Eski tasarımdaki ok değişmedi.
 
 ## v172 Değişiklikleri (Claude Pro) — Dönen yel değirmenleri (yalnız modern tasarım)
 - Kanatlar SVG görsellerden çıkarıldı; ayrı iki küçük parça döner: `#millTop` (sabit, manzaradaki değirmenin göbeğinde) ve `millHero()` (para kartında, kart yenilenince kaldığı açıdan sürer). Renk `--mlt`/`--mlc`. Görselde değirmenin yeri değişirse `.mill-top` / `.mill-hero` konumları da güncellenmeli.
