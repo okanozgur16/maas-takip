@@ -1041,6 +1041,34 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(!/NaN|undefined|\+−|−−|\+-|--/.test(all) && (lang === 'tr' || !/[ğĞşŞıİ]/.test(all.replace(/Kas|Pzt|Sal|Çar/g, ''))), `v170: ${lang} text is clean: ${all.slice(0, 200)}`);
   }
 }
+// v171: bordro okuma ve öğrenme düzeltmeleri
+{
+  const { sp } = makeSandbox('tr', '2026-12-24'), R2 = (v) => Math.round(v * 100) / 100, m2 = (v) => (v < 0 ? '-' : '') + Math.abs(v).toFixed(2).replace('.', ',');
+  const page = (lines, sum, num, d1, d2) => { const net = lines.reduce((a, l) => a + l[1], 0); return [[`Periode: ${d1 || '07-12-2026'} t/m ${d2 || '13-12-2026'}`, `Nummer loonspecificatie : ${num || 9}`, 'Datum verloning : 16-12-2026', 'Loon normale uren 40:00 15,00 600,00', 'Omschrijving R T', 'Loon normale uren 7T 600,00', 'Vakantiegeld 7T 50,00', 'Totaal bruto loon 650,00', 'Loonheffingen (Week wit) T -80,00', 'Netto loon 570,00', 'Inhouding verzekeringen -38,01'].concat(lines.map((l) => l[2] || l[0] + ' ' + m2(l[1])), ['Netto te betalen ' + m2(R2(531.99 + (sum === undefined ? net : sum)))]), ['52 - Uitzendbedrijven 650,00', '52 - 1 650,00 80,00', 'Te betalen € ' + m2(R2(531.99 + net))]]; };
+  const read = (pg) => sp.splitSlipPages(pg).map((x) => sp.parseSlipPages(x)), key = (r) => JSON.stringify([r.ws, r.slip, r.cum]);
+  const A = page([['Boete', -45]]), want = key(read(A)[0]), p = A[0], ti = 4;
+  const J = JSON.stringify, BT = J([{ l: 'Boete', a: -45, s: 'net' }]); eq(J(read(A)[0].slip.other), BT, 'v171: base payslip');
+  for (let c = ti; c < p.length; c++) for (const pg of [[p.slice(0, c), p.slice(c).concat(A[1])], [p.slice(0, c), p.slice(c), A[1]], [p.slice(0, c).concat(c > ti ? ['Transporteren 99,00'] : []), p.slice(0, ti + 1).concat(p.slice(Math.max(c, ti + 1))), A[1]]]) { const r = read(pg); eq(r.length, 1, `v171: spilled table is one payslip (${c})`); eq(r[0].err || key(r[0]), want, `v171: table spilled at row ${c} reads the same`); }
+  { const B = page([['Bonus netto', 20]], undefined, 10, '14-12-2026', '20-12-2026'), r = read([p.slice(0, 7), p.slice(0, 5).concat(p.slice(7)), A[1]].concat(B)); eq(r.length, 2, 'v171: two payslips in one file'); eq(key(r[0]), want, 'v171: first of two'); eq(r[1].slip.payable, 551.99, 'v171: second of two'); }
+  for (const t of ['Boete 45,00-', 'Boete \u221245,00', 'Boete -€ 45,00', 'Boete € -45,00', 'Boete 45,00', 'Boete 45,00 -']) eq(J(read(page([['Boete', -45, t]]))[0].slip.other), BT, 'v171: minus notation ' + t);
+  eq(read(page([['Uitbetaling voorschot', 45]]))[0].slip.other[0].a, 45, 'v171: real income keeps its sign');
+  eq(read(page([['Boete', 45]], 10))[0].slip.other[0].a, 45, 'v171: sign is not touched when the total does not prove it');
+  eq(read(page([['Boete', -45, 'Boete 45,00'], ['Borg', -45, 'Borg 45,00']], -0))[0].slip.other.length, 2, 'v171: ambiguous lines stay');
+  for (const [l, ok1] of [['Verrekening voorschot', 1], ['Eindafrekening reserveringen', 1], ['Aanvullend geboorteverlof', 1], ['Netto vergoeding', 1], ['Bankrekening', 0], ['Storting rekening', 0], ['Geboortedatum', 0]]) eq((read(page([[l, -12.3]]))[0].slip.other || []).length, ok1, `v171: line ${l} ${ok1 ? 'is read' : 'stays private'}`);
+  /* araç eki yalnız araçla ilgili ya da adı genel satırdan çıkar */
+  for (const [l, a, ans, marks, drv] of [['Kledingvergoeding', 30, '', 0, 0], ['Kilometervergoeding onbelast', 20, '', 0, 0], ['Maaltijdvergoeding', 15, 'yes', 5, 0], ['Vergoedingen onbelast WKR', 25, '', 0, 25], ['Vergoedingen onbelast WKR', 25, 'no', 0, 0], ['Reiskostenvergoeding', 25, 'yes', 5, 25], ['Vergoeding bestuurder', 15, '', 0, 15]]) {
+    const ws = '2026-12-07', es = [0, 1, 2, 3, 4].map((i) => ({ id: 'k' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '14:30', breakMin: 30, driver: i < marks, u: 5 }));
+    sp.setState({ entries: es, slips: {}, settings: { rate: 15, driverAns: ans || undefined, driverMode: ans === 'no' ? 'off' : 'on' }, ui: {}, updated: 1 }); const r = read(page([[l, a]]))[0]; sp.applySlip(r); sp.healSlipDriver(ws); sp.drvFromSlip(ws);
+    const x = sp.getState().slips[ws]; eq(+x.lines.driver || 0, drv, `v171: ${l} ${ans || '-'} vehicle allowance`); if (!drv) { eq(x.other.length, 1, `v171: ${l} stays its own line`); if (ans !== 'yes') eq(sp.getState().entries.filter((e) => e.driver).length, 0, `v171: ${l} marks no car day`); eq(sp.weekResult(ws, 'done').p.driver || 0, 0, `v171: ${l} is not shown as vehicle allowance`); }
+  }
+  for (const [l, a, ans, left] of [['Kledingvergoeding', 30, '', 0], ['Toeslag mobiliteit', 25, '', 0], ['Kledingvergoeding', 30, 'yes', 5], [null, 0, '', 0]]) {
+    const ws = '2026-12-07'; sp.setState({ entries: [0, 1, 2, 3, 4].map((i) => ({ id: 'w' + i, date: sp.addDays(ws, i), type: 'shift', shift: 'morning', start: '06:00', end: '14:30', breakMin: 30, driver: true, u: 5 })), slips: {}, settings: { rate: 15, driverAns: ans || undefined, driverMode: 'on' }, ui: {}, updated: 1 });
+    sp.applySlip(read(page(l ? [[l, a]] : []))[0]); sp.healSlipDriver(ws); sp.drvFromSlip(ws); eq(sp.getState().entries.filter((e) => e.driver).length, ans === 'yes' ? (sp.getState().slips[ws].lines.driver ? 5 : left) : left, `v171: ${l} ${ans || '-'} car marks after a payslip without vehicle allowance`);
+  }
+  /* tek seferlik prim haftası oranları bozmaz; tekrar eden satır öğrenilir */
+  const learn = (n) => { sp.setState({ entries: [], slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off' }, ui: {}, updated: 1 }); for (let i = 0; i < 5; i++) { const ws = sp.addDays('2026-11-02', 7 * i), dm = (d) => sp.addDays(ws, d).split('-').reverse().join('-'), r = read(page([], 0, 20 + i, dm(0), dm(6)))[0]; if (n.includes(i)) { r.slip.other = [{ l: 'Bonus', a: 100, s: 'bruto' }]; r.slip.lines.advPay = 40; r.slip.lines.vacGeld = 80; r.slip.lines.gross = 750; } sp.applySlip(r); sp.autoFromSlips(false); } const s = sp.getState().settings; return [s.adv, s.vacPct]; };
+  eq(J(learn([4])), J(learn([])), 'v171: a one-off bonus week does not change learned rates'); ok(JSON.stringify(learn([2, 3, 4])) !== JSON.stringify(learn([])), 'v171: a repeating line is learned');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

@@ -3559,7 +3559,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v170';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v171';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3720,6 +3720,7 @@ function renderHeader(){
   var range = a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()] : a.getDate() + ' ' + MONTHS[a.getMonth()] + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()];
   document.getElementById('weekLabel').innerHTML = 'Hafta ' + isoWeek(ws) + '<small>' + range + (ws === weekStart(today) ? ' · bu hafta' : '') + '</small>';
 }
+function slipOthNet(x){ return r2(((x && x.other) || []).reduce(function(a, o){ return a + (o && o.s === 'net' && !/^Ek bordro/i.test(o.l || '') ? +o.a || 0 : 0); }, 0)); }
 function weekResult(ws, mode){
   var S = SET(ws), slip = state.slips[ws], t;
   /* v100: bordrolu haftada karşılaştırma öğrenilen "ek ödeme/gider düzeltmesi" olmadan yapılır (o düzeltme yalnız bordrosu gelmemiş haftaların tahmini içindir;
@@ -3752,9 +3753,11 @@ function weekResult(ws, mode){
     p.resid = r2(p.payable - (p.netLoon - p.housingNet + p.driver - p.utilities - p.insurance - p.extraIns + p.extraTravel));
     /* v102: ofis araç ekini her zaman "Chauffeursvergoeding" adıyla ödemiyor; bordroda ayrı satır yoksa ve açıklanamayan artı tutar
        (Döküm'de "Düzeltme ve mahsup") günlük araç ekinin tam katıysa (3×5, 5×5, 5×12,20…) ya da girdiğin araç günlerini karşılıyorsa araç eki sayılır */
-    if (!(p.driver > 0) && p.resid > 0.5 && S.driverAns !== 'no'){
-      var perD = +S.driverDay > 0 ? +S.driverDay : 5, kD = p.resid / perD, estD = +est.driver || 0;
-      var asDrv = (kD >= 0.99 && kD <= 7.01 && Math.abs(kD - Math.round(kD)) <= 0.01) ? p.resid : (estD > 0 && p.resid >= estD - 0.01 ? estD : 0);
+    /* v171: adı okunan ek satırlar (kıyafet, avans…) zaten kendi adıyla sayılır; araç eki yalnız geriye kalan açıklanamayan tutardan aranır */
+    var rsD = r2(p.resid - slipOthNet(slip));
+    if (!(p.driver > 0) && rsD > 0.5 && S.driverAns !== 'no'){
+      var perD = +S.driverDay > 0 ? +S.driverDay : 5, kD = rsD / perD, estD = +est.driver || 0;
+      var asDrv = (kD >= 0.99 && kD <= 7.01 && Math.abs(kD - Math.round(kD)) <= 0.01) ? rsD : (estD > 0 && rsD >= estD - 0.01 ? estD : 0);
       if (asDrv > 0){ p.driver = r2(asDrv); p.resid = r2(p.resid - asDrv); p.drvInResid = 1; }
     }
   } else {
@@ -6767,18 +6770,71 @@ var SLIP_ROWS = [
   ['extraTravel', /^(Tijdelijke extra reiskosten|Paid Parking|Parkeerkosten|Parkeervergoeding|Vergoeding parkeren)/i], ['payable', /^Netto te betalen/]
 ];
 /* Gizlilik: bordrodan sadece tutar satırları alınır. Ad, adres, BSN, IBAN, doğum tarihi gibi bilgiler hiçbir zaman saklanmaz. */
-function slipSafe(t){ t = String(t || ''); return !/(IBAN|BSN|burgerservice|sofinummer|geboorte|adres|straat|postcode|woonplaats|rekening|personeelsnummer|dossier|@|\bNL\d{2}[A-Z]{4})/i.test(t) && !/\d{5,}/.test(t); }
+function slipSafe(t){ t = String(t || '').replace(/(ver|af|be|door)rekening(en)?\b/gi, '').replace(/geboorteverlof/gi, ''); /* v171: mahsup/kapanış ve doğum izni satırları kişisel bilgi değildir */ return !/(IBAN|BSN|burgerservice|sofinummer|geboorte|adres|straat|postcode|woonplaats|rekening|personeelsnummer|dossier|@|\bNL\d{2}[A-Z]{4})/i.test(t) && !/\d{5,}/.test(t); }
 function slipClean(t){ return String(t || '').replace(/\d{4,}/g, '').replace(/\s+/g, ' ').trim(); }
 var SLIP_NEG = { housingGross: 1, paww: 1, azv: 1, stipp: 1, wia: 1, lbT: 1, lbB: 1, whk: 1, housingNet: 1, utilities: 1, insurance: 1, extraIns: 1 };
-/* Bir PDF'te birden fazla bordro varsa (her biri "Periode:" başlıklı sayfayla başlar) ayrı ayrı okunur */
+/* v171: tutar yazılışları tek biçime getirilir: eksi sonda ("45,00-"), uzun eksi ("−45,00"), euro önünde eksi ("-€ 45,00") */
+function slipNorm(l){
+  return String(l || '').replace(/(^|[\s€])[\u2212\u2012\u2013](?=(?:€\s*)?\d[\d.]*,\d{2}(?!\d))/g, '$1-').replace(/(^|\s)-€\s*(?=\d)/g, '$1€ -')
+    .replace(/(^|[^\d.,-])(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})-(?=\s|$)/g, '$1-$2');
+}
+var SLIP_TAB = /^Omschrijving\b/, SLIP_PAY = /^Netto te betalen/, SLIP_CARRY = /^(Transport(eren)?|Te transporteren|Getransporteerd|Overdracht|Over te dragen|Vervolg|Pagina|Blad|Subtotaal|Zie volgende)\b/i;
+/* v171: tablo sonraki sayfaya taştıysa ("Netto te betalen" ilk sayfada yoksa) devamı eklenir; sayfa başlığının tekrarı ve devir satırları atlanır. Tek sayfaya sığan bordroda hiçbir şey değişmez */
+function slipPages(pages){
+  var A = (pages || []).map(function(q){ return (q || []).map(slipNorm); }), p1 = A[0] || [], t0 = p1.findIndex(function(l){ return SLIP_TAB.test(l); });
+  var same = { p1: p1, p2: A[1] || [] };
+  if (A.length < 2 || (t0 >= 0 && p1.slice(t0).some(function(l){ return SLIP_PAY.test(l); }))) return same;
+  var top = {}, out = p1.filter(function(l, i){ return i <= t0 || t0 < 0 || !SLIP_CARRY.test(l); }); p1.slice(0, t0 < 0 ? p1.length : t0 + 1).forEach(function(l){ top[l] = 1; });
+  for (var i = 1; i < A.length; i++){
+    var q = A[i], ti = q.findIndex(function(l){ return SLIP_TAB.test(l); }), pi = q.findIndex(function(l){ return SLIP_PAY.test(l); });
+    var from = t0 >= 0 && ti >= 0 && (pi < 0 || ti < pi) ? ti + 1 : 0;
+    out = out.concat(q.slice(from, pi >= 0 ? pi + 1 : q.length).filter(function(l){ return !top[l] && !SLIP_CARRY.test(l); }));
+    if (t0 < 0 && ti >= 0) t0 = ti;
+    if (pi >= 0) return t0 >= 0 ? { p1: out, p2: A.slice(i + 1).reduce(function(a, b){ return a.concat(b); }, q.slice(pi + 1)) } : same;
+  }
+  return same;
+}
+/* v171: bordro kendi toplamlarını yazar (brüt, Netto loon, Netto te betalen). Satırların toplamı bunları tutmuyorsa ve tek bir yorum farkı
+   kuruşu kuruşuna kapatıyorsa o yorum doğrudur: işaretsiz yazılan kesinti eksiye çevrilir, okunmadan geçilen satır eklenir. Birden çok yorum uyuyorsa dokunulmaz. */
+function slipProve(L, other, maybe, pos){
+  var n = function(k){ return +L[k] || 0; }, c2 = function(v){ return Math.round(v * 100); };
+  var sum = function(s){ return other.reduce(function(a, o){ return a + (o.s === s ? +o.a || 0 : 0); }, 0); };
+  var run = function(s, target, keys){
+    var D = c2(target - sum(s)); if (Math.abs(D) <= 2) return;
+    var C = [];
+    other.forEach(function(o){ if (o.s === s && o.a > 0) C.push({ d: [-2 * c2(o.a)], go: function(){ o.a = -o.a; } }); });
+    keys.forEach(function(k){ if (pos[k] > 0 && !(n(k) > 0)) C.push({ d: [-c2(pos[k])], go: function(){ L[k] = pos[k]; } }); });
+    maybe.forEach(function(o){ if (o.s === s && Math.abs(o.a) >= 0.01) C.push({ d: o.a > 0 ? [c2(o.a), -c2(o.a)] : [c2(o.a)], go: function(j){ other.push({ l: o.l, a: j ? -o.a : o.a, s: s }); } }); });
+    if (!C.length || C.length > 10) return;
+    var best = null, tie = false;
+    (function dfs(i, left, pick){
+      if (best && pick.length > best.length) return;
+      if (pick.length && Math.abs(left) <= 1){ if (!best || pick.length < best.length){ best = pick.slice(); tie = false; } else if (pick.length === best.length) tie = true; return; }
+      if (i >= C.length) return;
+      C[i].d.forEach(function(v, j){ dfs(i + 1, left - v, pick.concat([[i, j]])); });
+      dfs(i + 1, left, pick);
+    })(0, D, []);
+    if (best && !tie) best.forEach(function(q){ C[q[0]].go(q[1]); });
+  };
+  if (L.gross !== undefined) run('bruto', n('gross') - (n('wN') + n('wI') + n('wO') + n('leer') + n('vacPay') + n('vacGeld') + n('advPay') + n('pensComp') - n('housingGross')), ['housingGross']);
+  if (L.gross !== undefined && L.netLoon !== undefined) run('ded', n('netLoon') - (n('gross') - n('paww') - n('azv') - n('stipp') - n('wia') - n('lbT') - n('lbB') - n('whk')), ['paww', 'azv', 'stipp', 'wia', 'lbT', 'lbB', 'whk']);
+  if (L.netLoon !== undefined) run('net', n('payable') - (n('netLoon') - n('housingNet') - n('utilities') - n('insurance') - n('extraIns') + n('extraTravel') + n('driver')), ['housingNet', 'utilities', 'insurance', 'extraIns']);
+}
+/* Bir PDF'te birden fazla bordro varsa (her biri "Periode:" başlıklı sayfayla başlar) ayrı ayrı okunur.
+   v171: ikinci sayfaya taşan bordroda başlık tekrar edebilir; aynı numaralı ve önceki sayfası bitmemiş ("Netto te betalen" yok) bordro yeni bordro sayılmaz */
 function splitSlipPages(pages){
   var st = [];
-  pages.forEach(function(p, i){ var t = (p || []).join('\n'); if (/Periode:/.test(t) && /^Omschrijving\b/m.test(t)) st.push(i); });
+  var info = pages.map(function(p){ var t = (p || []).join('\n'), nm = /Nummer loonspecificatie\s*:\s*(\d+)/.exec(t); return { per: /Periode:/.test(t), tab: /^Omschrijving\b/m.test(t), pay: /^Netto te betalen/m.test(t), nm: nm ? nm[1] : '' }; }), open = null;
+  info.forEach(function(q, i){
+    var nx = info[i + 1];
+    if (open !== null && !(q.per && q.nm !== open)){ if (q.pay) open = null; return; }
+    if (q.per && (q.tab || (q.nm && nx && nx.tab && nx.pay && (!nx.per || nx.nm === q.nm)))){ st.push(i); open = q.pay || !q.nm ? null : q.nm; }
+  });
   if (st.length <= 1) return [pages];
   return st.map(function(s0, i){ return pages.slice(s0, i + 1 < st.length ? st[i + 1] : pages.length); });
 }
 function parseSlipPages(pages){
-  var p1 = pages[0] || [], p2 = pages[1] || [], txt = p1.join('\n'), warn = [];
+  var P = slipPages(pages), p1 = P.p1, p2 = P.p2, txt = p1.join('\n'), warn = [], maybe = [], pos = {};
   var m = /Periode:\s*(\d\d)-(\d\d)-(\d{4})\s*t\/m/.exec(txt);
   if (!m) {
     // Alternatif hafta formatı denemesi (örn: Tijdvak: Week 45 (2026))
@@ -6813,7 +6869,7 @@ function parseSlipPages(pages){
         if (k === 'extraTravel' && L[k] !== undefined){ var ns2 = slipNums(l); if (ns2.length) L[k] = Math.round((L[k] + ns2[ns2.length - 1]) * 100) / 100; }
         else if (L[k] === undefined){
           var ns = slipNums(l);
-          if (SLIP_NEG[k]){ var neg = ns.filter(function(x){ return x < 0; }); L[k] = neg.length ? Math.abs(neg[neg.length - 1]) : 0; }
+          if (SLIP_NEG[k]){ var neg = ns.filter(function(x){ return x < 0; }); L[k] = neg.length ? Math.abs(neg[neg.length - 1]) : 0; if (!neg.length && ns.length && ns[ns.length - 1] > 0) pos[k] = ns[ns.length - 1]; }
           else L[k] = ns.length ? ns[ns.length - 1] : 0;
         }
         break;
@@ -6825,7 +6881,10 @@ function parseSlipPages(pages){
       else if (sec !== 'end'){
         /* Tanınmayan satır: adı ve tutarı saklanır, hesapta ayrı kalem olarak görünür */
         var on = slipNums(l), lb = /^((?:[12]e\s+)?[A-Za-zÀ-ÿ][^\d€]*(?:\d+(?:[.,]\d+)?%\s*)?)\s+(?:-?\d|€)/.exec(l);
-        if (on.length && lb && !/^(Totaal|Subtotaal|Omschrijving|Netto|Bruto|Fiscaal|Tarief|Uren|Aantal|Loon voor loonbelasting)\b/i.test(lb[1]) && slipSafe(lb[1])) other.push({ l: slipClean(lb[1]).slice(0, 48), a: on[on.length - 1], s: sec });
+        /* v171: "Netto vergoeding", "Bruto bonus" gerçek ödeme satırıdır, ara toplam değil. Süzgece takılan diğer satırlar "maybe"ye yazılır; ancak bordronun toplamı onlarsız tutmuyorsa eklenir (slipProve) */
+        var okL = lb && (/^(Netto|Bruto)\s+\S*(vergoeding|bonus|toeslag|premie|uitkering|nabetaling|gratificatie|inhouding|onkosten|reiskosten)/i.test(lb[1]) || !/^(Totaal|Subtotaal|Omschrijving|Netto|Bruto|Fiscaal|Tarief|Uren|Aantal|Loon voor loonbelasting)\b/i.test(lb[1]));
+        if (on.length && okL && slipSafe(lb[1])) other.push({ l: slipClean(lb[1]).slice(0, 48), a: on[on.length - 1], s: sec });
+        else if (on.length && slipSafe(l)){ var lb2 = /([A-Za-zÀ-ÿ][^\d€]{2,})/.exec(l); if (lb2 && !/^(Totaal|Subtotaal|Omschrijving|Loon voor loonbelasting)\b/i.test(l)) maybe.push({ l: slipClean(lb2[1]).replace(/[\s-]+$/, '').slice(0, 48), a: on[on.length - 1], s: sec }); }
       }
     }
   });
@@ -6836,6 +6895,7 @@ function parseSlipPages(pages){
     if (dv) L.driver = dv;
   }
   if (L.payable === undefined) return { err: '“Netto te betalen” satırı bulunamadı.' };
+  if (!corr.length) slipProve(L, other, maybe, pos);
   ['wN','wI','wO','leer','vacPay','vacGeld','advPay','pensComp','housingGross','gross','paww','azv','stipp','wia','lbT','lbB','whk','netLoon','housingNet','driver','utilities','insurance','extraIns','extraTravel'].forEach(function(k){ if (L[k] === undefined) L[k] = 0; });
   var defRate = (typeof SET === 'function' ? (+SET().rate || 14.99) : 14.99);
   var r_ = rate || defRate, min = function(h){ return Math.round(h * 60) / 60; };
@@ -7080,6 +7140,20 @@ function healSlipHousing(ws){
   try { x.notes = slipAutoNotes(x); } catch (e) {}
   return true;
 }
+/* v171: satır araç eki olabilir mi? Adı araçla ilgiliyse ya da ne olduğu yazmayan genel bir vergisiz ödemeyse ("Vergoedingen onbelast WKR") evet.
+   Adında başka bir şey yazıyorsa (kıyafet, yemek, kilometre…) yalnız kanıt varsa: kişi araç kullandığını söylemiş ve tutar o haftanın araçlı günlerine eşit ya da aynı ad önce de araç ekiymiş */
+function drvLike(o, ws, per, x){
+  var l = String(o.l || ''); if (!/onbelast|WKR|vergoeding|chauffeur|bestuurder|rij|auto|vervoer/i.test(l)) return false;
+  if (/chauffeur|bestuurder|\brij|\bauto(?!m)|(bedrijfs|dienst|lease|huur)auto|vervoer/i.test(l)) return true;
+  if (!/[a-zà-ÿ]{3,}/i.test(l.replace(/vergoeding(en)?|onbelaste?|belastingvrije?|WKR|netto|overige?|diverse[n]?|werkkosten(regeling)?|gerichte?|vrijstelling(en)?|vrijgestelde?/gi, ' '))) return true;
+  if ((state.settings || {}).driverAns !== 'yes') return false;
+  if (Object.keys(state.slips || {}).some(function(w){ var z = state.slips[w]; return w !== ws && z && z.drvFromOther === l; })) return true;
+  var we = addDays(ws, 6), k = state.entries.filter(function(e){ return e && e.type === 'shift' && e.driver && e.date >= ws && e.date <= we; }).length;
+  if (!(k > 0 && Math.abs(k * per - (+o.a || 0)) < 0.02)) return false;
+  /* bordroda ayrıca açıklanamayan bir artı tutar varsa araç eki odur, bu satır değil */
+  var Lx = x.lines, n = function(v){ return +v || 0; };
+  return n(Lx.payable) - (n(Lx.netLoon) - n(Lx.housingNet) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel)) - slipOthNet(x) < 0.5;
+}
 function healSlipDriver(ws){
   if ((state.settings || {}).driverAns === 'no') return false;
   var x = state.slips[ws]; if (!x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || +x.lines.driver > 0) return false;
@@ -7087,7 +7161,7 @@ function healSlipDriver(ws){
   /* v103: araç eki başka adla ayrı satırda ödenmiş olabilir (ör. "Vergoedingen onbelast WKR" +€25): günlük araç ekinin tam katıysa araç ekine taşınır,
      yoksa hem araç eki hem "ek gelir" olarak iki kez sayılıp tahmin €25 şişiyordu */
   var perO = +SET(ws).driverDay > 0 ? +SET(ws).driverDay : 5, isMul = function(a, p){ var k = a / p; return k >= 0.99 && k <= 7.01 && Math.abs(k - Math.round(k)) <= 0.01; };
-  var oi = (x.other || []).findIndex(function(o){ return o && o.s === 'net' && n(o.a) > 0 && /onbelast|WKR|vergoeding|chauffeur|bestuurder|rij|auto|vervoer/i.test(o.l || '') && (isMul(n(o.a), perO) || isMul(n(o.a), 5)); });
+  var oi = (x.other || []).findIndex(function(o){ return o && o.s === 'net' && n(o.a) > 0 && drvLike(o, ws, perO, x) && (isMul(n(o.a), perO) || isMul(n(o.a), 5)); });
   if (oi >= 0){ var oo = x.other[oi]; Lx.driver = r2(n(oo.a)); x.drvFromOther = oo.l; x.other = x.other.filter(function(_, i){ return i !== oi; }); x.drvHealed = 1; x.u = Date.now(); try { x.notes = slipAutoNotes(x); } catch (e) {} return true; }
   var oth = (x.other || []).reduce(function(a, o){ return a + (o && o.s === 'net' ? n(o.a) : 0); }, 0);
   var res = r2(n(Lx.payable) - (n(Lx.netLoon) - n(Lx.housingNet) - n(Lx.utilities) - n(Lx.insurance) - n(Lx.extraIns) + n(Lx.extraTravel)) - oth);
@@ -7218,10 +7292,14 @@ function lineDesc(m){
   if (m.k === 'monthly') return eur(m.a) + L(' · ayda bir (ayın ' + m.day + '’i)', ' · monthly (day ' + m.day + ')', ' · maandelijks (dag ' + m.day + ')', ' · co miesiąc (dzień ' + m.day + ')');
   return '';
 }
+function grossExtra(w){ var u = {}; (((state.slips || {})[w] || {}).other || []).forEach(function(o){ if (o && o.s === 'bruto' && Math.abs(+o.a || 0) >= 1 && !oneOffLb(o.l)) u[o.l] = 1; }); return Object.keys(u); }
 function slipFullKeys(){
   /* v150: bayram ödemesi okunan haftalar olağan dışıdır; başka tam bordro varsa öğrenmeye katılmaz */
-  var all = slipFullKeys0(), k = all.filter(function(w){ var h = state.slips[w].hol; return !(h && h.length); });
-  return k.length ? k : all;
+  var all = slipFullKeys0(), k = all.filter(function(w){ var h = state.slips[w].hol; return !(h && h.length); }); if (!k.length) return all;
+  /* v171: yalnız bir bordroda görülen brüt ödeme (prim, yıl sonu, geriye dönük zam…) o haftanın oranlarını şişirir; tekrar etmedikçe öğrenmeye katılmaz */
+  var seen = {}; k.forEach(function(w){ grossExtra(w).forEach(function(l){ seen[l] = (seen[l] || 0) + 1; }); });
+  var k2 = k.filter(function(w){ return !grossExtra(w).some(function(l){ return seen[l] < 2; }); });
+  return k2.length ? k2 : k;
 }
 function slipFullKeys0(){
   return Object.keys(state.slips || {}).filter(function(w){
@@ -7375,7 +7453,7 @@ function fairGap(w, modelLines){
   var t = hit ? Object.assign({}, mine, { driverDays: 0 }) : { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: 0, count: 0, any: true, noAutoVac: true };
   /* araç eki bordroda ayrı satır değilse (düzeltme/mahsup içinde) weekResult ile aynı kuralla bulunur; yoksa öğrenme bunu sahte "ek ödeme" sanıyordu */
   var dX = n(x.lines.driver);
-  if (!(dX > 0) && S.driverAns !== 'no'){ var LXf = x.lines, rs = r2(n(LXf.payable) - (n(LXf.netLoon) - n(LXf.housingNet) - n(LXf.utilities) - n(LXf.insurance) - n(LXf.extraIns) + n(LXf.extraTravel))), pdf2 = +S.driverDay > 0 ? +S.driverDay : 5, kf = rs / pdf2;
+  if (!(dX > 0) && S.driverAns !== 'no'){ var LXf = x.lines, rs = r2(n(LXf.payable) - (n(LXf.netLoon) - n(LXf.housingNet) - n(LXf.utilities) - n(LXf.insurance) - n(LXf.extraIns) + n(LXf.extraTravel)) - slipOthNet(x)), pdf2 = +S.driverDay > 0 ? +S.driverDay : 5, kf = rs / pdf2;
     if (rs > 0.5 && kf >= 0.99 && kf <= 7.01 && Math.abs(kf - Math.round(kf)) <= 0.01) dX = rs;
     else if (rs > 0.5 && mine.any && mine.driverDays > 0 && rs >= r2(mine.driverDays * pdf2) - 0.01) dX = r2(mine.driverDays * pdf2); }
   var e = calcPay(t, S), est = r2(e.payable + dX + (+S.wkHomeDeduct || 0));
@@ -7410,7 +7488,9 @@ function calibFit(stC, weeks){
   if (nn < 3) return { vars: vars, info: { n: nn, pending: nn >= 1, need: 3 - nn, d: ds } };
   if (nn >= 4){ var lin = calibLinear(res); if (lin) vars.push({ a: lin.a, b: lin.b, h0: lin.h0, hmin: lin.hmin, hmax: lin.hmax, n: nn, w0: isoWeek(res[0].w), w1: isoWeek(res[nn - 1].w) }); }
   var med = r2(medOf(ds)), tol = Math.max(8, Math.abs(med) * 0.5), close = res.filter(function(r){ return Math.abs(r.d - med) <= tol; });
-  var ok = close.length >= Math.ceil(nn * 2 / 3) && Math.abs(med) >= 1.5 && Math.abs(med) <= 80;
+  /* v171: aynı adlı brüt satır bu haftaların en az üçte ikisinde varsa (vardiya zammı gibi) fark gerçek bir ödemedir → üst sınır genişler */
+  var gx = {}; res.forEach(function(r){ grossExtra(r.w).forEach(function(l){ gx[l] = (gx[l] || 0) + 1; }); }); var capD = Object.keys(gx).some(function(l){ return gx[l] >= Math.ceil(nn * 2 / 3); }) ? 300 : 80;
+  var ok = close.length >= Math.ceil(nn * 2 / 3) && Math.abs(med) >= 1.5 && Math.abs(med) <= capD;
   if (ok){ var avg = r2(close.reduce(function(a, r){ return a + r.d; }, 0) / close.length); vars.push({ a: avg, n: close.length, w0: isoWeek(close[0].w), w1: isoWeek(close[close.length - 1].w) }); }
   return { vars: vars, info: { n: nn, med: med, ok: ok || vars.length > 0, d: ds } };
 }
@@ -7567,7 +7647,8 @@ function drvFromSlip(ws){
     var nowK = Date.now(); sh.forEach(function(e, i){ var want = i < k; if (!!e.driver !== want){ e.driver = want; e.u = nowK; changed++; } });
     return changed || msg ? msg + 'hafta ' + x.week + ': ' + n + ' gün' : '';
   }
-  var hasOtherNetPos = (x.other || []).some(function(o){ return o && o.s === 'net' && o.a > 0; });
+  /* v171: araç kullandığını söylemeyen kişide, araç eki olamayacak satır (kıyafet, yemek…) işaretleri ayakta tutmaz; yoksa ödenmeyen araç eki tahmine yazılıyordu */
+  var perF = +SET(ws).driverDay > 0 ? +SET(ws).driverDay : 5, mkF = sh.filter(function(e){ return e.driver; }).length, hasOtherNetPos = (x.other || []).some(function(o){ return o && o.s === 'net' && o.a > 0 && (st.driverAns === 'yes' || (drvLike(o, ws, perF, x) && +o.a >= mkF * perF - 0.01)); });
   if (worked && !hasOtherNetPos){ var c = 0, nowD = Date.now(); sh.forEach(function(e){ if (e.driver){ e.driver = false; e.u = nowD; c++; } }); return c ? 'hafta ' + x.week + ': bordroda araç eki yok, işaretler kaldırıldı' : ''; }
   return '';
 }
@@ -8304,10 +8385,10 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.3', d: '2026-12-24', tr: ['[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
-    en: ['[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
-    nl: ['[new] Verschil met loonstrook: extra regels zoals bonus of ziekengeld worden nu bij naam genoemd', '[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
-    pl: ['[new] Różnica na pasku: dodatkowe pozycje, np. premia lub chorobowe, są teraz podane z nazwy', '[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
+  { n: '3.3', d: '2026-12-24', tr: ['[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
+    en: ['[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
+    nl: ['[calc] Loonstroken waarvan de tabel doorloopt op pagina twee worden nu gelezen', '[calc] Een eenmalige bonus verandert de schatting van volgende week niet meer', '[calc] Kleding- en maaltijdvergoeding tellen niet meer als autotoeslag', '[calc] Verrekeningen en inhoudingen met een andere minnotatie worden goed gelezen', '[new] Verschil met loonstrook: extra regels zoals bonus of ziekengeld worden nu bij naam genoemd', '[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
+    pl: ['[calc] Paski z tabelą przechodzącą na drugą stronę są teraz odczytywane', '[calc] Jednorazowa premia nie zmienia już szacunku na kolejny tydzień', '[calc] Dodatek na odzież lub posiłki nie jest już liczony jako dodatek za auto', '[calc] Rozliczenia i potrącenia z inaczej zapisanym minusem są odczytywane poprawnie', '[new] Różnica na pasku: dodatkowe pozycje, np. premia lub chorobowe, są teraz podane z nazwy', '[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
   { n: '3.2', d: '2026-12-23', tr: ['[new] Bordro farkı: molayı bordrodan farklı girdiysen sebep olarak gösteriliyor', '[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor', '[ui] Modern tasarım: üst görselde artık yel değirmenleri, köprüler ve Hollanda’nın ünlü yapıları var'],
     en: ['[new] Payslip difference: a break entered differently from the payslip is now shown as the cause', '[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days', '[ui] Modern design: the top picture now shows windmills, bridges and famous Dutch landmarks'],
     nl: ['[new] Verschil loonstrook: een anders ingevulde pauze wordt nu als oorzaak getoond', '[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald', '[ui] Modern ontwerp: bovenaan staan nu molens, bruggen en bekende Nederlandse gebouwen'],

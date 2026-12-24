@@ -6,8 +6,11 @@
 
 ---
 
+## v171 (`2026-12-24-shiftpay-v171`) — **Claude Pro** — Bordro okuma/öğrenme düzeltmeleri
+- 2. sayfaya taşan tablo, Verrekening satırı, araç eki karışması, tek seferlik prim, eksi yazılışları. Uygulama ve `pdf_parser.py` birlikte değişti; ayrıntı `AI-CONTEXT.md` v171.
+
 ## v170 (`2026-12-24-shiftpay-v170`) — **Claude Pro** — Bordro farkında ek satırlar adıyla yazılıyor + satır askerleri
-- Yalnız açıklama metni; hesap aynı. Yeni test aracı `automation/simulate_lines.js`; bulduğu ve henüz düzeltilmeyen 4 madde `AI-CONTEXT.md` v170'te. **Bunları sahip onayı olmadan düzeltme.**
+- Yalnız açıklama metni; hesap aynı. Yeni test aracı `automation/simulate_lines.js`; bulduğu ve henüz düzeltilmeyen 4 madde `AI-CONTEXT.md` v170'te. (v171'de sahip onayıyla düzeltildi.)
 
 ## v169 (`2026-12-24-shiftpay-v169`) — **Claude Pro** — Baştan sona tarama: geri tuşu, dar ekran taşmaları, yazım/çeviri
 - Hesaplama fonksiyonları değişmedi (eski/yeni karşılaştırması aynı). Geri tuşu artık açık pencereyi kapatır (`BKB`). Ayrıntı `AI-CONTEXT.md` v169.

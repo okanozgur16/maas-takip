@@ -121,12 +121,130 @@ def slip_nums(s: str):
 
 
 def slip_safe(t: str) -> bool:
-    t = str(t or '')
+    # v171: mahsup/kapanis (Verrekening, Afrekening) ve dogum izni satirlari kisisel bilgi degildir
+    t = re.sub(r'(ver|af|be|door)rekening(en)?\b|geboorteverlof', '', str(t or ''), flags=re.I)
     if re.search(r'(IBAN|BSN|burgerservice|sofinummer|geboorte|adres|straat|postcode|woonplaats|rekening|personeelsnummer|dossier|@|\bNL\d{2}[A-Z]{4})', t, re.I):
         return False
     if re.search(r'\d{5,}', t):
         return False
     return True
+
+
+_AMT = r'(?:\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})'
+SLIP_TAB = re.compile(r'^Omschrijving\b')
+SLIP_PAY = re.compile(r'^Netto te betalen')
+SLIP_CARRY = re.compile(r'^(Transport(eren)?|Te transporteren|Getransporteerd|Overdracht|Over te dragen|Vervolg|Pagina|Blad|Subtotaal|Zie volgende)\b', re.I)
+SUM_LB = re.compile(r'^(Totaal|Subtotaal|Omschrijving|Netto|Bruto|Fiscaal|Tarief|Uren|Aantal|Loon voor loonbelasting)\b', re.I)
+PAY_LB = re.compile(r'^(Netto|Bruto)\s+\S*(vergoeding|bonus|toeslag|premie|uitkering|nabetaling|gratificatie|inhouding|onkosten|reiskosten)', re.I)
+
+
+def slip_norm(l: str) -> str:
+    """v171 (index.html slipNorm): eksi sonda ("45,00-"), uzun eksi ve euro onunde eksi ("-€ 45,00") tek bicime getirilir."""
+    l = re.sub(r'(^|[\s€])[\u2212\u2012\u2013](?=(?:€\s*)?\d[\d.]*,\d{2}(?!\d))', r'\1-', str(l or ''))
+    l = re.sub(r'(^|\s)-€\s*(?=\d)', r'\1€ -', l)
+    return re.sub(r'(^|[^\d.,-])(' + _AMT + r')-(?=\s|$)', r'\1-\2', l)
+
+
+def slip_pages(pages: list) -> tuple:
+    """v171 (index.html slipPages): tablo sonraki sayfaya tastiysa devami eklenir. Tek sayfaya sigan bordroda hicbir sey degismez."""
+    a = [[slip_norm(l) for l in (q or [])] for q in (pages or [])]
+
+    def find(q, rx):
+        return next((i for i, l in enumerate(q) if rx.search(l)), -1)
+
+    p1 = a[0] if a else []
+    t0 = find(p1, SLIP_TAB)
+    same = (p1, a[1] if len(a) > 1 else [])
+    if len(a) < 2 or (t0 >= 0 and any(SLIP_PAY.search(l) for l in p1[t0:])):
+        return same
+    top = set(p1 if t0 < 0 else p1[:t0 + 1])
+    out = [l for i, l in enumerate(p1) if t0 < 0 or i <= t0 or not SLIP_CARRY.search(l)]
+    for i in range(1, len(a)):
+        q = a[i]
+        ti, pi = find(q, SLIP_TAB), find(q, SLIP_PAY)
+        frm = ti + 1 if t0 >= 0 and ti >= 0 and (pi < 0 or ti < pi) else 0
+        out += [l for l in q[frm:(pi + 1 if pi >= 0 else len(q))] if l not in top and not SLIP_CARRY.search(l)]
+        if t0 < 0 and ti >= 0:
+            t0 = ti
+        if pi >= 0:
+            return (out, q[pi + 1:] + [l for r in a[i + 1:] for l in r]) if t0 >= 0 else same
+    return same
+
+
+def split_slip_pages(pages: list) -> list:
+    """v171 (index.html splitSlipPages): ayni numarali, onceki sayfasi bitmemis bordro yeni bordro sayilmaz."""
+    info = []
+    for p in pages:
+        p = p or []
+        nm = re.search(r'Nummer loonspecificatie\s*:\s*(\d+)', '\n'.join(p))
+        info.append({'per': any('Periode:' in l for l in p), 'tab': any(SLIP_TAB.search(l) for l in p),
+                     'pay': any(SLIP_PAY.search(l) for l in p), 'nm': nm.group(1) if nm else ''})
+    st, opn = [], None
+    for i, q in enumerate(info):
+        nx = info[i + 1] if i + 1 < len(info) else None
+        if opn is not None and not (q['per'] and q['nm'] != opn):
+            if q['pay']:
+                opn = None
+            continue
+        if q['per'] and (q['tab'] or (q['nm'] and nx and nx['tab'] and nx['pay'] and (not nx['per'] or nx['nm'] == q['nm']))):
+            st.append(i)
+            opn = None if q['pay'] or not q['nm'] else q['nm']
+    if len(st) <= 1:
+        return [pages]
+    return [pages[s0:(st[i + 1] if i + 1 < len(st) else len(pages))] for i, s0 in enumerate(st)]
+
+
+def slip_prove(L: dict, other: list, maybe: list, pos: dict) -> None:
+    """v171 (index.html slipProve): satirlar bordronun kendi toplamini tutmuyorsa ve tek bir yorum farki kurusu kurusuna kapatiyorsa uygulanir."""
+    def n(k):
+        return float(L.get(k) or 0)
+
+    def c2(v):
+        return int(round(v * 100))
+
+    def run(sec, target, keys):
+        diff = c2(target - sum((o['a'] or 0) for o in other if o['s'] == sec))
+        if abs(diff) <= 2:
+            return
+        cand = [([-2 * c2(o['a'])], 'flip', o) for o in other if o['s'] == sec and o['a'] > 0]
+        cand += [([-c2(pos[k])], 'row', k) for k in keys if (pos.get(k) or 0) > 0 and not n(k) > 0]
+        cand += [([c2(o['a']), -c2(o['a'])] if o['a'] > 0 else [c2(o['a'])], 'add', o) for o in maybe if o['s'] == sec and abs(o['a']) >= 0.01]
+        if not cand or len(cand) > 10:
+            return
+        best = {'p': None, 'tie': False}
+
+        def dfs(i, left, pick):
+            if best['p'] is not None and len(pick) > len(best['p']):
+                return
+            if pick and abs(left) <= 1:
+                if best['p'] is None or len(pick) < len(best['p']):
+                    best['p'], best['tie'] = list(pick), False
+                elif len(pick) == len(best['p']):
+                    best['tie'] = True
+                return
+            if i >= len(cand):
+                return
+            for j, v in enumerate(cand[i][0]):
+                dfs(i + 1, left - v, pick + [(i, j)])
+            dfs(i + 1, left, pick)
+
+        dfs(0, diff, [])
+        if best['p'] and not best['tie']:
+            for i, j in best['p']:
+                _, kind, ref = cand[i]
+                if kind == 'flip':
+                    ref['a'] = -ref['a']
+                elif kind == 'row':
+                    L[ref] = pos[ref]
+                else:
+                    other.append({'l': ref['l'], 'a': -ref['a'] if j else ref['a'], 's': sec})
+
+    if 'gross' in L:
+        run('bruto', n('gross') - (n('wN') + n('wI') + n('wO') + n('leer') + n('vacPay') + n('vacGeld') + n('advPay') + n('pensComp') - n('housingGross')), ['housingGross'])
+    if 'gross' in L and 'netLoon' in L:
+        run('ded', n('netLoon') - (n('gross') - n('paww') - n('azv') - n('stipp') - n('wia') - n('lbT') - n('lbB') - n('whk')), ['paww', 'azv', 'stipp', 'wia', 'lbT', 'lbB', 'whk'])
+    if 'netLoon' in L:
+        run('net', n('payable') - (n('netLoon') - n('housingNet') - n('utilities') - n('insurance') - n('extraIns') + n('extraTravel') + n('driver')), ['housingNet', 'utilities', 'insurance', 'extraIns'])
 
 
 def slip_clean(t: str) -> str:
@@ -547,8 +665,8 @@ def ytd_take(store: dict, r: dict) -> None:
 
 
 def parse_slip_pages(pages_lines: list):
-    p1 = pages_lines[0] if len(pages_lines) > 0 else []
-    p2 = pages_lines[1] if len(pages_lines) > 1 else []
+    p1, p2 = slip_pages(pages_lines)
+    maybe, pos = [], {}
     txt = '\n'.join(p1)
     warn = []
 
@@ -610,6 +728,8 @@ def parse_slip_pages(pages_lines: list):
                     if k in SLIP_NEG:
                         neg = [x for x in ns if x < 0]
                         L[k] = abs(neg[-1]) if neg else 0.0
+                        if not neg and ns and ns[-1] > 0:
+                            pos[k] = ns[-1]
                     else:
                         L[k] = ns[-1] if ns else 0.0
                 break
@@ -621,8 +741,12 @@ def parse_slip_pages(pages_lines: list):
             elif sec != 'end':
                 on = slip_nums(l)
                 lb = re.match(r'^((?:[12]e\s+)?[A-Za-zÀ-ÿ][^\d€]*(?:\d+(?:[.,]\d+)?%\s*)?)\s+(?:-?\d|€)', l)
-                if on and lb and not re.match(r'^(Totaal|Subtotaal|Omschrijving|Netto|Bruto|Fiscaal|Tarief|Uren|Aantal|Loon voor loonbelasting)\b', lb.group(1), re.I) and slip_safe(lb.group(1)):
+                if on and lb and (PAY_LB.match(lb.group(1)) or not SUM_LB.match(lb.group(1))) and slip_safe(lb.group(1)):
                     other.append({'l': slip_clean(lb.group(1))[:48], 'a': on[-1], 's': sec})
+                elif on and slip_safe(l):
+                    lb2 = re.search(r'([A-Za-zÀ-ÿ][^\d€]{2,})', l)
+                    if lb2 and not re.match(r'^(Totaal|Subtotaal|Omschrijving|Loon voor loonbelasting)\b', l, re.I):
+                        maybe.append({'l': re.sub(r'[\s-]+$', '', slip_clean(lb2.group(1)))[:48], 'a': on[-1], 's': sec})
 
     if not (L.get('driver') or 0) > 0:
         drv_re = re.compile(r'(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$', re.I)
@@ -636,6 +760,8 @@ def parse_slip_pages(pages_lines: list):
 
     if 'payable' not in L:
         return None, "Netto te betalen satırı bulunamadı."
+    if not corr:
+        slip_prove(L, other, maybe, pos)
 
     for k in ALL_LINE_KEYS:
         if k not in L:
@@ -731,19 +857,7 @@ def parse_payslip_pdf_all(pdf_path_or_bytes):
         lines = [line.strip() for line in txt.split('\n') if line.strip()]
         all_pages.append(lines)
 
-    starts = []
-    for idx, p_lines in enumerate(all_pages):
-        joined = '\n'.join(p_lines)
-        if 'Periode:' in joined and any(re.match(r'^Omschrijving\b', l) for l in p_lines):
-            starts.append(idx)
-
-    if len(starts) <= 1:
-        groups = [all_pages]
-    else:
-        groups = [
-            all_pages[s0:(starts[i + 1] if i + 1 < len(starts) else len(all_pages))]
-            for i, s0 in enumerate(starts)
-        ]
+    groups = split_slip_pages(all_pages)
 
     results = []
     for grp in groups:

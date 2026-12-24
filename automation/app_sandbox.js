@@ -195,7 +195,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
   window.__SP__ = {
-    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, tourSteps: tourSteps, tourBtnHTML: tourBtnHTML, parseSlipPages: parseSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, healSlipDriver: healSlipDriver, drvFromSlip: drvFromSlip, holGross: holGross, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
+    mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, tourSteps: tourSteps, tourBtnHTML: tourBtnHTML, parseSlipPages: parseSlipPages, splitSlipPages: splitSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, healSlipDriver: healSlipDriver, drvFromSlip: drvFromSlip, holGross: holGross, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },
     getToday: function(){ return today; },
@@ -216,7 +216,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
     slipFacts: slipFacts, slipRates: slipRates, slipGap: slipGap, fairGap: fairGap, calibFit: calibFit,
     slipDiagnose: slipDiagnose, gapSmartHTML: gapSmartHTML, zorgYearHTML: zorgYearHTML,
     bkFromFile: bkFromFile, bkApplyPending: bkApplyPending, pbOpenAuth: pbOpenAuth, openSheet: openSheet,
-    autoFromSlips: autoFromSlips, applySlip: applySlip, slipSig: slipSig, gapWhyHTML: gapWhyHTML, slipSettle: slipSettle, drvFromSlip: drvFromSlip, parseSlipPages: parseSlipPages,
+    autoFromSlips: autoFromSlips, applySlip: applySlip, slipSig: slipSig, gapWhyHTML: gapWhyHTML, slipSettle: slipSettle, drvFromSlip: drvFromSlip, parseSlipPages: parseSlipPages, splitSlipPages: splitSlipPages,
     rateAskInfo: rateAskInfo, holUpcoming: holUpcoming, nlHolidays: nlHolidays,
     ugDurTxt: ugDurTxt, ugRunTrack: ugRunTrack, ugSimulate: ugSimulate, ugAvgPayInfo: ugAvgPayInfo,
     userGoalObj: userGoalObj, ugDeadlineCalc: ugDeadlineCalc,
