@@ -1,12 +1,17 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v179`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v180`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v180 Değişiklikleri (Burayı oku: ana ekrana ekleme tavsiyesi)
+
+- **`pwaTipHTML()` / `renderPwaTip()` / `pwaTipInto()`:** "Burayı oku"da ilk konudan sonra kutu. `isStandalonePwa()` ise hiç çıkmaz; mobilde her zaman, bilgisayarda yalnızca `beforeinstallprompt` geldiyse çıkar. İçinde faydalar (cihaza göre) ve `pwaInstall` düğmesi (`data-src="tip"`): kurulum penceresi varsa açar, yoksa adımları düğmenin üstünde gösterir (`PWA_TIP_HELP`; üstteki kartın `PWA_HELP` durumu ayrı).
+- **`pwaMoveHtml()`:** iPhone/iPad’de ana ekran uygulamasının hafızası tarayıcıdan **ayrıdır** (WebKit 181849, tasarım gereği). Kaydı olan kullanıcıya iki yerde de (üstteki kart + Burayı oku) kayıtları Eşitle koduyla taşıma adımı yazılır. Bu uyarıyı kaldırma: kullanıcı uygulamayı boş görüp kayıtlarının silindiğini sanır.
 
 ## v179 Değişiklikleri (Burayı oku: kullanıcının metinleri)
 

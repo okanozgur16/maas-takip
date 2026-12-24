@@ -6,6 +6,12 @@
 
 ---
 
+## v180 (`2026-12-25-shiftpay-v180`) — **Claude Pro** — Burayı oku: ana ekrana ekleme tavsiyesi + düğmesi
+
+- Tarayıcıdan açan kullanıcıya "Burayı oku" içinde ana ekrana ekleme tavsiyesi, hangi özelliklerin çalıştığı ve düğme gösterilir; ana ekrandan açılmışsa görünmez (5 dil).
+- iPhone’da kayıtların tarayıcıdan uygulamaya geçmediği bulundu; ekleme adımlarına kayıt taşıma uyarısı eklendi (üstteki kurulum kartında da).
+- Denetime v180 bloğu eklendi. Hesaplama değişmedi.
+
 ## v179 (`2026-12-25-shiftpay-v179`) — **Claude Pro** — Burayı oku: kullanıcının kendi metinleri
 
 - Çıkış saati maddesi, "Bayramlar ve özel günler" başlığı, dil/tema/tasarım ve güncelleme notları maddeleri kullanıcının verdiği metinle değiştirildi; en/nl/pl/bg karşılıkları güncellendi. Denetimde v179 bloğu bu metinleri korur. Hesaplama değişmedi.

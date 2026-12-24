@@ -1179,6 +1179,18 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     if (l === 'tr') for (const x of ['Erken çıktın ya da mesaiye mi kaldın? Vardiyaya dokunup çıktığın saati düzelt.', 'Dil: üstteki bayraklardan değişir. Açık/koyu tema: dil bayraklarının yanındaki düğme. Arayüz tasarımı: Ayarlardan değiştirebilirsin.', 'Yeni neler var: sayfanın en altındaki Güncelleme notlarından takip edebilirsin.']) ok(P.includes(x), `v179: user text kept "${x.slice(0, 30)}"`);
   }
 }
+// v180: "Burayı oku" ana ekran tavsiyesi: ana ekrandan açılınca yok, telefonda var; iPhone'da kaydı olana taşıma uyarısı; 5 dil
+{
+  const plain = html.replace(/\r/g, ''), fn = n => { const i = plain.indexOf('function ' + n + '('); return plain.slice(i, /^[^\n]*\}\n/.test(plain.slice(i)) ? plain.indexOf('\n', i) : plain.indexOf('\n}\n', i) + 2) + '\n'; };
+  const run = (l, o) => new Function('LANG', 'o', "var STANDALONE = true, PWA_PROMPT = o.prompt || null, PWA_TIP_HELP = !!o.help, L = function(a, b, c, d, e){ return { tr: a, en: b, nl: c, pl: d, bg: e }[LANG]; }; function isStandalonePwa(){ return !!o.app; } function pwaEnv(){ return { ios: !!o.ios, android: !!o.android, mobile: !!(o.ios || o.android), inApp: !!o.inApp }; } function pwaReadState(){ return { st: o.st }; } function hasData(){ return !!o.data; } function syncOn(){ return !!o.sync; }" + fn('pwaHelpHtml') + fn('pwaMoveHtml') + fn('pwaTipHTML') + fn('pwaTipInto') + "return { t: pwaTipHTML(), into: pwaTipInto('<h4>a</h4><p>b</p><h4>c</h4>') };")(l, o);
+  for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) {
+    eq(run(l, { ios: 1, app: 1, data: 1 }).t, '', `v180 ${l}: hidden when opened from the home screen`); eq(run(l, {}).t, '', `v180 ${l}: hidden on a computer that cannot install`);
+    const all = [{ ios: 1 }, { ios: 1, help: 1, data: 1 }, { ios: 1, help: 1, data: 1, sync: 1 }, { ios: 1, help: 1 }, { android: 1 }, { android: 1, help: 1, data: 1 }, { android: 1, help: 1, inApp: 1 }, { android: 1, st: 'installed' }, { prompt: {} }].map(o => run(l, o));
+    all.forEach((r, n) => { ok(/data-act="pwaInstall" data-src="tip"/.test(r.t) && (r.t.match(/<h4>/g) || []).length === 1 && !/undefined|null/.test(r.t), `v180 ${l}: tip ${n} has one heading and a button`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(r.t), `v180 ${l}: tip ${n} no Turkish letters`); for (const k of ['li', 'ul', 'ol', 'b', 'p']) eq((r.t.match(new RegExp('<' + k + '[ >]', 'g')) || []).length, (r.t.match(new RegExp('</' + k + '>', 'g')) || []).length, `v180 ${l}: tip ${n} <${k}> balanced`); });
+    eq(all.map(r => /pwa-move/.test(r.t)).join(), 'false,true,true,false,false,false,false,false,false', `v180 ${l}: moving note only on iPhone with records`); ok(all[1].t !== all[2].t, `v180 ${l}: moving note differs when sync is on`);
+    ok(all[0].into.indexOf('id="pwaTip"') > all[0].into.indexOf('<p>b</p>') && all[0].into.indexOf('id="pwaTip"') < all[0].into.indexOf('<h4>c</h4>') && /id="pwaTip" hidden/.test(run(l, { ios: 1, app: 1 }).into), `v180 ${l}: tip sits after the first topic`);
+  }
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);
