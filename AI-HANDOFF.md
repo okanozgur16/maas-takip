@@ -6,6 +6,9 @@
 
 ---
 
+## v175 (`2026-12-24-shiftpay-v175`) — **Claude Pro** — Bordro farkı 24/31 Aralık zammını, erken bitişi ve sonradan gelen bayram ödemesini tanıyor
+- Yalnız açıklama; tahmin ve öğrenilen ayarlar aynı. Yeni test aracı `automation/simulate_days.js`. İlk gerçek kanıt 52. hafta bordrosu (30 Aralık) ve 8 Ocak civarı gelebilecek ek bordro olacak; o bordrolar gelince `gapEve` sonucunu gerçek satırla karşılaştırın. Ayrıntı `AI-CONTEXT.md` v175.
+
 ## v174 (`2026-12-24-shiftpay-v174`) — **Claude Pro** — Bugün oku: dış parıltı kalktı, ışık üçgenin içinde, ok hareketli
 - Yalnız stil (modern tasarım).
 

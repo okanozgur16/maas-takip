@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v174`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v175`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v175 Değişiklikleri (Claude Pro) — 24/31 Aralık ve bayram zammı farkta tanınıyor
+- **Yalnız açıklama:** tahmin, saat hesabı ve öğrenilen ayarlar değişmedi. Sahipten gelen bilgi söylenti düzeyinde (24 Aralık'ta 17:00 / 18:00 sonrası ya da bütün gün %100 üstü, ödeme 8 Ocak civarı). AH Logistiek cao'su madde 2.5'te 24 ve 31 Aralık 18:00 sonrası için %100 zam var; ama bu cao e-ticaret/ajans çalışanını kapsamayabilir → tahmine ekleme.
+- `gapEve(ws, S, x, list)`: bordronun %100/%150/%185/%200 saatlerini aynı anda tutturan en basit açıklamayı arar (24/31 Aralık'ta T = bütün gün, 17:00–20:00; haftadaki resmî tatil zammı; çalışılmadan ödenen tatil; özel günün farklı bitiş saati). `gapWhy().eve` doluysa `brk`/`dayG` yerine geçer; iki açıklama aynı saatleri veriyorsa ikisi de yazılır. `gapEveFx` parçaların net etkisini verir (toplamı `hPart + holC`).
+- `holAttr`: tatil satırındaki saatin/tutarın hangi güne ait olduğunu bulur (son 21 gün; ayrı ek bordro dahil). `addPrem`: zam tutarı saat kazandırmaz, ADV/emeklilik büyümez.
+- ≥%190 saat satırı artık tatilden sonraki 21 gün içindeki bordroda da tatil sayılır (`hasHol`, `pdf_parser.py` aynı). `otLearn` 24/31 Aralık çalışılan haftadan fazla mesai sınırı öğrenmez.
+- Özel gün çalışıldı ama bordroda zam yoksa 6 hafta boyunca "sonradan ayrı bordroyla gelebilir" kutusu çıkar.
+- Yeni test aracı: `node automation/simulate_days.js [--v] [--hizli]` (2.214 asker, 11.236 bordro; temiz olmalı). CI'da çalışmaz; küçük hâli `adversarial_audit.js` v175 bloğunda.
 
 ## v174 Değişiklikleri (Claude Pro) — Ok net, ışık yalnız içinden geçiyor
 - Sahip dıştaki parıltıyı bulanık buldu: `.tarrow` çevresine ışık/gölge ekleme. Üçgen maskeyle kesilir, `::after` ışığı içinden geçer (`tshine`, renk `--tsh`), ok ±3 px oynar (`tmove`).

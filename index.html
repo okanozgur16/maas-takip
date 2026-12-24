@@ -2863,25 +2863,50 @@ function holDay(h, S){
   if (r.wks >= 4) r.due = r.wks >= 13 ? r.n >= 7 : r.n > r.wks / 2;
   return r;
 }
+/* v175: 24 ve 31 Aralık resmî tatil değildir ama birçok depoda akşam saatleri (çoğu yerde 18:00 sonrası), kimi yerde 17:00 sonrası ya da bütün gün zamlı ödenir.
+   Tahmine eklenmez; bordro gelince fark bununla açıklanabiliyor mu diye bakılır. */
+var EVE_DAY = { '12-24': { nl: 'Kerstavond', pl: 'Wigilia', tr: 'Noel arifesi', en: 'Christmas Eve' }, '12-31': { nl: 'Oudejaarsavond', pl: 'Sylwester', tr: 'Yılbaşı gecesi', en: 'New Year’s Eve' } };
+function evesIn(ws, back){
+  var a = back ? addDays(ws, -back) : ws, z = addDays(ws, 6), o = [];
+  for (var y = +a.slice(0, 4); y <= +z.slice(0, 4); y++) Object.keys(EVE_DAY).forEach(function(k){ var d = y + '-' + k; if (d >= a && d <= z) o.push(Object.assign({ d: d, eve: 1 }, EVE_DAY[k])); });
+  return o;
+}
+function dayMon(d){ return dlabel(d).replace(/^\S+\s/, ''); }
+function pctTx(v){ v = Math.round(v); return LANG === 'tr' ? '%' + v : v + '%'; }
+function hmTx(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+/* vardiyayı T dakikasından böler: n = zamsız, z = zamlı dakika (T = 0: bütün gün; bi: mola zamlı kısımdan düşer) */
+function eveCut(e, S, T, bi, enX){
+  var s = toMin(e.start), en = enX !== undefined ? enX : toMin(e.end); if (en <= s) en += 1440;
+  var b = brkOf(e, S), t = T ? Math.min(en, Math.max(s, T)) : s, n = t - s, z = en - t;
+  if (bi && z >= b) z -= b; else { var k = Math.min(b, n); n -= k; z = Math.max(0, z - (b - k)); }
+  return { n: n, z: z };
+}
 function holNm(h){ return dlabel(h.d) + ' (' + (LANG === 'pl' ? h.pl : LANG === 'nl' ? h.nl : LANG === 'en' ? h.en : h.tr) + ')'; }
 /* Bordrosu gelmemiş tatil haftası: tahmine eklenmez, yalnız neden farklı çıkabileceği ve yaklaşık etkisi yazılır */
 function holNoticeHTML(ws, S){
   if (state.slips[ws] || ws < addDays(weekStart(today), -35)) return '';
-  var L0 = holsIn(ws); if (!L0.length) return '';
+  var L0 = holsIn(ws), EV = evesIn(ws).filter(function(h){ return holDay(h, S).work; }); if (!L0.length && !EV.length) return '';
   /* net etki haftanın tamamı (planlı dahil) üzerinden: yarım haftada vergi düşük olduğundan tutar şişik çıkardı; iki tatil üst üste binerse ikincisi ilkinin üstüne hesaplanır */
   var full = sumEntries(weekEntries(ws, 'all'), S), acc = full && full.any ? Object.assign({}, full) : null;
-  var eff = function(eq){ if (!acc || !(eq > 0)) return ''; var nx = Object.assign({}, acc, { norm: acc.norm + eq }), v = Math.round(calcPay(nx, S).payable - calcPay(acc, S).payable); acc = nx; return v >= 1 ? ' <b class="num" style="white-space:nowrap;color:var(--good)">≈ +€' + v + '</b>' : ''; };
-  var li = L0.map(function(h){
+  var eff = function(eq, prem){ if (!acc || !(eq > 0)) return ''; var nx = prem ? addPrem(acc, eq * S.rate, S) : Object.assign({}, acc, { norm: acc.norm + eq }), v = Math.round(calcPay(nx, S).payable - calcPay(acc, S).payable); acc = nx; return v >= 1 ? ' <b class="num" style="white-space:nowrap;color:var(--good)">≈ +€' + v + '</b>' : ''; };
+  var li = EV.concat(L0).map(function(h){
     var i = holDay(h, S), nm = '<b>' + holNm(h) + '</b>: ';
-    if (i.work) return nm + L('çalışıyorsun. O güne ek ücret ödenebilir; %200 ödenirse net', 'you are working. Extra pay may apply; at 200% the net effect is', 'je werkt. Er kan een toeslag gelden; bij 200% is het netto-effect', 'pracujesz. Może przysługiwać dodatek; przy 200% wpływ netto to') + (eff(Math.max(0, 2 * i.hrs - i.wgt)) || L(' tutar tahminden yüksek çıkar', ' above the estimate', ' boven de schatting', ' ponad szacunek')) + '.';
+    if (h.eve){
+      var a0 = acc, e1 = weekEntries(ws, 'all').filter(function(e){ return e.date === h.d && e.type === 'shift' && e.start && e.end; }), q1 = e1.length === 1 ? eveCut(e1[0], S, 1080) : null, late = '';
+      if (q1 && q1.z >= 15 && q1.n > 0) late = eff(q1.z / 30 - (i.wgt - q1.n / 60), 1); acc = a0; var full1 = eff(Math.max(0, 2 * i.hrs - i.wgt), 1); acc = a0;
+      return nm + L('çalışıyorsun. Resmî tatil değil ama bazı işyerlerinde bu günün akşamı ya da tamamı ek ücretli ödenir.', 'you are working. Not a public holiday, but some workplaces pay extra for the evening or the whole day.', 'je werkt. Geen feestdag, maar op sommige werkplekken krijg je een toeslag voor de avond of de hele dag.', 'pracujesz. To nie święto, ale w niektórych miejscach płaci się dodatek za wieczór lub cały dzień.') +
+        (late && full1 ? ' ' + L('18:00 sonrası %200 ödenirse net', 'If hours after 18:00 are paid at 200%, net', 'Bij 200% na 18:00 uur is het netto', 'Przy 200% po 18:00 netto to') + late + L(', bütün gün olursa', ', for the whole day', ', voor de hele dag', ', za cały dzień') + full1 + '.' : full1 ? ' ' + L('Bütün gün %200 ödenirse net', 'If the whole day is paid at 200%, net', 'Bij 200% voor de hele dag is het netto', 'Przy 200% za cały dzień netto to') + full1 + '.' : '') +
+        ' ' + L('Erken biterse vardiyanın bitiş saatini düzelt.', 'If it ends early, correct the end time of the shift.', 'Eindigt het eerder, pas dan de eindtijd van de dienst aan.', 'Jeśli skończy się wcześniej, popraw godzinę zakończenia zmiany.');
+    }
+    if (i.work) return nm + L('çalışıyorsun. O güne ek ücret ödenebilir; %200 ödenirse net', 'you are working. Extra pay may apply; at 200% the net effect is', 'je werkt. Er kan een toeslag gelden; bij 200% is het netto-effect', 'pracujesz. Może przysługiwać dodatek; przy 200% wpływ netto to') + (eff(Math.max(0, 2 * i.hrs - i.wgt), 1) || L(' tutar tahminden yüksek çıkar', ' above the estimate', ' boven de schatting', ' ponad szacunek')) + '.';
     var offLbl = i.markedOff ? L('çalışmıyorsun (izinli). ', 'you are off. ', 'je bent vrij. ', 'masz wolne. ') : L('henüz vardiya girilmedi (çalışmazsan). ', 'no shift logged yet (if you do not work). ', 'nog geen dienst ingevuld (als je niet werkt). ', 'brak wpisanej zmiany (jeśli nie pracujesz). ');
     if (i.due === true) return nm + offLbl + L('Bu gün düzenli çalıştığın için normal ücretle ödenmesi beklenir', 'You regularly work this day, so it is expected to be paid at your normal rate', 'Je werkt normaal op deze dag, dus naar verwachting wordt je normale loon doorbetaald', 'Zwykle pracujesz w ten dzień, więc powinien być zapłacony według normalnej stawki') + eff(i.avg) + '.';
     if (i.due === false) return nm + offLbl + L('Bu gün düzenli çalışmadığın için ödenmeyebilir (son ' + i.wks + ' haftada ' + i.n + ' kez).', 'You do not regularly work this day, so it may not be paid (' + i.n + ' of the last ' + i.wks + ' weeks).', 'Je werkt normaal niet op deze dag, dus mogelijk wordt die niet betaald (' + i.n + ' van de laatste ' + i.wks + ' weken).', 'Zwykle nie pracujesz w ten dzień, więc może nie być zapłacony (' + i.n + ' z ostatnich ' + i.wks + ' tyg.).');
     return nm + offLbl + L('O gün düzenli çalışıyorsan normal ücretle ödenebilir.', 'If you regularly work this day, it may be paid at your normal rate.', 'Als je normaal op deze dag werkt, kan je normale loon worden doorbetaald.', 'Jeśli zwykle pracujesz w ten dzień, może być zapłacony według normalnej stawki.');
   });
-  return '<div class="gap-smart info hol-note" role="note"><div class="gap-smart-h"><span>📅 ' + L('Bu hafta resmî tatil var, maaş tahminden farklı çıkabilir', 'Public holiday this week: pay may differ from the estimate', 'Feestdag deze week: je loon kan afwijken van de schatting', 'W tym tygodniu jest święto: wypłata może się różnić od szacunku') + '</span></div><div class="gap-smart-p">• ' + li.join('<br>• ') + '</div><div class="gap-smart-a">' + L('Bunlar tahmine eklenmedi; kural işyerine göre değişir. Tatil ödemesi sonradan ayrı bir bordroyla da gelebilir, gelince ekle.', 'Not included in the estimate; rules differ per workplace. Holiday pay may also arrive later on a separate payslip, so add it when it comes.', 'Niet meegenomen in de schatting; de regels verschillen per werkplek. Feestdaggeld kan ook later op een aparte loonstrook komen, voeg die dan toe.', 'Nie wliczono do szacunku; zasady zależą od miejsca pracy. Dodatek świąteczny może też przyjść później na osobnym pasku, dodaj go wtedy.') + '</div></div>';
+  return '<div class="gap-smart info hol-note" role="note"><div class="gap-smart-h"><span>📅 ' + (L0.length ? L('Bu hafta resmî tatil var, maaş tahminden farklı çıkabilir', 'Public holiday this week: pay may differ from the estimate', 'Feestdag deze week: je loon kan afwijken van de schatting', 'W tym tygodniu jest święto: wypłata może się różnić od szacunku') : L('Bu hafta özel bir gün var, maaş tahminden farklı çıkabilir', 'Special day this week: pay may differ from the estimate', 'Bijzondere dag deze week: je loon kan afwijken van de schatting', 'W tym tygodniu jest szczególny dzień: wypłata może się różnić od szacunku')) + '</span></div><div class="gap-smart-p">• ' + li.join('<br>• ') + '</div><div class="gap-smart-a">' + L('Bunlar tahmine eklenmedi; kural işyerine göre değişir. Tatil ödemesi sonradan ayrı bir bordroyla da gelebilir, gelince ekle.', 'Not included in the estimate; rules differ per workplace. Holiday pay may also arrive later on a separate payslip, so add it when it comes.', 'Niet meegenomen in de schatting; de regels verschillen per werkplek. Feestdaggeld kan ook later op een aparte loonstrook komen, voeg die dan toe.', 'Nie wliczono do szacunku; zasady zależą od miejsca pracy. Dodatek świąteczny może też przyjść później na osobnym pasku, dodaj go wtedy.') + '</div></div>';
 }
-var HOL_KW = /feest|kerst|nieuwjaar|paas|pasen|pinkster|hemelvaart|koningsdag|bevrijdingsdag/i;
+var HOL_KW = /feest|kerst|nieuwjaar|oude?jaar|\b24[\s-]*dec|paas|pasen|pinkster|hemelvaart|koningsdag|bevrijdingsdag/i;
 /* Tek seferlik satırlar (bayram ödeneği, ek bordro) haftalık sabit gelir olarak öğrenilmez */
 function oneOffLb(l){ var s = String(l || ''); return /^Ek bordro/i.test(s) || HOL_KW.test(s); }
 /* Bayram tutarını saat dilimi tutarlarından ayırır (toplam değişmez): çalışılan bayram saatinin normal karşılığı %100'e, kalanı "bayram ödemesi"ne yazılır; ayrı satır olarak gelen çalışılmamış bayram ödeneği de brüt dökümde gösterilir */
@@ -3578,7 +3603,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v174';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-24-shiftpay-v175';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -3805,7 +3830,10 @@ function gapWhy(ws){
     var t2 = { norm: n(sh.norm), irr: n(sh.irr), over: n(sh.over), vacH: n(sh.vac), driverDays: mine.driverDays, count: mine.count, any: true, noAutoVac: true };
     var e2 = calcPay(t2, S); out.e2 = e2;
     /* v150/v152: bordroda okunan bayram ödemesinin nete etkisi (park ek bordrosu olsa bile ana bordrodaki bayram hesaplanır; ayrı bayram ek bordrosunu xfx zaten ayırır) */
-    var hG = holGross(x); if (hG > 0.5 && S.rate > 0){ var e3 = calcPay(Object.assign({}, t2, { norm: t2.norm + hG / S.rate }), S); out.holC = r2(e3.payable - e2.payable); out.e3 = e3; } out.hPart = r2(r2(e2.payable) - r.est.payable);
+    var hG = holGross(x); if (hG > 0.5 && S.rate > 0){
+      /* v175: çalışılan günün zammı saat kazandırmaz; yalnız çalışılmadan ödenen gün normal saat gibi sayılır */
+      var hOwn = (x.hol || []).filter(function(q){ return !(x.addOn || []).some(function(z){ return +z.num > 0 && +z.num === +q.n; }); }), hB = hOwn.reduce(function(a, q){ if (q.w) return a; var at = ''; try { at = holAttr(ws, q, S, false); } catch (eA) {} return a + (at ? 0 : +q.a || 0); }, 0);
+      var e3 = calcPay(addPrem(Object.assign({}, t2, { norm: t2.norm + hB / S.rate }), r2(hG - hB), S), S); out.holC = r2(e3.payable - e2.payable); out.e3 = e3; } out.hPart = r2(r2(e2.payable) - r.est.payable);
     if (Math.abs(out.hEnt - out.hSlip) < 0.02 && Math.abs(out.hPart) < 1) out.hPart = 0;
     /* v137: saat farkını dilimlere böl (%100 / %150 / %185): dilimleri sırayla bordrodakiyle değiştir; parçaların toplamı hPart'a eşittir */
     if (out.hPart){
@@ -3824,6 +3852,19 @@ function gapWhy(ws){
         out.dayG = out.brk ? gapDayGuess(ws, S, sh, out.brk.list) : gapDayGuess(ws, S, sh);
       } catch (eDG) { out.dayG = null; }
     }
+    /* v175: özel gün (24/31 Aralık, resmî tatil) zammı bordro saatlerini tam tutturuyorsa mola/gün tahmininin yerine geçer */
+    try {
+      var LE = weekEntries(ws, 'done'), ev = gapEve(ws, S, x, LE);
+      if (!ev || ev.ch) [+S.breakMin || 0, 30].filter(function(b, i, a){ return b > 0 && a.indexOf(b) === i; }).forEach(function(b){ if (ev && !ev.ch) return; var q = brkSet(LE, S, b); if (!q.ch.length) return; var e4 = gapEve(ws, S, x, q.list); if (!e4 || e4.ch) return;
+        var mm = q.ch.map(function(z){ return brkOf(z, S); }), lo = Math.min.apply(null, mm), hi = Math.max.apply(null, mm); e4.brk = { to: b, n: q.ch.length, from: lo === hi ? String(lo) : lo + '–' + hi }; ev = e4; });
+      var dgN = out.dayG ? out.dayG.sure.length + (out.dayG.maybe.length ? out.dayG.mCnt || 1 : 0) : 0; /* tek vardiyada küçük bir düzeltme farkı kapatıyorsa ya da çok parçalı açıklama gerekiyorsa özel gün suçlanmaz */
+      if (ev && ev.ch && (dgN === 1 || out.brk || (dgN && (ev.weak || ev.op)))) ev = null;
+      if (ev && ev.o && ev.o.T > 1080 && !ev.sp && dgN) ev = null; /* 19:00/20:00 gibi az görülen saatlerde küçük giriş hataları da aynı sonucu verebilir */
+      if (ev){
+        var wG = ev.W.reduce(function(a, q){ return a + (+q.a || 0) - (+q.h || 0) * S.rate; }, 0), Pt = wG > 0.5 && S.rate > 0 ? r2(calcPay(addPrem(t2, wG, S), S).payable) : r2(e2.payable);
+        out.eve = gapEveFx(ev, S, t2, r2(r.est.payable + (out.hOther || 0)), Pt, LE); out.holN = r2((out.hPart || 0) + (out.holC || 0) - (out.hOther || 0) - out.eve.tot); out.brk = null; out.dayG = null;
+      } else if (out.dayG && out.dayG.sure.length + out.dayG.mCnt > 1 && (mine.irr + mine.over) + 0.5 <= n(sh.irr) + n(sh.over) && evesIn(ws).concat(holsIn(ws)).some(function(h){ return holDay(h, S).work; })) out.dayG = null; /* zamlı saat fazlası özel günden geliyor olabilir: iki ayrı güne yayılan zorlama açıklama yazılmaz */
+    } catch (eEV) { out.eve = null; }
   }
   var pa = Array.isArray(x.parts) ? x.parts : [];
   if (pa.length > 1) pa.slice(1).forEach(function(q){ out.parts.push(q); });
@@ -3844,6 +3885,7 @@ function gapWhy(ws){
   out.comp = comp;
   /* v170: yalnız bu bordroda olan brüt/kesinti satırları (prim, hastalık parası, sendika…): farkı açıklarken adıyla yazılır; hesap değişmez */
   out.ox = (x.other || []).filter(function(o){ return o && (o.s === 'bruto' || o.s === 'ded') && Math.abs(+o.a || 0) >= 0.5 && !HOL_KW.test(o.l || '') && !/^Ek bordro/i.test(o.l || ''); });
+  if (out.ox.length && evesIn(ws, 21).length) out.ox = out.ox.map(function(o){ var at = ''; if (+o.a > 0 && /toeslag|nabetal|loon|uren|onregel/i.test(o.l || '')) try { at = holAttr(ws, o, S, false, 1); } catch (eA) {} return at ? Object.assign({}, o, { at: at }) : o; });
   var oxT = out.ox.reduce(function(a, o){ return a + (+o.a || 0); }, 0); out.oxFit = out.ox.length > 0 && oxT * netC > 0 && Math.abs(netC) >= Math.abs(oxT) * 0.25 && Math.abs(netC) <= Math.abs(oxT) + 1; out.oxNet = netC;
   out.rest = r2(d - out.xfx - out.hPart - (out.holC || 0) - comp.reduce(function(a, c){ return a + c.c; }, 0));
   return out;
@@ -3873,6 +3915,106 @@ function gapBreak(ws, S, sh, hPart, estPay){
   return best;
 }
 function brkTx(k){ return L(k.n + ' vardiyada molayı <b>' + k.from + ' dk</b> girmişsin, bordro <b>' + k.to + ' dk</b> kesmiş görünüyor', 'you entered a <b>' + k.from + ' min</b> break on ' + k.n + (k.n === 1 ? ' shift' : ' shifts') + ', the payslip seems to deduct <b>' + k.to + ' min</b>', 'je hebt bij ' + k.n + ' diensten <b>' + k.from + ' min</b> pauze ingevuld, de loonstrook lijkt <b>' + k.to + ' min</b> af te trekken', 'przerwa <b>' + k.from + ' min</b> wpisana przy ' + k.n + (k.n === 1 ? ' zmianie' : ' zmianach') + ', a pasek odlicza chyba <b>' + k.to + ' min</b>'); }
+/* v175: özel gün çözücü. Bordroda gün gün saat yok; 24/31 Aralık'ın (bütün gün, 17:00, 18:00… sonrası) ve haftadaki resmî tatillerin zamlı ödendiğini,
+   çalışılmayan tatilin ödendiğini ve özel günün bitiş saatinin farklı olduğunu sırayla dener; %100/%150/%185/%200 saatlerini aynı anda tutturan en basit açıklamayı döndürür.
+   Toplam saat bitiş saatini tek başına belirlediğinden deneme sayısı azdır. Hiçbir ayarı ve tahmini değiştirmez. */
+function gapEve(ws, S, x, list){
+  var ev = evesIn(ws), hl = holsIn(ws); if (!ev.length && !hl.length) return null;
+  var n = function(v){ return +v || 0; }, M = function(h){ return Math.round(h * 60); }, sh = x.hours || {}, ad = x.addOn || [];
+  var W = (x.hol || []).filter(function(q){ return q && q.w && !ad.some(function(z){ return +z.num > 0 && +z.num === +q.n; }); }), sp = W.reduce(function(a, q){ return a + n(q.h); }, 0);
+  var SL = [M(n(sh.norm) - sp), M(n(sh.irr)), M(n(sh.over)), M(sp)], tot = SL[0] + SL[1] + SL[2] + SL[3]; if (SL[0] < -2 || !(tot > 0)) return null;
+  var near = function(b){ return Math.abs(b[0] - SL[0]) <= 2 && Math.abs(b[1] - SL[1]) <= 2 && Math.abs(b[2] - SL[2]) <= 2 && Math.abs(b[3] - SL[3]) <= 2; };
+  var m0 = sumEntries(list, S); if (!m0.any || near([M(m0.norm), M(m0.irr), M(m0.over), 0])) return null;
+  var isH = {}, isE = {}, wk = {}; hl.forEach(function(h){ isH[h.d] = 1; }); ev.forEach(function(h){ isE[h.d] = 1; });
+  var ES = list.filter(function(e){ return e.type === 'shift' && e.start && e.end && isE[e.date]; }), e = ES.length === 1 ? ES[0] : null;
+  var hw = list.filter(function(q){ return q.type === 'shift' && q.start && q.end && isH[q.date]; }); list.forEach(function(q){ if (q.type === 'shift' || q.type === 'manual') wk[q.date] = 1; });
+  var off = hl.filter(function(h){ return !wk[h.d]; }), man = function(q, a, b, c){ return { type: 'manual', date: q.date, start: q.start, h100: a / 60, h150: b / 60, h185: c / 60 }; };
+  var plain = function(q){ var h = entryHours(q, S); return { type: 'manual', date: q.date, start: q.start, h100: h.norm, h150: h.irr, h185: h.over }; };
+  var rest = list.filter(function(q){ return q !== e && hw.indexOf(q) < 0; }).map(plain), hwP = hw.map(plain), hwT = hwP.map(function(q){ return M(q.h100 + q.h150 + q.h185); }), hwS = hwT.reduce(function(a, v){ return a + v; }, 0);
+  var s = e ? toMin(e.start) : 0, en0 = e ? toMin(e.end) : 0, b = e ? brkOf(e, S) : 0; if (e && en0 <= s) en0 += 1440;
+  var sun = e && parseISO(e.date).getDay() === 0, othM = M(m0.norm + m0.irr + m0.over) - (e ? en0 - s - b : 0), offs = [0];
+  if (off.length){ var av = 0; off.forEach(function(h, i){ offs.push(480 * (i + 1)); av += holDay(h, S).avg; }); av = M(av); if (av > 60 && offs.every(function(v){ return Math.abs(v - av) > 2; })) offs.push(av); }
+  var sols = [];
+  offs.forEach(function(op){
+    var need = tot - othM - op, en = en0, ch = 0;
+    if (!e){ if (Math.abs(need) > 2) return; }
+    else if (Math.abs(need - (en0 - s - b)) > 2){ en = Math.round((s + need + b) / 5) * 5; ch = 1; if (Math.abs(en - (s + need + b)) > 2 || need < 120 || en - s > 720) return; }
+    var opt = [null]; if (e) [0, 1020, 1080, 1140, 1200].forEach(function(T){
+      if (T && (T <= s || T > en - 15 || (ch && T > 1080))) return;
+      (T ? [0, 1] : [0]).forEach(function(bi){ if (bi && !b) return; ['irr', 'over', 'sp'].forEach(function(k){ opt.push({ T: T, bi: bi, k: k }); }); }); });
+    var e1 = e ? Object.assign({}, e, { end: hmEnd(en) }) : null, P1 = e1 ? plain(e1) : null;
+    opt.forEach(function(o){
+      var c = o ? eveCut(e, S, o.T, o.bi, en) : null, evE = e ? (o ? man(e, sun ? 0 : c.n, (sun ? c.n : 0) + (o.k === 'irr' ? c.z : 0), o.k === 'irr' ? 0 : c.z) : P1) : null;
+      (hw.length ? ['', 'irr', 'over', 'sp'] : ['']).forEach(function(hp){
+        if (!o && !hp && !op && !ch) return;
+        var l2 = rest.slice(), spM = (o && o.k === 'sp' ? c.z : 0) + (hp === 'sp' ? hwS : 0); if (Math.abs(spM - SL[3]) > 2) return;
+        if (evE) l2.push(evE); hwP.forEach(function(q, i){ l2.push(hp ? man(q, 0, hp === 'irr' ? hwT[i] : 0, hp === 'irr' ? 0 : hwT[i]) : q); });
+        var t = sumEntries(l2, S), bd = [M(t.norm) + op, M(t.irr), M(t.over) - spM, spM], nos = 0;
+        if (!near(bd) && spM && +S.otWeekH > 0 && t.norm + t.irr + t.over > +S.otWeekH){ t = sumEntries(l2, Object.assign({}, S, { otWeekH: +S.otWeekH + spM / 60 })); bd = [M(t.norm) + op, M(t.irr), M(t.over) - spM, spM]; nos = spM / 60; }
+        if (!near(bd)) return;
+        var cost = (ch ? 40 : 0) + (o ? (o.T === 1080 ? 5 : !o.T ? 6 : o.T === 1020 ? 7 : 20) + (o.k === 'over' ? 3 : 0) + (o.bi ? 2 : 0) : 0) + (hp ? 4 : 0) + (hp && o && hp !== o.k ? 6 : 0) + (op ? 10 : 0) + (op && ch ? 20 : 0) + (nos ? 3 : 0) + bd.reduce(function(a, v, i){ return a + Math.abs(v - SL[i]); }, 0) / 10;
+        sols.push({ sig: (o ? o.T + o.k : '') + '|' + hp + '|' + op + '|' + ch, cost: cost, nos: nos, e: e, o: o, z: c ? c.z / 60 : 0, ch: ch, from: e ? e.end : '', to: hmEnd(en), hp: hp, hw: hw, hwH: hwS / 60, op: op / 60, off: off, e1: e1, weak: ch && !o && !hp && !op ? 1 : 0, W: W, sp: sp, list: list });
+      });
+    });
+  });
+  if (!sols.length) return null; sols.sort(function(a, b){ return a.cost - b.cost; });
+  var best = sols[0]; best.alt = sols.filter(function(q){ return q.sig !== best.sig && q.ch === best.ch && q.op === best.op && q.cost <= best.cost + 4; })[0] || null; return best;
+}
+function hmEnd(m){ m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+/* bulunan açıklamanın her parçasının nete etkisi; parçaların toplamı saat farkı + tatil satırlarının etkisine eşittir */
+function gapEveFx(v, S, t2, P0, Pt, list0){
+  var spW = 0, opH = 0, k1 = v.sp > 0 && S.rate > 0 ? v.W.reduce(function(a, q){ return a + (+q.a || 0); }, 0) / (v.sp * S.rate) : 2, So = v.nos ? Object.assign({}, S, { otWeekH: +S.otWeekH + v.nos }) : S;
+  var pay = function(t){ return r2(calcPay(Object.assign({}, t2, t), S).payable); }, bd = function(l){ var t = sumEntries(l, spW ? So : S); return { norm: t.norm, irr: t.irr, over: t.over }; }, li = [], prev = P0;
+  var conv = function(t){ t.over -= spW; t.norm += spW + opH; return spW ? addPrem(t, spW * (k1 - 1) * S.rate, S) : t; };
+  var add = function(k, t){ var q = pay(t); li.push({ k: k, c: r2(q - prev) }); prev = q; };
+  var L1 = v.list; if (v.brk) add('brk', bd(L1));
+  if (v.ch){ L1 = L1.map(function(q){ return q === v.e ? v.e1 : q; }); add('end', bd(L1)); }
+  if (v.op){ opH = v.op; add('off', conv(bd(L1))); }
+  var man = function(q, a, z, k){ return { type: 'manual', date: q.date, start: q.start, h100: a, h150: k === 'irr' ? z : 0, h185: k === 'irr' ? 0 : z }; };
+  if (v.o){ var en = toMin(v.to), c; if (en <= toMin(v.e.start)) en += 1440; c = eveCut(v.e, S, v.o.T, v.o.bi, en); var src = v.ch ? v.e1 : v.e; if (v.o.k === 'sp') spW += c.z / 60; var sun = parseISO(v.e.date).getDay() === 0;
+    L1 = L1.map(function(q){ if (q !== src) return q; var m = man(q, sun ? 0 : c.n / 60, c.z / 60, v.o.k); if (sun) m.h150 += c.n / 60; return m; }); add('eve', conv(bd(L1))); }
+  if (v.hp){ if (v.hp === 'sp') spW += v.hwH; L1 = L1.map(function(q){ if (v.hw.indexOf(q) < 0) return q; var h = entryHours(q, S); return man(q, 0, h.norm + h.irr + h.over, v.hp); }); add('hol', conv(bd(L1))); }
+  if (li.length) li[li.length - 1].c = r2(li[li.length - 1].c + Pt - prev);
+  v.fx = {}; li.forEach(function(q){ v.fx[q.k] = q.c; }); v.tot = r2(Pt - P0);
+  var pS = v.W.length ? Math.max.apply(null, v.W.map(function(q){ return +q.pct || 200; })) : 200; v.pct = function(k){ return k === 'sp' ? pS : Math.round((k === 'irr' ? S.mIrr : S.mOver) * 100); };
+  return v;
+}
+/* sg verilirse her satırın sonuna net etkisi yazılır */
+function eveTxs(v, sg){
+  var out = [], fx = function(k){ return sg && v.fx && v.fx[k] !== undefined ? ' → <b class="num">≈ ' + sg(v.fx[k]) + '</b>' : ''; }, hu = L(' saat', ' hrs', ' uur', ' godz.');
+  var seem = function(h, p){ return L(hmTx(h) + ' saat ' + pctTx(p) + ' ödenmiş görünüyor', hmTx(h) + ' hrs appear to be paid at ' + pctTx(p), hmTx(h) + ' uur lijkt tegen ' + pctTx(p) + ' betaald', hmTx(h) + ' godz. wygląda na opłacone po ' + pctTx(p)); };
+  if (v.brk){ var bt = brkTx(v.brk); out.push('☕ ' + bt.charAt(0).toUpperCase() + bt.slice(1) + fx('brk')); }
+  if (v.o) out.push('🎄 <b>' + dlabel(v.e.date) + '</b>: ' + (v.o.T ? L(hmEnd(v.o.T) + ' sonrası ', 'after ' + hmEnd(v.o.T) + ', ', 'na ' + hmEnd(v.o.T) + ' uur: ', 'po ' + hmEnd(v.o.T) + ': ') : L('bütün gün, ', 'whole day, ', 'hele dag: ', 'cały dzień: ')) + seem(v.z, v.pct(v.o.k)) + fx('eve'));
+  if (v.ch) out.push('🕗 <b>' + dlabel(v.e.date) + '</b>: ' + L('bitişi <b>' + v.from + '</b> girmişsin, bordro saatleri <b>' + v.to + '</b> bitişle tutuyor', 'you entered <b>' + v.from + '</b> as the end time; the payslip hours match an end at <b>' + v.to + '</b>', 'je hebt <b>' + v.from + '</b> als eindtijd ingevuld; de uren op de loonstrook kloppen met einde <b>' + v.to + '</b>', 'wpisany koniec to <b>' + v.from + '</b>; godziny na pasku zgadzają się przy końcu o <b>' + v.to + '</b>') + fx('end'));
+  if (v.hp) out.push('📅 <b>' + v.hw.map(function(q){ return dlabel(q.date); }).join(', ') + '</b> (' + L('resmî tatil', 'public holiday', 'feestdag', 'święto') + '): ' + seem(v.hwH, v.pct(v.hp)) + fx('hol'));
+  if (v.op) out.push('📅 ' + L('Çalışmadığın resmî tatil', 'Public holiday you did not work', 'Feestdag waarop je niet werkte', 'Święto bez pracy') + ' (<b>' + v.off.map(function(h){ return dayMon(h.d); }).join(', ') + '</b>): ' + seem(v.op, 100) + fx('off'));
+  if (v.alt && v.pct){ v.alt.pct = v.pct; var aT = eveTxs({ e: v.alt.e, o: v.alt.o, z: v.alt.z, hp: v.alt.hp, hw: v.alt.hw, hwH: v.alt.hwH, to: v.alt.to, pct: v.pct }); if (aT.length) out.push('↔️ ' + L('Şu da aynı saatleri veriyor: ', 'This gives the same hours too: ', 'Dit geeft dezelfde uren: ', 'Te same godziny daje też: ') + aT.join(' + ')); }
+  return out;
+}
+/* Tatil satırındaki saatin (ya da tutarın) hangi güne ait olduğunu bulur: "24 Aralık 18:00 sonrası 5:30 saat + 26 Aralık 7:00 saat". Bulamazsa boş döner.
+   prior: saatler bu haftanın toplamına ek olarak gelmişse önceki haftalardaki özel günlere bakılır */
+function holAttr(ws, q, S, prior, amtOnly){
+  var pool = function(back){ var a = back ? addDays(ws, -21) : ws, z = back ? addDays(ws, -1) : addDays(ws, 6), o = [], src = evesIn(ws, back ? 21 : 0).concat(holsIn(ws, back ? 21 : 0)).filter(function(h){ return h.d >= a && h.d <= z; });
+    src.forEach(function(h){ var l = weekEntries(weekStart(h.d), 'done').filter(function(e){ return e.date === h.d && e.type === 'shift' && e.start && e.end; }); if (l.length === 1) o.push({ h: h, e: l[0] }); }); return o; };
+  var tgt = +q.h > 0 && !amtOnly ? [[+q.h * 60, 0, 1.01]] : (amtOnly ? [1, 0.5, 0.85] : [1, 2, 0.5, 0.85, 1.5, 1.85]).map(function(k, i){ return [(+q.a || 0) / (S.rate * k) * 60, i, 0.02 / (S.rate * k) * 60 + 0.02]; });
+  if (!(S.rate > 0)) return '';
+  var tryP = function(P){
+    if (!P.length || P.length > 6) return null; var all = {};
+    for (var m = 1; m < (1 << P.length); m++){
+      var U = P.filter(function(p, i){ return m & (1 << i); }), hasE = U.some(function(p){ return p.h.eve; });
+      (hasE ? [1080, 0, 1020] : [0]).forEach(function(T, ti){ (T ? [0, 1] : [0]).forEach(function(bi){
+        var parts = U.map(function(p){ return { p: p, T: p.h.eve && T > toMin(p.e.start) ? T : 0, m: eveCut(p.e, S, p.h.eve ? T : 0, bi).z }; }), sum = parts.reduce(function(a, r){ return a + r.m; }, 0); if (T && parts.every(function(r){ return !r.T; })) return; if (parts.some(function(r){ return r.m < 15; })) return;
+        tgt.forEach(function(g){ if (Math.abs(sum - g[0]) > g[2]) return; var c = U.length * 2 + ti + bi + g[1] * 3, id = parts.map(function(r){ return r.p.h.d + r.T; }).join(); if (!all[id] || c < all[id].c) all[id] = { c: c, id: id, parts: parts }; });
+      }); });
+    }
+    var li = Object.keys(all).map(function(k){ return all[k]; }).sort(function(a, b){ return a.c - b.c; }); if (!li.length) return null;
+    li = li.filter(function(o){ return o.c <= li[0].c + 2 && o.parts.length === li[0].parts.length; }); return li.length > 2 ? null : li; /* iki güne de uyuyorsa ikisi de yazılır, daha çoksa hiçbiri */
+  };
+  var r = prior ? tryP(pool(1)) || tryP(pool(0)) : tryP(pool(0)) || (amtOnly ? null : tryP(pool(1))); if (!r && amtOnly) r = tryP(pool(1)); if (!r) return '';
+  return r.map(function(o){ return o.parts.map(function(p){ var h = hmTx(p.m / 60); return dayMon(p.p.h.d) + (p.T ? L(' ' + hmEnd(p.T) + ' sonrası ', ' after ' + hmEnd(p.T) + ', ', ' na ' + hmEnd(p.T) + ' uur, ', ' po ' + hmEnd(p.T) + ', ') : ' ') + h + L(' saat', ' hrs', ' uur', ' godz.'); }).join(' + '); }).join(L(' ya da ', ' or ', ' of ', ' lub '));
+}
+/* zam tutarını (saat kazandırmayan brüt) hesaba katar: aynı tutarı veren gece zammı gibi işlenir; ADV, emeklilik gibi saate bağlı kalemler büyümez */
+function addPrem(t, a, S){ var k = +S.mIrr - 1; if (!(S.rate > 0) || !a) return t; if (k > 0.05){ var X = a / (S.rate * k); if (t.norm >= X) return Object.assign({}, t, { norm: t.norm - X, irr: t.irr + X }); } return Object.assign({}, t, { norm: t.norm + a / S.rate }); }
 var GDG_C = { k: '', v: null };
 function gapDayGuess(ws, S, sh, alt){
   var list = alt || weekEntries(ws, 'done'), n = function(v){ return +v || 0; }, base = sumEntries(list, S);
@@ -3939,6 +4081,15 @@ function slipDiagnose(ws){
   var sg = function(v){ return (v >= 0 ? '+' : '−') + eur(Math.abs(v)); };
 
   if (mine.any){
+    if (g.eve){
+      var ve = g.eve, dE = ve.e ? dayMon(ve.e.date) : '', onlyEnd = ve.ch && !ve.o && !ve.hp && !ve.op, cE = r2(ve.tot);
+      return {
+        lvl: onlyEnd && cE < 0 ? 'warn' : 'info',
+        title: (evesIn(ws).length ? '🎄 ' : '📅 ') + (ve.o ? L(dE + ' ek ücreti bordroda var', 'Extra pay for ' + dE + ' is on the payslip', 'De toeslag voor ' + dE + ' staat op de loonstrook', 'Dodatek za ' + dE + ' jest na pasku') : onlyEnd ? L(dE + ' bitiş saati farklı görünüyor', 'The end time on ' + dE + ' looks different', 'De eindtijd op ' + dE + ' lijkt anders', 'Godzina zakończenia ' + dE + ' wygląda inaczej') : L('Bu bordroda bayram ödemesi var', 'This payslip includes holiday pay', 'Op deze loonstrook staat feestdaggeld', 'Na tym pasku jest dodatek świąteczny')) + (Math.abs(cE) >= 0.5 ? ' (' + sg(cE) + ')' : ''),
+        body: eveTxs(ve).join('.<br>') + '.',
+        act: ve.ch ? L('Bitişi yanlış girdiysen gün kartından düzelt. Girdiğin saat doğruysa ofise sor.', 'If you entered the wrong end time, correct it on the day card. If your entry is right, ask the office.', 'Heb je een verkeerde eindtijd ingevuld, pas die dan aan op de dagkaart. Klopt jouw tijd, vraag het dan na bij kantoor.', 'Jeśli godzina zakończenia jest błędna, popraw ją na karcie dnia. Jeśli jest poprawna, zapytaj w biurze.') : L('Bu fark normaldir, bir şey yapman gerekmiyor; sonraki haftaların tahminine eklenmez.', 'This gap is normal and there is nothing to do; it is not added to later estimates.', 'Dit verschil is normaal, je hoeft niets te doen; het telt niet mee in latere schattingen.', 'Ta różnica jest prawidłowa i nic nie trzeba robić; nie wpływa na kolejne szacunki.')
+      };
+    }
     if (g.brk){
       var bk = g.brk, bl = r2(g.d - bk.c), bt = brkTx(bk), sgN = function(v){ return '<span class="nowr">' + sg(v) + '</span>'; };
       return {
@@ -4046,13 +4197,23 @@ function slipDiagnose(ws){
         act: L('Kesintinin nedenini bilmiyorsan Haftalık Döküm sekmesinden satırları inceleyip ofise sorabilirsin.', 'If you do not recognise this deduction, check the lines in Weekly Breakdown and ask the office.', 'Herken je deze inhouding niet, bekijk dan de regels bij Specificatie en vraag het na bij kantoor.', 'Jeśli nie znasz tego potrącenia, sprawdź pozycje w Rozliczeniu i zapytaj w biurze.')
       };
     }
+    /* v175: özel gün çalışıldı ama bordroda ek ücret yok → sonradan ayrı bordroyla gelebilir (yalnız yeni haftalarda hatırlatılır) */
+    if (HW && HW.own && !HW.found.length && !HW.extra && Math.abs(g.hEnt - g.hSlip) < 0.20 && Math.abs(r2(g.hPart - (g.hOther || 0))) < 3 && today <= addDays(ws, 42)){
+      var wd = HW.days.filter(function(i){ return i.work; });
+      if (wd.length) return {
+        lvl: 'info',
+        title: '📅 ' + L('Özel gün ek ücreti bu bordroda görünmüyor', 'No extra pay for special days on this payslip', 'Geen toeslag voor bijzondere dagen op deze loonstrook', 'Na tym pasku nie widać dodatku za dni szczególne'),
+        body: wd.map(function(i){ return holNm(i.h); }).join(', ') + ': ' + L('normal saat gibi ödenmiş.', 'paid as normal hours.', 'betaald als gewone uren.', 'zapłacono jak zwykłe godziny.'),
+        act: L('Ek ücret varsa bir iki hafta içinde ayrı bir bordroyla gelebilir; gelince onu da ekle. Gelmezse ofise sorabilirsin.', 'If extra pay applies, it may arrive on a separate payslip within a week or two; add that one too. If it does not come, you can ask the office.', 'Als er een toeslag geldt, kan die binnen een à twee weken op een aparte loonstrook komen; voeg die dan ook toe. Komt die niet, vraag het dan na bij kantoor.', 'Jeśli dodatek przysługuje, może przyjść w ciągu tygodnia lub dwóch na osobnym pasku; dodaj go też. Jeśli nie przyjdzie, zapytaj w biurze.')
+      };
+    }
   }
   return null;
 }
 function gapSmartHTML(ws){
   var d; try { d = slipDiagnose(ws); } catch (e) { d = null; }
   if (!d) return '';
-  return '<div class="gap-smart ' + d.lvl + '" role="status"><div class="gap-smart-h"><span>' + d.title + '</span></div><div class="gap-smart-p">' + d.body + '</div>' + (d.act ? '<div class="gap-smart-a">' + d.act + '</div>' : '') + '</div>';
+  return '<div class="gap-smart ' + d.lvl + '" role="status"><div class="gap-smart-h"><span>' + d.title.replace(/ (\([+−][^()]*\))$/, ' <span class="nowr">$1</span>') + '</span></div><div class="gap-smart-p">' + d.body + '</div>' + (d.act ? '<div class="gap-smart-a">' + d.act + '</div>' : '') + '</div>';
 }
 /* v150: bordrolu haftada tatil açıklaması. Satır adıyla/yüzdesiyle okunduysa kesin; yalnız ek bordro ya da açıklanmayan artı varsa "muhtemelen" */
 function holWhy(ws){
@@ -4060,14 +4221,21 @@ function holWhy(ws){
   var S = SET(ws), own = holsIn(ws), extra = Array.isArray(x.parts) && x.parts.length > 1, found = Array.isArray(x.hol) ? x.hol : [];
   var days = own.length ? own : ((found.length || extra) ? holsIn(ws, 21) : []);
   if (!days.length && !found.length) return null;
-  return { days: days.map(function(h){ return holDay(h, S); }), found: found, own: own.length > 0, extra: extra };
+  var ev = evesIn(ws, own.length ? 0 : 21).map(function(h){ return holDay(h, S); }).filter(function(i){ return i.work; }); /* v175: çalışılan 24/31 Aralık da listelenir */
+  return { days: ev.concat(days.map(function(h){ return holDay(h, S); })).sort(function(a, b){ return a.h.d < b.h.d ? -1 : 1; }), found: found, own: own.length > 0, extra: extra };
 }
 function holDaysTxt(H){ return H.days.map(function(i){ return holNm(i.h) + (i.work ? L(' çalıştın', ' worked', ' gewerkt', ' praca') : L(' çalışmadın', ' off', ' vrij', ' wolne')); }).join(', '); }
+function holOwnVal(g){ return Math.abs(g.holN || 0) >= 0.5 ? g.holN : 0; }
 function holWhyLines(ws, g, sg){
   var H = holWhy(ws), x = state.slips[ws], out = []; if (!H) return out;
   var hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); };
+  if (g.eve){ /* özel gün saatleri yukarıda açıklandı; yalnız adıyla gelen ayrı tatil satırları kalır */
+    var hv = holOwnVal(g); H.found = H.found.filter(function(q){ return g.eve.W.indexOf(q) < 0; }); if (!H.found.length) return out; g = Object.assign({}, g, { holC: hv });
+  }
   if (H.found.length){
-    out.push('📅 ' + L('Bayram ödemesi', 'Holiday pay', 'Feestdaggeld', 'Dodatek świąteczny') + ': ' + H.found.map(function(q){ return (q.h ? hm2(q.h) + ' ' + L('saat', 'hrs', 'uur', 'godz.') + ' ' : '') + (q.pct ? '%' + Math.round(q.pct) + ' ' : '') + '(' + eur(q.a) + ' ' + L('brüt', 'gross', 'bruto', 'brutto') + ')'; }).join(' + ') + (g.holC ? ' → <b class="num">≈ ' + sg(g.holC) + '</b>' : L(' → sonradan gelen ek bordroda', ' → on the later extra payslip', ' → op de latere extra loonstrook', ' → na późniejszym dodatkowym pasku')) + (H.days.length ? '<br><span style="padding-left:14px;display:inline-block">◦ ' + holDaysTxt(H) + '</span>' : ''));
+    var SA = SET(ws); if (x.rate > 0) SA.rate = x.rate; var exH = r2(g.hSlip - g.hEnt), wS = H.found.reduce(function(a, q){ return a + (q.w ? +q.h || 0 : 0); }, 0), prior = wS > 0 && Math.abs(exH - wS) <= 0.05;
+    var at = H.found.map(function(q){ var isAd = (x.addOn || []).some(function(z){ return +z.num > 0 && +z.num === +q.n; }); try { return holAttr(ws, q, SA, prior && !isAd); } catch (eA) { return ''; } }).filter(Boolean);
+    out.push('📅 ' + L('Bayram ödemesi', 'Holiday pay', 'Feestdaggeld', 'Dodatek świąteczny') + ': ' + H.found.map(function(q){ return (q.h ? hm2(q.h) + ' ' + L('saat', 'hrs', 'uur', 'godz.') + ' ' : '') + (q.pct ? pctTx(q.pct) + ' ' : '') + '(' + eur(q.a) + ' ' + L('brüt', 'gross', 'bruto', 'brutto') + ')'; }).join(' + ') + (g.holC ? ' → <b class="num">≈ ' + sg(g.holC) + '</b>' : L(' → sonradan gelen ek bordroda', ' → on the later extra payslip', ' → op de latere extra loonstrook', ' → na późniejszym dodatkowym pasku')) + (at.length ? '<br><span style="padding-left:14px;display:inline-block">◦ ' + L('Uyan günler: ', 'Matching days: ', 'Passende dagen: ', 'Pasujące dni: ') + '<b>' + at.join(' + ') + '</b></span>' : H.days.length ? '<br><span style="padding-left:14px;display:inline-block">◦ ' + holDaysTxt(H) + '</span>' : ''));
     return out;
   }
   var up = r2(g.d - (g.hPart < 0 ? g.hPart : 0));
@@ -4075,11 +4243,17 @@ function holWhyLines(ws, g, sg){
   else if (H.own && H.days.some(function(i){ return i.work || i.due; })) out.push('📅 ' + L('Bu haftada resmî tatil var', 'Public holiday in this week', 'Feestdag in deze week', 'Święto w tym tygodniu') + ': ' + holDaysTxt(H) + '. ' + L('Bordroda ayrı bir tatil ödemesi görünmüyor; sonradan ayrı bordroyla gelebilir', 'No separate holiday pay is visible on the payslip; it may arrive later on a separate payslip', 'Er staat geen apart feestdaggeld op de loonstrook; dat kan later op een aparte loonstrook komen', 'Na pasku nie widać osobnego dodatku świątecznego; może przyjść później na osobnym pasku'));
   return out;
 }
-function oxTx(o, sg){ return '“' + esc(o.l) + '” <b class="num">' + sg(+o.a) + '</b>' + (o.s === 'bruto' ? ' ' + L('brüt', 'gross', 'bruto', 'brutto') : ''); }
+function oxTx(o, sg){ return '“' + esc(o.l) + '” <b class="num">' + sg(+o.a) + '</b>' + (o.s === 'bruto' ? ' ' + L('brüt', 'gross', 'bruto', 'brutto') : '') + (o.at ? ' (' + o.at + ')' : ''); }
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
   var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ var z = Math.abs(v) < 0.005; return '<span style="white-space:nowrap' + (z ? '' : ';color:var(' + (v > 0 ? '--good' : '--bad') + ')') + '">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
-  if (g.hPart && Math.abs(g.hPart) >= 0.5){
+  if (g.eve){
+    var ei = '<br><span style="padding-left:14px;display:inline-block">◦ ', eT = r2(g.eve.tot + (g.hOther || 0)), sameT = Math.abs(g.hEnt - g.hSlip) < 0.02;
+    var bL = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02; }).map(function(b){ return pctTx(b.pct) + ': ' + hm2(b.ent) + ' → ' + hm2(b.slip - (b.k === 'norm' ? g.eve.sp : 0)); }); if (g.eve.sp > 0) bL.push(L('Bayram ödemesi', 'Holiday pay', 'Feestdaggeld', 'Dodatek świąteczny') + ' ' + pctTx(g.eve.pct('sp')) + ': ' + hm2(g.eve.sp) + ' (' + eur(g.eve.W.reduce(function(a, q){ return a + (+q.a || 0); }, 0)) + ' ' + L('brüt', 'gross', 'bruto', 'brutto') + ')');
+    li.push(L('Saat farkı: girdiğin ', 'Hours: you entered ', 'Uren: jij hebt ingevuld ', 'Godziny: w aplikacji ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ', ', loonstrook heeft ', ', na pasku ') + hm2(g.hSlip) + (sameT ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)', ' (zelfde totaal, uren met een andere toeslag)', ' (ta sama suma, inny dodatek godzinowy)') : '') + ' → <b class="num">' + sg(eT) + '</b>' +
+      eveTxs(g.eve, sg).map(function(t){ return ei + t + '</span>'; }).join('') + (Math.abs(g.hOther || 0) >= 0.5 ? ei + L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny') + ' → <b class="num">' + sg(g.hOther) + '</b></span>' : '') +
+      (bL.length ? ei + bL.join(' · ') + '</span>' : '') + ei + '<span style="color:var(--muted);font-size:11.5px">' + L('Bordroda gün gün saat yok; bu, bordro saatlerini tam tutturan en basit açıklama', 'The payslip has no per-day hours; this is the simplest explanation that matches the payslip hours exactly', 'Op de loonstrook staan geen uren per dag; dit is de eenvoudigste verklaring die precies klopt met de uren op de loonstrook', 'Na pasku nie ma godzin z podziałem na dni; to najprostsze wyjaśnienie dokładnie zgodne z godzinami na pasku') + '</span></span>');
+  } else if (g.hPart && Math.abs(g.hPart) >= 0.5){
     var hb = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02 || Math.abs(b.c) >= 0.5; });
     var hs = (Math.abs(g.hEnt - g.hSlip) < 0.02 && hb.length ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)', ' (zelfde totaal, uren met een andere toeslag)', ' (ta sama suma, inny dodatek godzinowy)') : '');
     var hl = L('Saat farkı: girdiğin ', 'Hours: you entered ', 'Uren: jij hebt ingevuld ', 'Godziny: w aplikacji ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ', ', loonstrook heeft ', ', na pasku ') + hm2(g.hSlip) + hs + ' → <b class="num">' + sg(g.hPart) + '</b>';
@@ -4103,8 +4277,10 @@ function gapWhyHTML(ws){
   li = li.concat(holWhyLines(ws, g, sg));
   g.parts.forEach(function(q){
     var dt = /^\d{4}-\d\d-\d\d$/.test(q.date || '') ? q.date.slice(8, 10) + '.' + q.date.slice(5, 7) : '';
+    var x9 = state.slips[ws], ad9 = (x9.addOn || []).filter(function(a){ return +a.num > 0 && +a.num === +q.num && +a.gross > 0; })[0], at9 = '';
+    if (ad9 && evesIn(ws).length && !(x9.hol || []).some(function(h){ return +h.n === +q.num; })) try { var S9 = SET(ws); if (x9.rate > 0) S9.rate = x9.rate; at9 = holAttr(ws, { a: ad9.gross }, S9, false, 1) || holAttr(ws, { a: r2(ad9.gross / (1 + (+S9.vacPct || 0.08))) }, S9, false, 1); } catch (e9) {}
     li.push(L('Sonradan ek bordro', 'Extra payslip added later', 'Later toegevoegde extra loonstrook', 'Dodatkowy pasek dodany później') + (q.num ? ' (nr ' + q.num + (dt ? ', ' + dt : '') + ')' : (dt ? ' (' + dt + ')' : '')) + (q.paid !== undefined && q.paid !== null ? ': <b class="num">' + sg(+q.paid) + '</b>' : '') +
-      (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)', ' · veranderde het verschil niet (parkeren/extra loon wordt apart geteld)', ' · nie zmienił różnicy (parking/dodatki liczone są osobno)') : L(' · fark ', ' · difference ', ' · verschil ', ' · różnica ') + sg(q.prevD) + ' → ' + sg(g.d)) : ''));
+      (q.prevD !== undefined ? (Math.abs(q.prevD - g.d) < 0.05 ? L(' · farkı değiştirmedi (park/ek ödeme hesaba ayrı yazılır)', ' · did not change the difference (parking/extra pay is counted separately)', ' · veranderde het verschil niet (parkeren/extra loon wordt apart geteld)', ' · nie zmienił różnicy (parking/dodatki liczone są osobno)') : L(' · fark ', ' · difference ', ' · verschil ', ' · różnica ') + sg(q.prevD) + ' → ' + sg(g.d)) : '') + (at9 ? '<br><span style="padding-left:14px;display:inline-block">◦ ' + L('Uyan günler: ', 'Matching days: ', 'Passende dagen: ', 'Pasujące dni: ') + '<b>' + at9 + '</b></span>' : ''));
   });
   /* mahsup satırları ancak farkı gerçekten açıklıyorsa gösterilir (önceki haftanın düzeltmesi olup birbirini götürenler karıştırmasın) */
   (g.comp || []).forEach(function(c){ if (c.k === 'drvHint'){ li.push(c.lb); return; } var oxL = c.k === 'net' ? g.ox || [] : []; li.push((oxL.length && g.oxFit ? L('Yalnız bu bordrodaki satırlar, vergi ve primden sonra', 'Lines only on this payslip, after tax and premiums', 'Regels alleen op deze loonstrook, na belasting en premies', 'Pozycje tylko na tym pasku, po podatku i składkach') : c.lb) + ': ' + (c.est !== undefined ? L('tahmin ', 'estimate ', 'schatting ', 'szacunek ') + eur(c.est) + L(', bordroda ', ', payslip ', ', loonstrook ', ', pasek ') + eur(c.real) + ' → ' : '') + '<b class="num">' + sg(c.c) + '</b>' + oxL.map(function(o){ return '<br><span style="padding-left:14px;display:inline-block">◦ ' + oxTx(o, sg) + '</span>'; }).join('')); });
@@ -4134,6 +4310,7 @@ function slipGap(w){
   var lim = Math.max(30, Math.abs(real) * 0.1), big = Math.abs(d) > lim;
   /* v150: fark bayram ödemesiyle açıklanıyorsa "ayarlarını kontrol et" uyarısı çıkmaz (d değişmez) */
   if (big && d > 0) try { var g = gapWhy(w), H = holWhy(w); if (g && H){ if (g.holC > 0 && Math.abs(g.d - g.holC) <= lim) big = false; else if (H.days.length && H.own && g.hPart > 0 && Math.abs(g.d - g.hPart) <= lim) big = false; } } catch (eH) {}
+  if (big) try { var g3 = gapWhy(w); if (g3 && g3.eve && Math.abs(g3.d - g3.eve.tot - holOwnVal(g3)) <= lim) big = false; } catch (eV) {}
   /* v170: fark yalnız bu bordroda olan bir satırla (prim, kesinti…) açıklanıyorsa da ayar uyarısı çıkmaz */
   if (big) try { var g2 = gapWhy(w); if (g2 && g2.oxFit && Math.abs(g2.d - g2.oxNet) <= lim) big = false; } catch (eO) {}
   return { d: d, big: big };
@@ -6959,7 +7136,7 @@ function parseSlipPages(pages){
    Üstteki saat bölümü "à" ile veya "à" olmadan ("8:00 à 200,00%", "8:00 100,00%", "8,00 15,00", "1e Kerstdag", "Feestdag 100%") gelebilir. */
 function slipHolLines(top, other, ws){
   var out = [], idx = {}, hasHol = false, hi = 0;
-  try { hasHol = holsIn(ws).length > 0; var S = SET(); hi = Math.max(+S.mIrr || 0, +S.mOver || 0) * 100; } catch (e) {}
+  try { hasHol = holsIn(ws, 21).length > 0; /* v175: tatil saatleri birkaç hafta sonraki bordroda da gelebilir */ var S = SET(); hi = Math.max(+S.mIrr || 0, +S.mOver || 0) * 100; } catch (e) {}
   top.forEach(function(l){
     var m = /^((?:[12]e\s+)?[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()%]*?)\s+(-?\d+(?::\d\d|,\d\d))(?:\s+(?:[^\d\s%]+\s+)?(\d+(?:[.,]\d+)?)\s*%)?\s+(\d+,\d\d)\s+(-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d\d)(?:\s|$)/.exec(l); if (!m) return;
     var pInLb = !m[3] ? /(\d+(?:[.,]\d+)?)\s*%/.exec(m[1]) : null;
@@ -7644,6 +7821,8 @@ function otLearn(ch){
     var mt = me.norm + me.irr + me.over, tt = (+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0);
     if (!me.any || tt < 16 || Math.abs(mt - tt) > 0.3) return;
     var extra = (+hh.over || 0) - me.over, lim = cand === null ? base : cand;
+    /* v175: 24/31 Aralık çalışılmışsa %185 saatler o günün zammı olabilir; fazla mesai sınırı bu haftadan öğrenilmez */
+    if (evesIn(w).some(function(h){ return weekEntries(w, 'done').some(function(e){ return e.date === h.d && (e.type === 'shift' || e.type === 'manual'); }); })) return;
     if (extra > 0.2){
       /* Bordrodaki %185 saati veren sınırı ara (Pazar gecesi gibi zaten %185 olan saatlerle çakışabilir); 45'e en yakın eşleşen seçilir */
       var best = null;
@@ -8420,10 +8599,10 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.3', d: '2026-12-24', tr: ['[new] Üst görseldeki ve kazanç kartındaki yel değirmenleri artık dönüyor', '[ui] Günlük Vardiyalar: bugünü gösteren ok daha büyük, yeşil ve parlıyor', '[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
-    en: ['[new] The windmills in the top picture and the earnings card now turn', '[ui] Daily shifts: the arrow marking today is bigger, green and glowing', '[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
-    nl: ['[new] De windmolens in de afbeelding bovenaan en op de loonkaart draaien nu', '[ui] Dagelijkse diensten: de pijl bij vandaag is groter, groen en licht op', '[calc] Loonstroken waarvan de tabel doorloopt op pagina twee worden nu gelezen', '[calc] Een eenmalige bonus verandert de schatting van volgende week niet meer', '[calc] Kleding- en maaltijdvergoeding tellen niet meer als autotoeslag', '[calc] Verrekeningen en inhoudingen met een andere minnotatie worden goed gelezen', '[new] Verschil met loonstrook: extra regels zoals bonus of ziekengeld worden nu bij naam genoemd', '[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
-    pl: ['[new] Wiatraki na górnym obrazku i na karcie zarobków teraz się obracają', '[ui] Zmiany dzienne: strzałka przy dzisiejszym dniu jest większa, zielona i świeci', '[calc] Paski z tabelą przechodzącą na drugą stronę są teraz odczytywane', '[calc] Jednorazowa premia nie zmienia już szacunku na kolejny tydzień', '[calc] Dodatek na odzież lub posiłki nie jest już liczony jako dodatek za auto', '[calc] Rozliczenia i potrącenia z inaczej zapisanym minusem są odczytywane poprawnie', '[new] Różnica na pasku: dodatkowe pozycje, np. premia lub chorobowe, są teraz podane z nazwy', '[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
+  { n: '3.3', d: '2026-12-24', tr: ['[new] Bordro farkı: 24 ve 31 Aralık akşamı ya da bütün gün ek ücretli ödendiyse sebep olarak yazılıyor', '[new] Sonradan gelen bayram ödemesinin hangi güne ait olduğu gösteriliyor', '[new] Üst görseldeki ve kazanç kartındaki yel değirmenleri artık dönüyor', '[ui] Günlük Vardiyalar: bugünü gösteren ok daha büyük, yeşil ve parlıyor', '[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
+    en: ['[new] Payslip gap: extra pay for the evening or whole day of 24 and 31 December is now named as the cause', '[new] Holiday pay that arrives later now shows which day it belongs to', '[new] The windmills in the top picture and the earnings card now turn', '[ui] Daily shifts: the arrow marking today is bigger, green and glowing', '[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
+    nl: ['[new] Verschil met loonstrook: toeslag voor de avond of hele dag van 24 en 31 december wordt nu als oorzaak genoemd', '[new] Bij feestdaggeld dat later komt, zie je bij welke dag het hoort', '[new] De windmolens in de afbeelding bovenaan en op de loonkaart draaien nu', '[ui] Dagelijkse diensten: de pijl bij vandaag is groter, groen en licht op', '[calc] Loonstroken waarvan de tabel doorloopt op pagina twee worden nu gelezen', '[calc] Een eenmalige bonus verandert de schatting van volgende week niet meer', '[calc] Kleding- en maaltijdvergoeding tellen niet meer als autotoeslag', '[calc] Verrekeningen en inhoudingen met een andere minnotatie worden goed gelezen', '[new] Verschil met loonstrook: extra regels zoals bonus of ziekengeld worden nu bij naam genoemd', '[new] De terugknop van je telefoon sluit nu het open venster in plaats van de app', '[ui] Instellingen › Taal: knoppen vallen op telefoons niet meer buiten het vak', '[ui] Mijn spaargeld en dienstknoppen: afgekapte teksten op smalle schermen hersteld', '[fix] Spelling en vertaling verbeterd (Turks, Engels, Nederlands, Pools)'],
+    pl: ['[new] Różnica na pasku: dodatek za wieczór lub cały dzień 24 i 31 grudnia jest teraz podawany jako przyczyna', '[new] Przy późniejszym dodatku świątecznym widać, którego dnia dotyczy', '[new] Wiatraki na górnym obrazku i na karcie zarobków teraz się obracają', '[ui] Zmiany dzienne: strzałka przy dzisiejszym dniu jest większa, zielona i świeci', '[calc] Paski z tabelą przechodzącą na drugą stronę są teraz odczytywane', '[calc] Jednorazowa premia nie zmienia już szacunku na kolejny tydzień', '[calc] Dodatek na odzież lub posiłki nie jest już liczony jako dodatek za auto', '[calc] Rozliczenia i potrącenia z inaczej zapisanym minusem są odczytywane poprawnie', '[new] Różnica na pasku: dodatkowe pozycje, np. premia lub chorobowe, są teraz podane z nazwy', '[new] Przycisk wstecz w telefonie zamyka teraz otwarte okno zamiast wychodzić z aplikacji', '[ui] Ustawienia › Język: przyciski nie wychodzą już poza ramkę na telefonie', '[ui] Moje oszczędności i przyciski zmian: poprawiono ucięte teksty na wąskich ekranach', '[fix] Poprawki pisowni i tłumaczeń (turecki, angielski, niderlandzki, polski)'] },
   { n: '3.2', d: '2026-12-23', tr: ['[new] Bordro farkı: molayı bordrodan farklı girdiysen sebep olarak gösteriliyor', '[calc] Eşitlemeyle gelen bordroda araç eki artık iki kez sayılmıyor; fark hemen doğru çıkıyor', '[new] Bordro farkı: araç eki eksik gün ödendiyse uyarı gösteriliyor', '[ui] Modern tasarım: üst görselde artık yel değirmenleri, köprüler ve Hollanda’nın ünlü yapıları var'],
     en: ['[new] Payslip difference: a break entered differently from the payslip is now shown as the cause', '[calc] Vehicle allowance is no longer counted twice on payslips that arrive by sync; the difference is right immediately', '[new] Payslip difference: a notice appears when the vehicle allowance was paid for fewer days', '[ui] Modern design: the top picture now shows windmills, bridges and famous Dutch landmarks'],
     nl: ['[new] Verschil loonstrook: een anders ingevulde pauze wordt nu als oorzaak getoond', '[calc] Autotoeslag telt niet meer dubbel bij loonstroken die via synchronisatie binnenkomen; het verschil klopt meteen', '[new] Verschil loonstrook: melding als de autotoeslag voor minder dagen is betaald', '[ui] Modern ontwerp: bovenaan staan nu molens, bruggen en bekende Nederlandse gebouwen'],

@@ -194,7 +194,7 @@ function makeSandbox(initLang, initDateIso, htmlText) {
 
   // Instrument the main app IIFE to export internal functions for adversarial white-box + DOM testing
   const hook = `
-  window.__SP__ = {
+  window.__SP__ = { gapWhy: gapWhy,
     mergeSlip: mergeSlip, mergeStates: mergeStates, healSlipAddOn: healSlipAddOn, ugOnceDue: ugOnceDue, ugItemWeeklyAt: ugItemWeeklyAt, slipDiagnose: slipDiagnose, renderNyNote: renderNyNote, tourSteps: tourSteps, tourBtnHTML: tourBtnHTML, parseSlipPages: parseSlipPages, splitSlipPages: splitSlipPages, holNoticeHTML: holNoticeHTML, holsIn: holsIn, holSplit: holSplit, oneOffLb: oneOffLb, slipRates: slipRates, SETw: SET, healSlipDriver: healSlipDriver, drvFromSlip: drvFromSlip, holGross: holGross, gapWhyF: gapWhy, gapWhyH: gapWhyHTML,
     getState: function(){ return state; },
     setState: function(s){ state = normalize(s); },

@@ -47,7 +47,7 @@ ALL_LINE_KEYS = [
     'extraIns', 'extraTravel'
 ]
 
-HOL_KW = re.compile(r'feest|kerst|nieuwjaar|paas|pasen|pinkster|hemelvaart|koningsdag|bevrijdingsdag', re.I)
+HOL_KW = re.compile(r'feest|kerst|nieuwjaar|oude?jaar|\b24[\s-]*dec|paas|pasen|pinkster|hemelvaart|koningsdag|bevrijdingsdag', re.I)
 
 
 def r2(x: float) -> float:
@@ -272,7 +272,7 @@ def corr_tr(name: str) -> str:
 def slip_hol_lines(top: list, other: list, ws: str, max_reg_pct: float = 185.0) -> list:
     out = []
     idx = {}
-    has_hol = len(hols_in(ws)) > 0
+    has_hol = len(hols_in(ws, 21)) > 0  # v175: tatil saatleri birkaç hafta sonraki bordroda da gelebilir
     top_re = re.compile(
         r'^((?:[12]e\s+)?[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()%]*?)\s+'
         r'(-?\d+(?::\d\d|,\d\d))'

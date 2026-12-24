@@ -1084,6 +1084,39 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   ok(/\.dayhead \.d \.tarrow\{position:relative;width:16px;height:19px;font-size:0;color:var\(--good\)/.test(css) && /prefers-reduced-motion:no-preference\)\{\.dayhead \.d \.tarrow\{animation:tmove/.test(css) && !/tglow|\.tarrow[^{]*\{[^}]*(box-shadow|drop-shadow|blur)/.test(css) && (css.match(/--tsh:#/g) || []).length === 3, 'v174: today arrow is green, crisp (no outer glow) and moves only when motion is allowed');
   ok(/\.dayhead \.d \.tarrow\{font-style:normal;color:var\(--accent\);font-size:12px/.test(base), 'v173: old design keeps its arrow');
 }
+// v175: 24/31 Aralık akşamı ya da bütün gün zamlı ödenirse, iş erken biterse, para sonradan gelirse fark doğru açıklanır; tahmin ve ayarlar değişmez
+{
+  const { sp } = makeSandbox('tr', '2026-12-24'), W = '2026-12-21', R = 15, eu = v => v.toFixed(2).replace('.', ','), hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+  const sh = (d, st, en) => ({ id: 'e' + d, date: d, type: 'shift', shift: 'late', start: st, end: en, breakMin: 30, u: 1 }), strip = h => String(h).replace(/<[^>]+>/g, '');
+  const paper = (ws, num, n, i, o, s2, ex, net) => {
+    const top = [`Loon normale uren ${hm(n)} 15,00 ${eu(n * R)}`], wi = i * R * 1.5 + s2 * R * 2, tab = ['Omschrijving R T', `Loon normale uren 7T ${eu(n * R)}`];
+    if (i) top.push(`Loon onregelmatige uren ${hm(i)} à 150,00% 15,00 ${eu(i * R * 1.5)}`); if (s2) top.push(`Loon onregelmatige uren ${hm(s2)} à 200,00% 15,00 ${eu(s2 * R * 2)}`); if (o) top.push(`Loon overwerkuren ${hm(o)} à 185,00% 15,00 ${eu(o * R * 1.85)}`);
+    if (wi) tab.push(`Loon onregelmatige uren 7T ${eu(wi)}`); if (o) tab.push(`Loon overwerkuren 7T ${eu(o * R * 1.85)}`); (ex || []).forEach(q => { top.push(`${q[0]} ${hm(q[2])} à 100,00% 15,00 ${eu(q[1])}`); tab.push(`${q[0]} 7T ${eu(q[1])}`); });
+    const pay = eu(net || Math.round((n * R + wi + o * R * 1.85) * 70) / 100), dm = s => s.split('-').reverse().join('-'); return [[`Periode: ${dm(ws)} t/m ${dm(sp.addDays(ws, 6))}`, 'Nummer loonspecificatie : ' + num].concat(top, tab, ['Netto loon ' + pay, 'Netto te betalen ' + pay]), ['Te betalen € ' + pay]];
+  };
+  const run = (end, more, p, lang, day) => {
+    sp.setLang('tr'); sp.setState({ entries: [0, 1, 2].map(d => sh(sp.addDays(W, d), '14:30', '00:00')).concat([sh('2026-12-24', '14:30', end)], more || []), slips: {}, settings: { housingMode: 'none', insMode: 'self', driverAns: 'no', driverMode: 'off', rate: R }, ui: {}, updated: 1 }); sp.setToday(day || '2026-12-31');
+    const r = sp.parseSlipPages(p); ok(!r.err, 'v175 slip parsed: ' + (r.err || '')); r.slip.source = 'pdf'; sp.getState().slips = { [r.ws]: r.slip }; sp.setLang(lang || 'tr'); const g = sp.gapWhy(r.ws), w = strip(sp.gapWhyHTML(r.ws)), d = sp.slipDiagnose(r.ws), all = w + (d ? strip(d.title + d.body + d.act) : '');
+    ok(!/NaN|undefined|null/.test(all), 'v175 clean text ' + (lang || 'tr')); if (lang && lang !== 'tr') ok(!/[ğşıİĞŞ]/.test(all), 'v175 no Turkish in ' + lang); sp.setLang('tr'); return { g, w, d, r };
+  };
+  /* 3 gün × (7:00 + 2:00 gece) = 21 + 6; 24 Aralık 14:30–00:00 = 9:00 saat */
+  const LG4 = ['tr', 'en', 'nl', 'pl'];
+  [[1080, 'irr', 24, 12, 0, 0, 6], [1080, 'sp', 24, 6, 0, 6, 6], [1020, 'over', 23, 6, 7, 0, 7], [0, 'sp', 21, 6, 0, 9, 9], [0, 'irr', 21, 15, 0, 0, 9]].forEach((c, k) => LG4.forEach(l => {
+    const o = run('00:00', [], paper(W, 60 + k, c[2], c[3], c[4], c[5]), l), e = o.g && o.g.eve; ok(!!e && !!e.o && e.o.T === c[0] && e.o.k === c[1] && Math.abs(e.z - c[6]) < 0.04 && !e.ch, 'v175 24 Dec extra pay found ' + c.join() + ' ' + l);
+    ok(/🎄/.test(o.w) && (!c[0] || o.w.includes(c[0] === 1080 ? '18:00' : '17:00')), 'v175 text names the evening ' + l); if (e) { eq(Math.round(Object.values(e.fx).reduce((a, v) => a + v, 0) * 100), Math.round(e.tot * 100), 'v175 parts add up'); ok(e.fx.eve > 0, 'v175 extra pay is positive'); } ok(!!o.d && /🎄/.test(o.d.title), 'v175 info box');
+  }));
+  { const o = run('00:00', [], paper(W, 70, 24, 8.25, 0, 0)), e = o.g.eve; ok(!!e && e.ch && e.to === '20:15' && e.o && e.o.T === 1080, 'v175 forgotten early finish + evening pay ' + (e && e.to)); ok(/20:15/.test(o.w) && /gün kartından düzelt/.test(o.d.act), 'v175 asks to fix the end time'); }
+  { const o = run('20:15', [], paper(W, 71, 24, 6, 0, 2.25)), e = o.g.eve; ok(!!e && !e.ch && e.o.T === 1080 && Math.abs(e.z - 2.25) < 0.04, 'v175 early finish entered correctly'); }
+  { const o = run('00:00', [sh('2026-12-26', '14:30', '22:00')], paper(W, 72, 24, 6, 0, 13)), e = o.g.eve; ok(!!e && e.o && e.o.T === 1080 && e.hp === 'sp', 'v175 24 Dec evening + 26 Dec both at 200%'); }
+  { run('00:00', [], paper(W, 73, 28, 8, 0, 0)); const net = sp.weekResult(W, 'done').est.payable, o = run('00:00', [], paper(W, 73, 28, 8, 0, 0, [], net)); eq(o.g.eve || null, null, 'v175 nothing invented when hours match'); ok(!!o.d && /📅/.test(o.d.title) && /ayrı bir bordroyla/.test(o.d.act), 'v175 reminds that extra pay may come later'); const o2 = run('00:00', [], paper(W, 73, 28, 8, 0, 0, [], net), 'tr', '2027-03-01'); ok(!o2.d || !/ayrı bir bordroyla/.test(o2.d.act), 'v175 reminder ends after six weeks'); }
+  { const o = run('00:00', [], paper(W, 78, 28.5, 7.5, 0, 0)); ok(!(o.g.eve && o.g.eve.o), 'v175 a small mix-up on two days is not called extra pay'); }
+  { const o = run('00:00', [], paper('2026-12-28', 74, 21, 6, 0, 0, [['Toeslag feestdagen', 90, 6]])); ok(Array.isArray(o.r.slip.hol) && o.r.slip.hol.length === 1, 'v175 later holiday line read'); [28, 29, 30].forEach(d => sp.getState().entries.push(sh('2026-12-' + d, '14:30', '00:00'))); const w = strip(sp.gapWhyHTML('2026-12-28')); ok(/24 Ara 18:00 sonrası 6:00 saat/.test(w), 'v175 payment in the next week is linked to 24 Dec: ' + w.slice(0, 160)); }
+  { const r = sp.parseSlipPages(paper('2027-01-04', 75, 27, 6, 0, 6)); ok(r.slip.hol && r.slip.hol.length === 1 && Math.abs(r.slip.hours.irr - 6) < 0.03, 'v175 200% hours in a January payslip are not counted as 150% hours'); }
+  { run('00:00', [], paper(W, 76, 23, 6, 7, 0)); const b = sp.SETw(W).otWeekH; sp.autoFromSlips(false); eq(sp.SETw(W).otWeekH, b, 'v175 overtime limit is not learned from 24 Dec'); }
+  sp.setState({ entries: [0, 1, 2, 3].map(d => sh(sp.addDays(W, d), '14:30', '00:00')), slips: {}, settings: {}, ui: {}, updated: 1 }); sp.setToday('2026-12-24', '12:00'); const e0 = sp.weekResult(W, 'all').est.payable;
+  LG4.forEach(l => { sp.setLang(l); const h = strip(sp.holNoticeHTML(W, sp.SETw(W))); ok(/18:00/.test(h) && !/NaN|undefined/.test(h), 'v175 notice mentions the evening ' + l); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(h), 'v175 notice no Turkish ' + l); }); sp.setLang('tr'); eq(sp.weekResult(W, 'all').est.payable, e0, 'v175 notice does not change the estimate');
+  ok(/oude\?jaar/.test(html) && /oude\?jaar/.test(fs.readFileSync(path.join(__dirname, 'pdf_parser.py'), 'utf8')), 'v175 same holiday words in both payslip readers');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);
