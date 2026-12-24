@@ -1069,6 +1069,15 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   const learn = (n) => { sp.setState({ entries: [], slips: {}, settings: { rate: 15, driverAns: 'no', driverMode: 'off' }, ui: {}, updated: 1 }); for (let i = 0; i < 5; i++) { const ws = sp.addDays('2026-11-02', 7 * i), dm = (d) => sp.addDays(ws, d).split('-').reverse().join('-'), r = read(page([], 0, 20 + i, dm(0), dm(6)))[0]; if (n.includes(i)) { r.slip.other = [{ l: 'Bonus', a: 100, s: 'bruto' }]; r.slip.lines.advPay = 40; r.slip.lines.vacGeld = 80; r.slip.lines.gross = 750; } sp.applySlip(r); sp.autoFromSlips(false); } const s = sp.getState().settings; return [s.adv, s.vacPct]; };
   eq(J(learn([4])), J(learn([])), 'v171: a one-off bonus week does not change learned rates'); ok(JSON.stringify(learn([2, 3, 4])) !== JSON.stringify(learn([])), 'v171: a repeating line is learned');
 }
+// v172: dönen yel değirmenleri
+{
+  const css = html.slice(html.indexOf('<style id="cssModern">'), html.indexOf('</style>', html.indexOf('<style id="cssModern">'))), base = html.slice(0, html.indexOf('<style id="cssModern">'));
+  ok(/\.mill\{display:none\}/.test(base) && /\.mill\{display:block/.test(css), 'v172: windmill blades exist only in the modern design');
+  ok(/@media \(prefers-reduced-motion:no-preference\)\{\.mill-top\{animation:millT/.test(css) && (css.match(/animation:mill/g) || []).length === 2, 'v172: no rotation when reduced motion is set');
+  eq((css.match(/--mlt:#/g) || []).length, 3, 'v172: blade colours in every theme'); eq((html.match(/id="millTop"/g) || []).length, 1, 'v172: one top windmill');
+  for (const s of [...html.matchAll(/--sil(?:-top|-ph):url\('data:image\/svg\+xml,(.*?)'\)/g)].map((m) => decodeURIComponent(m[1]))) ok(!/rotate\(24\)|id="v"/.test(s), 'v172: static blades are removed from the picture');
+  for (const lang of ['tr', 'pl']) { const { sp, els } = makeSandbox(lang, '2026-12-24'); sp.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); sp.renderHero(); eq((els.hero.innerHTML.match(/mill-hero/g) || []).length, 1, 'v172: the pay card has one turning windmill'); }
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

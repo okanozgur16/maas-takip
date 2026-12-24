@@ -6,6 +6,9 @@
 
 ---
 
+## v172 (`2026-12-24-shiftpay-v172`) — **Claude Pro** — Üst görselde ve para kartında yel değirmeni dönüyor
+- Hesaplamaya dokunulmadı; görsellerin kanat dışındaki çizimi aynı. Ayrıntı `AI-CONTEXT.md` v172.
+
 ## v171 (`2026-12-24-shiftpay-v171`) — **Claude Pro** — Bordro okuma/öğrenme düzeltmeleri
 - 2. sayfaya taşan tablo, Verrekening satırı, araç eki karışması, tek seferlik prim, eksi yazılışları. Uygulama ve `pdf_parser.py` birlikte değişti; ayrıntı `AI-CONTEXT.md` v171.
 

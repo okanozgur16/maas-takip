@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-24-shiftpay-v171`
+- **Aktif Sürüm:** `2026-12-24-shiftpay-v172`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v172 Değişiklikleri (Claude Pro) — Dönen yel değirmenleri (yalnız modern tasarım)
+- Kanatlar SVG görsellerden çıkarıldı; ayrı iki küçük parça döner: `#millTop` (sabit, manzaradaki değirmenin göbeğinde) ve `millHero()` (para kartında, kart yenilenince kaldığı açıdan sürer). Renk `--mlt`/`--mlc`. Görselde değirmenin yeri değişirse `.mill-top` / `.mill-hero` konumları da güncellenmeli.
+- `millWatch` ekranda görünmeyen kanadı durdurur; `prefers-reduced-motion` açıksa dönmez; eski tasarımda ve yazdırmada gizli.
 
 ## v171 Değişiklikleri (Claude Pro) — Bordro okuma ve öğrenme düzeltmeleri (sahip onayıyla)
 - **Okuma:** `slipNorm` (eksi yazılışları), `slipPages` (tablo sonraki sayfaya taşarsa birleştirir; tek sayfada hiçbir şey değişmez), `splitSlipPages` (aynı numaralı devam sayfası yeni bordro sayılmaz), `slipProve` (satırlar bordronun kendi toplamlarını tutmuyorsa ve **tek** bir yorum kuruşu kuruşuna kapatıyorsa uygular; birden çok yorum varsa dokunmaz; `corr` varsa çalışmaz), `slipSafe` (Verrekening/Afrekening/geboorteverlof serbest). Aynısı `automation/pdf_parser.py` içinde; ikisi birebir aynı sonucu vermeli.
