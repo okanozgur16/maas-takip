@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v177`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v178`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v178 Değişiklikleri (Burayı oku: adım adım anlatım)
+
+- **Yardım metni baştan yazıldı (5 dil):** `hlSec(başlık, adımlar, notlar)` yardımcı fonksiyonu; her konu başlık + numaralı "nasıl yapılır" adımları + kısa notlar. `USE_TIPS_SHARED` 12 konu, `HELLO_PRIVACY_LOCAL` "kayıtlarım kaybolmasın" + gizlilik. Adımlardaki düğme adları ekrandakiyle birebir aynı; **bir düğmenin adını değiştirirsen yardım metnini de değiştir** (denetim v178 yakalar).
+- **Planbition maddesi:** "yalnızca Planbition’a gönderilir" ifadesi kullanıcının isteğiyle kaldırıldı; şifrenin cihazda şifreli saklandığı yazıyor.
+- **Küçük düzeltme:** İngilizcede Planbition penceresinin başlığı Türkçe kalıyordu. Hesaplamaya dokunulmadı.
 
 ## v177 Değişiklikleri (Claude Pro) — "Burayı oku" güncellendi
 - Beş dilde: bordro farkının sebebi, bayram/özel gün ek ücreti, dil/tema/tasarım seçimi eklendi; sekme adları telefondakiyle aynı ("Döküm", "Özet & Birikim").

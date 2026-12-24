@@ -6,6 +6,12 @@
 
 ---
 
+## v178 (`2026-12-25-shiftpay-v178`) — **Claude Pro** — Burayı oku adım adım yazıldı
+
+- "Burayı oku" 5 dilde başlık + numaralı adımlarla yeniden yazıldı (`hlSec`), hiçbir bilgi çıkarılmadı; yeni konular: vardiya düzeltme, Planbition’ın yalnızca bu/gelecek haftalarda çalışması, ayarların yeri, yedek ve iki cihaz kullanımı.
+- Planbition maddesindeki "gönderilir" ifadesi kaldırıldı (kullanıcı isteği). İngilizce Planbition pencere başlığı çevrildi.
+- Denetime v178 bloğu eklendi: yardımda geçen düğme adları gerçek etiketlerle karşılaştırılır. Hesaplama değişmedi.
+
 ## v177 (`2026-12-25-shiftpay-v177`) — **Claude Pro** — "Burayı oku" ve bildirim ayarındaki eski/yanlış bilgiler düzeltildi
 - Yalnız metin; hesaplama ve bildirim davranışı aynı. Ayrıntı `AI-CONTEXT.md` v177.
 
