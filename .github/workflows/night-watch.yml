@@ -1,0 +1,37 @@
+name: Gece nöbeti
+
+# Her gece bir kez (UTC 01:41 → Hollanda 02:41 / 03:41). Herkese açık depoda standart GitHub makinesi ücretsizdir.
+# Sorunsuz gecede Cloudflare'e tek statik istek gider; Worker, KV ve Firebase kullanılmaz. Yapay zekâ/token kullanmaz.
+on:
+  schedule:
+    - cron: '41 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: night-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Askerleri koştur
+        env:
+          NW_OUT: /tmp/gece.json
+        run: node automation/night_watch.js --canli
+      - name: Sorun varsa sahibin gelen kutusuna yaz (tek KV yazımı)
+        if: failure()
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          [ -f /tmp/gece.json ] || exit 0
+          curl -sS -o /dev/null -w "KV yazımı: %{http_code}\n" -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/3bf7fc774af3ec087fc3d01b6856c0bd/storage/kv/namespaces/9f5663780da9445ebbfc175d3d0fa1dd/values/r%3Agecenobeti?expiration_ttl=691200" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data-binary @/tmp/gece.json

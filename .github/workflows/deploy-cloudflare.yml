@@ -127,6 +127,7 @@ jobs:
               assert not re.search(pat, html), f"Forbidden leak ({desc}) detected in index.html!"
           print("[OK] Zero secret/PII leaks")
           EOF
+          node automation/bug_memory.js
           node automation/adversarial_audit.js
           node automation/army_100k.js --fast
           node automation/simulate_users.js 15 3

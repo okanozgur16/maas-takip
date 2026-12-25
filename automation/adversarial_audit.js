@@ -1146,7 +1146,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(T.includes('<b>' + tx('Döküm') + ' › ' + tx('Bordro kontrolü') + '</b>'), `v177 ${l}: help names the payslip check table`);
     for (const x of ['Fark nereden geliyor?', 'Planlanan vardiyalara göre bildirim', 'Sorun bildir']) ok(T.includes(lab(x, l)), `v177 ${l}: help names "${lab(x, l)}"`);
     ok(T.includes(lab('Ayarlar', l) === 'YOK:Ayarlar' ? tx('Ayarlar') : lab('Ayarlar', l)) && T.includes(lab('Bildirimler', l)), `v177 ${l}: help names Settings and Notifications`);
-    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))), `v177 ${l}: privacy covers Planbition`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 55, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
+    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))), `v177 ${l}: privacy covers Planbition`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 59, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
   }
   const card = plain.slice(plain.indexOf('function ntfCardHTML'), plain.indexOf('var OWNER_HASH')); ok(/isOwner\(\) \? L\('Vardiya & Planbition/.test(card) && (card.match(/Planbition/g) || []).length <= 5, 'v177: Planbition alerts are only promised to the owner');
 }
@@ -1272,6 +1272,60 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 {
   const pcs = [...html.matchAll(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g)].map(m => decodeURIComponent(m[1])), all = n => [...html.matchAll(new RegExp('--' + n + ':([^;]+);', 'g'))].map(m => m[1]);
   pcs.forEach((p, i) => { const f = [...p.matchAll(/<g fill="(#\w+)" color/g)].map(m => m[1]); eq([all('skb')[i], all('mlt')[i], all('skl')[i], all('skh')[i], '0' + all('skw')[i]].join(), [f[0], f[1], /<path fill="(#\w+)" d="M0 150/.exec(p)[1], /stop-color="(#\w+)"\/><stop offset="1"[^>]*stop-opacity="0"\/><\/linearGradient><path fill="url\(#n\)"/.exec(p)[1], '0' + /fill-opacity="(\S+?)"/.exec(p)[1]].join(), `v187: phone picture colours match theme block ${i}`); });
+}
+// v188: jaaropgaaf (okuma, vergi iadesi, karşılaştırma, eşitleme) ve tatil saati (kullanılan/kalan, 40 saate tamamlama)
+{
+  const V = {
+    a: ['Jaaropgave 2026 voor', 'A. Voorbeeld', 'Dorpsstraat 1', 'Burgerservicenummer : 123456782', 'Loon loonbelasting/volksverzekeringen : 24310', 'Ingehouden loonbelasting/premie volksverz. (loonheffing) : 3122', 'Verrekende arbeidskorting : 4801', 'Werkgeversheffing Zorgverzekeringswet : 1500', 'Voorbeeld Personeelsdiensten B.V.', 'TOELICHTING', 'Verrekende arbeidskorting 9999'],
+    b: ['JAAROPGAAF 2026', 'Fiscaal loon € 24.310,00', 'Ingehouden loonheffing € 3.122,00', 'Verrekende arbeidskorting € 4.801,00', 'Loonheffingskorting toegepast Ja per 01-01-2026'],
+    c: ['Jaaropgaaf', 'Periode 01-01-2026 t/m 31-12-2026', 'Loon voor de loonbelasting/volksverzekeringen (kolom 14) 24.310', 'Ingehouden loonbelasting/premie volksverzekeringen (kolom 15) 3.122', 'Arbeidskorting (kolom 18) 4.801'],
+    d: ['Jaaropgaaf over het jaar 2026', 'Loon voor de loonheffingen', '24.310', 'Ingehouden loonheffing', '3.122', 'Verrekende arbeidskorting', '4.801'],
+    e: ['Jaaropgave 2026', 'Loon LB/PH 24310,00', 'Loonheffing 3122,00', 'Arbeidskorting 4801,00']
+  };
+  const day = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }, dmy = i => i.split('-').reverse().join('-');
+  const { sp: S0 } = makeSandbox('tr', '2027-02-10');
+  for (const k of Object.keys(V)) { ok(S0.jaarIs([V[k]]), `v188: format ${k} is recognised as jaaropgaaf`); const o = S0.jaarFromPages([V[k]])[0]; eq([o.y, o.lw, o.lh, o.ak].join(), '2026,24310,3122,4801', `v188: format ${k} amounts`); }
+  ok(!S0.jaarIs([['Loonspecificatie', 'Periode: 01-06-2026 t/m 07-06-2026', 'Netto te betalen 300,00', 'U ontvangt de jaaropgaaf in januari']]), 'v188: a payslip mentioning jaaropgaaf stays a payslip');
+  // resmî formülle elle hesap
+  near(S0.jaarTax(2026, 24310, 0, 1).due, 24310 * 0.3575 - 3115 - (996 + 0.31009 * (24310 - 11965)), 0.02, 'v188: 2026 tax'); near(S0.jaarTax(2024, 45000, 0, 1).due, 0.3697 * 45000 - (3362 - 0.0663 * (45000 - 24812)) - (5532 - 0.0651 * (45000 - 39957)), 0.02, 'v188: 2024 tax');
+  eq(S0.jaarTax(2025, 20000, 5000, 1).ak, 5000, 'v188: a higher employer arbeidskorting is taken over'); eq(S0.jaarTax(2025, 20000, 9000, 1).ak, 5599, 'v188: but not above the maximum'); eq(S0.jaarTax(2021, 20000, 0, 1), null, 'v188: unknown year gives no estimate');
+  for (const y of [2024, 2025, 2026, 2027]) { let last = -1; for (let w = 0; w <= 90000; w += 500) { const d = S0.jaarTax(y, w, 0, 1).due; ok(d >= last - 0.01 && isFinite(d), `v188: ${y} tax rises with income at ${w}`); last = d; ok(S0.jaarTax(y, w, 0, 0.5, false).due >= S0.jaarTax(y, w, 0, 0.5, true).due - 0.01, `v188: ${y} part-year range order at ${w}`); } }
+  const txt = o => { const m = v => { const [i, f] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+$)/g, '.') + ',' + f; }, L = o.L, hh = v => { const q = Math.round(v * 60); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); }, r = (n, v) => v ? [n + ' ' + m(v)] : [];
+    return [[`Periode: ${dmy(o.ws)} t/m ${dmy(day(o.ws, 6))}`, 'Nummer loonspecificatie : ' + o.num, 'Datum verloning : ' + dmy(day(o.ws, 10))].concat(o.h ? [`Loon normale uren ${hh(o.h)} ${m(o.rate)} ${m(L.wN)}`] : [], ['Omschrijving R T'], r('Loon normale uren 7T', L.wN), r('Vakantiedagen 7T', L.vacPay), r('Vakantiegeld 7T', L.vacGeld), r('Belaste ADV-toeslag X 7B', L.advPay), r('Pensioencompensatie 7T', L.pensComp), r('ET-uitruil huisvesting 7T', -L.housingGross), ['Totaal bruto loon ' + m(L.gross)], r('PAWW', -L.paww), r('Premie AZV', -L.azv), r('StiPP', -L.stipp), r('WIA-hiaat', -L.wia), r('Loonheffingen (Week wit) T', -L.lbT), r('Loonheffingen (bijz. beloningen wit) B', -L.lbB), r('Gediff. premie Whk', -L.whk), ['Netto loon ' + m(L.netLoon)], r('Inhouding ET-uitruil huisvesting', -L.housingNet), r('Inhouding nutsvoorzieningen', -L.utilities), r('Inhouding verzekeringen', -L.insurance), r('Inhoudinge aanvullende verzekering', -L.extraIns), ['Netto te betalen ' + m(L.payable)]),
+      ['52 - Uitzendbedrijven IB en IIB 7 5 59 ' + m(o.cum.g), '52 - 1234.56.789.L01 5 59 ' + m(o.cum.w) + ' ' + m(o.cum.t), 'Vakantiedagen 7IB + IIB 10,49777% ' + o.bal, 'Premie AZV 12,34 Arbeidskorting ' + m(o.cum.k), 'Te betalen € ' + m(L.payable)]]; };
+  const E = require('./pay_engine2.js');
+  for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) {
+    const { sp, els } = makeSandbox(l, '2026-10-05'), K = Object.assign({}, sp.DEFAULTS, { rate: 16.05, vacPayPct: 0.0182, housingTotal: 147.35, housingGross: 86.71 });
+    sp.setState({ entries: [], slips: {}, settings: { housingMode: 'company' }, ui: {}, updated: 1 }); const cum = { g: 0, w: 0, t: 0, k: 0 }, pct = [];
+    const W = [[37.5, 0, '80:00 4:01 84:01 0:41 83:20', 83 + 20 / 60], [37.5, 0, '83:20 4:01 87:21 87:21', 87.35], [37.5, 0, '87:21 87:21 0:41 86:40', 86 + 40 / 60], [35, 5, '86:40 4:16 90:56 5:38 85:18', 85.3], [0, 20, '85:18 85:18 20:00 65:18', 65.3], [37.5, 0, '1:00 1:00 3:30 -2:30', -2.5]];
+    W.forEach(([w, v, bal, left], i) => {
+      const ws = day('2026-10-05', 7 * i), es = []; for (let d = 0; d < 5 && w; d++) { const q = 480 + w * 12 + 30; es.push({ id: 'v' + i + d, date: day(ws, d), type: 'shift', shift: 'morning', start: '08:00', end: Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') }); }
+      sp.getState().entries.push(...es); sp.setToday(day(ws, 10)); const h = Object.assign({}, E.weekHours(es, K)); h.vac = v * 60 + Math.round((h.n + h.i + h.o) * 0.0182); h.any = true; const L = E.payslip(h, K, { noAutoVac: true });
+      cum.g += L.gross; cum.w += L.netLoon + L.lbT + L.lbB + L.whk; cum.t += L.lbT + L.lbB; cum.k += 50;
+      const r = sp.parseSlipPages(txt({ ws, num: i + 1, L, h: h.n / 60, rate: 16.05, bal, cum })); ok(!r.err, `v188 ${l}: week ${i} payslip is read`); sp.applySlip(r); sp.autoFromSlips(false); pct.push(sp.SETw().vacPayPct);
+      near(sp.getState().ytd.vacBal, left, 0.01, `v188 ${l}: week ${i} balance follows the payslip`); near(sp.getState().slips[ws].vacBal, left, 0.01, `v188 ${l}: week ${i} balance is kept with the slip`);
+      const u = sp.vacUse(ws); near(u.ex, v, 0.03, `v188 ${l}: week ${i} holiday hours used`); eq(u.to40, i === 3, `v188 ${l}: week ${i} topped up to 40`);
+      const dg = v ? sp.slipDiagnose(ws) : null; if (v) ok(dg && /🏖️/.test(dg.title) && !/undefined|NaN/.test(dg.title + dg.body + dg.act), `v188 ${l}: week ${i} explains the holiday hours`);
+      if (i === 3) { const g = sp.gapWhyHTML(ws).replace(/<[^>]+>/g, ''); ok(/🏖️/.test(g) && !/35:00[^0-9]+35:00/.test(g), `v188 ${l}: no "35:00 vs 35:00" nonsense`); }
+    });
+    eq(new Set(pct).size, 1, `v188 ${l}: topping up does not change the learned weekly holiday pay`);
+    // karşılaştırma: jaaropgaaf = bordronun yıl toplamı
+    const id = sp.jaarPut({ y: 2026, emp: 'Test B.V.', lw: Math.floor(cum.w), lh: Math.ceil(cum.t), ak: 300 }), M = sp.jaarMine(2026); near(M.lw, cum.w, 0.02, `v188 ${l}: year wage from the payslip total`); near(M.lh, cum.t, 0.02, `v188 ${l}: year tax from the payslip total`);
+    const same = sp.jaarCmpHTML('2026'); ok(/jr-st ok/.test(same) && !/jr-st warn/.test(same), `v188 ${l}: matching jaaropgaaf is green`);
+    sp.jaarPut({ y: 2026, emp: 'Test B.V.', lw: Math.floor(cum.w) + 500, lh: Math.ceil(cum.t) + 60, ak: 300 }, id); ok(/jr-st warn/.test(sp.jaarCmpHTML('2026')), `v188 ${l}: a real difference is shown`); eq(Object.keys(sp.getState().jaar.docs).length, 1, `v188 ${l}: the same employer and year is replaced, not added`);
+    sp.jaarPut({ y: 2025, emp: '<b>Kötü</b> B.V.', lw: 20000, lh: 2500 }); sp.jaarPut({ y: 2021, emp: '', lw: 9000, lh: 900 });
+    // ekranlar: her yıl, her oturma seçeneği, tarihlerin önü ve arkası
+    for (const y of ['2026', '2025', '2021']) for (const m of [null, 'full', 'part']) for (const t of ['2026-12-25', '2027-02-10', '2027-03-15', '2027-04-20', '2027-06-01', '2032-02-01']) {
+      const J = sp.getState().jaar; if (m) J.res[y] = { m, a: y + '-02-17', b: y + '-12-31', u: 1 }; else delete J.res[y]; sp.JR.yr = y; sp.setToday(t); sp.renderJaar(); const H = els.jaar.innerHTML, P = H.replace(/<[^>]+>/g, ' ');
+      ok(!/undefined|NaN|null|\[object/.test(P) && !/<b>Kötü/.test(H), `v188 ${l} ${y} ${m} ${t}: clean card`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(P.replace(/Kötü/g, '')), `v188 ${l} ${y} ${m} ${t}: no Turkish letters`);
+      for (const k of ['div', 'ul', 'li', 'p', 'table', 'details', 'button']) eq((H.match(new RegExp('<' + k + '[ >]', 'g')) || []).length, (H.match(new RegExp('</' + k + '>', 'g')) || []).length, `v188 ${l} ${y} ${m} ${t}: <${k}> balanced`);
+      eq(/⛔/.test(H), t > (+y + 5) + '-12-31', `v188 ${l} ${y} ${t}: refund period`);
+    }
+    // eşitleme: silinen belge geri gelmez, iki cihazın belgeleri birleşir
+    const A = JSON.parse(JSON.stringify(sp.getState())), B = JSON.parse(JSON.stringify(A)), k0 = Object.keys(A.jaar.docs)[0]; delete A.jaar.docs[k0]; A.del = Object.assign({}, A.del, { ['jaar:' + k0]: Date.now() + 1e6 }); B.jaar.docs['2024-x'] = { y: 2024, lw: 1000, lh: 10, u: 5 };
+    const G = sp.normalize(sp.mergeStates(A, B)); ok(!G.jaar.docs[k0] && G.jaar.docs['2024-x'], `v188 ${l}: sync keeps deletions and merges documents`); ok(!('jaar' in sp.mergeStates({ entries: [], slips: {} }, { entries: [], slips: {} })), `v188 ${l}: nothing is added for users without a jaaropgaaf`);
+    sp.setToday('2026-12-25'); sp.renderYear(); const Y = els.year.innerHTML.replace(/<[^>]+>/g, ' '); ok(!/undefined|NaN|-\d+:-/.test(Y), `v188 ${l}: year card with a negative holiday balance is clean`);
+  }
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);

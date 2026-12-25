@@ -602,6 +602,15 @@ html:not(.ui-classic) .dayhead .d .t-today{background:var(--accent);color:var(--
 .pwa-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pwa-steps{margin:8px 0 2px;padding-left:20px;font-size:13px;line-height:1.45;color:var(--ink)}
 .pwa-steps li{margin:3px 0}
+/* v188: jaaropgaaf + tatil saati notu */
+.jr-doc{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.jr-doc>span:first-child{min-width:0;overflow-wrap:anywhere}
+#jaar a.btn{text-decoration:none}.jr-b{display:flex;gap:8px;flex-wrap:wrap}.jr-q{margin:12px 0 6px;font-size:14px;font-weight:600}.jr-net .v.bad{color:var(--bad)}
+.jr-dt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.jr-dt label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}.jr-dt input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.jr-t{width:100%;border-collapse:collapse;font-size:13.5px}.jr-t th,.jr-t td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.jr-t thead th{font-size:12px;color:var(--muted);font-weight:600}.jr-t tbody th{text-align:left;font-weight:500}.jr-t td.num{white-space:nowrap}#jaar details .v,#jaar details b{white-space:nowrap}.jr-t .ok{color:var(--good);font-weight:700}.jr-t .bad{color:var(--bad);font-weight:700}
+.jr-st{margin:8px 0 0;font-size:13.5px;line-height:1.45}.jr-st.ok{color:var(--good);font-weight:600}.jr-st.warn{padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--c150) 16%,transparent)}
+.jr-ul{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.5}.jr-ul li{margin:4px 0}.jr-form{display:grid;gap:10px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.jr-how{margin-top:10px}.jr-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.jr-r:last-child{border-bottom:0}
+.vac-note{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.45;color:var(--muted)}.vac-note p{margin:0}.vac-note p+p,.vac-note ul{margin:6px 0 0}.vac-note ul{padding-left:18px}.vac-note b{color:var(--ink)}
 .pwa-move{margin:8px 0 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--c150) 16%,transparent)}.hl-tips ol+p.pwa-move:not(.note){color:var(--ink);margin-top:8px}.pwa-tx .pwa-move b{display:inline;font-size:inherit;line-height:inherit}
 .pwatip{margin:14px 0 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.pwatip[hidden]{display:none}.pwatip .btn{margin-top:10px}
 /* v80: dar ekranda (EN uzun metin) çekmece taşmasın */
@@ -679,6 +688,7 @@ html:not(.ui-classic) .maassubtabs button[aria-pressed="true"]{background:var(--
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="brk"],
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="savGoal"],
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="year"],
+html:not(.ui-classic) .grid[data-sub="wk"] [data-card="jaar"],
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="month"],
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="cal"],
 html:not(.ui-classic) .grid[data-sub="wk"] [data-card="slipChk"]{display:none !important}
@@ -688,6 +698,7 @@ html:not(.ui-classic) .grid[data-sub="brk"] [data-card="days"],
 html:not(.ui-classic) .grid[data-sub="brk"] [data-card="goal"],
 html:not(.ui-classic) .grid[data-sub="brk"] [data-card="savGoal"],
 html:not(.ui-classic) .grid[data-sub="brk"] [data-card="year"],
+html:not(.ui-classic) .grid[data-sub="brk"] [data-card="jaar"],
 html:not(.ui-classic) .grid[data-sub="brk"] [data-card="month"],
 html:not(.ui-classic) .grid[data-sub="brk"] [data-card="cal"],
 html:not(.ui-classic) .grid[data-sub="yr"] [data-card="slipChk"]{display:none !important}
@@ -1918,6 +1929,7 @@ try { if (localStorage.getItem('maas-takip-v1-look') === 'old') lookApply(true);
       <div class="cw" data-card="savGoal"><section class="card" id="savGoal"></section></div>
       <div class="cw" data-card="month"><section class="card" id="month"></section></div>
       <div class="cw" data-card="year"><section class="card" id="year"></section></div>
+      <div class="cw" data-card="jaar"><section class="card" id="jaar"></section></div>
     </div>
     <div class="gcol" data-col="r">
       <div class="cw" data-card="days"><section class="card" id="days"></section></div>
@@ -2089,6 +2101,7 @@ try { if (localStorage.getItem('maas-takip-v1-look') === 'old') lookApply(true);
         <details class="mhguide" style="margin-top:6px"><summary>Bordroların e-postana (mail) mı geliyor?</summary><p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Şirketinden e-posta ile gelen PDF bordro ekini telefonuna ya da bilgisayarına indir. Ardından yukarıdaki “PDF bordroyu seç veya buraya bırak” butonuna dokunarak PDF’i seç. Sistem dönemi, saatleri ve park ücretlerini otomatik tanır.</p></details>
         <details class="mhguide"><summary>Bordroların myHolland’da mı? Nasıl indirileceğini gör</summary><ol><li><a href="https://www.myholland.eu/finances" target="_blank" rel="noopener noreferrer">myHolland’ı aç ↗</a>, giriş yap, <b>Finances › Weekly settlement</b> bölümüne gel.</li><li>Eklemek istediğin haftalara (<b>Wk 32, Wk 33…</b>) tek tek dokun; her biri PDF olarak telefonuna ya da bilgisayarına iner.</li><li>Buraya dön, yukarıdaki alana dokun ve indirdiğin PDF’lerin hepsini birlikte seç. Her bordro kendi haftasına yerleşir.</li></ol><small>Aynı haftayı tekrar yüklemek sorun olmaz; bir haftada birden fazla bordro (ör. park ödemesi) varsa hepsini yükle, toplanır. Uygulama myHolland’a kendisi bağlanamaz: tarayıcılar bir sitenin başka bir sitedeki oturumuna erişmesine güvenlik gereği izin vermez. Bu yüzden şifren hiçbir zaman uygulamaya girmez.</small></details>
         <div class="alt-pick"><span>Dosya seçici açılmıyor ya da PDF görünmüyorsa:</span><label class="btn small pickall">Tüm dosyalardan seç<input type="file" id="pdfIn2" class="dropin" multiple aria-label="Tüm dosyalardan seç"></label></div>
+        <p class="note" id="jaarHint" style="margin:0"></p>
         <div class="sliplist" id="slipOut" aria-live="polite"></div>
       </div>
       <div id="slipMan" style="display:none;gap:12px">
@@ -2389,6 +2402,7 @@ function normalize(s){
   s.settings = s.settings || {}; s.entries = Array.isArray(s.entries) ? s.entries : [];
   s.slips = s.slips || {}; s.ytd = s.ytd || b.ytd; s.ytdByYear = (s.ytdByYear && typeof s.ytdByYear === 'object' && !Array.isArray(s.ytdByYear)) ? s.ytdByYear : {};
   s.ui = Object.assign({}, b.ui, s.ui || {});
+  if (s.jaar !== undefined){ if (!s.jaar || typeof s.jaar !== 'object' || Array.isArray(s.jaar)) delete s.jaar; else { var jd = s.jaar.docs && typeof s.jaar.docs === 'object' ? s.jaar.docs : {}; Object.keys(jd).forEach(function(k){ var q = jd[k]; if (!q || !(+q.y > 2000) || !isFinite(+q.lw) || !isFinite(+q.lh)) delete jd[k]; }); s.jaar = { docs: jd, res: s.jaar.res && typeof s.jaar.res === 'object' ? s.jaar.res : {} }; } }
   if (s.ytd && s.ytd.asOf){
     var py0 = ytdYr(s.ytd, s.slips);
     if (py0 && (!s.ytdByYear[py0] || !s.ytdByYear[py0].asOf || ytdNewer(s.ytd, s.ytdByYear[py0]))) s.ytdByYear[py0] = cloneJ(s.ytd);
@@ -2852,6 +2866,13 @@ function mergeStates(a, b){
   var setN = au !== bu ? (au > bu ? a.settings : b.settings) : (aNew ? a.settings : b.settings);
   var out = Object.assign({}, b, a, { entries: ents, slips: sl, settings: setN || {}, setU: Math.max(au, bu), ytd: ytd, ytdByYear: yby, del: del, updated: Math.max(a.updated || 0, b.updated || 0) });
   delete out.pc;
+  /* v188: jaaropgaaf kayıtları belge belge, en son değişen kazanır */
+  var jA = (a.jaar && typeof a.jaar === 'object') ? a.jaar : null, jB = (b.jaar && typeof b.jaar === 'object') ? b.jaar : null;
+  if (jA || jB){
+    var jm = { docs: {}, res: {} };
+    ['docs', 'res'].forEach(function(k){ [jB, jA].forEach(function(j){ var m = (j && j[k]) || {}; Object.keys(m).forEach(function(id){ var v = m[id]; if (!v || typeof v !== 'object' || (k === 'docs' && isDel('jaar:' + id, v.u))) return; var o = jm[k][id]; jm[k][id] = o ? pick(v, o) : v; }); }); });
+    Object.keys(jm.docs).forEach(function(id){ delete del['jaar:' + id]; }); out.jaar = jm;
+  }
   return out;
 }
 /* v164: bordro bu cihaza dosya yüklemeden de gelebilir (eşitleme, diğer cihaz, yedek birleştirme). Yüklemedeki düzeltmeler (başka adla yatan araç eki,
@@ -3413,6 +3434,7 @@ function USE_TIPS_SHARED(){
         'За най-добър резултат добави <b>поне 3 фиша</b>.'], [
         'Ставката, наемът, застраховката, добавката за кола и постоянните редове се научават от фиша сами.',
         'Паркингът и по-късните допълнителни фишове се водят отделно.',
+        'Използваните и оставащите часове отпуск също се четат от фиша; намаляват сами, когато ползваш отпуск или офисът допълни седмицата ти до 40 часа.',
         'Нямаш PDF? Докосни <b>Въведи ръчно</b> и напиши сумите.'])
       + hlSec('⚙️ Как да го настроя за себе си?', [
         'Докосни горе <b>Настройки</b>.',
@@ -3437,6 +3459,11 @@ function USE_TIPS_SHARED(){
         'Отвори раздела <b>Суми и цел</b> (на компютър: <b>Календар и спестявания</b>).',
         'В календара виждаш смените и почивните дни за месеца.',
         'В <b>Моите спестявания и цел</b> напиши целта си; ще видиш кога ще я стигнеш и колко е по актуалния курс.'])
+      + hlSec('📄 Jaaropgaaf и връщане на данък', [
+        'Докосни <b>Добави фиш</b> и избери PDF файла <b>jaaropgaaf</b>, който работодателят дава след края на годината.',
+        'Отвори картата <b>Jaaropgaaf и връщане на данък</b> най-долу в раздела <b>Суми и цел</b>.',
+        'Избери колко време си живял(а) в Нидерландия през годината; ще видиш разликата с фишовете, очакваното връщане и сроковете.'],
+        'Сумата е прогноза; окончателната определя Belastingdienst.')
       + hlSec('🔔 Как да получавам напомняне за смяна?', [
         'На iPhone първо добави приложението на началния екран и го отвори оттам.',
         'Отвори <b>Настройки › Известия</b>, докосни <b>Включи известията</b> и разреши.',
@@ -3472,6 +3499,7 @@ function USE_TIPS_SHARED(){
         'Dla najlepszego wyniku dodaj <b>co najmniej 3 paski</b>.'], [
         'Stawka, czynsz, ubezpieczenie, dodatek za auto i stałe pozycje są odczytywane z paska automatycznie.',
         'Parking i późniejsze dodatkowe paski są liczone osobno.',
+        'Wykorzystane i pozostałe godziny urlopu też są odczytywane z paska; maleją same po urlopie albo gdy biuro uzupełni tydzień do 40 godzin.',
         'Nie masz PDF? Dotknij <b>Wpisz ręcznie</b> i podaj kwoty.'])
       + hlSec('⚙️ Jak dopasować ustawienia do siebie?', [
         'Dotknij u góry <b>Ustawienia</b>.',
@@ -3496,6 +3524,11 @@ function USE_TIPS_SHARED(){
         'Otwórz zakładkę <b>Bilans i cel</b> (na komputerze: <b>Kalendarz i oszczędności</b>).',
         'W kalendarzu widać zmiany i dni wolne w miesiącu.',
         'Na karcie <b>Moje oszczędności i cel</b> wpisz swój cel; zobaczysz, kiedy go osiągniesz i ile to jest po aktualnym kursie.'])
+      + hlSec('📄 Jaaropgaaf i zwrot podatku', [
+        'Dotknij <b>Dodaj pasek</b> i wybierz PDF <b>jaaropgaaf</b>, który pracodawca daje po zakończeniu roku.',
+        'Otwórz kartę <b>Jaaropgaaf i zwrot podatku</b> na samym dole zakładki <b>Bilans i cel</b>.',
+        'Wybierz, jak długo trwał pobyt w Holandii w tym roku; zobaczysz różnicę względem pasków, szacowany zwrot i terminy.'],
+        'Kwota to szacunek; ostateczną ustala Belastingdienst.')
       + hlSec('🔔 Jak dostawać przypomnienie o zmianie?', [
         'Na iPhonie najpierw dodaj aplikację do ekranu głównego i otwórz ją stamtąd.',
         'Otwórz <b>Ustawienia › Powiadomienia</b>, dotknij <b>Włącz powiadomienia</b> i wyraź zgodę.',
@@ -3531,6 +3564,7 @@ function USE_TIPS_SHARED(){
         'Voeg voor het beste resultaat <b>minstens 3 loonstroken</b> toe.'], [
         'Je uurloon, huur, verzekering, autotoeslag en vaste posten worden vanzelf uit de loonstrook geleerd.',
         'Parkeergeld en later toegevoegde loonstroken worden apart gehouden.',
+        'Je opgenomen en resterende vakantie-uren worden ook uit de loonstrook gelezen; ze gaan vanzelf omlaag als je vrij neemt of als kantoor je week aanvult tot 40 uur.',
         'Geen pdf? Tik op <b>Zelf invullen</b> en vul de bedragen in.'])
       + hlSec('⚙️ Hoe stel je de app op jezelf in?', [
         'Tik bovenaan op <b>Instellingen</b>.',
@@ -3555,6 +3589,11 @@ function USE_TIPS_SHARED(){
         'Open het tabblad <b>Totaal &amp; sparen</b> (op de computer: <b>Kalender, maand &amp; sparen</b>).',
         'In de kalender zie je je diensten en vrije dagen van de maand.',
         'Vul bij <b>Mijn spaargeld en doel</b> je doel in; je ziet wanneer je het haalt en hoeveel het is tegen de actuele koers.'])
+      + hlSec('📄 Jaaropgaaf en belastingteruggave', [
+        'Tik op <b>Loonstrook toevoegen</b> en kies de pdf van je <b>jaaropgaaf</b>, die je na afloop van het jaar van je werkgever krijgt.',
+        'Open de kaart <b>Jaaropgaaf en belastingteruggave</b> onderaan het tabblad <b>Totaal &amp; sparen</b>.',
+        'Kies hoe lang je dat jaar in Nederland woonde; je ziet het verschil met je loonstroken, je geschatte teruggave en de data.'],
+        'Het bedrag is een schatting; de Belastingdienst bepaalt het definitieve bedrag.')
       + hlSec('🔔 Hoe krijg je een herinnering voor je dienst?', [
         'Op iPhone: zet de app eerst op je startscherm en open hem daar.',
         'Open <b>Instellingen › Meldingen</b>, tik op <b>Meldingen inschakelen</b> en geef toestemming.',
@@ -3590,6 +3629,7 @@ function USE_TIPS_SHARED(){
         'For the best result, add <b>at least 3 payslips</b>.'], [
         'Your hourly wage, rent, insurance, car allowance and recurring items are learned from the payslip automatically.',
         'Parking pay and extra payslips that come later are kept separate.',
+        'Holiday hours used and left are read from the payslip too; they go down by themselves when you take leave or the office tops your week up to 40 hours.',
         'No PDF? Tap <b>Enter manually</b> and type in the amounts.'])
       + hlSec('⚙️ How do I set it up for myself?', [
         'Tap <b>Settings</b> at the top.',
@@ -3614,6 +3654,11 @@ function USE_TIPS_SHARED(){
         'Open the <b>Summary &amp; Savings</b> tab (on a computer: <b>Calendar &amp; Savings</b>).',
         'The calendar shows your shifts and days off for the month.',
         'Enter your target under <b>My Savings &amp; Goal</b>; you will see when you reach it and what it is worth at the current rate.'])
+      + hlSec('📄 Jaaropgaaf &amp; tax refund', [
+        'Tap <b>Add payslip</b> and choose the PDF of your <b>jaaropgaaf</b>, the annual statement your employer gives you after the year ends.',
+        'Open the <b>Jaaropgaaf &amp; tax refund</b> card at the bottom of the <b>Summary &amp; Savings</b> tab.',
+        'Choose how long you lived in the Netherlands that year; you will see the difference with your payslips, your estimated refund and the filing dates.'],
+        'The amount is an estimate; the Belastingdienst decides the final figure.')
       + hlSec('🔔 How do I get a shift reminder?', [
         'On iPhone, add the app to your home screen first and open it from there.',
         'Open <b>Settings › Notifications</b>, tap <b>Enable notifications</b> and allow it.',
@@ -3648,6 +3693,7 @@ function USE_TIPS_SHARED(){
       'En doğru sonuç için <b>en az 3 bordro</b> ekle.'], [
       'Saat ücretin, kiran, sigortan, araç ekin ve sabit kalemlerin bordrodan kendiliğinden öğrenilir.',
       'Park ödeneği ve sonradan gelen ek bordrolar ayrı tutulur.',
+      'Kullandığın ve kalan tatil saatin de bordrodan okunur; tatile çıkınca ya da ofis haftanı 40 saate tamamlayınca kendiliğinden düşer.',
       'PDF’in yok mu? <b>Elle yaz</b>’a dokunup tutarları kendin gir.'])
     + hlSec('⚙️ Ayarlar bana göre nasıl yapılır?', [
       'Üstteki <b>Ayarlar</b> düğmesine dokun.',
@@ -3672,6 +3718,11 @@ function USE_TIPS_SHARED(){
       '<b>Özet &amp; Birikim</b> sekmesini aç (bilgisayarda <b>Takvim, Aylık &amp; Birikim</b>).',
       'Takvimde o ayın vardiyalarını ve izinli günlerini görürsün.',
       '<b>Birikimim &amp; Hedefim</b> kartına hedefini yaz; ne zaman ulaşacağını ve güncel kurla karşılığını gösterir.'])
+    + hlSec('📄 Jaaropgaaf ve vergi iadesi', [
+      '<b>Bordro ekle</b>’ye dokun, işverenin yıl bitince verdiği <b>jaaropgaaf</b> PDF’ini seç.',
+      '<b>Özet &amp; Birikim</b> sekmesinin en altındaki <b>Jaaropgaaf ve vergi iadesi</b> kartını aç.',
+      'O yıl Hollanda’da ne kadar yaşadığını seç; bordrolarınla farkını, yaklaşık iadeni ve başvuru tarihlerini görürsün.'],
+      'Tutar tahmindir; kesin tutarı Belastingdienst belirler.')
     + hlSec('🔔 Vardiya hatırlatması nasıl açılır?', [
       'iPhone’da önce uygulamayı ana ekrana ekle ve oradan aç.',
       '<b>Ayarlar › Bildirimler</b>’i aç, <b>Bildirimleri aç</b>’a dokun ve izin ver.',
@@ -4005,7 +4056,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v187';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v188';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -4160,7 +4211,7 @@ function renderSecBanner(){
   }
   el.innerHTML = '<div class="sechead-l"><div class="sechead-ic" aria-hidden="true">' + ic + '</div><div class="sechead-tx"><b>' + title + '</b><small>' + desc + '</small></div></div>';
 }
-function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); renderRateAsk(); renderNyNote(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); if (typeof barCheck === 'function') barCheck(); }
+function renderAll(){ applyTab(); renderSecBanner(); renderCalNote(); renderHol(); renderRateAsk(); renderNyNote(); if (STANDALONE) renderHello(); renderHeader(); renderHero(); renderDays(); renderGoal(); renderBreak(); renderCal(); renderSlipChk(); renderSavGoal(); renderYear(); renderMonth(); renderJaar(); if (!$('ov4').hidden) renderWeekPick(); if (!$('ov5').hidden) renderWeekNets(); if (typeof barCheck === 'function') barCheck(); }
 function renderHeader(){
   var ws = view.week, we = addDays(ws, 6), a = parseISO(ws), b = parseISO(we);
   var range = a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()] : a.getDate() + ' ' + MONTHS[a.getMonth()] + '–' + b.getDate() + ' ' + MONTHS[b.getMonth()];
@@ -4483,6 +4534,16 @@ function slipDiagnose(ws){
   var hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); };
   var sg = function(v){ return (v >= 0 ? '+' : '−') + eur(Math.abs(v)); };
 
+  /* v188: yalnız tatil saati ödenmişse (40 saate tamamlama ya da izin) sebep açıkça yazılır */
+  var vD = null; try { vD = vacUse(ws); } catch (eVD) {}
+  if (vD && vD.ex && !g.eve && (!mine.any || (Math.abs(g.hEnt - g.hSlip) < 0.2 && Math.abs(r2(g.hPart - (g.hOther || 0))) < 3 && (g.hOther || 0) >= 1))){
+    return {
+      lvl: 'info',
+      title: '🏖️ ' + L('Fark tatil saatinden geliyor', 'The difference comes from holiday hours', 'Het verschil komt door vakantie-uren', 'Różnica wynika z godzin urlopu', 'Разликата идва от часове отпуск') + (mine.any ? ' (' + sg(g.hOther) + ')' : ''),
+      body: vacUseTx(vD) + '. ' + L('Bu saat tatil hakkından düştü', 'These hours came out of your holiday balance', 'Deze uren zijn van je vakantiesaldo afgegaan', 'Te godziny zeszły z Twojego salda urlopu', 'Тези часове са извадени от остатъка ти отпуск') + (vD.bal !== undefined ? L('; bu bordrodan sonra kalan: ', '; left after this payslip: ', '; over na deze loonstrook: ', '; po tym pasku zostaje: ', '; след този фиш остават: ') + '<b>' + hmS(vD.bal) + '</b> ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.') : '') + '.',
+      act: L('Bunu sen istemediysen ve izin kullanmadıysan ofise sor.', 'If you did not ask for this and did not take leave, ask the office.', 'Heb je hier niet om gevraagd en geen vrij genomen, vraag het dan na bij kantoor.', 'Jeśli to nie na Twoją prośbę i nie było urlopu, zapytaj w biurze.', 'Ако не си го поискал(а) и не си ползвал(а) отпуск, попитай в офиса.')
+    };
+  }
   if (mine.any){
     if (g.eve){
       var ve = g.eve, dE = ve.e ? dayMon(ve.e.date) : '', onlyEnd = ve.ch && !ve.o && !ve.hp && !ve.op, cE = r2(ve.tot);
@@ -4647,22 +4708,40 @@ function holWhyLines(ws, g, sg){
   return out;
 }
 function oxTx(o, sg){ return '“' + esc(o.l) + '” <b class="num">' + sg(+o.a) + '</b>' + (o.s === 'bruto' ? ' ' + L('brüt', 'gross', 'bruto', 'brutto', 'бруто') : '') + (o.at ? ' (' + o.at + ')' : ''); }
+/* v188: bordroda ödenen tatil saati (Opname). Her hafta kendiliğinden ödenen küçük pay (vacPayPct) ayrılır; kalanı ofisin 40 saate tamamlaması ya da tatil izni */
+function hmS(v){ return (v < 0 ? '−' : '') + hm(Math.abs(+v || 0)); }
+function vacUse(ws){
+  var x = state.slips && state.slips[ws]; if (!x || !x.hours) return null; var h = x.hours, w = (+h.norm || 0) + (+h.irr || 0) + (+h.over || 0), vac = +h.vac || 0, S = SET(ws), ex = w > 0 ? vac - (+S.vacPayPct || 0) * w : vac;
+  if (Array.isArray(x.hol) && x.hol.length && ex < 1) ex = 0;
+  return { vac: vac, ex: ex >= 0.2 ? r2(ex) : 0, w: w, to40: w > 0 && ex >= 0.2 && (Math.abs(w + ex - 40) < 0.06 || Math.abs(w + vac - 40) < 0.06), bal: x.vacBal };
+}
+function vacUseTx(u){
+  return u.to40 ? L('Ofis haftanı tatil saatinle 40 saate tamamlamış: ' + hm(u.ex) + ' tatil saati ödendi', 'The office topped your week up to 40 hours with your holiday hours: ' + hm(u.ex) + ' holiday hours paid', 'Kantoor heeft je week met je vakantie-uren aangevuld tot 40 uur: ' + hm(u.ex) + ' vakantie-uren uitbetaald', 'Biuro uzupełniło tydzień do 40 godzin z Twojego urlopu: wypłacono ' + hm(u.ex) + ' godz. urlopu', 'Офисът е допълнил седмицата ти до 40 часа с часове отпуск: платени са ' + hm(u.ex) + ' ч. отпуск')
+    : L('Bordroda ' + hm(u.ex) + ' tatil saati ödendi', hm(u.ex) + ' holiday hours were paid on the payslip', 'Op de loonstrook zijn ' + hm(u.ex) + ' vakantie-uren uitbetaald', 'Na pasku wypłacono ' + hm(u.ex) + ' godz. urlopu', 'Във фиша са платени ' + hm(u.ex) + ' ч. отпуск');
+}
+function vacYearHTML(yr, two){
+  var us = Object.keys(state.slips || {}).filter(function(w){ return wYear(w) === yr; }).sort().map(function(w){ var u = vacUse(w); return u && u.ex ? '<li>' + L('Hafta ', 'Week ', 'Week ', 'Tydzień ', 'Седмица ') + isoWeek(w) + ': <b class="num">' + hm(u.ex) + '</b> ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.') + (u.to40 ? L(' (40 saate tamamlandı)', ' (topped up to 40)', ' (aangevuld tot 40)', ' (uzupełnienie do 40)', ' (допълване до 40)') : '') + '</li>' : ''; }).filter(Boolean);
+  if (!two && !us.length) return '';
+  return '<div class="vac-note">' + (two ? '<p>🏖️ ' + L('Bu iki tatil saati kutusu <b>aynı hakkı</b> gösterir: ilki son bordroda yazan, ikincisi sonraki haftalar eklenmiş tahmin. Tatile çıkarsan ya da ofis haftanı 40 saate tamamlarsa bu saatten düşer. <b>Tatil parası</b> (vakantiegeld) ayrı bir paradır, saatinden düşmez.', 'Both holiday-hour boxes show <b>the same balance</b>: the first is what your last payslip says, the second is an estimate including later weeks. Taking leave, or the office topping your week up to 40 hours, comes out of these hours. <b>Holiday pay</b> (vakantiegeld) is separate money and does not come out of your hours.', 'Beide vakjes met vakantie-uren tonen <b>hetzelfde saldo</b>: het eerste staat op je laatste loonstrook, het tweede is een schatting inclusief latere weken. Neem je vrij of vult kantoor je week aan tot 40 uur, dan gaat dat van deze uren af. <b>Vakantiegeld</b> is apart geld en gaat niet van je uren af.', 'Oba pola z godzinami urlopu pokazują <b>to samo saldo</b>: pierwsze z ostatniego paska, drugie to szacunek z późniejszymi tygodniami. Urlop oraz uzupełnienie tygodnia do 40 godzin przez biuro schodzą z tych godzin. <b>Wakacyjne</b> (vakantiegeld) to osobne pieniądze i nie zmniejsza godzin.', 'Двете полета с часове отпуск показват <b>един и същ остатък</b>: първото е от последния фиш, второто е прогноза с по-късните седмици. Отпуск или допълване на седмицата до 40 часа от офиса се вадят от тези часове. <b>Парите за отпуск</b> (vakantiegeld) са отделна сума и не намаляват часовете.') + '</p>' : '') +
+    (us.length ? '<p><b>' + L('Bordrolarına göre kullandığın tatil saatleri', 'Holiday hours used, from your payslips', 'Opgenomen vakantie-uren volgens je loonstroken', 'Wykorzystane godziny urlopu według pasków', 'Използвани часове отпуск според фишовете') + ':</b></p><ul>' + us.slice(-8).join('') + '</ul>' : '') + '</div>';
+}
 function gapWhyHTML(ws){
   var g; try { g = gapWhy(ws); } catch (e) { return ''; } if (!g || Math.abs(g.d) < 1) return '';
   var li = [], hm2 = function(v){ var m = Math.round(Math.abs(v) * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }, sg = function(v){ var z = Math.abs(v) < 0.005; return '<span style="white-space:nowrap' + (z ? '' : ';color:var(' + (v > 0 ? '--good' : '--bad') + ')') + '">' + (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + '</span>'; };
+  var vU = null; try { vU = vacUse(ws); } catch (eV) {}
   if (g.eve){
     var ei = '<br><span style="padding-left:14px;display:inline-block">◦ ', eT = r2(g.eve.tot + (g.hOther || 0)), sameT = Math.abs(g.hEnt - g.hSlip) < 0.02;
     var bL = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02; }).map(function(b){ return pctTx(b.pct) + ': ' + hm2(b.ent) + ' → ' + hm2(b.slip - (b.k === 'norm' ? g.eve.sp : 0)); }); if (g.eve.sp > 0) bL.push(L('Bayram ödemesi', 'Holiday pay', 'Feestdaggeld', 'Dodatek świąteczny', 'Плащане за празник') + ' ' + pctTx(g.eve.pct('sp')) + ': ' + hm2(g.eve.sp) + ' (' + eur(g.eve.W.reduce(function(a, q){ return a + (+q.a || 0); }, 0)) + ' ' + L('brüt', 'gross', 'bruto', 'brutto', 'бруто') + ')');
     li.push(L('Saat farkı: girdiğin ', 'Hours: you entered ', 'Uren: jij hebt ingevuld ', 'Godziny: w aplikacji ', 'Часове: въведени ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ', ', loonstrook heeft ', ', na pasku ', ', във фиша ') + hm2(g.hSlip) + (sameT ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)', ' (zelfde totaal, uren met een andere toeslag)', ' (ta sama suma, inny dodatek godzinowy)', ' (еднакъв сбор, часовете са с друг процент)') : '') + ' → <b class="num">' + sg(eT) + '</b>' +
-      eveTxs(g.eve, sg).map(function(t){ return ei + t + '</span>'; }).join('') + (Math.abs(g.hOther || 0) >= 0.5 ? ei + L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny', 'Часове отпуск / пари за отпуск') + ' → <b class="num">' + sg(g.hOther) + '</b></span>' : '') +
+      eveTxs(g.eve, sg).map(function(t){ return ei + t + '</span>'; }).join('') + (Math.abs(g.hOther || 0) >= 0.5 ? ei + (vU && vU.ex && g.hOther > 0 ? '🏖️ ' + vacUseTx(vU) : L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny', 'Часове отпуск / пари за отпуск')) + ' → <b class="num">' + sg(g.hOther) + '</b></span>' : '') +
       (bL.length ? ei + bL.join(' · ') + '</span>' : '') + ei + '<span style="color:var(--muted);font-size:11.5px">' + L('Bordroda gün gün saat yok; bu, bordro saatlerini tam tutturan en basit açıklama', 'The payslip has no per-day hours; this is the simplest explanation that matches the payslip hours exactly', 'Op de loonstrook staan geen uren per dag; dit is de eenvoudigste verklaring die precies klopt met de uren op de loonstrook', 'Na pasku nie ma godzin z podziałem na dni; to najprostsze wyjaśnienie dokładnie zgodne z godzinami na pasku', 'Във фиша няма часове по дни; това е най-простото обяснение, което съвпада точно с часовете във фиша') + '</span></span>');
   } else if (g.hPart && Math.abs(g.hPart) >= 0.5){
     var hb = (g.hBands || []).filter(function(b){ return Math.abs(b.slip - b.ent) >= 0.02 || Math.abs(b.c) >= 0.5; });
     var hs = (Math.abs(g.hEnt - g.hSlip) < 0.02 && hb.length ? L(' (toplam aynı, saatler farklı dilimde)', ' (same total, hours in a different rate band)', ' (zelfde totaal, uren met een andere toeslag)', ' (ta sama suma, inny dodatek godzinowy)', ' (еднакъв сбор, часовете са с друг процент)') : '');
-    var hl = L('Saat farkı: girdiğin ', 'Hours: you entered ', 'Uren: jij hebt ingevuld ', 'Godziny: w aplikacji ', 'Часове: въведени ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ', ', loonstrook heeft ', ', na pasku ', ', във фиша ') + hm2(g.hSlip) + hs + ' → <b class="num">' + sg(g.hPart) + '</b>';
+    var hl = !hb.length && vU && vU.ex && Math.abs(g.hEnt - g.hSlip) < 0.02 && Math.abs((g.hOther || 0) - g.hPart) < 1 ? '🏖️ ' + vacUseTx(vU) + ' → <b class="num">' + sg(g.hPart) + '</b>' : L('Saat farkı: girdiğin ', 'Hours: you entered ', 'Uren: jij hebt ingevuld ', 'Godziny: w aplikacji ', 'Часове: въведени ') + hm2(g.hEnt) + L(', bordroda ', ', payslip has ', ', loonstrook heeft ', ', na pasku ', ', във фиша ') + hm2(g.hSlip) + hs + ' → <b class="num">' + sg(g.hPart) + '</b>';
     hb.forEach(function(b){ var dh = r2(b.slip - b.ent);
       hl += '<br><span style="padding-left:14px;display:inline-block">◦ <b>' + pctTx(b.pct) + '</b> ' + L('saatler', 'hours', 'uren', 'godziny', 'часове') + ': ' + hm2(b.ent) + ' → ' + hm2(b.slip) + (Math.abs(dh) >= 0.02 ? ' (' + (dh > 0 ? '+' : '−') + hm2(dh) + ')' : '') + ' → <b class="num">' + sg(b.c) + '</b></span>'; });
-    if (hb.length && Math.abs(g.hOther || 0) >= 0.5) hl += '<br><span style="padding-left:14px;display:inline-block">◦ ' + L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny', 'Часове отпуск / пари за отпуск') + ' → <b class="num">' + sg(g.hOther) + '</b></span>';
+    if (hb.length && Math.abs(g.hOther || 0) >= 0.5) hl += '<br><span style="padding-left:14px;display:inline-block">◦ ' + (vU && vU.ex && g.hOther > 0 ? '🏖️ ' + vacUseTx(vU) : L('Tatil saati / tatil ücreti', 'Vacation hours / holiday pay', 'Vakantie-uren / feestdaggeld', 'Urlop / dodatek świąteczny', 'Часове отпуск / пари за отпуск')) + ' → <b class="num">' + sg(g.hOther) + '</b></span>';
     var dg = g.dayG, ind = '<br><span style="padding-left:14px;display:inline-block">◦ ';
     if (g.brk){ var bT = brkTx(g.brk); hl += ind + '☕ ' + bT.charAt(0).toUpperCase() + bT.slice(1) + ' → <b class="num">' + sg(g.brk.c) + '</b></span>'; if (dg && (dg.sure.length || dg.maybe.length)) hl += ind + L('Moladan sonra kalan ', 'Left after the break: ', 'Over na de pauze: ', 'Po uwzględnieniu przerwy zostaje ', 'След почивката остават ') + hm2(g.brk.leftH) + L(' saat için:', ' hrs:', ' uur:', ' godz.:', ' ч.:') + '</span>'; }
     if (dg && (dg.sure.length || dg.maybe.length)){
@@ -7109,17 +7188,192 @@ function renderYear(){
   var h = '<div class="hero-top" style="margin-bottom:8px"><h2 style="margin:0">' + yr + ' ' + L('toplamları', 'totals', 'totalen', '– podsumowanie', 'общо') + '</h2>' + yrNav + '</div>' +
     '<div class="netbox"><div class="k">' + L('Girilen haftaların net kazancı', 'Net earnings of logged weeks', 'Netto-inkomen van ingevulde weken', 'Zarobek netto z wpisanych tygodni', 'Нетни доходи от въведените седмици') + '</div><div class="v num">' + eur(tn) + '</div><div class="n">' + (aw.length ? L('Girilen ' + aw.length + ' hafta (' + ns + ' bordro' + (ne ? ', ' + ne + ' tahmin' : '') + ') · otopark' + (pkTotY > 0 ? ' (+' + eur(pkTotY) + ')' : '') + ' hariç' + (hxMoY > 0 ? ', ev/sigorta gideri düşülmüş' : '') + '.', 'Logged ' + aw.length + (aw.length === 1 ? ' week (' : ' weeks (') + ns + (ns === 1 ? ' payslip' : ' payslips') + (ne ? ', ' + ne + (ne === 1 ? ' estimate' : ' estimates') : '') + ') · excl. parking' + (pkTotY > 0 ? ' (+' + eur(pkTotY) + ')' : '') + (hxMoY > 0 ? ', after home/insurance bills' : '') + '.', '' + aw.length + ' weken ingevuld (' + ns + ' loonstroken' + (ne ? ', ' + ne + (ne === 1 ? ' schatting' : ' schattingen') : '') + ') · zonder parkeren' + (pkTotY > 0 ? ' (+' + eur(pkTotY) + ')' : '') + (hxMoY > 0 ? ', na woonlasten/verzekering' : '') + '.', 'Wpisane tygodnie: ' + aw.length + ' (paski: ' + ns + (ne ? ', ' + ne + (ne === 1 ? ' szacunek' : ' szacunków') : '') + ') · bez parkingu' + (pkTotY > 0 ? ' (+' + eur(pkTotY) + ')' : '') + (hxMoY > 0 ? ', po kosztach domu/ubezpieczenia' : '') + '.', 'Въведени ' + aw.length + (aw.length === 1 ? ' седмица (' : ' седмици (') + ns + (ns === 1 ? ' фиш' : ' фиша') + (ne ? ', ' + ne + (ne === 1 ? ' прогноза' : ' прогнози') : '') + ') · без паркинга' + (pkTotY > 0 ? ' (+' + eur(pkTotY) + ')' : '') + (hxMoY > 0 ? ', след сметки за дома/застраховка' : '') + '.') : L('Henüz bordro ya da vardiya yok.', 'No payslips or shifts yet.', 'Nog geen loonstroken of diensten.', 'Brak pasków i zmian.', 'Още няма фишове или смени.')) + '</div></div>' +
     (ytdOk ? '<div class="subhead">' + L('Bordroya göre, hafta ' + wk + ' dahil', 'From payslips, through week ' + wk, 'Uit loonstroken, t/m week ' + wk, 'Z pasków, do tygodnia ' + wk, 'От фишовете, до седмица ' + wk) + '</div><div class="stats">' +
-    st(L('Brüt maaş', 'Gross pay', 'Brutoloon', 'Wypłata brutto', 'Брутна заплата'), eur(y.gross), '', 'inc') + st(L('Gelir vergisi', 'Income tax', 'Loonbelasting', 'Podatek dochodowy', 'Данък върху дохода'), eur(y.tax), '', 'exp') + st(L('Sağlık sigortası', 'Health insurance', 'Zorgverzekering', 'Ubezpieczenie zdrowotne', 'Здравна застраховка'), eur(y.ins), '', 'exp') + st(L('Tatil günü bakiyesi', 'Holiday hours balance', 'Saldo vakantie-uren', 'Saldo godzin urlopu', 'Остатък от отпуска (часове)'), hm(y.vacBal) + ' ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.')) + '</div>' : '<div class="note" style="margin:10px 0 4px">' + L(yr + ' yılının ilk bordrosu gelince yılbaşından bu yana toplamlar burada görünür.', 'Once the first payslip of ' + yr + ' arrives, year-to-date totals appear here.', 'Zodra de eerste loonstrook van ' + yr + ' er is, verschijnen hier de jaartotalen.', 'Gdy przyjdzie pierwszy pasek z ' + yr + ' roku, pojawią się tu sumy od początku roku.', 'Щом дойде първият фиш за ' + yr + ', тук ще се виждат сумите от началото на годината.') + '</div>') +
+    st(L('Brüt maaş', 'Gross pay', 'Brutoloon', 'Wypłata brutto', 'Брутна заплата'), eur(y.gross), '', 'inc') + st(L('Gelir vergisi', 'Income tax', 'Loonbelasting', 'Podatek dochodowy', 'Данък върху дохода'), eur(y.tax), '', 'exp') + st(L('Sağlık sigortası', 'Health insurance', 'Zorgverzekering', 'Ubezpieczenie zdrowotne', 'Здравна застраховка'), eur(y.ins), '', 'exp') + st(L('Kalan tatil saatin', 'Holiday hours left', 'Resterende vakantie-uren', 'Pozostałe godziny urlopu', 'Оставащи часове отпуск'), hmS(y.vacBal) + ' ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.'), L('Son bordroda yazan', 'As on your last payslip', 'Volgens je laatste loonstrook', 'Według ostatniego paska', 'По последния фиш')) + '</div>' : '<div class="note" style="margin:10px 0 4px">' + L(yr + ' yılının ilk bordrosu gelince yılbaşından bu yana toplamlar burada görünür.', 'Once the first payslip of ' + yr + ' arrives, year-to-date totals appear here.', 'Zodra de eerste loonstrook van ' + yr + ' er is, verschijnen hier de jaartotalen.', 'Gdy przyjdzie pierwszy pasek z ' + yr + ' roku, pojawią się tu sumy od początku roku.', 'Щом дойде първият фиш за ' + yr + ', тук ще се виждат сумите от началото на годината.') + '</div>') +
     '<div class="subhead">' + (ytdOk ? L('Sonraki haftalar', 'Following weeks', 'Weken daarna', 'Kolejne tygodnie', 'Следващите седмици') : yr + ' ' + L('haftaları', 'weeks', 'weken', '– tygodnie', 'седмици')) + (a.n ? ' (' + a.n + ' ' + L('hafta', a.n === 1 ? 'week' : 'weeks', (a.n === 1 ? 'week' : 'weken'), (a.n === 1 ? 'tydzień' : 'tygodni'), (a.n === 1 ? 'седмица' : 'седмици')) + ')' : '') + '</div>';
   var vacStat = ytdOk
-    ? st(L('Tatil bakiyesi', 'Holiday balance', 'Vakantiesaldo', 'Saldo urlopu', 'Остатък от отпуска'), hm((+y.vacBal || 0) + a.acc - a.taken) + ' ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.'), L('Tahmini', 'Estimated', 'Geschat', 'Szacunek', 'Прогноза'))
+    ? st(L('Bugünkü tatil saatin', 'Holiday hours today', 'Vakantie-uren vandaag', 'Godziny urlopu dziś', 'Часове отпуск днес'), hmS((+y.vacBal || 0) + a.acc - a.taken) + ' ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.'), L('Tahmini, sonraki haftalarla', 'Estimate, incl. later weeks', 'Schatting, incl. latere weken', 'Szacunek z późniejszymi tygodniami', 'Прогноза с по-късните седмици'))
     : ((a.acc > 0 || a.taken > 0) ? st(L('Biriken tatil hakkı', 'Holiday hours earned', 'Opgebouwde vakantie-uren', 'Wypracowane godziny urlopu', 'Натрупани часове отпуск'), hm(a.acc) + ' ' + L('saat', 'hrs', 'uur', 'godz.', 'ч.'), a.taken > 0 ? L('Kullanılan: ', 'Used: ', 'Gebruikt: ', 'Wykorzystane: ', 'Използвани: ') + hm(a.taken) : L('Tahmini', 'Estimated', 'Geschat', 'Szacunek', 'Прогноза')) : '');
   var nextWk = ytdOk ? isoWeek(addDays(y.asOf, 7)) : 1;
   if (!a.n) h += '<div class="empty-day" style="padding-left:0">' + (ytdOk ? L('Hafta ' + nextWk + ' ve sonrasında girdiğin haftalar burada toplanır.', 'Weeks you enter from week ' + nextWk + ' onwards are totalled here.', 'Weken die je vanaf week ' + nextWk + ' invult, worden hier opgeteld.', 'Tu sumują się tygodnie wpisane od tygodnia ' + nextWk + '.', 'Тук се събират седмиците, въведени от седмица ' + nextWk + ' нататък.') : L('Bu yıl girdiğin haftalar burada toplanır.', 'Weeks you enter this year are totalled here.', 'Weken die je dit jaar invult, worden hier opgeteld.', 'Tu sumują się tygodnie wpisane w tym roku.', 'Тук се събират седмиците, въведени тази година.')) + '</div>';
   else h += '<div class="stats">' + st(L('Net kalan (park hariç)', 'Net left (excl. parking)', 'Netto over (zonder parkeren)', 'Netto dla Ciebie (bez parkingu)', 'Нето (без паркинга)'), eur(r2(a.net)), a.park > 0 ? '+' + eur(r2(a.park)) + ' ' + L('park hariç', 'excl. parking', 'zonder parkeren', 'bez parkingu', 'без паркинга') : '', 'inc') + st(L('Brüt maaş', 'Gross pay', 'Brutoloon', 'Wypłata brutto', 'Брутна заплата'), eur(r2(a.gross)), '', 'inc') + st(L('Gelir vergisi', 'Income tax', 'Loonbelasting', 'Podatek dochodowy', 'Данък върху дохода'), eur(r2(a.tax)), '', 'exp') + st(L('Tatil parası', 'Holiday pay', 'Vakantiegeld', 'Wakacyjne (vakantiegeld)', 'Пари за отпуск (vakantiegeld)'), eur(r2(a.vac)), '', 'inc') + st(L('Kira', 'Rent', 'Huur', 'Czynsz', 'Наем'), eur(r2(a.rent)), '', 'exp') + st(L('Araç ek ödemesi', 'Car allowance', 'Autotoeslag', 'Dodatek za auto', 'Добавка за кола'), eur(r2(a.drv)), '', 'inc') + vacStat + '</div>';
+  h += vacYearHTML(yr, ytdOk && a.n > 0);
   h += zorgYearHTML(yr, ytdOk, y, wk, aw, a, ns, ne);
   document.getElementById('year').innerHTML = h;
 }
+
+/* ---------- v188: Jaaropgaaf (yıllık belge) + vergi iadesi tahmini ---------- */
+/* Belastingdienst tabloları (AOW yaşının altı). p1: 1. dilimin yalnız vergi payı (prim payı 27,65%), pc: prim/1. dilim sınırı, p2/b2: 2. dilim, ahk/as/ar: algemene heffingskorting ve azalması,
+   ak: arbeidskorting [başlangıç, taban, oran], am: arbeidskorting üst sınırı, min: teruggaafgrens (bu tutar ve altı ödenmez) */
+var JT = {
+  2024: { p1: 0.0932, pc: 38098, p2: 0.3697, b2: 75518, ahk: 3362, as: 24812, ar: 0.0663, ak: [[0, 0, 0.08425], [11490, 968, 0.31433], [24820, 5158, 0.02471], [39957, 5532, -0.0651]], am: 5532, min: 18 },
+  2025: { p1: 0.0817, pc: 38441, p2: 0.3748, b2: 76817, ahk: 3068, as: 28406, ar: 0.06337, ak: [[0, 0, 0.08053], [12169, 980, 0.3003], [26288, 5220, 0.02258], [43071, 5599, -0.0651]], am: 5599, min: 18 },
+  2026: { p1: 0.081, pc: 38883, p2: 0.3756, b2: 78426, ahk: 3115, as: 29736, ar: 0.06398, ak: [[0, 0, 0.08324], [11965, 996, 0.31009], [25845, 5300, 0.0195], [45592, 5685, -0.0651]], am: 5685, min: 18 },
+  2027: { p1: 0.0819, pc: 39337, p2: 0.3802, b2: 80819, ahk: 3164, as: 30910, ar: 0.0634, ak: [[0, 0, 0.08273], [12438, 1029, 0.30297], [26865, 5400, 0.01869], [47784, 5791, -0.0651]], am: 5791, min: 18 }
+};
+var JR = { open: false, id: '', msg: '', yr: '' };
+/* f: yılın Hollanda'da yaşanan (sigortalı) kısmı 0–1; q: gelirin en az %90'ı Hollanda'dan (indirimin vergi payı tam). İşveren daha yüksek arbeidskorting uyguladıysa Belastingdienst onu üst sınıra kadar aynen alır */
+function jaarTax(y, loon, akEmp, f, q){
+  var T = JT[y]; if (!T) return null;
+  var W = Math.max(0, Math.floor(+loon || 0)), PR = 0.2765; f = f === undefined ? 1 : Math.max(0, Math.min(1, +f || 0));
+  var tax = T.p1 * Math.min(W, T.pc) + T.p2 * Math.max(0, Math.min(W, T.b2) - T.pc) + 0.495 * Math.max(0, W - T.b2), prem = PR * Math.min(W, T.pc * f);
+  var ahk = Math.max(0, T.ahk - Math.max(0, W - T.as) * T.ar), k = T.ak.filter(function(r){ return W > r[0]; }).pop() || T.ak[0], ak = Math.max(0, k[1] + k[2] * (W - k[0]));
+  if (+akEmp > ak && W <= T.ak[3][0] + 1) ak = Math.min(+akEmp, T.am);
+  var st = T.p1 / (T.p1 + PR), sp = 1 - st, cA = ahk * (st * (q ? 1 : f) + sp * f), cK = ak * (st + sp * f);
+  return { gross: r2(tax + prem), ahk: r2(cA), ak: r2(cK), due: r2(Math.max(0, tax + prem - cA - cK)) };
+}
+function jaarSt(){ var j = state.jaar; if (!j || typeof j !== 'object') j = state.jaar = {}; if (!j.docs || typeof j.docs !== 'object') j.docs = {}; if (!j.res || typeof j.res !== 'object') j.res = {}; return j; }
+function jaarDocs(y){ var d = (state.jaar && state.jaar.docs) || {}; return Object.keys(d).filter(function(k){ return d[k] && (!y || String(d[k].y) === String(y)); }).map(function(k){ return Object.assign({ id: k }, d[k]); }).sort(function(a, b){ return b.y - a.y || (b.lw || 0) - (a.lw || 0); }); }
+function jaarId(o){ var e = String(o.emp || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24); return o.y + '-' + (e || 'x' + Math.round(+o.lw || 0)); }
+function jaarPut(o, oldId){
+  var j = jaarSt(), id = oldId && j.docs[oldId] && String(j.docs[oldId].y) === String(o.y) ? oldId : jaarId(o);
+  if (oldId && oldId !== id && j.docs[oldId]){ delete j.docs[oldId]; tomb('jaar:' + oldId); }
+  var r = { y: +o.y, emp: String(o.emp || '').slice(0, 48), lw: r2(o.lw), lh: r2(o.lh), u: Date.now() }; if (o.ak !== undefined && o.ak !== null) r.ak = r2(o.ak);
+  j.docs[id] = r; if (state.del) delete state.del['jaar:' + id]; JR.yr = String(r.y); return id;
+}
+/* --- PDF okuma: işverenlerin yazışı farklı olduğu için satır adına göre okunur; ad, adres ve BSN saklanmaz --- */
+function jaarIs(pages){ var t = (pages || []).map(function(p){ return (p || []).join('\n'); }).join('\n'); return /jaar(?:loon)?\s?-?opga(?:ve|af)|jaaroverzicht\s+(?:loon|inkomen)|annual\s+(?:income|wage|salary|tax)\s+statement/i.test(t) && !(/Netto te betalen/i.test(t) && /Periode:/.test(t)); }
+function jaarNums(s){
+  s = String(s).replace(/kolom\s*\d+[a-z]?/gi, ' ').replace(/\brubriek\s*\d+[a-z]?/gi, ' ').replace(/\d{8,}/g, ' ');
+  return (s.match(/-?\d{1,3}(?:[. \u00a0]\d{3})+(?:,\d{1,2})?(?!\d)|-?\d+(?:,\d{1,2})?(?!\d)/g) || []).map(function(x){ return parseFloat(x.replace(/[. \u00a0]/g, '').replace(',', '.')); });
+}
+var JAAR_RX = [
+  ['lh', /(?:ingehouden|afgedragen|totaal)\s+(?:loonbelasting|loonheffing(?:en)?|lb\b)|^\W*loonheffing(?:en)?(?!\s*s?(?:korting|nummer|tabel))\b/i],
+  ['ak', /arbeidskorting/i],
+  ['lw', /fiscaal\s+(?:jaar)?loon|loon\s+(?:voor\s+)?(?:de\s+)?(?:loonbelasting|loonheffing(?:en)?(?!s?(?:korting|nummer|tabel))|lb\b)|belastbaar\s+(?:jaar)?loon/i]
+];
+function jaarParse(lines){
+  var L0 = [], stop = false, all = (lines || []).join('\n'), o = {};
+  (lines || []).forEach(function(l){ if (/^\W*toelichting\W*$/i.test(l)) stop = true; if (!stop && String(l).length <= 140) L0.push(String(l)); });
+  var ym = /jaar(?:loon)?\s?-?opga(?:ve|af)\D{0,30}(20[2-9]\d)/i.exec(all) || /(20[2-9]\d)\s*\D{0,12}jaar(?:loon)?\s?-?opga/i.exec(all) || /(?:belasting|kalender|boek)?jaar\s*:?\s*(20[2-9]\d)/i.exec(all) || /\d\d-\d\d-(20[2-9]\d)\s*(?:t\/m|tot(?: en met)?|-)\s*\d\d-\d\d-\1/i.exec(all);
+  if (ym) o.y = +ym[1];
+  L0.forEach(function(l, i){
+    for (var n = 0; n < JAAR_RX.length; n++){
+      var k = JAAR_RX[n][0], m = JAAR_RX[n][1].exec(l); if (!m) continue;
+      if (o[k] !== undefined) break;
+      var pick = function(s){ var v = jaarNums(s); if (v.length > 1 && v[0] === o.y) v.shift(); return v.length ? v[0] : undefined; }, v = pick(l.slice(m.index + m[0].length));
+      if (v === undefined && L0[i + 1] && /^[\s€:.,\d-]+$/.test(L0[i + 1])) v = pick(L0[i + 1]); /* tutar alt satırda */
+      if (v !== undefined && v >= 0 && v < (k === 'ak' ? 7000 : 400000)) o[k] = v;
+      break;
+    }
+  });
+  var em = /([A-ZÀ-Ý0-9][\wÀ-ÿ&.,'’\- ]{1,60}?\s(?:B\.?\s?V\.?|N\.?\s?V\.?|V\.?O\.?F\.?)(?![A-Za-z]))/.exec(L0.join('\n')); if (em) o.emp = em[1].replace(/\s+/g, ' ').trim().slice(0, 48);
+  if (o.lw !== undefined && o.lh !== undefined && o.lh > o.lw){ delete o.lh; delete o.lw; }
+  return o;
+}
+function jaarFromPages(pages){
+  var out = [], cur = null;
+  (pages || []).forEach(function(p){ var one = jaarIs([p]) ? jaarParse(p) : null; if (one && one.lw !== undefined && one.lh !== undefined) out.push(one); });
+  if (!out.length){ cur = jaarParse([].concat.apply([], pages || [])); out.push(cur); }
+  return out;
+}
+/* --- Senin kayıtların: bordrodaki resmî yıl toplamı (Loon LB/PH ve LB/PH), yoksa bordroların toplamı; bordrosu olmayan haftalar tahminle --- */
+function jaarMine(y){
+  y = String(y); var Y = state.ytdByYear && state.ytdByYear[y] && state.ytdByYear[y].asOf ? state.ytdByYear[y] : (ytdYr(state.ytd) === y ? state.ytd : null);
+  var o = { ns: 0, ne: 0, lw: 0, lh: 0, est: 0, asOf: Y ? Y.asOf : '' }, sW = 0, sT = 0, eW = 0, eT = 0;
+  allWeekList().forEach(function(r){
+    if (wYear(r.w) !== y) return; var x = state.slips[r.w], p = r.p || {};
+    if (x && x.source === 'pdf' && x.lines && x.lines.netLoon !== undefined){ var q = x.lines; o.ns++; sW += (+q.netLoon || 0) + (+q.lbT || 0) + (+q.lbB || 0) + (+q.whk || 0) + (+p.addOnGross || 0); sT += (+q.lbT || 0) + (+q.lbB || 0) + (+p.addOnTax || 0); }
+    else if (r.w > o.asOf && !p.empty){ o.ne++; eW += +p.W || 0; eT += +p.tax || 0; }
+  });
+  if (Y){ o.lh = (+Y.tax || 0) + eT; if (Y.lbW !== undefined) o.lw = +Y.lbW + eW; else if (o.ns && Math.abs(sT - (+Y.tax || 0)) <= 2) o.lw = sW + eW; else o.lw = null; if (Y.ak !== undefined && !o.ne) o.ak = +Y.ak; }
+  else { o.lw = sW + eW; o.lh = sT + eT; }
+  o.has = !!(Y || o.ns || o.ne); if (o.lw !== null) o.lw = r2(o.lw); o.lh = r2(o.lh); return o;
+}
+function jaarFrac(y, R){
+  if (!R || R.m !== 'part') return 1; var a = R.a || y + '-01-01', b = R.b || y + '-12-31'; if (a < y + '-01-01') a = y + '-01-01'; if (b > y + '-12-31') b = y + '-12-31'; if (b < a) return 0;
+  var d = Math.round((parseISO(b) - parseISO(a)) / 86400000) + 1, t = Math.round((parseISO(y + '-12-31') - parseISO(y + '-01-01')) / 86400000) + 1; return Math.min(1, d / t);
+}
+function jaarRefund(y){
+  var D = jaarDocs(y); if (!D.length || !JT[y]) return null;
+  var s = { lw: 0, lh: 0, ak: 0 }; D.forEach(function(d){ s.lw += +d.lw || 0; s.lh += +d.lh || 0; s.ak += +d.ak || 0; });
+  var R = ((state.jaar && state.jaar.res) || {})[y], f = jaarFrac(String(y), R), lo = jaarTax(y, s.lw, s.ak, f, false), hi = f < 1 ? jaarTax(y, s.lw, s.ak, f, true) : lo;
+  return { lh: r2(s.lh), lw: r2(s.lw), f: f, m: R ? R.m : '', lo: r2(s.lh - lo.due), hi: r2(s.lh - hi.due), t: lo };
+}
+function jaarDay(d, k, y){ return d + ' ' + { 3: L('Mart', 'March', 'maart', 'marca', 'март'), 4: L('Nisan', 'April', 'april', 'kwietnia', 'април'), 5: L('Mayıs', 'May', 'mei', 'maja', 'май'), 7: L('Temmuz', 'July', 'juli', 'lipca', 'юли'), 12: L('Aralık', 'December', 'december', 'grudnia', 'декември') }[k] + (y ? ' ' + y : ''); }
+function jaarEur0(v){ return eur(Math.round(v)).replace(/[.,]00(?=\D*$)/, ''); }
+function jaarDatesHTML(y, part){
+  y = +y; var op = (y + 1) + '-03-01', ap = (y + 1) + '-04-01', my = (y + 1) + '-05-01', last = (y + 5) + '-12-31', li = [];
+  if (today > last) li.push('⛔ ' + L('Bu yılın iade süresi ' + jaarDay(31, 12, y + 5) + ' günü doldu.', 'The refund period for this year ended on ' + jaarDay(31, 12, y + 5) + '.', 'De termijn voor teruggaaf over dit jaar is op ' + jaarDay(31, 12, y + 5) + ' verlopen.', 'Termin zwrotu za ten rok minął ' + jaarDay(31, 12, y + 5) + '.', 'Срокът за връщане за тази година изтече на ' + jaarDay(31, 12, y + 5) + '.'));
+  else {
+    li.push(today < op ? L('Başvuru <b>' + jaarDay(1, 3, y + 1) + '</b> günü açılır.', 'Filing opens on <b>' + jaarDay(1, 3, y + 1) + '</b>.', 'Aangifte doen kan vanaf <b>' + jaarDay(1, 3, y + 1) + '</b>.', 'Zeznanie można składać od <b>' + jaarDay(1, 3, y + 1) + '</b>.', 'Декларация се подава от <b>' + jaarDay(1, 3, y + 1) + '</b>.')
+      : L('✅ Başvuru şu an <b>açık</b>.', '✅ Filing is <b>open</b> now.', '✅ Je kunt nu <b>aangifte doen</b>.', '✅ Zeznanie można składać <b>już teraz</b>.', '✅ Подаването е <b>отворено</b> сега.'));
+    if (today < ap) li.push(L('<b>' + jaarDay(1, 4, y + 1) + '</b> gününden önce gönderirsen cevap genelde ' + jaarDay(1, 7) + ' gününden önce gelir.', 'File before <b>' + jaarDay(1, 4, y + 1) + '</b> and you usually get an answer before ' + jaarDay(1, 7) + '.', 'Doe je vóór <b>' + jaarDay(1, 4, y + 1) + '</b> aangifte, dan krijg je meestal vóór ' + jaarDay(1, 7) + ' bericht.', 'Jeśli złożysz przed <b>' + jaarDay(1, 4, y + 1) + '</b>, odpowiedź zwykle przychodzi przed ' + jaarDay(1, 7) + '.', 'Ако подадеш преди <b>' + jaarDay(1, 4, y + 1) + '</b>, отговорът обикновено идва преди ' + jaarDay(1, 7) + '.'));
+    if (today < my) li.push(L('Belastingdienst’ten mektup geldiyse mektuptaki tarihe uy; genelde <b>' + jaarDay(1, 5, y + 1) + '</b> gününden önce.', 'If you got a letter from the Belastingdienst, keep to the date in it; usually before <b>' + jaarDay(1, 5, y + 1) + '</b>.', 'Heb je een aangiftebrief gekregen, houd dan de datum in de brief aan; meestal vóór <b>' + jaarDay(1, 5, y + 1) + '</b>.', 'Jeśli przyszedł list z Belastingdienst, obowiązuje data z listu; zwykle przed <b>' + jaarDay(1, 5, y + 1) + '</b>.', 'Ако си получил(а) писмо от Belastingdienst, спази датата в него; обикновено преди <b>' + jaarDay(1, 5, y + 1) + '</b>.'));
+    else li.push(L('Belastingdienst’ten mektup geldiyse ve göndermediysen hemen gönder; gecikme cezası çıkabilir.', 'If you got a letter from the Belastingdienst and have not filed yet, do it right away; there may be a late-filing fine.', 'Heb je een aangiftebrief gekregen en nog geen aangifte gedaan, doe dat dan meteen; er kan een boete komen.', 'Jeśli przyszedł list z Belastingdienst, a zeznania jeszcze nie ma, złóż je od razu; może być kara za spóźnienie.', 'Ако си получил(а) писмо от Belastingdienst и още не си подал(а), направи го веднага; може да има глоба за закъснение.'));
+    li.push(L('Mektup gelmediyse iade için son gün <b>' + jaarDay(31, 12, y + 5) + '</b>.', 'No letter? The last day to claim a refund is <b>' + jaarDay(31, 12, y + 5) + '</b>.', 'Geen brief gekregen? Dan kun je tot en met <b>' + jaarDay(31, 12, y + 5) + '</b> geld terugvragen.', 'Bez listu ostatni dzień na zwrot to <b>' + jaarDay(31, 12, y + 5) + '</b>.', 'Без писмо последният ден за връщане е <b>' + jaarDay(31, 12, y + 5) + '</b>.'));
+    li.push(L('Başvuru yeri: Mijn Belastingdienst, DigiD ile. ' + (part ? 'Yılın bir kısmında Hollanda’da yaşayanlar göç yılı beyanını (M-aangifte) doldurur.' : ''), 'Where: Mijn Belastingdienst, with DigiD. ' + (part ? 'If you lived in the Netherlands for part of the year, use the migration-year return (M-aangifte).' : ''), 'Waar: Mijn Belastingdienst, met DigiD. ' + (part ? 'Woonde je een deel van het jaar in Nederland, dan doe je M-aangifte.' : ''), 'Gdzie: Mijn Belastingdienst, przez DigiD. ' + (part ? 'Przy pobycie w Holandii przez część roku wypełnia się zeznanie migracyjne (M-aangifte).' : ''), 'Къде: Mijn Belastingdienst, с DigiD. ' + (part ? 'Ако си живял(а) в Нидерландия само част от годината, се попълва M-aangifte.' : '')).trim());
+  }
+  return '<div class="subhead">🗓️ ' + L('Başvuru tarihleri', 'Filing dates', 'Belangrijke data', 'Terminy', 'Срокове') + '</div><ul class="jr-ul">' + li.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+    (today > last ? '' : '<a class="btn small" href="' + (part ? 'https://www.belastingdienst.nl/wps/wcm/connect/en/individuals/content/partly-living-outside-the-netherlands-m-tax-return' : 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/hoe_werkt_inkomstenbelasting/aangifte_doen/aangifte-doen') + '" target="_blank" rel="noopener noreferrer">' + L('Belastingdienst sayfasını aç', 'Open the Belastingdienst page', 'Pagina van de Belastingdienst openen', 'Otwórz stronę Belastingdienst', 'Отвори страницата на Belastingdienst') + ' ↗</a>');
+}
+function jaarCmpHTML(y){
+  var D = jaarDocs(y), M = jaarMine(y), s = { lw: 0, lh: 0, ak: 0 }, hasAk = D.length > 0 && D.every(function(d){ return d.ak !== undefined; }); D.forEach(function(d){ s.lw += +d.lw || 0; s.lh += +d.lh || 0; s.ak += +d.ak || 0; });
+  var h = '<div class="subhead">🔎 ' + L('Jaaropgaaf ile bordroların', 'Jaaropgaaf vs your payslips', 'Jaaropgaaf en je loonstroken', 'Jaaropgaaf a Twoje paski', 'Jaaropgaaf и твоите фишове') + '</div>';
+  if (!M.has) return h + '<p class="note">' + L(y + ' yılına ait bordro kaydın yok, bu yüzden karşılaştırma yapılamıyor. O yılın bordrolarını eklersen fark burada çıkar.', 'You have no payslips for ' + y + ', so nothing can be compared. Add that year’s payslips and the difference shows up here.', 'Je hebt geen loonstroken van ' + y + ', dus er valt niets te vergelijken. Voeg de loonstroken van dat jaar toe, dan zie je hier het verschil.', 'Nie ma pasków z ' + y + ' roku, więc nie ma czego porównać. Dodaj paski z tego roku, a różnica pojawi się tutaj.', 'Няма фишове за ' + y + ', затова няма какво да се сравни. Добави фишовете от тази година и разликата ще се появи тук.') + '</p>';
+  var row = function(k, a, b){ var d = b === null || b === undefined ? null : r2(a - b), ok = d !== null && Math.abs(d) <= 2; return '<tr><th scope="row">' + k + '</th><td class="num">' + jaarEur0(a) + '</td><td class="num">' + (d === null ? '–' : jaarEur0(b)) + '</td><td class="num ' + (d === null ? '' : ok ? 'ok' : 'bad') + '">' + (d === null ? '–' : ok ? '✓' : (d > 0 ? '+' : '−') + jaarEur0(Math.abs(d))) + '</td></tr>'; };
+  h += '<table class="jr-t"><thead><tr><td></td><th scope="col">Jaaropgaaf</th><th scope="col">' + L('Senin kayıtların', 'Your records', 'Jouw gegevens', 'Twoje dane', 'Твоите данни') + '</th><th scope="col">' + L('Fark', 'Diff.', 'Verschil', 'Różnica', 'Разлика') + '</th></tr></thead><tbody>' +
+    row(L('Vergiye tabi ücret', 'Taxable wage', 'Loon voor de loonheffing', 'Wynagrodzenie do opodatkowania', 'Облагаема заплата'), s.lw, M.lw) + row(L('Kesilen vergi', 'Tax withheld', 'Ingehouden loonheffing', 'Potrącony podatek', 'Удържан данък'), s.lh, M.lh) + (hasAk && M.ak !== undefined ? row(L('Çalışma indirimi', 'Labour tax credit', 'Arbeidskorting', 'Ulga na pracę', 'Данъчен кредит за труд'), s.ak, M.ak) : '') + '</tbody></table>';
+  var src = M.asOf ? L('hafta ' + isoWeek(M.asOf) + ' bordrosundaki yıl toplamı', 'year total on the week ' + isoWeek(M.asOf) + ' payslip', 'jaartotaal op de loonstrook van week ' + isoWeek(M.asOf), 'suma roczna z paska za tydzień ' + isoWeek(M.asOf), 'годишният сбор във фиша за седмица ' + isoWeek(M.asOf)) + (M.ne ? L(' ve sonraki ' + M.ne + ' haftanın tahmini', ' and estimates for the next ' + M.ne + (M.ne === 1 ? ' week' : ' weeks'), ' en een schatting voor de ' + M.ne + (M.ne === 1 ? ' week' : ' weken') + ' daarna', ' i szacunek dla późniejszych tygodni: ' + M.ne, ' и прогноза за следващите ' + M.ne + (M.ne === 1 ? ' седмица' : ' седмици')) : '') : L(M.ns + ' bordro', M.ns + (M.ns === 1 ? ' payslip' : ' payslips'), M.ns + (M.ns === 1 ? ' loonstrook' : ' loonstroken'), 'paski: ' + M.ns, M.ns + (M.ns === 1 ? ' фиш' : ' фиша')) + (M.ne ? L(' ve bordrosu olmayan ' + M.ne + ' haftanın tahmini', ' and estimates for ' + M.ne + (M.ne === 1 ? ' week' : ' weeks') + ' without a payslip', ' en een schatting voor ' + M.ne + (M.ne === 1 ? ' week' : ' weken') + ' zonder loonstrook', ' i szacunek dla tygodni bez paska: ' + M.ne, ' и прогноза за ' + M.ne + (M.ne === 1 ? ' седмица' : ' седмици') + ' без фиш') : '');
+  var dH = r2(s.lh - M.lh), dW = M.lw === null ? 0 : r2(s.lw - M.lw), same = Math.abs(dH) <= 2 && Math.abs(dW) <= 2;
+  h += '<p class="note">' + L('Senin kayıtların: ', 'Your records: ', 'Jouw gegevens: ', 'Twoje dane: ', 'Твоите данни: ') + src + '.</p>';
+  if (same) h += '<p class="jr-st ok">✓ ' + (M.lw === null ? L('Kesilen vergi tutuyor.', 'The tax withheld matches.', 'De ingehouden loonheffing klopt.', 'Potrącony podatek się zgadza.', 'Удържаният данък съвпада.') : L('Jaaropgaaf bordrolarınla tutuyor.', 'The jaaropgaaf matches your payslips.', 'De jaaropgaaf klopt met je loonstroken.', 'Jaaropgaaf zgadza się z paskami.', 'Jaaropgaaf съвпада с фишовете ти.')) + '</p>';
+  else h += '<p class="jr-st warn">⚠️ ' + (M.ne ? L('Eksik haftaların bordrosunu eklersen fark netleşir.', 'Add the missing payslips to make the difference clear.', 'Voeg de ontbrekende loonstroken toe, dan wordt het verschil duidelijk.', 'Dodaj brakujące paski, a różnica będzie jasna.', 'Добави липсващите фишове, за да се изясни разликата.') + ' ' : M.asOf && isoWeek(M.asOf) < 50 ? L('Son bordron hafta ' + isoWeek(M.asOf) + '; sonraki bordroları eklemediysen fark normaldir.', 'Your last payslip is week ' + isoWeek(M.asOf) + '; a difference is normal if later payslips are missing.', 'Je laatste loonstrook is van week ' + isoWeek(M.asOf) + '; ontbreken latere loonstroken, dan is een verschil normaal.', 'Ostatni pasek to tydzień ' + isoWeek(M.asOf) + '; bez późniejszych pasków różnica jest normalna.', 'Последният ти фиш е за седмица ' + isoWeek(M.asOf) + '; ако липсват по-късни фишове, разликата е нормална.') + ' ' : '') +
+    L('Aynı yıl başka yerde de çalıştıysan onun jaaropgaaf’ını da ekle. Hepsi tamsa ve fark kalıyorsa ofise sor.', 'If you also worked elsewhere that year, add that jaaropgaaf too. If everything is complete and a difference remains, ask the office.', 'Heb je dat jaar ook ergens anders gewerkt, voeg dan ook die jaaropgaaf toe. Is alles compleet en blijft er een verschil, vraag het dan na bij kantoor.', 'Jeśli w tym roku była też inna praca, dodaj również tamten jaaropgaaf. Gdy wszystko jest kompletne, a różnica zostaje, zapytaj w biurze.', 'Ако през годината си работил(а) и другаде, добави и онзи jaaropgaaf. Ако всичко е пълно и пак има разлика, попитай в офиса.') + '</p>';
+  if (M.lw === null) h += '<p class="note">' + L('“Vergiye tabi ücret” satırı için ' + y + ' yılının son bordrosunu bir kez daha yükle.', 'For the “Taxable wage” line, upload the last payslip of ' + y + ' once more.', 'Upload voor de regel “Loon voor de loonheffing” de laatste loonstrook van ' + y + ' nog een keer.', 'Aby zobaczyć „Wynagrodzenie do opodatkowania”, dodaj ponownie ostatni pasek z ' + y + ' roku.', 'За реда „Облагаема заплата“ качи още веднъж последния фиш за ' + y + '.') + '</p>';
+  return h;
+}
+function jaarRefHTML(y){
+  var R = jaarRefund(y), h = '<div class="subhead">💶 ' + L('Yaklaşık vergi iaden', 'Your estimated tax refund', 'Je geschatte belastingteruggave', 'Szacowany zwrot podatku', 'Очаквано връщане на данък') + '</div>';
+  if (!R) return h + '<p class="note">' + L(y + ' yılının vergi tablosu uygulamada yok. Beyanı Mijn Belastingdienst’te doldurunca tutarı görürsün; göndermediğin sürece başvuru sayılmaz.', 'The app has no tax table for ' + y + '. Fill in the return at Mijn Belastingdienst to see the amount; nothing is filed until you send it.', 'De app heeft geen belastingtabel voor ' + y + '. Vul de aangifte in bij Mijn Belastingdienst om het bedrag te zien; zolang je niet verstuurt, is er niets ingediend.', 'Aplikacja nie ma tabeli podatkowej za ' + y + ' rok. Wypełnij zeznanie w Mijn Belastingdienst, aby zobaczyć kwotę; dopóki go nie wyślesz, nic nie jest złożone.', 'В приложението няма данъчна таблица за ' + y + '. Попълни декларацията в Mijn Belastingdienst, за да видиш сумата; докато не я изпратиш, нищо не е подадено.') + '</p>';
+  var T = JT[y], part = R.m === 'part', rng = part && Math.abs(R.hi - R.lo) >= 5, res = ((state.jaar && state.jaar.res) || {})[y] || {}, best = Math.max(R.lo, R.hi);
+  h += '<div class="netbox jr-net">' + (best > T.min ? '<div class="v num">≈ ' + (rng ? jaarEur0(Math.max(0, R.lo)) + ' – ' + jaarEur0(R.hi) : jaarEur0(R.lo)) + '</div>' : best < -1 ? '<div class="v num bad">≈ −' + jaarEur0(-best) + '</div><div class="n">' + L('İade değil, ödeme çıkabilir.', 'Not a refund; you may have to pay.', 'Geen teruggave; je moet mogelijk bijbetalen.', 'To nie zwrot; możliwa dopłata.', 'Не е връщане; може да трябва да доплатиш.') + '</div>' : '<div class="v num">≈ ' + jaarEur0(0) + '</div><div class="n">' + L('İade çıkmıyor görünüyor (' + jaarEur0(T.min) + ' ve altı ödenmez).', 'No refund expected (' + jaarEur0(T.min) + ' or less is not paid out).', 'Waarschijnlijk geen teruggave (' + jaarEur0(T.min) + ' of minder wordt niet uitbetaald).', 'Raczej bez zwrotu (' + jaarEur0(T.min) + ' i mniej nie jest wypłacane).', 'Изглежда няма връщане (' + jaarEur0(T.min) + ' и по-малко не се изплаща).') + '</div>') +
+    (!R.m ? '<div class="n">' + L('Bütün yıl Hollanda’da yaşadıysan. Aşağıdan seç.', 'If you lived in the Netherlands all year. Choose below.', 'Als je het hele jaar in Nederland woonde. Kies hieronder.', 'Przy pobycie w Holandii przez cały rok. Wybierz poniżej.', 'Ако си живял(а) в Нидерландия цяла година. Избери по-долу.') + '</div>' : '') + '</div>';
+  h += '<div class="jr-q">' + L(y + ' yılında Hollanda’da ne kadar kayıtlı yaşadın?', 'How long were you registered in the Netherlands in ' + y + '?', 'Hoe lang stond je in ' + y + ' ingeschreven in Nederland?', 'Jak długo trwał zameldowany pobyt w Holandii w ' + y + ' roku?', 'Колко време си бил(а) регистриран(а) в Нидерландия през ' + y + '?') + '</div>' +
+    '<div class="seg wide" role="group"><button type="button" data-act="jaarRes" data-v="full" aria-pressed="' + (R.m === 'full') + '">' + L('Bütün yıl', 'All year', 'Het hele jaar', 'Cały rok', 'Цяла година') + '</button><button type="button" data-act="jaarRes" data-v="part" aria-pressed="' + part + '">' + L('Yılın bir kısmı', 'Part of the year', 'Een deel van het jaar', 'Część roku', 'Част от годината') + '</button></div>';
+  if (part) h += '<div class="jr-dt"><label>' + L('Başlangıç', 'From', 'Vanaf', 'Od', 'От') + '<input type="date" id="jaarA" min="' + y + '-01-01" max="' + y + '-12-31" value="' + (res.a || y + '-01-01') + '"></label><label>' + L('Bitiş', 'To', 'Tot en met', 'Do', 'До') + '<input type="date" id="jaarB" min="' + y + '-01-01" max="' + y + '-12-31" value="' + (res.b || y + '-12-31') + '"></label></div>' +
+    (rng ? '<p class="note">' + L('Yüksek rakam, o yılki gelirinin en az %90’ı Hollanda’dansa geçerlidir.', 'The higher figure applies if at least 90% of your income that year came from the Netherlands.', 'Het hogere bedrag geldt als minstens 90% van je inkomen dat jaar uit Nederland kwam.', 'Wyższa kwota dotyczy sytuacji, gdy co najmniej 90% dochodu w tym roku pochodziło z Holandii.', 'По-високата сума важи, ако поне 90% от дохода ти през годината е от Нидерландия.') + '</p>' : '');
+  var rw = function(k, v, sg){ return '<div class="jr-r"><span>' + k + '</span><b class="num">' + (sg || '') + jaarEur0(v) + '</b></div>'; };
+  h += '<details class="man jr-how"><summary>' + L('Nasıl hesaplandı?', 'How is this calculated?', 'Hoe is dit berekend?', 'Jak to policzono?', 'Как е изчислено?') + '</summary><div class="jr-rows">' + rw(L('Yıllık vergi ve prim', 'Annual tax and premiums', 'Belasting en premies over het jaar', 'Podatek i składki za rok', 'Данък и вноски за годината'), R.t.gross) + rw(L('Genel indirim (algemene heffingskorting)', 'General tax credit (algemene heffingskorting)', 'Algemene heffingskorting', 'Ulga ogólna (algemene heffingskorting)', 'Общ данъчен кредит (algemene heffingskorting)'), R.t.ahk, '−') + rw(L('Çalışma indirimi (arbeidskorting)', 'Labour tax credit (arbeidskorting)', 'Arbeidskorting', 'Ulga na pracę (arbeidskorting)', 'Кредит за труд (arbeidskorting)'), R.t.ak, '−') + rw(L('Ödemen gereken', 'Tax actually due', 'Verschuldigd', 'Należny podatek', 'Дължим данък'), R.t.due) + rw(L('Maaşından kesilen', 'Withheld from your pay', 'Ingehouden op je loon', 'Potrącone z wypłaty', 'Удържано от заплатата'), R.lh) + '</div></details>';
+  return h + '<p class="note">' + L('Bu bir tahmindir. Başka gelirin, ikinci işin ya da vergi partnerin varsa değişir; kesin tutarı Belastingdienst belirler.', 'This is an estimate. Other income, a second job or a tax partner changes it; the Belastingdienst decides the final amount.', 'Dit is een schatting. Ander inkomen, een tweede baan of een fiscale partner verandert het bedrag; de Belastingdienst bepaalt het definitieve bedrag.', 'To szacunek. Inny dochód, druga praca lub partner podatkowy zmienia kwotę; ostateczną ustala Belastingdienst.', 'Това е прогноза. Друг доход, втора работа или данъчен партньор я променят; окончателната сума определя Belastingdienst.') + '</p>';
+}
+function jaarFormHTML(){
+  var d = JR.id && state.jaar && state.jaar.docs ? state.jaar.docs[JR.id] || {} : (JR.pre || {}), v = function(x){ return x === undefined || x === null ? '' : esc(String(x).replace('.', ',')); }, f = function(id, lb, hint, val, mode){ return '<div class="field"><label for="' + id + '">' + lb + '</label><input type="text" id="' + id + '" inputmode="' + mode + '" value="' + v(val) + '" autocomplete="off">' + (hint ? '<small class="fh">' + hint + '</small>' : '') + '</div>'; };
+  return '<div class="jr-form">' + (JR.msg ? '<p class="jr-st warn">' + JR.msg + '</p>' : '') + f('jr_y', L('Yıl', 'Year', 'Jaar', 'Rok', 'Година'), '', d.y || +today.slice(0, 4) - 1, 'numeric') +
+    f('jr_lw', L('Vergiye tabi ücret (€)', 'Taxable wage (€)', 'Loon voor de loonheffing (€)', 'Wynagrodzenie do opodatkowania (€)', 'Облагаема заплата (€)'), 'Loon loonbelasting / volksverzekeringen', d.lw, 'decimal') +
+    f('jr_lh', L('Kesilen vergi (€)', 'Tax withheld (€)', 'Ingehouden loonheffing (€)', 'Potrącony podatek (€)', 'Удържан данък (€)'), 'Ingehouden loonbelasting / loonheffing', d.lh, 'decimal') +
+    f('jr_ak', L('Çalışma indirimi (€, varsa)', 'Labour tax credit (€, if shown)', 'Arbeidskorting (€, indien vermeld)', 'Ulga na pracę (€, jeśli podano)', 'Кредит за труд (€, ако има)'), 'Verrekende arbeidskorting', d.ak, 'decimal') +
+    '<div class="jr-b"><button type="button" class="btn small primary" data-act="jaarSave">' + L('Kaydet', 'Save', 'Opslaan', 'Zapisz', 'Запази') + '</button><button type="button" class="btn small" data-act="jaarMan" data-v="">' + L('Vazgeç', 'Cancel', 'Annuleren', 'Anuluj', 'Отказ') + '</button></div></div>';
+}
+function renderJaar(){
+  var el = $('jaar'); if (!el) return;
+  try { var ae = document.activeElement; if (ae && el.contains && el.contains(ae) && /^(INPUT)$/.test(ae.tagName) && JR.keep){ return; } } catch (e) {}
+  var D = jaarDocs(), h = '<h2>📄 ' + L('Jaaropgaaf ve vergi iadesi', 'Jaaropgaaf & tax refund', 'Jaaropgaaf en belastingteruggave', 'Jaaropgaaf i zwrot podatku', 'Jaaropgaaf и връщане на данък') + '</h2>';
+  var bt = '<div class="jr-b"><button type="button" class="btn small' + (D.length ? '' : ' primary') + '" data-act="jaarAdd">' + L('Jaaropgaaf ekle', 'Add jaaropgaaf', 'Jaaropgaaf toevoegen', 'Dodaj jaaropgaaf', 'Добави jaaropgaaf') + '</button><button type="button" class="btn small" data-act="jaarMan" data-v="new">' + L('Elle yaz', 'Enter manually', 'Zelf invullen', 'Wpisz ręcznie', 'Въведи ръчно') + '</button></div>';
+  if (!D.length){ el.innerHTML = h + '<p class="note" style="margin:0 0 10px">' + L('Jaaropgaaf, işverenin yıl bitince verdiği yıllık vergi belgesidir. Eklersen bordrolarınla farkını, yaklaşık vergi iadeni ve başvuru tarihlerini burada görürsün.', 'The jaaropgaaf is the annual tax statement your employer gives you after the year ends. Add it to see how it compares with your payslips, your estimated tax refund and the filing dates.', 'De jaaropgaaf krijg je na afloop van het jaar van je werkgever. Voeg hem toe om het verschil met je loonstroken, je geschatte teruggave en de aangiftedata te zien.', 'Jaaropgaaf to roczne zestawienie podatkowe od pracodawcy, wydawane po zakończeniu roku. Dodaj je, aby zobaczyć różnicę względem pasków, szacowany zwrot podatku i terminy.', 'Jaaropgaaf е годишният данъчен документ, който работодателят дава след края на годината. Добави го, за да видиш разликата с фишовете, очакваното връщане на данък и сроковете.') + '</p>' + (JR.open ? jaarFormHTML() : bt); return; }
+  var ys = D.map(function(d){ return String(d.y); }).filter(function(v, i, a){ return a.indexOf(v) === i; }); if (ys.indexOf(JR.yr) < 0) JR.yr = ys[0]; var y = JR.yr;
+  if (ys.length > 1) h += '<div class="seg" role="group" style="margin-bottom:8px">' + ys.map(function(k){ return '<button type="button" data-act="jaarYr" data-v="' + k + '" aria-pressed="' + (k === y) + '">' + k + '</button>'; }).join('') + '</div>';
+  h += jaarDocs(y).map(function(d){ return '<div class="jr-doc"><span><b>' + d.y + '</b> · ' + (d.emp ? esc(d.emp) : L('Jaaropgaaf', 'Jaaropgaaf', 'Jaaropgaaf', 'Jaaropgaaf', 'Jaaropgaaf')) + '</span><span class="jr-b"><button type="button" class="btn small ghost" data-act="jaarMan" data-v="' + esc(d.id) + '">' + L('Düzelt', 'Edit', 'Aanpassen', 'Popraw', 'Поправи') + '</button><button type="button" class="btn small ghost" data-act="jaarDel" data-v="' + esc(d.id) + '">' + (JR.del === d.id ? L('Emin misin? Sil', 'Sure? Delete', 'Zeker? Verwijderen', 'Na pewno? Usuń', 'Сигурно? Изтрий') : L('Sil', 'Delete', 'Verwijderen', 'Usuń', 'Изтрий')) + '</button></span></div>'; }).join('');
+  if (JR.open) h += jaarFormHTML();
+  h += jaarRefHTML(y) + jaarDatesHTML(y, (((state.jaar || {}).res || {})[y] || {}).m === 'part') + jaarCmpHTML(y) + (JR.open ? '' : '<div style="margin-top:12px">' + bt + '</div>');
+  el.innerHTML = h;
+}
+function jaarNum(s){ s = String(s || '').replace(/[€\s]/g, ''); if (!s) return null; if (/,/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); var v = parseFloat(s); return isFinite(v) && /^\d+(\.\d+)?$/.test(s) ? v : NaN; }
+function jaarAct(a, el){
+  var v = el.getAttribute('data-v') || '';
+  if (a !== 'jaarDel') JR.del = '';
+  if (a === 'jaarYr'){ JR.yr = v; JR.open = false; }
+  else if (a === 'jaarMan'){ JR.open = !!v; JR.id = v && v !== 'new' ? v : ''; JR.msg = ''; JR.pre = null; }
+  else if (a === 'jaarDel'){ if (JR.del !== v){ JR.del = v; renderJaar(); return; } JR.del = ''; var j = jaarSt(); delete j.docs[v]; tomb('jaar:' + v); JR.open = false; commit(); return; }
+  else if (a === 'jaarRes'){ var y = JR.yr, js = jaarSt(), o = js.res[y] || {}; js.res[y] = { m: v, a: o.a || y + '-01-01', b: o.b || y + '-12-31', u: Date.now() }; commit(); return; }
+  else if (a === 'jaarSave'){
+    var yv = parseInt($('jr_y').value, 10), lw = jaarNum($('jr_lw').value), lh = jaarNum($('jr_lh').value), ak = jaarNum($('jr_ak').value), od = JR.id ? jaarSt().docs[JR.id] || {} : JR.pre || {};
+    if (!(yv >= 2020 && yv <= +today.slice(0, 4)) || !(lw > 0) || !(lh >= 0) || lh === null || lh > lw || (ak !== null && !(ak >= 0))){ JR.msg = L('Yılı ve iki tutarı belgede yazdığı gibi gir. Kesilen vergi ücretten büyük olamaz.', 'Enter the year and both amounts as shown on the document. Tax withheld cannot exceed the wage.', 'Vul het jaar en beide bedragen in zoals op het document. De loonheffing kan niet hoger zijn dan het loon.', 'Wpisz rok i obie kwoty tak jak na dokumencie. Podatek nie może być wyższy niż wynagrodzenie.', 'Въведи годината и двете суми, както са в документа. Данъкът не може да е по-голям от заплатата.'); JR.pre = { y: yv || undefined, lw: lw || undefined, lh: lh === null || isNaN(lh) ? undefined : lh, ak: ak === null || isNaN(ak) ? undefined : ak, emp: od.emp }; if (JR.id) JR.keepId = JR.id; JR.id = ''; renderJaar(); return; }
+    jaarPut({ y: yv, lw: lw, lh: lh, ak: ak === null ? undefined : ak, emp: od.emp }, JR.id || JR.keepId || ''); JR.open = false; JR.id = ''; JR.keepId = ''; JR.pre = null; JR.msg = ''; commit(); return;
+  }
+  if (a === 'jaarMan') JR.keepId = '';
+  renderJaar();
+}
+function jaarGo(){ $('ov3').hidden = true; if (UI_VER !== 'classic') setMaasSub('yr'); renderAll(); setTimeout(function(){ var c = $('jaar'); if (c) try { var t = c.getBoundingClientRect().top + (window.scrollY || 0); window.scrollTo(0, Math.max(0, t - (window.innerWidth < 960 ? 12 : 84))); } catch (e) {} }, 60); }
 
 /* ---------- Vardiya paneli ---------- */
 var sh = { tab: 'shift', editId: null, shift: 'late' };
@@ -7533,17 +7787,21 @@ function parseSlipPages(pages){
   var defRate = (typeof SET === 'function' ? (+SET().rate || 14.99) : 14.99);
   var r_ = rate || defRate, min = function(h){ return Math.round(h * 60) / 60; };
   var hours = { norm: min((L.wN + L.leer) / r_), irr: min(L.wI / (1.5 * r_)), over: min(L.wO / (1.85 * r_)), vac: min(L.vacPay / r_) };
-  var cum = {}, vacAcc = null, paidNow = null;
-  var toH = function(s){ var q = s.split(':'); return (+q[0]) + (+q[1]) / 60; };
+  var cum = {}, vacAcc = null, vacTk = null, paidNow = null;
+  var toH = function(s){ var neg = /^-/.test(s), q = s.replace('-', '').split(':'), v = (+q[0]) + (+q[1]) / 60; return neg ? -v : v; };
   p2.forEach(function(l){
     if (/^52 - Uitzendbedrijven/.test(l)){ var a = slipNums(l); if (a.length) cum.gross = a[0]; }
-    else if (/^52 - \d/.test(l)){ var b = slipNums(l); if (b.length >= 2) cum.tax = b[1]; }
+    else if (/^52 - \d/.test(l)){ var b = slipNums(l); if (b.length >= 2){ cum.lbW = b[0]; cum.tax = b[1]; } } /* v188: Loon LB/PH = jaaropgaaf'taki "Loon loonbelasting" */
     else if (/^Inhouding verzekeringen Z&Z/.test(l)){ var c = slipNums(l); if (c.length) cum.ins = c[0]; }
     else if (/^Vakantiedagen\b/.test(l)){
-      var hh = l.match(/\d+:\d\d/g);
-      if (hh && hh.length >= 5){ vacAcc = toH(hh[hh.length - 4]); cum.vacBal = toH(hh[hh.length - 1]); }
-      else if (hh && hh.length >= 1){ vacAcc = 0; cum.vacBal = toH(hh[hh.length - 1]); }
+      /* Oud saldo · Opgebouwd · Nieuw saldo · Opname · Saldo; o hafta kazanım ya da kullanım yoksa o sütun boş gelir */
+      var hh = (l.match(/-?\d+:\d\d/g) || []).map(toH), hn = hh.length;
+      if (hn >= 5){ vacAcc = hh[hn - 4]; vacTk = hh[hn - 2]; }
+      else if (hn === 4 && hh[1] > 0 && Math.abs(hh[0] + hh[1] - hh[2]) < 0.02){ vacAcc = hh[1]; vacTk = 0; }
+      else if (hn >= 1){ vacAcc = 0; vacTk = hn === 4 ? hh[2] : 0; }
+      if (hn) cum.vacBal = hh[hn - 1];
     }
+    var akM = /^(?:.*\s)?Arbeidskorting\s+([\d.]+,\d\d)(?!\d)/.exec(l); if (akM && cum.ak === undefined) cum.ak = slipNums(akM[1])[0];
     var pm = /Te betalen\s*€\s*([\d.]+,\d\d)/.exec(l); if (pm) paidNow = slipNums(pm[1])[0];
   });
   var hol = slipHolLines(p1.slice(0, ti), other, ws); if (hol.length) holFixHours(hours, L, r_, hol);
@@ -7551,6 +7809,7 @@ function parseSlipPages(pages){
   var slip = { week: wk ? +wk[1] : isoWeekOf(ws), source: 'pdf', num: nm ? +nm[1] : 0, date: dt ? dt[3] + '-' + dt[2] + '-' + dt[1] : '', rate: r_, rateFound: rate !== null,
     hours: hours, vacAccH: vacAcc, lines: L, payable: L.payable, corr: corr, other: other, parts: [{ num: nm ? +nm[1] : 0, date: dt ? dt[3] + '-' + dt[2] + '-' + dt[1] : '', paid: paidNow }] };
   if (hol.length){ hol.forEach(function(q){ q.n = slip.num; }); slip.hol = hol; }
+  if (cum.vacBal !== undefined) slip.vacBal = Math.round(cum.vacBal * 1e4) / 1e4; /* v188: bu bordrodan sonra kalan tatil saati */
   return { ws: ws, slip: slip, cum: cum, warn: warn };
 }
 /* v150/v152: bayram satırları. (1) adında Hollandaca tatil adı (feestdag/kerst/nieuwjaar/pasen/pinkster/hemelvaart/koningsdag…) geçen satır; (2) resmî tatil olan haftada ≥%190 ödenen saat satırı (w = o gün çalışılmış saat).
@@ -7630,6 +7889,7 @@ function slipAutoNotes(s){
 /* Aynı haftanın yeni bordrosunu mevcut kayıtla birleştirir: son numaralı bordro haftanın toplamıdır */
 function mergeSlip(old, nw){
   var out = mergeSlip0(old, nw), key = function(q){ return q.l + '|' + q.pct + '|' + q.h.toFixed(3) + '|' + q.a; };
+  if (old && out && (old.vacBal !== undefined || nw.vacBal !== undefined)){ var vh = (+nw.num || 0) >= (+old.num || 0) ? [nw, old] : [old, nw], vb = vh[0].vacBal !== undefined ? vh[0].vacBal : vh[1].vacBal; if (out.vacBal !== vb) out.vacBal = vb; }
   if (!old || old.source === 'elle' || !old.parts || !((old.hol && old.hol.length) || (nw.hol && nw.hol.length))) return out;
   /* v150: iki bordronun bayram satırları birleşir. Haftayı baştan yazan ek bordroda eski satırların saati de toplamın içindedir → saat düzeltmesi bir kez uygulanır */
   var have = {}, un = [], miss = []; (out.hol || []).forEach(function(q){ if (!have[key(q)]){ have[key(q)] = 1; un.push(q); } });
@@ -7808,12 +8068,12 @@ function healSlipDriver(ws){
 function ytdTake(r){
   var at = /^\d{4}-\d\d-\d\d$/.test(r.slip.date || '') ? r.slip.date : addDays(r.ws, 10), yr = at.slice(0, 4), num = +r.slip.num || 0;
   var cov = weekStart(addDays(at, -9)), asOf = cov > r.ws ? cov : r.ws;
-  var put = function(o, same){
+  var put0 = function(o, same){
     var newer = !o || !o.asOf || ytdNewer({ at: at, num: num, asOf: r.ws, gross: r.cum.gross }, o);
     if (!newer){ if (same && r.ws > o.asOf) o.asOf = r.ws; return o; }
     var v = function(k){ return r.cum[k] !== undefined ? r.cum[k] : (same && o ? +o[k] || 0 : 0); };
     return { asOf: same && o && o.asOf > asOf ? o.asOf : asOf, y: yr, at: at, num: num, gross: v('gross'), tax: v('tax'), ins: v('ins'), vacBal: r.cum.vacBal !== undefined ? r.cum.vacBal : (+(o && o.vacBal) || +(state.ytd && state.ytd.vacBal) || 0) };
-  };
+  }, put = function(o, same){ var z = put0(o, same); if (z !== o) ['lbW', 'ak'].forEach(function(k){ if (r.cum[k] !== undefined) z[k] = r.cum[k]; else if (same && o && o[k] !== undefined) z[k] = o[k]; }); else if (o && o.num === num && o.at === at) ['lbW', 'ak'].forEach(function(k){ if (r.cum[k] !== undefined) o[k] = r.cum[k]; }); return z; };
   state.ytdByYear = state.ytdByYear || {};
   var py = state.ytdByYear[yr] || (ytdYr(state.ytd) === yr ? cloneJ(state.ytd) : null);
   state.ytdByYear[yr] = put(py, true);
@@ -7829,6 +8089,7 @@ function applySlip(r){
   if (prevD !== undefined && m !== r.slip && Array.isArray(m.parts)){ var lp = m.parts.filter(function(q){ return q && q.num === r.slip.num; }).pop(); if (lp && lp.prevD === undefined) lp.prevD = prevD; }
   state.slips[r.ws] = m; if (state.del) delete state.del['slip:' + r.ws];
   if (r.cum.gross !== undefined || r.cum.tax !== undefined) ytdTake(r);
+  else if (r.cum.vacBal !== undefined && state.ytd && state.ytd.asOf && r.ws >= state.ytd.asOf){ state.ytd.vacBal = r.cum.vacBal; var yv = state.ytdByYear && state.ytdByYear[ytdYr(state.ytd)]; if (yv) yv.vacBal = r.cum.vacBal; }
 }
 
 /* ---------- Bordrodan otomatik ayar ---------- */
@@ -8295,7 +8556,7 @@ async function importFiles(files){
   out.innerHTML = '<div class="sl">Okunuyor…</div>';
   for (var i = 0; i < files.length; i++){
     var f = files[i];
-    try { var grp = splitSlipPages(await pdfLines(f)); grp.forEach(function(pg, gi){ var r = parseSlipPages(pg), nm = f.name + (grp.length > 1 ? ' (' + (gi + 1) + '/' + grp.length + ')' : ''); if (r.err) errPush('Bordro okunamadı: ' + r.err, 'pdf'); res.push(r.err ? { name: nm, err: r.err } : { name: nm, r: r }); }); }
+    try { var pgs = await pdfLines(f); if (jaarIs(pgs)){ jaarFromPages(pgs).forEach(function(q){ if (q.y && q.lw > 0 && q.lh >= 0) res.push({ name: f.name, j: q }); else { JR.open = true; JR.id = ''; JR.pre = q; JR.msg = L('Belgedeki tutarların hepsi okunamadı. Eksikleri belgede yazdığı gibi gir.', 'Not all amounts could be read. Enter the missing ones as shown on the document.', 'Niet alle bedragen konden worden gelezen. Vul de ontbrekende in zoals op het document.', 'Nie udało się odczytać wszystkich kwot. Wpisz brakujące tak jak na dokumencie.', 'Не всички суми бяха прочетени. Въведи липсващите, както са в документа.'); res.push({ name: f.name, jm: 1 }); } }); continue; } var grp = splitSlipPages(pgs); grp.forEach(function(pg, gi){ var r = parseSlipPages(pg), nm = f.name + (grp.length > 1 ? ' (' + (gi + 1) + '/' + grp.length + ')' : ''); if (r.err) errPush('Bordro okunamadı: ' + r.err, 'pdf'); res.push(r.err ? { name: nm, err: r.err } : { name: nm, r: r }); }); }
     catch (e) { errPush('PDF açılamadı: ' + (e && e.message), 'pdf'); res.push({ name: f.name, err: 'PDF okunamadı: ' + (e && e.message ? e.message : 'bilinmeyen hata') + '. Dosyayı elle yazabilir ya da bana gönderebilirsin.' }); }
   }
   var ok = res.filter(function(x){ return x.r; }).sort(function(a, b){ return a.r.ws.localeCompare(b.r.ws) || ((+a.r.slip.num || 0) - (+b.r.slip.num || 0)); });
@@ -8305,13 +8566,16 @@ async function importFiles(files){
   var drvBefore = +SET().driverDay || 0;
   var autoCh = ok.length ? autoFromSlips(false) : [];
   if (ok.length && Math.abs((+SET().driverDay || 0) - drvBefore) >= 0.01){ drvMsg = []; ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); }); }
-  if (ok.length){ view.week = ok[ok.length - 1].r.ws; commit(); }
+  var jrN = res.filter(function(x){ return x.j; }); jrN.forEach(function(x){ jaarPut(x.j); });
+  if (ok.length) view.week = ok[ok.length - 1].r.ws;
+  if (ok.length || jrN.length) commit(); else if (res.some(function(x){ return x.jm; })) renderJaar();
   var S = SET(), h = autoCh.length ? '<div class="sl okn"><b>Ayarların bordrona göre güncellendi:</b> ' + esc(autoCh.join(', ')) + '. Ayarlar’dan kontrol edebilirsin.</div>' : '';
   if (drvMsg.length) h += '<div class="sl okn"><b>Araç günleri bordroya göre düzeltildi:</b> ' + esc(drvMsg.join('; ')) + '.</div>';
   res.forEach(function(x){
+    if (x.j || x.jm){ h += '<div class="sl ' + (x.j ? 'okn' : '') + '"><b>📄 Jaaropgaaf' + (x.j ? ' ' + x.j.y : '') + '</b> · ' + (x.j ? L('eklendi. Fark, vergi iadesi ve başvuru tarihleri Özet & Birikim’de.', 'added. Comparison, tax refund and filing dates are under Summary & Savings.', 'toegevoegd. Vergelijking, teruggave en data staan bij Totaal & sparen.', 'dodano. Porównanie, zwrot podatku i terminy są w zakładce Bilans i cel.', 'добавен. Сравнението, връщането на данък и сроковете са в „Суми и цел“.').replace(/&/g, '&amp;') : L('tutarların hepsi okunamadı; eksikleri sen gir.', 'not all amounts could be read; please fill in the rest.', 'niet alle bedragen konden worden gelezen; vul de rest zelf in.', 'nie wszystkie kwoty odczytano; uzupełnij resztę.', 'не всички суми бяха прочетени; попълни останалите.')) + '<div style="margin-top:8px"><button type="button" class="btn small primary" data-act="jaarGo">' + (x.j ? L('Göster', 'Show', 'Bekijken', 'Pokaż', 'Покажи') : L('Tutarları gir', 'Enter amounts', 'Bedragen invullen', 'Wpisz kwoty', 'Въведи сумите')) + '</button></div></div>'; return; }
     if (x.err){ h += '<div class="sl err"><b>' + esc(x.name) + '</b><br>' + esc(x.err) + '</div>'; return; }
     var r = x.r, wRes = weekResult(r.ws, 'done'), est = wRes.est, estBank = r2(est.payable + (+(SET(r.ws).wkHomeDeduct) || 0)), pk = parkOf(wRes.p), realPay = r2((wRes.p.bankPayable !== undefined ? wRes.p.bankPayable : wRes.p.payable) - pk), d = r2(realPay - estBank);
-    h += '<div class="sl"><b>Hafta ' + r.slip.week + '</b> · hesaba yatan <b>' + eur(wRes.p.bankPayable !== undefined ? wRes.p.bankPayable : r.slip.payable) + '</b>' + (pk > 0 ? ' <span class="pkc">(' + eur(pk) + ' park dahil)</span>' : '') + '<div class="w num">' + hm(r.slip.hours.norm + r.slip.hours.irr + r.slip.hours.over) + ' saat · ' + (pk > 0 ? 'park hariç ' : '') + 'uygulama tahmini ' + eur(estBank) + ' <span class="nowr">(' + sgn(d) + ')</span>' + (r.warn.length ? '<br>' + esc(r.warn.join(' ')) : '') + '</div></div>';
+    h += '<div class="sl"><b>Hafta ' + r.slip.week + '</b> · hesaba yatan <b>' + eur(wRes.p.bankPayable !== undefined ? wRes.p.bankPayable : r.slip.payable) + '</b>' + (pk > 0 ? ' <span class="pkc">(' + eur(pk) + ' park dahil)</span>' : '') + '<div class="w num">' + hm(r.slip.hours.norm + r.slip.hours.irr + r.slip.hours.over) + ' saat · ' + (pk > 0 ? 'park hariç ' : '') + 'uygulama tahmini ' + eur(estBank) + ' <span class="nowr">(' + sgn(d) + ')</span>' + (r.warn.length ? '<br>' + esc(r.warn.join(' ')) : '') + '</div>' + (function(){ var u = vacUse(r.ws), t = []; if (!u) return ''; if (u.ex) t.push('🏖️ ' + vacUseTx(u)); if (u.bal !== undefined) t.push(L('Kalan tatil saatin: ', 'Holiday hours left: ', 'Resterende vakantie-uren: ', 'Pozostałe godziny urlopu: ', 'Оставащи часове отпуск: ') + '<b class="num">' + hmS(u.bal) + '</b>'); return t.length ? '<div class="w">' + t.join(' · ') + '</div>' : ''; })() + '</div>';
   });
   out.innerHTML = h;
 }
@@ -8733,7 +8997,7 @@ setInterval(tick, 30000); window.addEventListener('focus', tick); document.addEv
 /* ---------- Kart düzeni (bu cihazda saklanır) ---------- */
 var LAYK = LS + '-layout';
 var LAY_DEF = {
-  maas: [['hero', 'Özet', 'l'], ['days', 'Günler', 'r'], ['goal', 'Haftalık hedef', 'l'], ['brk', 'Maaş dökümü', 'l'], ['slipChk', 'Bordro kontrolü', 'l'], ['cal', 'Takvim', 'l'], ['savGoal', 'Birikimim & Hedefim', 'l'], ['month', 'Aylık özet', 'l'], ['year', 'Yıl toplamları', 'l']]
+  maas: [['hero', 'Özet', 'l'], ['days', 'Günler', 'r'], ['goal', 'Haftalık hedef', 'l'], ['brk', 'Maaş dökümü', 'l'], ['slipChk', 'Bordro kontrolü', 'l'], ['cal', 'Takvim', 'l'], ['savGoal', 'Birikimim & Hedefim', 'l'], ['month', 'Aylık özet', 'l'], ['year', 'Yıl toplamları', 'l'], ['jaar', 'Jaaropgaaf', 'l']]
 };
 var layS = {}; try { layS = JSON.parse(localStorage.getItem(LAYK) || '{}') || {}; } catch (e) { layS = {}; }
 function laySave(){ try { localStorage.setItem(LAYK, JSON.stringify(layS)); } catch (e) {} }
@@ -8845,7 +9109,7 @@ function applyMaasSub(){
 function setMaasSub(v){
   view.maasSub = (v === 'brk' || v === 'yr') ? v : 'wk';
   
-  var mL = layGet('maas'), cards = view.maasSub === 'brk' ? ['brk', 'slipChk'] : view.maasSub === 'yr' ? ['cal', 'savGoal', 'month', 'year'] : ['hero', 'days', 'goal'];
+  var mL = layGet('maas'), cards = view.maasSub === 'brk' ? ['brk', 'slipChk'] : view.maasSub === 'yr' ? ['cal', 'savGoal', 'month', 'year', 'jaar'] : ['hero', 'days', 'goal'];
   var chF = false;
   cards.forEach(function(cid){ if (mL.fold && mL.fold[cid]){ mL.fold[cid] = false; chF = true; } });
   if (chF){ laySave(); layApply(); }
@@ -9022,11 +9286,11 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.4', d: '2026-12-25', tr: ['[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor'],
-    bg: ['[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш'],
-    en: ['[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get'],
-    nl: ['[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt'],
-    pl: ['[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz'] },
+  { n: '3.4', d: '2026-12-25', tr: ['[new] Jaaropgaaf eklenebiliyor: bordrolarınla farkı, yaklaşık vergi iaden ve başvuru tarihleri Özet & Birikim’de', '[new] Bordro ekleyince kullandığın ve kalan tatil saatin gösteriliyor', '[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor', '[fix] Bordro farkı: haftan tatil saatinle 40 saate tamamlandıysa artık sebep olarak yazıyor'],
+    bg: ['[new] Можеш да добавиш jaaropgaaf: разлика с фишовете, очаквано връщане на данък и срокове в „Суми и цел“', '[new] При добавяне на фиш се виждат използваните и оставащите часове отпуск', '[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш', '[fix] Разлика във фиша: ако седмицата е допълнена до 40 часа с отпуск, вече пише, че това е причината'],
+    en: ['[new] You can add your jaaropgaaf: difference with your payslips, estimated tax refund and filing dates under Summary & Savings', '[new] Adding a payslip now shows the holiday hours you used and have left', '[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get', '[fix] Payslip gap: if your week was topped up to 40 with holiday hours, it now says so'],
+    nl: ['[new] Je kunt je jaaropgaaf toevoegen: verschil met je loonstroken, geschatte teruggave en data bij Totaal & sparen', '[new] Na het toevoegen van een loonstrook zie je je opgenomen en resterende vakantie-uren', '[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt', '[fix] Loonstrookverschil: is je week met vakantie-uren aangevuld tot 40 uur, dan staat dat er nu bij'],
+    pl: ['[new] Można dodać jaaropgaaf: różnica względem pasków, szacowany zwrot podatku i terminy w zakładce Bilans i cel', '[new] Po dodaniu paska widać wykorzystane i pozostałe godziny urlopu', '[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz', '[fix] Różnica na pasku: jeśli tydzień uzupełniono do 40 godzin z urlopu, jest to teraz podane jako przyczyna'] },
   { n: '3.3', d: '2026-12-24', tr: ['[new] Bulgarca eklendi: üstteki bayrağa dokununca bütün uygulama Bulgarca olur', '[new] Bordro farkı: 24 ve 31 Aralık akşamı ya da bütün gün ek ücretli ödendiyse sebep olarak yazılıyor', '[new] Sonradan gelen bayram ödemesinin hangi güne ait olduğu gösteriliyor', '[new] Üst görseldeki ve kazanç kartındaki yel değirmenleri artık dönüyor', '[ui] Günlük Vardiyalar: bugünü gösteren ok daha büyük, yeşil ve parlıyor', '[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Hafta ve ay okları artık yerinden kaymıyor, hızlı dokununca ekran yakınlaşmıyor', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
     bg: ['[new] Нов език: докосни българското знаме горе и цялото приложение минава на български', '[new] Разлика с фиша: добавката за вечерта или целия ден на 24 и 31 декември вече се посочва като причина', '[new] При по-късно платен празник се вижда за кой ден се отнася', '[new] Вятърните мелници горе и в картата със заплатата вече се въртят', '[ui] Смени по дни: стрелката за днешния ден е по-голяма, зелена и светеща', '[calc] Вече се четат и фишове, чиято таблица продължава на втора страница', '[calc] Еднократна премия вече не променя прогнозата за следващата седмица', '[calc] Пари за дрехи или храна вече не се броят като добавка за кола', '[calc] Прихващанията и удръжките с различно изписан минус се четат правилно', '[new] Разлика с фиша: допълнителните редове като премия или болнични вече се посочват по име', '[new] Бутонът „Назад“ на телефона вече затваря отворения прозорец, вместо да излиза от приложението', '[ui] Настройки › Език: бутоните вече не излизат извън полето на телефон', '[ui] Моите спестявания и бутоните за смени: отрязаните надписи на тесен екран са поправени', '[fix] Стрелките за седмица и месец вече не се местят и бързото докосване не увеличава екрана', '[fix] Поправени правописни и преводни грешки'],
     en: ['[new] Bulgarian added: tap the flag at the top to see the whole app in Bulgarian', '[new] Payslip gap: extra pay for the evening or whole day of 24 and 31 December is now named as the cause', '[new] Holiday pay that arrives later now shows which day it belongs to', '[new] The windmills in the top picture and the earnings card now turn', '[ui] Daily shifts: the arrow marking today is bigger, green and glowing', '[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] The week and month arrows no longer move, and quick taps no longer zoom the screen', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
@@ -10263,7 +10527,10 @@ document.addEventListener('click', function(ev){
     window.__SET_SNAP = JSON.parse(JSON.stringify(state.settings || {}));
     setTabSel = el.getAttribute('data-tab') || 'pay'; renderSettings(); $('ov2').hidden = false; var sbx = $('setBody'); if (sbx) sbx.scrollTop = 0;
   }
-  else if (a === 'slipAdd'){
+  else if (/^jaar(?:Yr|Man|Save|Del|Res)$/.test(a)) jaarAct(a, el);
+  else if (a === 'jaarGo') jaarGo();
+  else if (a === 'slipAdd' || a === 'jaarAdd'){
+    var jh0 = $('jaarHint'); if (jh0) jh0.textContent = '📄 ' + L('Jaaropgaaf’ını (yıllık vergi belgesi) da buradan ekleyebilirsin; uygulama kendisi tanır.', 'You can add your jaaropgaaf (annual tax statement) here too; the app recognises it.', 'Je jaaropgaaf kun je hier ook toevoegen; de app herkent hem vanzelf.', 'Tutaj możesz też dodać jaaropgaaf (roczne zestawienie podatkowe); aplikacja sama je rozpozna.', 'Тук можеш да добавиш и jaaropgaaf (годишния данъчен документ); приложението само го разпознава.');
     try { localStorage.setItem(LS + '-slipclicked-' + addDays(weekStart(today), -7), '1'); } catch (e) {}
     renderHero();
     renderOwnerAutoSlipBox();
@@ -10415,6 +10682,7 @@ document.addEventListener('change', function(ev){
   else if (t.id === 'fDriver'){ sh.drvTouched = true; }
   else if (t.id === 'fPlanned'){ sh.planTouched = true; if (!sh.drvTouched && !sh.editId) $('fDriver').checked = drvDefault(SET(), t.checked); }
   else if (t.id === 'fDate' || t.id === 'fStart' || t.id === 'fEnd'){ syncAutoPlanned(); updatePreview(); }
+  else if (t.id === 'jaarA' || t.id === 'jaarB'){ var jy = JR.yr, jo = jaarSt().res[jy]; if (jo && /^\d{4}-\d\d-\d\d$/.test(t.value || '')){ jo[t.id === 'jaarA' ? 'a' : 'b'] = t.value; if (jo.a > jo.b){ if (t.id === 'jaarA') jo.b = jy + '-12-31'; else jo.a = jy + '-01-01'; } jo.u = Date.now(); commit(); } }
   else if (t.id === 'pdfIn' || t.id === 'pdfIn2'){ var fl = Array.prototype.slice.call(t.files || []); t.value = ''; if (fl.length) importFiles(fl); }
   else if (t.id === 'sDate'){ fillSlipForm(); }
   else if (t.id === 'wpDate'){ if (t.value){ view.week = weekStart(t.value); $('ov4').hidden = true; renderAll(); window.scrollTo({ top: 0 }); } }

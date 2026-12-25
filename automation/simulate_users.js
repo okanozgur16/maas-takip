@@ -27,7 +27,7 @@ const hhmm = min => { const m = Math.round(min); return Math.floor(m / 60) + ':'
 const dmy = iso => iso.split('-').reverse().join('-');
 
 const problems = {}, stats = { weeks: 0, slips: 0, engine: 0, forecast: [], forecastLate: [], slipGap: [] };
-const drift = v => { stats.drift = Math.max(stats.drift || 0, v); return v > 0.15; }; /* yalnız kötüleşme sayılır (yeni bordroyla sıfıra yaklaşması iyileşmedir); 15 kuruşa kadar yuvarlama kabul */
+const drift = v => { stats.drift = Math.max(stats.drift || 0, v); return v > (+process.env.SHIFTPAY_DRIFT || 0.15); }; /* yalnız kötüleşme sayılır (yeni bordroyla sıfıra yaklaşması iyileşmedir); 15 kuruşa kadar yuvarlama kabul */
 function bad(kind, who, info) { const p = problems[kind] = problems[kind] || { n: 0, who: new Set(), ex: [] }; p.n++; p.who.add(who); if (p.ex.length < 3) p.ex.push('#' + who + ' ' + info); }
 
 /* ---------- Bordro ofisi ---------- */

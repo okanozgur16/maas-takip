@@ -109,7 +109,7 @@ if (!argv.includes('--karma')) for (const [seed, line, form, when, opt] of PLAN)
   if (when === 'bitti' && Math.abs(sh(8)) > 0.6) bad('Biten satır tahminde kaldı', id, `${how}: bittikten 3 bordro sonra ${sh(8)}`);
 }
 /* karma: aynı bordroda 2–4 sürpriz satır, karışık yazılış, sayfa düzeni ve araç durumu */
-let sd = 7; const rnd = n => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * n); }; let MIX = 0, TIE = 0;
+let sd = 7 + (+process.env.SHIFTPAY_SEED || 0) * 7919; const rnd = n => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * n); }; let MIX = 0, TIE = 0;
 for (let i = 0; i < 400 * REP; i++) {
   const pick = [], used = {}; while (pick.length < 2 + rnd(3)) { const m = LINES[rnd(LINES.length)]; if (!used[m[0]]) { used[m[0]] = 1; pick.push([m, Object.keys(FORMS)[rnd(Object.keys(FORMS).length)]]); } }
   const opt = { more: pick.slice(1), pg: [null, null, 'tasti', 'baslikli', 'tabloIkide', 'ekSayfa'][rnd(6)], drv: [undefined, 'yes', 'no'][rnd(3)], real: 1 }, ck = 0 + (opt.drv || ''), C = ctrl[ck] = ctrl[ck] || run(0, null, null, null, 'tr', { drv: opt.drv });
@@ -126,3 +126,4 @@ console.log(`Karma askerler: ${MIX} · işaretsiz yazıldığı için birden ço
 const ks = Object.keys(problems).sort((a, b) => problems[b].n - problems[a].n);
 ks.forEach(k => { const p = problems[k]; console.log(`[BULGU] ${k}: ${p.n} kez · ${Object.entries(p.who).sort((a, b) => b[1] - a[1]).slice(0, VERB ? 40 : 6).map(a => a[0] + ' ×' + a[1]).join(', ')}`); p.ex.slice(0, VERB ? 8 : 2).forEach(x => console.log('    ' + x)); });
 if (!ks.length) console.log('[OK] Sorun bulunmadı');
+process.exitCode = ks.length ? 1 : 0; /* v188: gece nöbeti ve CI bulguyu görsün */

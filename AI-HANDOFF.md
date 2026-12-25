@@ -6,6 +6,13 @@
 
 ---
 
+## v188 (`2026-12-25-shiftpay-v188`) — **Claude Pro** — Jaaropgaaf ve vergi iadesi, tatil saati bordrodan, gece nöbeti, hata hafızası
+
+- Yeni kart “Jaaropgaaf ve vergi iadesi” (5 dil); bordro ekle penceresi jaaropgaaf PDF’ini tanır.
+- Bordro farkı artık “ofis haftanı tatil saatinle 40 saate tamamlamış” diyebiliyor; önce “girdiğin 35:00, bordroda 35:00” yazıyordu. Yıl kartındaki iki tatil kutusunun adı ve açıklaması netleşti.
+- `simulate_lines.js` bulgu olsa da çıkış kodu 0 veriyordu, düzeltildi. CI’ya `bug_memory.js` eklendi.
+- Hesap değişmedi. Açık konu: günlük araç eki 5’ten farklı olan kişi (ayrıntı `AI-CONTEXT.md` v188).
+
 ## v187 (`2026-12-25-shiftpay-v187`) — **Claude Pro** — Telefon manzarasında koyu tema bina rengi düzeltildi
 
 - Yalnız renk; yerleşim v186 ile aynı.

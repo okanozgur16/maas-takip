@@ -1,12 +1,22 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v187`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v188`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v188 Değişiklikleri (Jaaropgaaf + tatil saati + gece nöbeti + hata hafızası)
+
+- **Jaaropgaaf:** Bordro ekle penceresinden yüklenen PDF `jaarIs()` ile tanınır, `jaarParse()` satır adına göre okur (Carriere 2025 düzeni + 5 farklı yazış denetimde). Saklanan: `state.jaar.docs[id] = {y, emp, lw, lh, ak, u}` ve `state.jaar.res[yıl] = {m:"full"|"part", a, b, u}`; ad, adres, BSN saklanmaz. Kart: `renderJaar()` (`data-card="jaar"`, Özet & Birikim’in en altı). `mergeStates` belge belge birleştirir, silme `del["jaar:"+id]`.
+- **İade tahmini:** `jaarTax(yıl, ücret, işveren arbeidskorting, f, q)`; tablolar `JT` (2024–2027, Belastingdienst). Yıl geçince yeni yılın tablosunu `JT`’ye ekle (belastingdienst.nl: box 1, algemene heffingskorting, arbeidskorting, teruggaafgrens). Yılın bir kısmında yaşayanda aralık verilir (indirimlerin prim payı süreyle orantılı).
+- **Karşılaştırma:** bordronun 2. sayfasındaki `52 - …L01` satırı = Loon LB/PH + LB/PH → `ytd.lbW` / `ytd.tax`; `Arbeidskorting` → `ytd.ak`. v188’den önce yüklenen bordrolarda `lbW` yoktur; bordroların toplamı resmî vergi toplamını tutuyorsa o kullanılır.
+- **Tatil saati:** Bordroda saat olarak TEK bakiye var (`Vakantiedagen … Oud/Opgebouwd/Nieuw/Opname/Saldo`); 40 saate tamamlama da izin de ondan düşer. `Vakantiegeld` ayrı paradır. `vacUse(ws)` kullanılan saati, `slip.vacBal` o bordrodan sonra kalanı verir. Bakiye satırı 3/4/5 sütunlu ve eksi olabilir.
+- **Hata hafızası:** `automation/bug_memory.js` + `bug_memory.json`. Bordro/hesap hatası düzeltince kaydını ekle (`--ekle paket.json "ad" --yaz` rakamları uydurma değerlerle değiştirir), `--html eski.html` ile eski sürümde yakaladığını doğrula.
+- **Gece nöbeti:** `.github/workflows/night-watch.yml` + `automation/night_watch.js`; her gece başka tohum. Kota: GitHub makinesi ücretsiz, sorunsuz gecede Cloudflare’e 1 statik istek, Worker/KV/Firebase 0. Sorunda tek KV kaydı `r:gecenobeti` (sahibin gelen kutusu). Depoda 60 gün hareket olmazsa GitHub zamanlamayı kapatır.
+- **AÇIK (hesap, kullanıcıya sorulacak):** Günlük araç eki 5’ten farklı olup ayarına yazılmamış kişide ilk bordro `drvFromSlip` ile gün işaretlerini bozuyor (22,50 → 5 gün), sonra yanlış günlük tutar öğreniliyor; tahmin haftada 5–20 € sapabiliyor. Eskiden beri var, dokunulmadı.
 
 ## v187 Değişiklikleri (Telefon manzarası koyu tema rengi)
 

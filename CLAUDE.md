@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-25-shiftpay-v187`  
+> **Aktif Sürüm:** `2026-12-25-shiftpay-v188`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -38,7 +38,7 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 7. **Zorunlu Otomatik Çapraz Denetim Motoru & 110.000 Kişilik Ordu (`adversarial_audit.js` + `army_100k.js` + `.claude/` Stop Hook):**
    - Depoda **`.claude/settings.json` (`Stop` kancası → `automation/claude_stop_guard.js`)** ve **`.claude/skills/antigravity-mastery/SKILL.md`** aktif olarak kuruludur: bir özelliği (ör. yeni dil/font, yeni bordro satırı, üst çubuk/tema değişikliği) yaparken **offline `sw.js` önbelleğini**, **5 dilin tamamında (`tr/en/nl/pl/bg`) canlı DOM çıktısını ve tekrarsız başlıkları**, **simetrik oran öğrenmeyi (histerezis/takılı kalma yokluğunu)**, **`index.html` ↔ `automation/pdf_parser.py` eşliğini** ve **mobil `390×844` Hollanda silüeti/köprü/değirmen görünürlüğünü** kontrol etmeden işi bitiremezsin!
    - **Tek tohumla (`simulate_lines.js 1`) test etmek YASAKTIR!** Kabuk/Node erişimin olduğunda işi bitirmeden önce mutlaka:
-     1. `node automation/adversarial_audit.js` (**6.980+ çapraz çalışma zamanı & offline/5-dil/tema kilidi**)
+     1. `node automation/bug_memory.js` (**hata hafızası**: çözülen her bordro hatasını buraya kaydet) ve `node automation/adversarial_audit.js` (**11.300+ çapraz çalışma zamanı & offline/5-dil/tema kilidi**)
      2. `node automation/army_100k.js` (**110.000 asker × 5 tümen**: çift motor maaş matematiği, gece yarısı/gizli izin vardiyaları, PDF okuyucu + histerezis + geçmiş dokunulmazlığı, birikim/yıl devri, 5 dil DOM & offline PWA)
      3. `node automation/simulate_lines.js` (varsayılan çoklu tohum `REP=2`, 4.848 satır askeri), `node automation/simulate_days.js` ve `node automation/simulate_users.js 60 1`
      komutlarını çalıştırıp **0 hata** kanıtla. Yeni bir hata düzelttiğinde genel tuzağını `adversarial_audit.js` içine de ekle.

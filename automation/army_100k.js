@@ -32,7 +32,7 @@ function fail(div, msg) {
 }
 
 /* Deterministik hızlı PRNG (Mulberry32) */
-let seed = 0x51F7A184;
+let seed = 0x51F7A184 ^ Math.imul(+process.env.SHIFTPAY_SEED || 0, 2654435761); /* gece nöbeti her gece başka tohum verir */
 function rnd() {
   seed = (seed + 0x6D2B79F5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

@@ -655,6 +655,11 @@ def ytd_take(store: dict, r: dict) -> None:
         out = {k: cum.get(k, base.get(k, 0) or 0) for k in ('gross', 'tax', 'ins')}
         out.update(asOf=max(as_of, base.get('asOf') or ''), y=yr, at=at, num=num,
                    vacBal=cum.get('vacBal', (o or {}).get('vacBal') or (store.get('ytd') or {}).get('vacBal') or 0))
+        for k in ('lbW', 'ak'):
+            if k in cum:
+                out[k] = cum[k]
+            elif k in base:
+                out[k] = base[k]
         return out
 
     ytd = store.get('ytd') if isinstance(store.get('ytd'), dict) else {}
@@ -779,7 +784,7 @@ def parse_slip_pages(pages_lines: list):
     cum = {}
     vac_acc = None
     paid_now = None
-    to_h = lambda s: int(s.split(':')[0]) + int(s.split(':')[1]) / 60.0
+    to_h = lambda s: (-1 if s.startswith('-') else 1) * (int(s.lstrip('-').split(':')[0]) + int(s.split(':')[1]) / 60.0)
 
     for l in p2:
         if re.match(r'^52 - Uitzendbedrijven', l):
@@ -789,19 +794,24 @@ def parse_slip_pages(pages_lines: list):
         elif re.match(r'^52 - \d', l):
             b = slip_nums(l)
             if len(b) >= 2:
-                cum['tax'] = b[1]
+                cum['lbW'], cum['tax'] = b[0], b[1]
         elif re.match(r'^Inhouding verzekeringen Z&Z', l):
             c = slip_nums(l)
             if c:
                 cum['ins'] = c[0]
         elif re.match(r'^Vakantiedagen\b', l):
-            hh = re.findall(r'\d+:\d\d', l)
+            hh = [to_h(x) for x in re.findall(r'-?\d+:\d\d', l)]
             if len(hh) >= 5:
-                vac_acc = to_h(hh[-4])
-                cum['vacBal'] = to_h(hh[-1])
+                vac_acc = hh[-4]
+            elif len(hh) == 4 and hh[1] > 0 and abs(hh[0] + hh[1] - hh[2]) < 0.02:
+                vac_acc = hh[1]
             elif len(hh) >= 1:
                 vac_acc = 0.0
-                cum['vacBal'] = to_h(hh[-1])
+            if hh:
+                cum['vacBal'] = hh[-1]
+        ak_m = re.match(r'^(?:.*\s)?Arbeidskorting\s+([\d.]+,\d\d)(?!\d)', l)
+        if ak_m and 'ak' not in cum:
+            cum['ak'] = slip_nums(ak_m.group(1))[0]
         pm = re.search(r'Te betalen\s*€\s*([\d.]+,\d\d)', l)
         if pm:
             p_nums = slip_nums(pm.group(1))
@@ -835,6 +845,8 @@ def parse_slip_pages(pages_lines: list):
         for q in hol:
             q['n'] = slip_num
         slip['hol'] = hol
+    if 'vacBal' in cum:
+        slip['vacBal'] = round(cum['vacBal'], 4)
     slip['notes'] = slip_auto_notes(slip)
 
     return {
