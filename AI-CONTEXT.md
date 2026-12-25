@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v186`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v187`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v187 Değişiklikleri (Telefon manzarası koyu tema rengi)
+
+- v186’da telefon çizimi tek SVG’ye taşınırken koyu temada bina rengi yanlış eşlenmişti; `--skb` = `#3b4682`, yer çizgisi ayrı `--skl` oldu. Renkler eski çizimle birebir aynı (denetim v187).
 
 ## v186 Değişiklikleri (Üst manzara sayfaya bağlandı)
 

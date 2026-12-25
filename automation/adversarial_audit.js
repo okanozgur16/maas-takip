@@ -1268,6 +1268,11 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     eq(set['--gy'], wantG + 'px', 'v186: ground line sits on the first visible card'); eq(set['--tx'], wantT + 'px', 'v186: trees follow the Settings button');
   }
 }
+// v187: telefon manzarasının renkleri bilgisayardakiyle aynı (her temada)
+{
+  const pcs = [...html.matchAll(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g)].map(m => decodeURIComponent(m[1])), all = n => [...html.matchAll(new RegExp('--' + n + ':([^;]+);', 'g'))].map(m => m[1]);
+  pcs.forEach((p, i) => { const f = [...p.matchAll(/<g fill="(#\w+)" color/g)].map(m => m[1]); eq([all('skb')[i], all('mlt')[i], all('skl')[i], all('skh')[i], '0' + all('skw')[i]].join(), [f[0], f[1], /<path fill="(#\w+)" d="M0 150/.exec(p)[1], /stop-color="(#\w+)"\/><stop offset="1"[^>]*stop-opacity="0"\/><\/linearGradient><path fill="url\(#n\)"/.exec(p)[1], '0' + /fill-opacity="(\S+?)"/.exec(p)[1]].join(), `v187: phone picture colours match theme block ${i}`); });
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

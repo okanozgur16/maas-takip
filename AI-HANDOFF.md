@@ -6,6 +6,10 @@
 
 ---
 
+## v187 (`2026-12-25-shiftpay-v187`) — **Claude Pro** — Telefon manzarasında koyu tema bina rengi düzeltildi
+
+- Yalnız renk; yerleşim v186 ile aynı.
+
 ## v186 (`2026-12-25-shiftpay-v186`) — **Claude Pro** — Üst manzara kartın altında kalmıyor, ağaçlar Ayarlar ile hizalı
 
 - Kullanıcı isteği: köprünün üstüne kart biniyordu, ağaçlar Ayarlar ile hizalı değildi (telefon + bilgisayar). Manzara artık `skyFit()` ile karta ve Ayarlar düğmesine bağlı; üst çubuğun yüksekliğini değiştirmek görseli bozmaz.
