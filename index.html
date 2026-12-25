@@ -799,7 +799,7 @@ html:not(.ui-classic) .grid[data-sub="yr"] [data-card="brk"]{display:none !impor
   .weeknav .label { min-width: 0; font-size: 13px; line-height: 1.2; padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .weeknav .label small { font-size: 11px; white-space: nowrap; }
   .top-actions > .btn.small { padding: 7px 10px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
-  .top-actions > .btn-week-pick { display: block; flex: 0 0 100%; height: 0; min-height: 0; padding: 0; margin: 0; border: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+  .top-actions > .btn-week-pick { display: block; flex: 0 0 100%; height: 0!important; min-height: 0!important; padding: 0!important; margin: 0!important; border: 0!important; font-size: 0!important; line-height: 0!important; overflow: hidden; visibility: hidden; pointer-events: none; }
   .maassubbar { flex-direction: column; align-items: stretch; gap: 6px; }
   .maassubtabs { flex: 1 1 auto; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; }
   .maassubtabs button {
@@ -3990,7 +3990,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v184';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v185';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
