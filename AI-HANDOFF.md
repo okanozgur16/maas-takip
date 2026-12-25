@@ -6,6 +6,10 @@
 
 ---
 
+## v191 (`2026-12-25-shiftpay-v191`) — **Claude Pro** — Yıl kartına gelir gider özeti (yıl/ay/hafta), haftanın yılı düzeltmesi
+
+- Ayrıntı `AI-CONTEXT.md` v191. Haftalık net hesabı değişmedi; değişen yalnız yıla atama ve aylık kiranın yıl kutusu.
+
 ## v190 (`2026-12-25-shiftpay-v190`) — **Claude Pro** — Ayarlar’a “Tüm verilerimi sil” eklendi
 
 - Kayıtlar, ayarlar, Planbition girişi, bildirim kaydı ve isteğe göre sunucudaki şifreli kopya tek yerden silinir; onay kutusu ve “Önce yedek indir” var. Ayrıntı `AI-CONTEXT.md` v190.

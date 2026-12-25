@@ -138,6 +138,16 @@ function live(P, D) {
     if (g && !T.forgot && !T.holPay && !T.apart && P.house !== 'monthly') { stats.slipGap.push(g.d); if (Math.abs(g.d) > 1) bad('Vardiyalar doğru ama bordro farkı var', P.id, `${ws} [${kinds}] ${g.d}`); }
   });
   Object.keys(books).forEach(y => { const b = S.ytdByYear && S.ytdByYear[y], B = books[y]; if (!b || !b.asOf) { bad('Yıl toplamı yok', P.id, y); return; } if (Math.abs(b.gross - B.gross) > 0.011 || Math.abs(b.tax - B.tax) > 0.011) bad('Yıl toplamı yanlış', P.id, `${y} uygulama ${b.gross}, gerçek ${B.gross}`); });
+  /* v191: gelir gider özeti — kazanılan − kesilen = net; haftalar, aylar ve yıl aynı toplamı verir; brüt ve vergi bağımsız defterle tutar */
+  guard('gelir gider özeti', () => {
+    const all = sp.allWeekListX(), ys = [...new Set(all.map(q => sp.payYrOf(q.w, S.slips[q.w])))]; let G = 0, V = 0;
+    ys.forEach(y => { const aw = all.filter(q => sp.payYrOf(q.w, S.slips[q.w]) === y), D = sp.sgData(y, aw), sum = (l, k) => r2(l.reduce((s, q) => s + q.o[k], 0)); G += D.y.gross; V += D.y.tax;
+      [D.y].concat(D.m.map(q => q.o), D.w.map(q => q.o)).forEach(o => { if (Math.abs(sp.sgIn(o) - sp.sgOut(o) - o.net) > 0.006) bad('Özet: kazanılan − kesilen net değil', P.id, `${y} ${sp.sgIn(o)} − ${sp.sgOut(o)} ≠ ${o.net}`); });
+      ['gross', 'tax', 'rent', 'ins', 'net', 'park'].forEach(k => { if (Math.abs(sum(D.w, k) - D.y[k]) > 0.006) bad('Özet: haftalar yılı vermiyor', P.id, `${y} ${k}`); if (P.house !== 'none' && Math.abs(sum(D.m, k) - D.y[k]) > 0.006) bad('Özet: aylar yılı vermiyor', P.id, `${y} ${k} ${sum(D.m, k)} / ${D.y[k]}`); });
+    });
+    const est = all.filter(q => !q.slip), bG = r2(Object.values(books).reduce((s, q) => s + q.gross, 0) + est.reduce((s, q) => s + q.p.gross, 0)), bT = r2(Object.values(books).reduce((s, q) => s + q.tax, 0) + est.reduce((s, q) => s + q.p.tax, 0));
+    if (Math.abs(G - bG) > 0.05) bad('Özet: brüt defterle tutmuyor', P.id, `${r2(G)} / ${bG}`); if (Math.abs(V - bT) > 0.05) bad('Özet: vergi defterle tutmuyor', P.id, `${r2(V)} / ${bT}`);
+  });
   /* tatilde çalışmayana ödenen bayram ücreti, o hafta eksik kalan saat kadar olağan gelirdir; fazlası tek seferliktir */
   const hrs = w => (truth[w].H.n + truth[w].H.i + truth[w].H.o) / 60, plainW = Object.keys(truth).filter(w => truth[w].H.any && !truth[w].extra).sort().slice(-8).map(hrs).sort((a, b) => a - b), usual = plainW[Math.floor(plainW.length / 2)] || 40;
   Object.keys(truth).forEach(w => { const T = truth[w]; if (T.extra) T.regular = r2(T.regular + T.extra * Math.max(0, Math.min(1, (usual - hrs(w)) / T.exH))); });

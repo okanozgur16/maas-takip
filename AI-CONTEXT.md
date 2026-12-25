@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v190`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v191`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v191 Değişiklikleri (Gelir gider özeti: yıl / ay / hafta)
+
+- **Yıl kartında `sgHTML()`** (`#sgBox`, net kutusunun hemen altı): Yıl / Aylık / Haftalık seçimi (`SG.v`, `LS+"-sumv"`), satıra dokununca kalem dökümü (`sgBlock`). Hesap: `sgWeek()` bir haftanın kalemleri, `sgData()` hafta + ay + yıl.
+- **Değişmez kural:** kazanılan (`sgIn`) − kesilen (`sgOut`) = net, kuruşu kuruşuna. Adı ayrı tutulmayan tutar “Diğer ödemeler / Diğer kesintiler”e düşer. Yıl neti = üstteki net kutusu, ay neti = Aylık Özet kartı (cepten ödenen kira/sigorta aynı kuralla düşülür). Yeni bir bordro kalemi eklersen `sgWeek`’e de ekle; `simulate_users.js` özeti bağımsız defterle karşılaştırır.
+- **Haftanın yılı (`payYrOf`)** artık haftanın İLK bordrosunun tarihine göre. Önce son parçanın tarihine bakıyordu; yıl sonu ek ödemesi (Eindejaarsuitkering) ocakta gelince aralık haftası tümüyle yeni yıla geçiyor, eski yılın toplamı eksiliyordu (jaaropgaaf karşılaştırması ve tatil saati listesi de aynı işlevi kullanır).
+- Yeni yılda henüz hafta yoksa yıl kartı geçen yılla açılır.
+- Kirası ayda bir kesilen (`housingMode: "monthly"`) kişide yıl kartındaki “Kira” kutusu, kesilmeyen haftalara da pay eklediği için fazla çıkıyordu; düzeltildi. Net tutarlar etkilenmiyordu.
 
 ## v190 Değişiklikleri (Tüm verilerimi sil)
 
