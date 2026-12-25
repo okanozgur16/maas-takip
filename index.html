@@ -793,11 +793,12 @@ html:not(.ui-classic) .grid[data-sub="yr"] [data-card="brk"]{display:none !impor
   .brand-badge svg { width: 14px; height: 14px; }
   .brand-text { font-size: 19px; }
   .sync { font-size:var(--f105); padding: 2px 7px; }
-  .top-actions { width: 100%; justify-content: space-between; gap: 5px; }
-  .weeknav { flex: 1 1 auto; min-width: 0; }
-  .weeknav .label { min-width: 0; font-size: 13px; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .top-actions { width: 100%; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
+  .weeknav { flex: 1 1 0; min-width: 0; gap: 2px; padding: 3px; }
+  .weeknav .icon { width: 34px; height: 34px; flex-shrink: 0; }
+  .weeknav .label { flex: 1 1 auto; min-width: 0; font-size: 13px; padding: 2px 2px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .weeknav .label small { font-size:var(--f105); }
-  .top-actions > .btn.small { padding: 6px 8px; font-size: 12px; }
+  .top-actions > .btn.small { padding: 6px 8px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
   .top-actions > .btn-week-pick { display: none; }
   .maassubbar { flex-direction: column; align-items: stretch; gap: 6px; }
   .maassubtabs { flex: 1 1 auto; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; }
@@ -3045,8 +3046,10 @@ function renderHol(){
     var dl = x.d === today ? L('Bugün', 'Today', 'Vandaag', 'Dzisiaj', 'Днес') : x.d === addDays(today, 1) ? L('Yarın', 'Tomorrow', 'Morgen', 'Jutro', 'Утре') : L(DAYS_LONG[d.getDay()], DAYS_LONG_EN[d.getDay()], DAYS_LONG_NL[d.getDay()], DAYS_LONG_PL[d.getDay()], DAYS_LONG_BG[d.getDay()]);
     var dtTxt = LANG === 'bg' ? (dl + ', ' + d.getDate() + ' ' + CAL_M_BG[d.getMonth()]) : LANG === 'pl' ? (dl + ', ' + d.getDate() + ' ' + CAL_M_PL[d.getMonth()]) : LANG === 'nl' ? (dl + ' ' + d.getDate() + ' ' + CAL_M_NL[d.getMonth()]) : LANG === 'en' ? (dl + ', ' + d.getDate() + ' ' + CAL_M_EN[d.getMonth()]) : (x.d === today || x.d === addDays(today, 1) ? dl + ', ' + d.getDate() + ' ' + MONTHS_L[d.getMonth()] : d.getDate() + ' ' + MONTHS_L[d.getMonth()] + ' ' + dl);
     var nm = LANG === 'bg' ? (x.bg || x.en) : LANG === 'pl' ? (x.pl || x.en) : LANG === 'nl' ? (x.nl || x.en) : LANG === 'en' ? (x.en || x.tr) : x.tr, nt = LANG === 'bg' ? (x.noteBg || x.noteEn || '') : LANG === 'pl' ? (x.notePl || x.noteEn || '') : LANG === 'nl' ? (x.noteNl || x.noteEn || '') : LANG === 'en' ? (x.noteEn || x.note || '') : (x.note || '');
-    h += '<div class="hq"><div class="hq-t"><span class="hq-ic" aria-hidden="true">📅</span><div><b>' + dtTxt + ' · ' + esc(nm) + '</b><small>' + esc(x.nl) + (nt ? ' · ' + esc(nt) : '') + '</small></div></div>'
-      + '<p>' + L('O gün çalışıyor musun?', 'Are you working that day?', 'Werk je die dag?', 'Pracujesz w ten dzień?', 'Ще работиш ли в този ден?') + '</p><div class="hq-b"><button class="btn small primary" data-act="holYes" data-date="' + x.d + '">' + L('Evet, vardiya ekle', 'Yes, add a shift', 'Ja, dienst toevoegen', 'Tak, dodaj zmianę', 'Да, добави смяна') + '</button><button class="btn small" data-act="holNo" data-date="' + x.d + '">' + L('Hayır, izinliyim', 'No, I’m off', 'Nee, ik ben vrij', 'Nie, mam wolne', 'Не, почивам') + '</button><button class="btn small ghost" data-act="holLater" data-date="' + x.d + '">' + L('Sonra sor', 'Ask later', 'Later vragen', 'Zapytaj później', 'Питай по-късно') + '</button></div></div>';
+    var sub = (nm !== x.nl ? esc(x.nl) : '') + (nt ? (nm !== x.nl ? ' · ' : '') + esc(nt) : '');
+    var qTxt = x.d === today ? L('Bugün çalışıyor musun?', 'Are you working today?', 'Werk je vandaag?', 'Pracujesz dzisiaj?', 'Работиш ли днес?') : x.d === addDays(today, 1) ? L('Yarın çalışıyor musun?', 'Are you working tomorrow?', 'Werk je morgen?', 'Pracujesz jutro?', 'Ще работиш ли утре?') : L('O gün çalışıyor musun?', 'Are you working that day?', 'Werk je die dag?', 'Pracujesz w ten dzień?', 'Ще работиш ли в този ден?');
+    h += '<div class="hq"><div class="hq-t"><span class="hq-ic" aria-hidden="true">📅</span><div><b>' + dtTxt + ' · ' + esc(nm) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>'
+      + '<p>' + qTxt + '</p><div class="hq-b"><button class="btn small primary" data-act="holYes" data-date="' + x.d + '">' + L('Evet, vardiya ekle', 'Yes, add a shift', 'Ja, dienst toevoegen', 'Tak, dodaj zmianę', 'Да, добави смяна') + '</button><button class="btn small" data-act="holNo" data-date="' + x.d + '">' + L('Hayır, izinliyim', 'No, I’m off', 'Nee, ik ben vrij', 'Nie, mam wolne', 'Не, почивам') + '</button><button class="btn small ghost" data-act="holLater" data-date="' + x.d + '">' + L('Sonra sor', 'Ask later', 'Later vragen', 'Zapytaj później', 'Питай по-късно') + '</button></div></div>';
   });
   if (list.some(function(x){ return x.official !== false; })) h += '<small class="fh">' + L('Resmî tatilde çalışırsan ek ücret işyerine göre değişir; bordron gelince gerçek tutar kullanılır.', 'Holiday extra pay depends on your workplace; once your payslip arrives, the real amount is used.', 'De feestdagtoeslag hangt af van je werkplek; zodra je loonstrook er is, wordt het echte bedrag gebruikt.', 'Dodatek za święto zależy od miejsca pracy; gdy przyjdzie pasek, użyjemy prawdziwej kwoty.', 'Добавката за празник зависи от работното място; когато дойде фишът, се използва реалната сума.') + '</small>';
   el.innerHTML = h; el.hidden = false;
@@ -3986,7 +3989,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v181';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v182';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -7364,8 +7367,8 @@ var SLIP_ROWS = [
   ['housingGross', /^ET-uitruil huisvesting/], ['gross', /^Totaal bruto loon/],
   ['paww', /^PAWW/], ['azv', /^Premie AZV/], ['stipp', /^StiPP/], ['wia', /^WIA-hiaat/],
   ['lbT', /^Loonheffingen \(Week wit\)/], ['lbB', /^Loonheffingen \(bijz/], ['whk', /^Gediff\. premie Whk/],
-  ['netLoon', /^Netto loon/], ['housingNet', /^(Inhouding|Vergoeding) ET-uitruil huisvesting/], ['driver', /^(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)/i],
-  ['utilities', /^(Inhouding nutsvoorzieningen|Nutsvoorzieningen)/i], ['insurance', /^(Inhouding verzekeringen|Zorgverzekering|Ziektekostenverzekering)/i], ['extraIns', /^Inhoudinge aanvullende verzekering/],
+  ['netLoon', /^Netto loon/], ['housingNet', /^(Inhouding|Vergoeding) ET-uitruil huisvesting/], ['driver', /^(Chauffeurs-?(?:vergoeding|toeslag)|Bestuurders-?(?:vergoeding|toeslag)|Rij-?(?:vergoeding|toeslag)|Auto-?(?:vergoeding|toeslag)|Meerij-?(?:vergoeding|toeslag)|Wagenvergoeding)/i],
+  ['utilities', /^(Inhouding nutsvoorzieningen|Nutsvoorzieningen)/i], ['insurance', /^(Inhouding verzekeringen|Zorgverzekering|Ziektekostenverzekering)/i], ['extraIns', /^Inhoudinge? aanvullende verzekering/i],
   ['extraTravel', /^(Tijdelijke extra reiskosten|Paid Parking|Parkeerkosten|Parkeervergoeding|Vergoeding parkeren)/i], ['payable', /^Netto te betalen/]
 ];
 /* Gizlilik: bordrodan sadece tutar satırları alınır. Ad, adres, BSN, IBAN, doğum tarihi gibi bilgiler hiçbir zaman saklanmaz. */
@@ -7489,7 +7492,7 @@ function parseSlipPages(pages){
   });
   /* v101: araç eki satırı satır başında değilse (PDF satırları birleşmiş) ya da yalnız üstteki declaratie bölümündeyse de okunur */
   if (!(L.driver > 0)){
-    var drvRe = /(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$/i, dv = null;
+    var drvRe = /(Chauffeurs-?(?:vergoeding|toeslag)|Bestuurders-?(?:vergoeding|toeslag)|Rij-?(?:vergoeding|toeslag)|Auto-?(?:vergoeding|toeslag)|Meerij-?(?:vergoeding|toeslag)|Wagenvergoeding)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$/i, dv = null;
     p1.slice(ti + 1).concat(p1.slice(0, ti)).some(function(l){ var m = drvRe.exec(l); if (!m) return false; var ns = slipNums(m[0]); if (ns.length && ns[ns.length - 1] > 0){ dv = ns[ns.length - 1]; return true; } return false; });
     if (dv) L.driver = dv;
   }
@@ -7934,7 +7937,7 @@ function slipRates(x, S){
 }
 /* v95: Oranlar (ADV, tatil parası, prim/emeklilik oranları, çarpanlar) — son iki bordro aynıysa son bordro; farklıysa tek bir sıra dışı bordro her şeyi bozmasın diye son 3 bordronun ortancası.
    ADV zammı son bordroyla hemen uygulanır (tatil saati çok olan haftalar hariç tutulur). */
-function rateSame(k, a, b){ return k === 'adv' ? Math.abs(a - b) < 0.005 : (k === 'mIrr' || k === 'mOver') ? Math.abs(a - b) < 0.006 : Math.abs(a - b) <= Math.max(0.00002, Math.abs(b) * 0.02); }
+function rateSame(k, a, b){ return k === 'adv' ? Math.abs(a - b) < 0.005 : (k === 'mIrr' || k === 'mOver') ? Math.abs(a - b) < 0.006 : Math.abs(a - b) <= Math.max(0.00002, Math.min(Math.abs(a), Math.abs(b)) * 0.02); }
 function medOf(arr){ var q = arr.slice().sort(function(a, b){ return a - b; }), m = q.length; return m ? (m % 2 ? q[(m - 1) / 2] : (q[m / 2 - 1] + q[m / 2]) / 2) : 0; }
 function learnRates(st, lock, ch, fk){
   if (!fk.length) return;
@@ -7955,8 +7958,10 @@ function learnRates(st, lock, ch, fk){
     v = k === 'adv' ? r2(v) : (k === 'mIrr' || k === 'mOver') ? Math.round(v * 1000) / 1000 : Math.round(v * 1e6) / 1e6;
     var cur = +base[k] || 0;
     st.auto = st.auto || {}; st.auto[k] = 1;
-    if (rateSame(k, v, cur)) return;
+    var same = rateSame(k, v, cur);
+    if (same && !(st[k] !== undefined && pv !== null && Math.abs(v - pv) <= 0.0001 && Math.abs(v - cur) > 0.0002)) return;
     st[k] = v;
+    if (same) return;
     if (k === 'adv') ch.push(L('ADV zammı ', 'ADV allowance ', 'ADV-toeslag ', 'Dodatek ADV ', 'добавка ADV ') + eur(v) + L('/saat', '/hour', '/uur', '/godz.', '/час'));
     else if (k === 'vacPct') ch.push(L('tatil parası oranı ', 'holiday pay rate ', 'vakantiegeldpercentage ', 'procent wakacyjnego ', 'процент пари за отпуск ') + pcs1(v) + (v === 0 ? L(' (her hafta ödenmiyor)', ' (not paid weekly)', ' (niet wekelijks betaald)', ' (nie co tydzień)', ' (не се плаща седмично)') : ''));
     else if (k === 'pensComp') ch.push(L('emeklilik telafisi oranı', 'pension compensation rate', 'percentage pensioencompensatie', 'procent rekompensaty emerytalnej', 'процент пенсионна компенсация'));

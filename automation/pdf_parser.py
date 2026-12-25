@@ -30,10 +30,10 @@ SLIP_ROWS = [
     ('whk', re.compile(r'^Gediff\. premie Whk', re.I)),
     ('netLoon', re.compile(r'^Netto loon', re.I)),
     ('housingNet', re.compile(r'^(Inhouding|Vergoeding) ET-uitruil huisvesting', re.I)),
-    ('driver', re.compile(r'^(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)', re.I)),
+    ('driver', re.compile(r'^(Chauffeurs-?(?:vergoeding|toeslag)|Bestuurders-?(?:vergoeding|toeslag)|Rij-?(?:vergoeding|toeslag)|Auto-?(?:vergoeding|toeslag)|Meerij-?(?:vergoeding|toeslag)|Wagenvergoeding)', re.I)),
     ('utilities', re.compile(r'^(Inhouding nutsvoorzieningen|Nutsvoorzieningen)', re.I)),
     ('insurance', re.compile(r'^(Inhouding verzekeringen|Zorgverzekering|Ziektekostenverzekering)', re.I)),
-    ('extraIns', re.compile(r'^Inhoudinge aanvullende verzekering', re.I)),
+    ('extraIns', re.compile(r'^Inhoudinge? aanvullende verzekering', re.I)),
     ('extraTravel', re.compile(r'^(Tijdelijke extra reiskosten|Paid Parking|Parkeerkosten|Parkeervergoeding|Vergoeding parkeren)', re.I)),
     ('payable', re.compile(r'^Netto te betalen', re.I)),
 ]
@@ -749,7 +749,7 @@ def parse_slip_pages(pages_lines: list):
                         maybe.append({'l': re.sub(r'[\s-]+$', '', slip_clean(lb2.group(1)))[:48], 'a': on[-1], 's': sec})
 
     if not (L.get('driver') or 0) > 0:
-        drv_re = re.compile(r'(Chauffeursvergoeding|Bestuurdersvergoeding|Rijvergoeding|Autovergoeding|Chauffeurstoeslag)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$', re.I)
+        drv_re = re.compile(r'(Chauffeurs-?(?:vergoeding|toeslag)|Bestuurders-?(?:vergoeding|toeslag)|Rij-?(?:vergoeding|toeslag)|Auto-?(?:vergoeding|toeslag)|Meerij-?(?:vergoeding|toeslag)|Wagenvergoeding)[^\d-]*?(?:\s7\s|\s)([\s\S]*)$', re.I)
         for l in list(p1[ti + 1:]) + list(p1[:ti]):
             dm = drv_re.search(l)
             if dm:

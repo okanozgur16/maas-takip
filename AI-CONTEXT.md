@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v181`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v182`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v182 Değişiklikleri (Antigravity Denetim Düzeltmeleri: mobil üst çubuk, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı, Python PDF eşliği)
+
+- **Mobil `.weeknav` tek satır düzeni (`@media (max-width: 720px)`):** `.top-actions` içinde `flex-wrap: nowrap`, `.weeknav { flex: 1 1 0 }` ve `.weeknav .label { flex: 1 1 auto }` yapılarak `⚙️ Ayarlar` düğmesinin 2. satıra düşmesi ve `.weeknav` içinde `›` okunun sağında kalan ~70 px boş kutu giderildi; hafta okları (`‹` / `›`) mobilde de sabit konumda kalır.
+- **Çevrimdışı Bulgarca fontu (`sw.js`):** `./fonts/onest-cyrillic-wght-normal.woff2` önbellek listesine (`FILES`) eklendi; internet yokken Bulgarcaya (`BG`) geçildiğinde Kiril harfleri sorunsuz yüklenir.
+- **Simetrik `rateSame` + temiz bordroda oran geri dönüşü (`learnRates`):** `rateSame()` içindeki `%2` tolerans `Math.min(Math.abs(a), Math.abs(b)) * 0.02` ile simetrik hale getirildi ve üst üste aynı temiz oranı veren bordrolarda önceden geçici brüt ek ödeme (`Koudetoeslag` vb.) yüzünden kaymış oranların eski değerine sessizce dönmesi sağlandı (`simulate_lines.js` 2 tekrar / 4.848 asker → **0 bulgu**).
+- **Resmî tatil kartı (`renderHol` / `#holAsk`):** Tatil bugünse *"Bugün çalışıyor musun?"*, yarınsa *"Yarın çalışıyor musun?"* sorulur (5 dil); dil Hollandaca (`NL`) seçiliyken tatil adının (`Eerste Kerstdag`) alt satırda ikinci kez tekrar yazılması önlendi.
+- **Bordro satırı eşliği (`index.html` & `automation/pdf_parser.py`):** `driver` (`Chauffeurs-/Bestuurders-/Rij-/Auto-/Meerij-vergoeding|toeslag`, `Wagenvergoeding`) ve `extraIns` (`Inhoudinge? aanvullende verzekering`) kalıpları hem JS hem Python ayrıştırıcısında birebir eşitlendi.
 
 ## v181 Değişiklikleri (Burayı oku: alttan kapatma)
 

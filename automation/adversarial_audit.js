@@ -1203,6 +1203,24 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     r.close(); ok(box.hidden && !r.st() && bt.a['aria-expanded'] === 'false' && sc.join() === '0' && bt.f, `v181 ${l}: closes and returns to the top`); r.set(true); ok(!box.hidden && r.st() && bt.a['aria-expanded'] === 'true', `v181 ${l}: opens again`);
   }
 }
+// v182: çevrimdışı Kiril fontu + simetrik rateSame + tatil kartı bugün/yarın ve NL tek isim + Python PDF kalıp eşliği
+{
+  const swTxt = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  ok(swTxt.includes('./fonts/onest-cyrillic-wght-normal.woff2'), 'v182: sw.js caches Cyrillic font for offline Bulgarian');
+  const pyTxt = fs.readFileSync(path.join(ROOT, 'automation', 'pdf_parser.py'), 'utf8');
+  ok(pyTxt.includes('Inhoudinge? aanvullende verzekering') && pyTxt.includes('Wagenvergoeding'), 'v182: pdf_parser.py matches expanded driver and extraIns patterns');
+  const { sp: spNl, els: elsNl } = makeSandbox('nl', '2026-12-25');
+  spNl.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); spNl.setToday('2026-12-25'); spNl.renderHol();
+  const nlHol = elsNl.holAsk.innerHTML;
+  eq((nlHol.match(/Eerste Kerstdag/g) || []).length, 1, 'v182: Dutch holiday card does not repeat Eerste Kerstdag twice');
+  ok(nlHol.includes('Werk je vandaag?') && nlHol.includes('Werk je morgen?'), 'v182: Dutch holiday card asks today/tomorrow naturally');
+  const { sp: spTr, els: elsTr } = makeSandbox('tr', '2026-12-25');
+  spTr.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); spTr.setToday('2026-12-25'); spTr.renderHol();
+  ok(elsTr.holAsk.innerHTML.includes('Bugün çalışıyor musun?') && elsTr.holAsk.innerHTML.includes('Yarın çalışıyor musun?'), 'v182: Turkish holiday card asks today/tomorrow naturally');
+  const rsFn = new Function('return (' + /function rateSame\([^\n]+\}/.exec(html)[0] + ');')();
+  eq(rsFn('vacPct', 0.081622, 0.08), false, 'v182: rateSame detects +2.03% upward shift');
+  eq(rsFn('vacPct', 0.08, 0.081622), false, 'v182: rateSame symmetrically detects return to 8.00% (no hysteresis trap)');
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

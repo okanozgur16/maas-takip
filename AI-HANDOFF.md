@@ -6,6 +6,14 @@
 
 ---
 
+## v182 (`2026-12-25-shiftpay-v182`) — **Antigravity** — Mobil hafta çubuğu, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı ve PDF eşliği
+
+- **Mobil üst çubuk:** `.top-actions` (`max-width: 720px`) tek satıra sığdırıldı ve `.weeknav .label` `flex: 1` yapıldı; `⚙️ Ayarlar` alt satıra düşmez, `›` sağında boşluk kalmaz, oklar kaymaz.
+- **Çevrimdışı Bulgarca (`sw.js`):** `./fonts/onest-cyrillic-wght-normal.woff2` Service Worker `FILES` listesine eklendi.
+- **Oran öğrenme (`rateSame` / `learnRates`):** Geçici brüt ek ödeme (`Koudetoeslag` vb.) bittikten sonra `%2` asimetrik toleransa takılıp yüksek kalan oran (`vacPct` `0.081622` → `+€0,70` kayma) düzeltildi; `node automation/simulate_lines.js` (varsayılan `REP=2`, 4.848 asker, 38.864 bordro) **0 bulgu** ile geçiyor. (Not: `simulate_lines.js` çalıştırırken tek tohum `1` ile yetinmeyin, varsayılan `REP=2` çalıştırın.)
+- **Tatil kartı (`#holAsk`):** Bugün/yarın için doğal soru cümlesi (5 dil) ve `NL` dilinde `Eerste Kerstdag` çift yazım düzeltmesi.
+- **PDF ayrıştırıcı eşliği (`index.html` + `automation/pdf_parser.py`):** Yeni araç eki adları ve `Inhoudinge? aanvullende verzekering` iki ayrıştırıcıda eşitlendi. Denetime v182 bloğu eklendi.
+
 ## v181 (`2026-12-25-shiftpay-v181`) — **Claude Pro** — Burayı oku: en alta "Sekmeyi daralt" düğmesi
 
 - Uzun yardım metninin sonunda kapatma düğmesi; basınca metin kapanır ve sayfa başa döner (5 dil). Hesaplama değişmedi.
