@@ -8,6 +8,18 @@
 
 ---
 
+## 🚨 Açık Teknik Bulgular (`v193` Sonrası Antigravity Denetimi — Claude Tarafından Çözülecek)
+
+Tam ayrıntı ve kabul kriterleri `AI-HANDOFF.md` en üstündedir; teknik fonksiyon haritası:
+1. **`sgData` geçmiş yarım ay özel kira oranlaması (`index.html` ~satır 7169):** `part = q.o.n < tot && +q.k >= cur` koşulu geçmiş kısmi aylarda tam `hx.t` düştüğü için `housingMode: 'none'` + `homeRent > 0` olan kullanıcıda `Yıl` neti ile `Aylık` netlerin toplamı tutmuyor.
+2. **`sgData` ay ataması vs `payYrOf` (`index.html` ~satır 7161 vs 3922):** `sgData` `r.slip.date` yerine sabit `addDays(r.w, 10)` kullandığı için `31.12.2025` erken ödemeli 52. hafta bordrosu `2025 toplamları → Aylık` içinde `"Ocak 2026"` satırı üretiyor.
+3. **Ocakta yatan `addOn` ek bordronun vergi yılı / *kasstelsel* ayrımı (`mergeSlip` ~4299, `renderYear` ~7102, `sgWeek` ~7144, `jaarMine` ~7327, `zorgYearHTML` ~8018 + `automation/pdf_parser.py`):** `addOn[]` öğelerinde `date` tutulmadığı için `08-01-2027` ödemeli bayram/ek bordro `2026` brütüne, Zorgtoeslag sınırına ve `2026` Jaaropgaaf karşılaştırmasına ekleniyor.
+4. **Yedek geri yüklemede `state.jaar` mezartaşları (`bkRestore` ~4031, `bkApplyPending('replace')` ~6283):** `del['jaar:' + id]` temizliği/yazımı ve `u` damgası unutulduğu için eşitleme açıksa geri yüklenen Jaaropgaaf siliniyor (veya silinmesi gereken eski Jaaropgaaf buluttan geri geliyor).
+5. **`jaarTax` / `jaarRefund` / `jaarParse` (`index.html` ~7275–7336):** (a) `D.length > 1` çift işverende `s.ak` toplamının `akEmp` tabanı yapılması vergi borcunu `~€300–€500` eksik gösteriyor; (b) `f < 1` kısmi yılda `akEmp` ikinci kez `f` ile çarpılıyor; (c) `jaarParse` satır etiketindeki `(1)` gibi parantez içi kutu numaralarını ilk tutar (`v[0] = 1`) sanabiliyor.
+6. **Mobil `Döküm` (`brk`) sekmesi ekran üstü yüksekliği:** `#nyNote` ve `#holAsk` tüm sekmelerde görünür kaldığı için `390×844` telefonda `📊 Haftalık net` grafiği `y ≈ 977px`’e itiliyor; yalnızca `wk` (`Plan`) sekmesinde gösterilmeli.
+
+---
+
 ## v193 Değişiklikleri (Haftalık net grafiği Döküm'ün en üstünde ve bütün haftalar)
 
 - `#month` kartı `brk` sekmesinde artık `#brk`'nin **üstünde** (DOM, `LAY_DEF`, eski kayıtlı sıra için bir kerelik taşıma `layS.maas.m193`).
