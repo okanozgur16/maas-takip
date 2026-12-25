@@ -65,7 +65,7 @@ const HOLS = ['2026-12-25', '2027-01-01', '2027-03-29', '2027-04-27', '2027-05-0
 function live(P, D) {
   const { sp } = makeSandbox(P.id % 2 ? 'tr' : 'en', '2026-07-06', htmlText), st0 = { entries: [], slips: {}, settings: { housingMode: P.house }, ui: {}, updated: 1 };
   if (P.house !== 'company') Object.assign(st0.settings, { utilities: 0 }); if (P.house === 'monthly') Object.assign(st0.settings, { rentMonthly: 520, rentDay: 1 }); if (P.house === 'none') Object.assign(st0.settings, { homeRent: 600 });
-  if (!P.ins) st0.settings.insurance = 0; if (P.knowsRate) st0.settings.rate = P.K.rate; if (P.K.driverDay !== 5) st0.settings.driverDay = P.K.driverDay;
+  if (!P.ins) st0.settings.insurance = 0; if (P.knowsRate) st0.settings.rate = P.K.rate; if (P.K.driverDay !== 5 && P.id % 2) st0.settings.driverDay = P.K.driverDay; /* v189: ötekiler ayarına yazmaz, bordrodan öğrenilir */
   sp.setState(st0);
   const guard = (what, fn) => { try { return fn(); } catch (e) { bad('Çökme: ' + what, P.id, String(e && e.stack || e).split('\n').slice(0, 2).join(' ')); } };
   const truth = {}, books = {}, queue = [], recorded = {}, cumAt = {}; let num = 1000 + P.id * 100, uid = 0;

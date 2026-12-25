@@ -6,6 +6,11 @@
 
 ---
 
+## v189 (`2026-12-25-shiftpay-v189`) — **Claude Pro** — Günlük araç eki €5 olmayan kişide yanlış öğrenme düzeltildi
+
+- v188’de “açık” yazılan konu kapandı. Ayrıntı ve yeni alanlar (`drvU`, `drvPer`, `settings.drvV`): `AI-CONTEXT.md` v189.
+- Hata hafızasına 3 kayıt eklendi; `simulate_users.js` artık kişilerin yarısında araç ekini ayara yazmıyor (öğrenme de deneniyor).
+
 ## v188 (`2026-12-25-shiftpay-v188`) — **Claude Pro** — Jaaropgaaf ve vergi iadesi, tatil saati bordrodan, gece nöbeti, hata hafızası
 
 - Yeni kart “Jaaropgaaf ve vergi iadesi” (5 dil); bordro ekle penceresi jaaropgaaf PDF’ini tanır.

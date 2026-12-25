@@ -2883,6 +2883,7 @@ function slipSettle(prev){
     var now = slipSig(), nw = Object.keys(now).filter(function(w){ return state.slips[w].source === 'pdf' && now[w] !== prev[w]; }).sort(), healed = 0;
     if (!nw.length) return false;
     var before = JSON.stringify([state.slips, state.entries, state.settings]);
+    nw.forEach(function(w){ if (!prev[w] && state.slips[w].drvU === undefined) drvKeep(state.slips[w], null, w); });
     nw.forEach(function(w){ if (healSlipDriver(w)){ healed++; drvFromSlip(w); } if (healSlipAddOn(w)) healed++; if (healSlipHousing(w)) healed++; });
     var fk = slipFullKeys(), lw = fk.length ? fk[fk.length - 1] : '';
     if (healed || (lw && nw.indexOf(lw) >= 0 && state.settings.autoAt !== 'Hafta ' + state.slips[lw].week)) autoFromSlips(false);
@@ -4056,7 +4057,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v188';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v189';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -4605,13 +4606,14 @@ function slipDiagnose(ws){
         act: L('O günlerde şirket aracı kullandıysan ofise bildir; kullanmadıysan gün kartından araç işaretini kaldırabilirsin.', 'If you drove the company car on those days, let the office know; otherwise untick the car mark on the day card.', 'Heb je die dagen in de bedrijfsauto gereden, meld het dan bij kantoor; zo niet, haal dan het vinkje bij auto weg op de dagkaart.', 'Jeśli w te dni prowadzisz auto firmowe, zgłoś to w biurze; jeśli nie, odznacz auto na karcie dnia.', 'Ако служебната кола е карана през тези дни, кажи в офиса; ако не, махни отметката за кола в картата на деня.')
       };
     }
-    var dmN = x.drvMiss ? +x.drvMiss.n || 0 : 0, dmP = +S.driverDay > 0 ? Math.round((+x.lines.driver || 0) / +S.driverDay) : 0;
+    var dmN = x.drvMiss ? +x.drvMiss.n || 0 : 0, dmD = +x.drvPer || +S.driverDay || 0, dmP = dmD > 0 ? Math.round((+x.lines.driver || 0) / dmD) : 0;
     if (dmP > 0 && dmN > dmP && st0.driverAns !== 'no' && (st0.driverMode || 'on') !== 'off'){
       return {
         lvl: 'info',
         title: '🚗 ' + L('Araç eki ' + dmN + ' gün yerine ' + dmP + ' gün ödenmiş', 'Vehicle allowance paid for ' + dmP + ' of ' + dmN + ' days', 'Autotoeslag: ' + dmP + ' van ' + dmN + ' dagen betaald', 'Dodatek za auto: opłacono ' + dmP + ' z ' + dmN + ' dni', 'Добавка за кола: платени ' + dmP + ' от ' + dmN + ' дни'),
         body: L('Bordroda <b>' + eur(+x.lines.driver || 0) + '</b> var; tahmin ve araç işaretleri buna göre ayarlandı.', 'The payslip has <b>' + eur(+x.lines.driver || 0) + '</b>; the estimate and car marks were adjusted to match.', 'Op de loonstrook staat <b>' + eur(+x.lines.driver || 0) + '</b>; de schatting en de vinkjes bij auto zijn daarop aangepast.', 'Na pasku jest <b>' + eur(+x.lines.driver || 0) + '</b>; szacunek i oznaczenia auta dopasowano do paska.', 'Във фиша има <b>' + eur(+x.lines.driver || 0) + '</b>; прогнозата и отметките за кола са нагласени според него.'),
         act: L(dmN + ' gün de şirket aracını kullandıysan ofise bildir; kullanmadıysan bir şey yapman gerekmez.', 'If you drove the company car on all ' + dmN + ' days, let the office know; if not, there is nothing to do.', 'Heb je alle ' + dmN + ' dagen in de bedrijfsauto gereden, meld het dan bij kantoor; zo niet, dan hoef je niets te doen.', 'Jeśli auto firmowe było prowadzone przez wszystkie ' + dmN + ' dni, zgłoś to w biurze; jeśli nie, nic nie trzeba robić.', 'Ако през всичките ' + dmN + ' дни е карана служебната кола, кажи в офиса; ако не, не трябва да правиш нищо.')
+          + ' ' + L('Günlük araç ekin ' + eur(dmD) + ' değilse Ayarlar’dan düzelt.', 'If your daily allowance is not ' + eur(dmD) + ', correct it in Settings.', 'Is je dagbedrag niet ' + eur(dmD) + ', pas het dan aan in Instellingen.', 'Jeśli dzienny dodatek nie wynosi ' + eur(dmD) + ', popraw go w Ustawieniach.', 'Ако дневната добавка не е ' + eur(dmD) + ', поправи я в Настройки.')
       };
     }
   }
@@ -7861,6 +7863,7 @@ function corrTR(name){
   if (/loon|uren/i.test(n)) return 'ücret';
   return n;
 }
+function drvNote(a, dd){ var f = function(v){ return (Math.round(Math.abs(v) * 100) / 100).toFixed(2).replace('.', ','); }, nd = a / dd; return Math.abs(nd - Math.round(nd)) < 0.01 ? 'Araç eki: ' + Math.round(nd) + ' gün × €' + f(dd) + ' = €' + f(a) + '.' : 'Araç eki €' + f(a) + ' yattı.'; }
 function slipAutoNotes(s){
   var L = s.lines, n = [], f = function(v){ return (Math.round(Math.abs(v) * 100) / 100).toFixed(2).replace('.', ','); };
   var sg = function(v){ return (v < 0 ? '−€' : '+€') + f(v); };
@@ -7871,7 +7874,7 @@ function slipAutoNotes(s){
   try { if (typeof SET === 'function'){ var S_ = SET(); dd = +S_.driverDay || 5; drvOn = S_.driverMode !== 'off'; } } catch (e) {}
   try { if (typeof state !== 'undefined' && state.slips) everDrv = Object.keys(state.slips).some(function(w){ var x = state.slips[w]; return x && x.lines && x.lines.driver > 0; }); } catch (e) {}
   var worked = s.hours && (s.hours.norm + s.hours.irr + s.hours.over) > 0;
-  if (L.driver > 0){ var nd = L.driver / dd; n.push(Math.abs(nd - Math.round(nd)) < 0.01 ? 'Araç eki: ' + Math.round(nd) + ' gün × €' + f(dd) + ' = €' + f(L.driver) + '.' : 'Araç eki €' + f(L.driver) + ' yattı.'); }
+  if (L.driver > 0) n.push(drvNote(L.driver, dd));
   else if (worked && drvOn && everDrv) n.push('Bu hafta araç eki yatmadı.');
   if (s.corr && s.corr.length){
     var grp = { Correctie: [], Verrekening: [] };
@@ -8085,6 +8088,7 @@ function applySlip(r){
   r.slip.notes = slipAutoNotes(r.slip);
   var m = mergeSlip(old, r.slip);
   if (old && old.notes && m !== r.slip){ var keep = old.notes.filter(function(x){ return !/^Bu hafta \d+ ayrı bordro/.test(x); }); m.notes = keep.concat(slipAutoNotes(m).filter(function(x){ return keep.indexOf(x) < 0 && !(keep.length && /^Bordroda düzeltme ya da/.test(x)); })); }
+  drvKeep(m, old, r.ws);
   m.u = Date.now();
   if (prevD !== undefined && m !== r.slip && Array.isArray(m.parts)){ var lp = m.parts.filter(function(q){ return q && q.num === r.slip.num; }).pop(); if (lp && lp.prevD === undefined) lp.prevD = prevD; }
   state.slips[r.ws] = m; if (state.del) delete state.del['slip:' + r.ws];
@@ -8263,31 +8267,75 @@ function learnRates(st, lock, ch, fk){
   });
   if (premCh) ch.push(L('prim ve emeklilik oranları', 'premium and pension rates', 'premie- en pensioenpercentages', 'procent składek i emerytury', 'проценти за осигуровки и пенсия'));
 }
-/* Araç eki: son 3 tam bordronun hiçbirinde yoksa kapanır. Bordrodaki tutar günlük ücretin tam katı değilse (ör. haftalık sabit €12,40)
-   ve bu en az 2 bordroda böyleyse günlük tutar öğrenilir — tek bir tuhaf hafta (ör. €22,50) ayarı değiştirmez */
-function learnDriver(st, lock, ch, fk){
-  if (!lock.driverMode && (st.driverMode || 'on') !== 'off' && st.driverAns === 'yes'){
+/* ---------- Günlük araç eki (v189) ----------
+   Bordroda yalnız toplam yazar (ör. €22,50). Bunun kaç gün × kaç € olduğu üç ipucundan bulunur: kişinin bordrodan önceki kendi araç işaretleri (x.drvU),
+   birkaç bordroyu birden tam bölen tutar ve o hafta çalışılan gün sayısı. x.drvPer = o haftanın araç günleri hangi günlük tutarla sayıldı;
+   ayar sonradan değişse de eski haftanın "bordro − tahmin" farkı kaymaz. */
+function drvFit(a, D, max){ var n = D > 0 ? Math.round(a / D) : 0; return n >= 1 && n <= (max || 7) && Math.abs(n * D - a) <= 0.006 * n + 0.002; }
+function drvWeek(ws){
+  var we = addDays(ws, 6), off = {}; state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel')) off[e.date] = 1; });
+  return state.entries.filter(function(e){ return e && e.type === 'shift' && e.date >= ws && e.date <= we && !off[e.date]; }).sort(function(a, b){ return (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')); });
+}
+function drvKeep(m, old, ws){
+  if (!m || m.source !== 'pdf') return;
+  if (old && old.source === 'pdf'){ ['drvU', 'drvPer'].forEach(function(k){ if (m[k] === undefined && old[k] !== undefined) m[k] = old[k]; }); return; }
+  if (!m.drvU) m.drvU = drvWeek(ws).filter(function(e){ return e.driver; }).map(function(e){ return e.date; });
+}
+function drvStamp(per){
+  if (!(per > 0)) return; Object.keys(state.slips || {}).forEach(function(w){ var x = state.slips[w]; if (x && x.source === 'pdf' && x.lines && +x.lines.driver > 0 && !(x.drvPer > 0)){ x.drvPer = per; x.u = Date.now(); } });
+}
+/* günlük tutar değişince yeni tutara tam oturan bordrolu haftaların araç günleri düzelir; oturmayan haftaya dokunulmaz */
+function drvRefit(){
+  var per = +SET().driverDay || 0, n = 0; if (!(per > 0)) return 0;
+  Object.keys(state.slips || {}).sort().forEach(function(w){ var x = state.slips[w]; if (!x || x.source !== 'pdf' || !x.lines || !(+x.lines.driver > 0) || Math.abs((+x.drvPer || 0) - per) < 0.01) return; if (drvFit(+x.lines.driver, per, drvWeek(w).length) && drvFromSlip(w)) n++; });
+  return n;
+}
+function drvDayPer(fk, base, cur){
+  var all = fk.filter(function(w){ return +state.slips[w].lines.driver > 0; }).slice(-6).map(function(w){
+    var x = state.slips[w], a = +x.lines.driver;
+    var sh = drvWeek(w), hh = x.hours || {}, h = (+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0), mine = 0;
+    try { var t = sumEntries(weekEntries(w, 'done'), SET(w)); mine = t.any ? t.norm + t.irr + t.over : 0; } catch (e) {}
+    return { a: a, days: sh.length, max: sh.length && Math.abs(mine - h) < 1.5 ? Math.min(7, sh.length) : 7, mk: (x.drvU || []).length };
+  }), R = all.slice(-3), N = R.length;
+  if (!N) return cur;
+  var ok = function(r, D){ return drvFit(r.a, D, r.max); }, ag = function(r, D){ return r.mk > 0 && Math.abs(r.mk * D - r.a) <= 0.006 * r.mk + 0.002; }, cnt = function(L, f, D){ return L.filter(function(r){ return f(r, D); }).length; };
+  var sum = function(D, f){ return R.reduce(function(a, r, i){ return a + (f(r, D) ? 1 + 0.12 * (i + 3 - N) : 0); }, 0); }; /* yeni bordro biraz daha ağır */
+  var rank = function(D){ var q = Math.abs(D * 2 - Math.round(D * 2)) < 0.001 ? 2 : Math.abs(D * 10 - Math.round(D * 10)) < 0.001 ? 1 : 0; return [sum(D, ok) + sum(D, ag), cnt(all, ok, D) + cnt(all, ag, D), q, -Math.abs(Math.log(D / base))]; };
+  var better = function(A, B){ var p = rank(A), q = rank(B); for (var i = 0; i < p.length; i++) if (Math.abs(p[i] - q[i]) > 1e-9) return p[i] > q[i]; return false; };
+  /* öğrenilmiş tutar ile temel tutar arasında önce işaretlerin tuttuğu, sonra bordroları bölen seçilir */
+  var dA = sum(cur, ag) - sum(base, ag), keep = cur > 0 && Math.abs(cur - base) >= 0.01 && (Math.abs(dA) > 1e-9 ? dA > 0 : better(cur, base)) ? cur : base;
+  if (N < 2) return keep; /* tek bordroyla ayar değişmez */
+  /* işaretlerin her hafta aynı günlük tutarı gösteriyorsa (ör. 2 gün €20, 3 gün €30) o tutar; işaretten az ödenen haftalarda ancak gün sayısı değişirken de tutuyorsa (yoksa eksik ödeme olabilir) */
+  var M = R.filter(function(r){ return r.mk > 0; }), rt = M.length ? r2(M[M.length - 1].a / M[M.length - 1].mk) : 0;
+  if (M.length >= 2 && Math.abs(rt - base) >= 0.01 && rt >= 0.5 && rt <= 20 && M.every(function(r){ return ag(r, rt) && !ag(r, base); }) && (rt > base || M.some(function(r){ return r.mk !== M[0].mk; }))) return rt;
+  if (cnt(R, ok, base) === N) return keep;
+  var viol = N - cnt(R, ok, base), strong = all.some(function(r){ return ok(r, base) && ag(r, base); }) || cnt(all, ok, base) >= 2;
+  if (viol === 1 && strong){ /* tek tuhaf hafta ayarı değiştirmez; ama birden çok haftada temel tutar girilen vardiyadan fazla gün gerektiriyorsa ve tek bir tutar bütün bordroları açıklıyorsa odur */
+    var over = all.filter(function(r){ return !ok(r, base) && drvFit(r.a, base, 14); }).length, one = 0;
+    if (over >= 2 && !cnt(all, ag, base)) all.forEach(function(r){ for (var k = 1; k <= 7; k++){ var D = r2(r.a / k); if (D > base && D <= 20 && cnt(all, ok, D) === all.length && (!one || better(D, one))) one = D; } });
+    return one || keep;
+  }
+  var same = N >= 2 && R.every(function(r){ return Math.abs(r.a - R[0].a) < 0.01; }), best = 0;
+  if (same){ var g = R.filter(function(r){ return r.mk || r.days; }).map(function(r){ return r.a / (r.mk || r.days); }).sort(function(a, b){ return a - b; }); best = g.length >= 2 ? r2(g[Math.floor(g.length / 2)]) : 0; }
+  if (!best){ var C = []; all.forEach(function(r){ for (var k = 1; k <= 7; k++) C.push(r2(r.a / k)); }); C.filter(function(D){ return D >= 1 && D <= 40; }).forEach(function(D){ if (!best || better(D, best)) best = D; });
+    if (!(best && cnt(R, ok, best) >= (viol === 1 ? N : 2))) best = 0; }
+  if (!best && viol >= 2){ var o = R.filter(function(r){ return !ok(r, base) && (r.mk || r.days); }).map(function(r){ return r.a / (r.mk || r.days); }).sort(function(a, b){ return a - b; }); if (o.length >= 2) best = r2(o[Math.floor(o.length / 2)]); }
+  return best >= 0.5 && best <= 40 && (same || better(best, keep) || !cnt(R, ok, keep)) ? best : keep;
+}
+/* Araç eki: son 3 tam bordronun hiçbirinde yoksa kapanır. Günlük tutar €5 değilse bordrolardan bulunur (drvDayPer). */
+function learnDriver(st, lock, ch, fk, onlyDay){
+  if (!onlyDay && !lock.driverMode && (st.driverMode || 'on') !== 'off' && st.driverAns === 'yes'){
     var l3 = fk.slice(-3);
     if (l3.length === 3 && l3.every(function(w){ var x = state.slips[w]; return !(+x.lines.driver > 0) && !(x.other || []).some(function(o){ return o && o.s === 'net' && o.a > 0; }); })){
       drvAnswer('no'); ch.push(L('araç eki kapatıldı (son 3 bordroda yok)', 'vehicle allowance turned off (not on last 3 payslips)', 'autotoeslag uitgezet (niet op de laatste 3 loonstroken)', 'wyłączono dodatek za auto (brak na 3 ostatnich paskach)', 'добавката за кола е изключена (няма я в последните 3 фиша)'));
     }
   }
   if ((st.driverMode || 'on') === 'off' || lock.driverDay) return;
-  var wasL = !!(st.auto && st.auto.driverDay), per0 = wasL ? (+DEFAULTS.driverDay || 5) : (+Object.assign({}, DEFAULTS, st).driverDay || 5), offD = {}, cand = [];
-  var revert = function(){ if (!wasL) return; var cur = +st.driverDay || 0; delete st.driverDay; delete st.auto.driverDay; if (Math.abs(cur - per0) >= 0.01) ch.push(L('araç eki ', 'vehicle allowance ', 'autotoeslag ', 'dodatek za auto ', 'добавка за кола ') + eur(per0) + L('/gün', '/day', '/dag', '/dzień', '/ден')); };
-  state.entries.forEach(function(e){ if (e && (e.type === 'off' || e.type === 'cancel')) offD[e.date] = 1; });
-  fk.slice(-3).forEach(function(w){
-    var amt = +state.slips[w].lines.driver || 0; if (amt <= 0) return;
-    var k = amt / per0; if (Math.abs(k - Math.round(k)) < 0.02 && Math.round(k) >= 1) return;
-    var we = addDays(w, 6), days = state.entries.filter(function(e){ return e && e.type === 'shift' && e.date >= w && e.date <= we && !offD[e.date]; }).length;
-    if (days > 0) cand.push(amt / days);
-  });
-  if (cand.length < 2) return revert();
-  cand.sort(function(a, b){ return a - b; });
-  var per = r2(cand[Math.floor(cand.length / 2)]);
-  if (!(per >= 0.5 && per <= 40) || Math.abs(per - per0) < 0.01) return revert();
-  var prevD = +st.driverDay || 0; st.driverDay = per; st.auto = st.auto || {}; st.auto.driverDay = 1;
-  if (Math.abs(prevD - per) >= 0.01) ch.push(L('araç eki ', 'vehicle allowance ', 'autotoeslag ', 'dodatek za auto ', 'добавка за кола ') + eur(per) + L('/gün', '/day', '/dag', '/dzień', '/ден'));
+  var wasL = !!(st.auto && st.auto.driverDay), per0 = wasL ? (+DEFAULTS.driverDay || 5) : (+Object.assign({}, DEFAULTS, st).driverDay || 5), cur = +st.driverDay > 0 ? +st.driverDay : per0;
+  var per = drvDayPer(fk, per0, cur); if (!(per > 0) || Math.abs(per - cur) < 0.01) return;
+  drvStamp(cur); st.auto = st.auto || {};
+  if (Math.abs(per - per0) < 0.01){ delete st.auto.driverDay; if (wasL) delete st.driverDay; else st.driverDay = per0; } else { st.driverDay = per; st.auto.driverDay = 1; }
+  ch.push(L('araç eki ', 'vehicle allowance ', 'autotoeslag ', 'dodatek za auto ', 'добавка за кола ') + eur(per) + L('/gün', '/day', '/dag', '/dzień', '/ден'));
 }
 /* v94: kesinti ve ek satırların örüntüsü (her hafta / 4 haftada bir / ayda bir); "had" = bu güncellemeden önce tahminde olan otomatik satırlar */
 function learnLines(st, lock, ch, fk, oldM, had){
@@ -8315,6 +8363,7 @@ function slipFacts(ws, S, modelLines){
   var x = state.slips && state.slips[ws];
   if (typeof LEARN_K === 'undefined' || !LEARN_K || !x || x.source !== 'pdf' || !x.lines || x.lines.payable === undefined || (x.lines.wN === undefined && x.lines.netLoon === undefined)) return S;
   var hh = x.hours || {}, lk = S.lock || {}, R;
+  if (x.drvPer > 0 && +x.lines.driver > 0 && S.driverMode !== 'off') S.driverDay = +x.drvPer; /* v189 */
   /* oranlar/kira: düzeltmeli (mahsup) ya da <8 saatlik bordroda alınmaz; kesinti satırları (aşağıda) her bordroda o haftanın gerçeğidir */
   if (!(x.corr && x.corr.length) && ((+hh.norm || 0) + (+hh.irr || 0) + (+hh.over || 0)) >= 8){
     /* v143: PDF bordrosu olan haftada saat ücreti o bordronun üzerinde yazılı gerçek ücrettir (slipRates ile birebir aynı); ücret kilidi yalnız bordrosuz haftaların ayarını korur */
@@ -8399,8 +8448,8 @@ function learnGuarded(st, lock, ch, oldCustom){
   learnRates(st, lock, ch, fk);
   var dd0 = +SET().driverDay || 0;
   learnDriver(st, lock, ch, fk);
-  /* günlük araç eki değiştiyse son bordrolu haftaların araç işaretleri de yeni tutara göre düzelir (geçmiş haftaların farkı kaymasın) */
-  if (Math.abs((+SET().driverDay || 0) - dd0) >= 0.01) fk.slice(-4).forEach(function(w){ drvFromSlip(w); });
+  /* günlük araç eki değiştiyse bordrolu haftaların araç işaretleri de yeni tutara göre düzelir (geçmiş haftaların farkı kaymasın) */
+  if (Math.abs((+SET().driverDay || 0) - dd0) >= 0.01) drvRefit();
   var cl = function(o){ return JSON.parse(JSON.stringify(o)); };
   var A = cl(st); A.lineModel = null; A.calib = lock.calib ? oldCalObj : null;
   var C = cl(A), chC = []; learnLines(C, lock, chC, fk, oldM, had);
@@ -8536,13 +8585,19 @@ function drvFromSlip(ws){
   if (amt > 0){
     if ((st.driverMode || 'on') === 'off'){ if (x.drvHealed) return ''; st.driverMode = 'on'; st.driverAns = 'yes'; msg = 'araç eki ayarın açıldı; '; }
     var per = +SET().driverDay || 0; if (per <= 0){ per = 5; st.driverDay = 5; }
-    var n = Math.round(amt / per);
+    var mk0 = sh.filter(function(e){ return e.driver; }).length, own = +x.drvPer || 0, n = Math.round(amt / per);
     if (!sh.length) return msg ? 'araç eki ayarın açıldı' : '';
+    /* v189: o haftanın kendi günlük tutarı bordroyu tutuyor, yeni tutar tutmuyorsa hafta olduğu gibi kalır */
+    var redo = own > 0 && Math.abs(own - per) >= 0.01;
+    if (redo && mk0 > 0 && drvFit(amt, own, 14) && Math.round(amt / own) === mk0 && !drvFit(amt, per, sh.length)) return msg;
     var k = Math.min(sh.length, n), changed = 0;
     /* v164: işaretli günden az gün ödendiyse işaret bordroya uyar ama eksik gün unutulmaz (slipDiagnose gösterir) */
-    var was = sh.filter(function(e){ return e.driver; }).length;
-    if (was > n){ x.drvMiss = { n: was }; x.u = Date.now(); } else if (x.drvMiss && n >= x.drvMiss.n){ delete x.drvMiss; x.u = Date.now(); }
-    var nowK = Date.now(); sh.forEach(function(e, i){ var want = i < k; if (!!e.driver !== want){ e.driver = want; e.u = nowK; changed++; } });
+    var was = redo && Array.isArray(x.drvU) ? x.drvU.length : mk0;
+    if (was > n){ x.drvMiss = { n: was }; x.u = Date.now(); } else if (x.drvMiss && (redo || n >= x.drvMiss.n)){ delete x.drvMiss; x.u = Date.now(); }
+    if (own !== per){ x.drvPer = per; x.u = Date.now(); if (Array.isArray(x.notes)) x.notes = x.notes.map(function(q){ return /^Araç eki(: \d+ gün ×| €[\d.,]+ yattı)/.test(q) ? drvNote(amt, per) : q; }); }
+    /* gün sayısı zaten tutuyorsa işaretlere dokunulmaz; tutmuyorsa önce kişinin kendi işaretlediği günler kalır */
+    if (mk0 !== k){ var pr = Array.isArray(x.drvU) && x.drvU.length ? x.drvU : sh.filter(function(e){ return e.driver; }).map(function(e){ return e.date; }), ord = sh.map(function(e, i){ return { e: e, i: i, p: pr.indexOf(e.date) >= 0 ? 0 : 1 }; }).sort(function(a, b){ return a.p - b.p || a.i - b.i; });
+      var nowK = Date.now(); ord.forEach(function(q, i){ var want = i < k; if (!!q.e.driver !== want){ q.e.driver = want; q.e.u = nowK; changed++; } }); }
     return changed || msg ? msg + 'hafta ' + x.week + ': ' + n + ' gün' : '';
   }
   /* v171: araç kullandığını söylemeyen kişide, araç eki olamayacak satır (kıyafet, yemek…) işaretleri ayakta tutmaz; yoksa ödenmeyen araç eki tahmine yazılıyordu */
@@ -8561,10 +8616,11 @@ async function importFiles(files){
   }
   var ok = res.filter(function(x){ return x.r; }).sort(function(a, b){ return a.r.ws.localeCompare(b.r.ws) || ((+a.r.slip.num || 0) - (+b.r.slip.num || 0)); });
   ok.forEach(function(x){ applySlip(x.r); try { healSlipDriver(x.r.ws); } catch (e) {} });
-  var drvMsg = [];
+  var drvMsg = [], drvCh = [];
+  if (ok.length) try { learnDriver(state.settings, state.settings.lock || {}, drvCh, slipFullKeys(), 1); if (drvCh.length) drvRefit(); } catch (eDr) {}
   ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); });
   var drvBefore = +SET().driverDay || 0;
-  var autoCh = ok.length ? autoFromSlips(false) : [];
+  var autoCh = drvCh.concat(ok.length ? autoFromSlips(false) : []);
   if (ok.length && Math.abs((+SET().driverDay || 0) - drvBefore) >= 0.01){ drvMsg = []; ok.forEach(function(x){ var m = drvFromSlip(x.r.ws); if (m) drvMsg.push(m); }); }
   var jrN = res.filter(function(x){ return x.j; }); jrN.forEach(function(x){ jaarPut(x.j); });
   if (ok.length) view.week = ok[ok.length - 1].r.ws;
@@ -8976,7 +9032,7 @@ function onSettingInput(el){
   var v = isNum ? num(val) : val;
   if (isNum && String(val).trim() === '') return;
   if (key.indexOf('.') > 0){ var p = key.split('.'); var cur = Object.assign({}, SET()[p[0]]); cur[p[1]] = v; state.settings[p[0]] = cur; }
-  else state.settings[key] = v;
+  else { if (key === 'driverDay') drvStamp(+SET().driverDay || 0); state.settings[key] = v; }
   commit(); if (key === 'homeRent') updHxTot();
 }
 
@@ -9286,11 +9342,11 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.4', d: '2026-12-25', tr: ['[new] Jaaropgaaf eklenebiliyor: bordrolarınla farkı, yaklaşık vergi iaden ve başvuru tarihleri Özet & Birikim’de', '[new] Bordro ekleyince kullandığın ve kalan tatil saatin gösteriliyor', '[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor', '[fix] Bordro farkı: haftan tatil saatinle 40 saate tamamlandıysa artık sebep olarak yazıyor'],
-    bg: ['[new] Можеш да добавиш jaaropgaaf: разлика с фишовете, очаквано връщане на данък и срокове в „Суми и цел“', '[new] При добавяне на фиш се виждат използваните и оставащите часове отпуск', '[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш', '[fix] Разлика във фиша: ако седмицата е допълнена до 40 часа с отпуск, вече пише, че това е причината'],
-    en: ['[new] You can add your jaaropgaaf: difference with your payslips, estimated tax refund and filing dates under Summary & Savings', '[new] Adding a payslip now shows the holiday hours you used and have left', '[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get', '[fix] Payslip gap: if your week was topped up to 40 with holiday hours, it now says so'],
-    nl: ['[new] Je kunt je jaaropgaaf toevoegen: verschil met je loonstroken, geschatte teruggave en data bij Totaal & sparen', '[new] Na het toevoegen van een loonstrook zie je je opgenomen en resterende vakantie-uren', '[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt', '[fix] Loonstrookverschil: is je week met vakantie-uren aangevuld tot 40 uur, dan staat dat er nu bij'],
-    pl: ['[new] Można dodać jaaropgaaf: różnica względem pasków, szacowany zwrot podatku i terminy w zakładce Bilans i cel', '[new] Po dodaniu paska widać wykorzystane i pozostałe godziny urlopu', '[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz', '[fix] Różnica na pasku: jeśli tydzień uzupełniono do 40 godzin z urlopu, jest to teraz podane jako przyczyna'] },
+  { n: '3.4', d: '2026-12-25', tr: ['[new] Jaaropgaaf eklenebiliyor: bordrolarınla farkı, yaklaşık vergi iaden ve başvuru tarihleri Özet & Birikim’de', '[new] Bordro ekleyince kullandığın ve kalan tatil saatin gösteriliyor', '[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[calc] Araç eki: günlük tutarın €5 değilse artık bordrolarından doğru bulunuyor, araç günlerin de düzeliyor', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor', '[fix] Bordro farkı: haftan tatil saatinle 40 saate tamamlandıysa artık sebep olarak yazıyor'],
+    bg: ['[new] Можеш да добавиш jaaropgaaf: разлика с фишовете, очаквано връщане на данък и срокове в „Суми и цел“', '[new] При добавяне на фиш се виждат използваните и оставащите часове отпуск', '[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[calc] Добавка за кола: ако дневната сума не е €5, вече се намира правилно от фишовете, дните с кола също се поправят', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш', '[fix] Разлика във фиша: ако седмицата е допълнена до 40 часа с отпуск, вече пише, че това е причината'],
+    en: ['[new] You can add your jaaropgaaf: difference with your payslips, estimated tax refund and filing dates under Summary & Savings', '[new] Adding a payslip now shows the holiday hours you used and have left', '[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[calc] Vehicle allowance: if your daily amount is not €5, it is now read correctly from your payslips and your car days are fixed too', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get', '[fix] Payslip gap: if your week was topped up to 40 with holiday hours, it now says so'],
+    nl: ['[new] Je kunt je jaaropgaaf toevoegen: verschil met je loonstroken, geschatte teruggave en data bij Totaal & sparen', '[new] Na het toevoegen van een loonstrook zie je je opgenomen en resterende vakantie-uren', '[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[calc] Autotoeslag: is je dagbedrag geen €5, dan wordt het nu goed uit je loonstroken gehaald en kloppen je autodagen ook', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt', '[fix] Loonstrookverschil: is je week met vakantie-uren aangevuld tot 40 uur, dan staat dat er nu bij'],
+    pl: ['[new] Można dodać jaaropgaaf: różnica względem pasków, szacowany zwrot podatku i terminy w zakładce Bilans i cel', '[new] Po dodaniu paska widać wykorzystane i pozostałe godziny urlopu', '[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[calc] Dodatek za auto: jeśli dzienna kwota to nie €5, jest teraz poprawnie odczytywana z pasków, a dni z autem też się zgadzają', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz', '[fix] Różnica na pasku: jeśli tydzień uzupełniono do 40 godzin z urlopu, jest to teraz podane jako przyczyna'] },
   { n: '3.3', d: '2026-12-24', tr: ['[new] Bulgarca eklendi: üstteki bayrağa dokununca bütün uygulama Bulgarca olur', '[new] Bordro farkı: 24 ve 31 Aralık akşamı ya da bütün gün ek ücretli ödendiyse sebep olarak yazılıyor', '[new] Sonradan gelen bayram ödemesinin hangi güne ait olduğu gösteriliyor', '[new] Üst görseldeki ve kazanç kartındaki yel değirmenleri artık dönüyor', '[ui] Günlük Vardiyalar: bugünü gösteren ok daha büyük, yeşil ve parlıyor', '[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Hafta ve ay okları artık yerinden kaymıyor, hızlı dokununca ekran yakınlaşmıyor', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
     bg: ['[new] Нов език: докосни българското знаме горе и цялото приложение минава на български', '[new] Разлика с фиша: добавката за вечерта или целия ден на 24 и 31 декември вече се посочва като причина', '[new] При по-късно платен празник се вижда за кой ден се отнася', '[new] Вятърните мелници горе и в картата със заплатата вече се въртят', '[ui] Смени по дни: стрелката за днешния ден е по-голяма, зелена и светеща', '[calc] Вече се четат и фишове, чиято таблица продължава на втора страница', '[calc] Еднократна премия вече не променя прогнозата за следващата седмица', '[calc] Пари за дрехи или храна вече не се броят като добавка за кола', '[calc] Прихващанията и удръжките с различно изписан минус се четат правилно', '[new] Разлика с фиша: допълнителните редове като премия или болнични вече се посочват по име', '[new] Бутонът „Назад“ на телефона вече затваря отворения прозорец, вместо да излиза от приложението', '[ui] Настройки › Език: бутоните вече не излизат извън полето на телефон', '[ui] Моите спестявания и бутоните за смени: отрязаните надписи на тесен екран са поправени', '[fix] Стрелките за седмица и месец вече не се местят и бързото докосване не увеличава екрана', '[fix] Поправени правописни и преводни грешки'],
     en: ['[new] Bulgarian added: tap the flag at the top to see the whole app in Bulgarian', '[new] Payslip gap: extra pay for the evening or whole day of 24 and 31 December is now named as the cause', '[new] Holiday pay that arrives later now shows which day it belongs to', '[new] The windmills in the top picture and the earnings card now turn', '[ui] Daily shifts: the arrow marking today is bigger, green and glowing', '[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] The week and month arrows no longer move, and quick taps no longer zoom the screen', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
@@ -10461,6 +10517,7 @@ document.addEventListener('click', function(ev){
     }
   }
   else if (a === 'setConfirmYes'){
+    if (window.__SET_SNAP && Math.abs((+window.__SET_SNAP.driverDay || DEFAULTS.driverDay) - (+state.settings.driverDay || DEFAULTS.driverDay)) >= 0.01) drvRefit(); /* v189 */
     window.__SET_SNAP = null;
     $('ovSetConfirm').hidden = true;
     $('ov2').hidden = true;
@@ -10822,6 +10879,8 @@ try { var healed = 0; Object.keys(state.slips || {}).forEach(function(w){ if (he
 try { var hHeal = 0; Object.keys(state.slips || {}).forEach(function(w){ if (healSlipAddOn(w)) hHeal++; if (healSlipHousing(w)) hHeal++; }); if (hHeal){ state.settings.learnV = 0; saveLocal(); } } catch (eHh) {}
 try { if (otLearn()) saveLocal(); } catch (eOt) {}
 try { if ((state.settings.learnV || 0) < 4 && slipFullKeys().length){ autoFromSlips(false); slipFullKeys().slice(-4).forEach(function(w){ drvFromSlip(w); }); state.settings.learnV = 4; saveLocal(); } } catch (e) {}
+/* v189: günlük araç eki yanlış öğrenilmiş kişide eldeki bordrolarla bir kez düzelir */
+try { if (!state.settings.drvV && slipFullKeys().length){ var chD = []; learnDriver(state.settings, state.settings.lock || {}, chD, slipFullKeys(), 1); if (chD.length) drvRefit(); state.settings.drvV = 1; saveLocal(); } } catch (e) {}
 snapTake(); layInit(); renderAll(); setSync('local'); ntfLoad(); setTimeout(function(){ ntfSync(false); }, 4000); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') ntfSync(false); });
 if (STANDALONE){
   try { localStorage.setItem(LS + '-t', '1'); localOk = localStorage.getItem(LS + '-t') === '1'; localStorage.removeItem(LS + '-t'); } catch (e) { localOk = false; }

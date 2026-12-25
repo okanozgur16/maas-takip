@@ -1,12 +1,21 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v188`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v189`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v189 Değişiklikleri (Günlük araç eki €5 olmayan kişi)
+
+- **Hata:** v93/v94 günlük tutarı “toplam ÷ çalışılan gün” diye öğreniyordu (3 gün araç kullanana €22,50 → €4,50/gün); 5’in katı olan tutar (ör. €10/gün) hiç öğrenilmiyordu. Üstelik `drvFromSlip` ilk bordroda kişinin kendi işaretlerini bozduğu için kanıt da kayboluyordu. Ayarına elle yazan kişi etkilenmiyordu.
+- **`slip.drvU`:** bordro ilk eklendiğinde kişinin kendi işaretlediği araç günleri (tarih listesi). `drvKeep()` yazar, yeniden yüklemede korunur.
+- **`drvDayPer(fk, temel, şimdiki)`:** son 3 (ipucu için 6) araç ekli tam bordrodan günlük tutarı bulur: önce işaretlerin tuttuğu, sonra hepsini tam bölen tutar. Tek bordroyla ya da tek tuhaf haftayla ayar değişmez; €5’i açıklayan bordrolarda sonuç hep €5’tir.
+- **`slip.drvPer`:** o haftanın araç günleri hangi günlük tutarla sayıldı; `slipFacts` bunu kullanır. Tutar sonradan değişse de (öğrenme ya da elle) eski haftanın farkı kaymaz. `drvStamp()` değişiklikten önce eski tutarı yazar, `drvRefit()` yeni tutara tam oturan haftaları düzeltir.
+- Açılışta bir kez (`settings.drvV`) eldeki bordrolarla düzeltir. `learnDriver(..., onlyDay)` yalnız günlük tutara bakar.
+- **Ayırt edilemeyen durum:** €4/gün alıp her hafta 5 gün araç kullanan (hep €20) ile €5/gün alıp 4 gün ödenen kişi bordroda aynı görünür; “gün yerine … ödenmiş” kutusu bu yüzden Ayarlar’ı da söyler. Bütün günleri işaretli bırakıp daha az kullanan kişide tahmin yine yüksek çıkar (€5’te de böyledir).
 
 ## v188 Değişiklikleri (Jaaropgaaf + tatil saati + gece nöbeti + hata hafızası)
 
@@ -16,7 +25,7 @@
 - **Tatil saati:** Bordroda saat olarak TEK bakiye var (`Vakantiedagen … Oud/Opgebouwd/Nieuw/Opname/Saldo`); 40 saate tamamlama da izin de ondan düşer. `Vakantiegeld` ayrı paradır. `vacUse(ws)` kullanılan saati, `slip.vacBal` o bordrodan sonra kalanı verir. Bakiye satırı 3/4/5 sütunlu ve eksi olabilir.
 - **Hata hafızası:** `automation/bug_memory.js` + `bug_memory.json`. Bordro/hesap hatası düzeltince kaydını ekle (`--ekle paket.json "ad" --yaz` rakamları uydurma değerlerle değiştirir), `--html eski.html` ile eski sürümde yakaladığını doğrula.
 - **Gece nöbeti:** `.github/workflows/night-watch.yml` + `automation/night_watch.js`; her gece başka tohum. Kota: GitHub makinesi ücretsiz, sorunsuz gecede Cloudflare’e 1 statik istek, Worker/KV/Firebase 0. Sorunda tek KV kaydı `r:gecenobeti` (sahibin gelen kutusu). Depoda 60 gün hareket olmazsa GitHub zamanlamayı kapatır.
-- **AÇIK (hesap, kullanıcıya sorulacak):** Günlük araç eki 5’ten farklı olup ayarına yazılmamış kişide ilk bordro `drvFromSlip` ile gün işaretlerini bozuyor (22,50 → 5 gün), sonra yanlış günlük tutar öğreniliyor; tahmin haftada 5–20 € sapabiliyor. Eskiden beri var, dokunulmadı.
+- **(v189’da düzeltildi)** Günlük araç eki 5’ten farklı olup ayarına yazılmamış kişide ilk bordro `drvFromSlip` ile gün işaretlerini bozuyor (22,50 → 5 gün), sonra yanlış günlük tutar öğreniliyor; tahmin haftada 5–20 € sapabiliyor. Eskiden beri var, dokunulmadı.
 
 ## v187 Değişiklikleri (Telefon manzarası koyu tema rengi)
 

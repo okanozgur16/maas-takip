@@ -27,7 +27,7 @@ function slipText(o) {
 /** Bir kaydı baştan oynatır; hata listesini döndürür */
 function play(c, lang) {
   const err = [], bad = m => err.push(m), { sp } = makeSandbox(lang, c.basla || '2026-10-05', htmlText), K = Object.assign({}, sp.DEFAULTS, KISI, c.kisi || {}), S0 = Object.assign({ housingMode: 'company' }, c.ayar || {});
-  sp.setState({ entries: [], slips: {}, settings: S0, ui: {}, updated: 1 }); const cum = { g: 0, w: 0, t: 0 }, gaps = {}, pre = [], B = c.basla || '2026-10-05'; let bal = 80 * 60, num = 100;
+  sp.setState({ entries: [], slips: {}, settings: S0, ui: {}, updated: 1 }); const cum = { g: 0, w: 0, t: 0 }, gaps = {}, pre = [], real$ = [], B = c.basla || '2026-10-05'; let bal = 80 * 60, num = 100;
   const put = o => { const r = sp.parseSlipPages(slipText(o)); if (r.err) { bad('bordro okunamadı: ' + r.err); return null; } sp.applySlip(r); try { sp.healSlipDriver(r.ws); } catch (e) {} sp.drvFromSlip(r.ws); const d0 = +sp.SETw().driverDay || 0; sp.autoFromSlips(false); if (Math.abs((+sp.SETw().driverDay || 0) - d0) >= 0.01) sp.drvFromSlip(r.ws); return r; };
   c.hafta.forEach((w, i) => {
     const ws = day(B, 7 * i), real = (w.gun || []).map((g, j) => g && ({ id: 'h' + i + '_' + j, date: day(ws, g[4] === undefined ? j : g[4]), type: 'shift', shift: g[0] >= '12:00' ? 'late' : 'morning', start: g[0], end: g[1], breakMin: g[2] === undefined ? 30 : g[2], driver: !!g[3], u: 1 })).filter(Boolean);
@@ -35,11 +35,12 @@ function play(c, lang) {
     sp.setToday(day(ws, 8)); pre[i] = sp.weekResult(ws, 'done').est.payable; if (w.bordro === 0) return;
     const h = Object.assign({}, E.weekHours(real, K)); h.vac = (w.tatil || 0) * 60 + Math.round((h.n + h.i + h.o) * K.vacPayPct); h.any = true; const x = w.satir || [], xw = x.filter(q => q[3] === 'ucret').reduce((a, q) => a + q[2], 0); let L = Object.assign({}, E.payslip(xw ? Object.assign({}, h, { n: h.n + xw / K.rate * 60 }) : h, K, { noAutoVac: true })), plus = 0; if (xw) L.wN = r2(L.wN - xw); /* 'ucret': tatil parası ve prim bu satırdan da hesaplanır */
     x.forEach(q => { if (q[3] === 'ucret') return; if (q[1] === 'bruto') { const t = r2(q[2] * 0.37); L.gross = r2(L.gross + q[2]); L.lbB = r2(L.lbB + t); L.netLoon = r2(L.netLoon + q[2] - t); L.payable = r2(L.payable + q[2] - t); } else { plus = r2(plus + q[2]); if (q[1] === 'ded') L.netLoon = r2(L.netLoon + q[2]); } });
+    if (w.arac !== undefined) { L.payable = r2(L.payable - L.driver + w.arac); L.driver = w.arac; }
     const pay = r2(L.payable + plus); cum.g += L.gross; cum.w += L.netLoon + L.lbT + L.lbB + L.whk; cum.t += L.lbT + L.lbB; bal -= h.vac; sp.setToday(day(ws, 10));
     put({ ws, num: ++num, date: day(ws, 10), h, K, L, x, pay, cum, bal, arac: w.aracAdi }); let total = pay;
     (w.ek || []).forEach(q => { const Z = {}; Object.keys(L).forEach(k => { Z[k] = 0; }); total = r2(total + q[2]); put({ ws, num: ++num, date: day(ws, 17), h: { n: 0, i: 0, o: 0 }, K, L: Z, x: [q], pay: q[2], cum, bal }); });
     const sl = sp.getState().slips[ws]; if (!sl || Math.abs(sl.payable - total) > 0.011) bad(`${i}. hafta hesaba yatan ${sl && sl.payable}, olması gereken ${total}`);
-    const g = sp.slipGap(ws); gaps[ws] = g ? g.d : null; [sp.gapWhyHTML(ws), JSON.stringify(sp.slipDiagnose(ws) || '')].forEach(t => { if (/undefined|NaN/.test(t || '')) bad(`${i}. hafta açıklaması bozuk`); });
+    real$[i] = total; const g = sp.slipGap(ws); gaps[ws] = g ? g.d : null; [sp.gapWhyHTML(ws), JSON.stringify(sp.slipDiagnose(ws) || '')].forEach(t => { if (/undefined|NaN/.test(t || '')) bad(`${i}. hafta açıklaması bozuk`); });
   });
   /* her kayıtta geçerli genel kurallar: eski haftanın farkı sonradan büyümez, eşitleme bordroyu değiştirmez */
   Object.keys(gaps).forEach(ws => { const g = sp.slipGap(ws); if (g && gaps[ws] !== null && Math.abs(g.d) - Math.abs(gaps[ws]) > 0.15) bad(`${ws} farkı sonradan büyüdü: ${gaps[ws]} → ${g.d}`); });
@@ -50,6 +51,7 @@ function play(c, lang) {
     if (b.sebep) { const t = (sp.gapWhyHTML(ws) + ' ' + JSON.stringify(sp.slipDiagnose(ws) || '')).replace(/<[^>]+>/g, ' '); if (!new RegExp(b.sebep, 'i').test(t)) bad(`${id}farkın sebebinde "${b.sebep}" yok: ${t.replace(/\s+/g, ' ').slice(0, 160)}`); }
     if (b.sebepYok) { const t = (sp.gapWhyHTML(ws) + ' ' + JSON.stringify(sp.slipDiagnose(ws) || '')).replace(/<[^>]+>/g, ' '); if (new RegExp(b.sebepYok, 'i').test(t)) bad(`${id}farkın sebebinde "${b.sebepYok}" olmamalı`); }
     if (b.tahminGibi !== undefined) { const d = r2(pre[b.h] - pre[b.tahminGibi]); if (Math.abs(d) > (b.pay || 0.6)) bad(`${id}tahmini ${b.tahminGibi}. haftadan ${d} saptı (aynı vardiyalar)`); }
+    if (b.tahmin !== undefined) { const d = r2(pre[b.h] - real$[b.h]); if (!(Math.abs(d) <= b.tahmin)) bad(`${id}bordrodan önceki tahmin ${d} saptı, en çok ${b.tahmin} olmalı`); }
     if (b.araclı !== undefined) { const n = sp.getState().entries.filter(e => e.driver && e.date >= ws && e.date <= day(ws, 6)).length; if (n !== b.araclı) bad(`${id}araçlı gün ${n}, olması gereken ${b.araclı}`); }
     if (b.tatil !== undefined) { const u = sp.vacUse ? sp.vacUse(ws) : null; if (!u || Math.abs(u.ex - b.tatil) > 0.05) bad(`${id}kullanılan tatil saati ${u && u.ex}, olması gereken ${b.tatil}`); }
   });
