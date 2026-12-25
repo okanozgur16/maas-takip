@@ -793,12 +793,12 @@ html:not(.ui-classic) .grid[data-sub="yr"] [data-card="brk"]{display:none !impor
   .brand-badge svg { width: 14px; height: 14px; }
   .brand-text { font-size: 19px; }
   .sync { font-size:var(--f105); padding: 2px 7px; }
-  .top-actions { width: 100%; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
-  .weeknav { flex: 1 1 0; min-width: 0; gap: 2px; padding: 3px; }
-  .weeknav .icon { width: 34px; height: 34px; flex-shrink: 0; }
-  .weeknav .label { flex: 1 1 auto; min-width: 0; font-size: 13px; padding: 2px 2px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-  .weeknav .label small { font-size:var(--f105); }
-  .top-actions > .btn.small { padding: 6px 8px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+  .top-actions { width: 100%; justify-content: space-between; gap: 4px; flex-wrap: nowrap; }
+  .weeknav { flex: 1 1 0; min-width: 0; gap: 0; padding: 3px 2px; }
+  .weeknav .icon { width: 28px; height: 34px; flex-shrink: 0; }
+  .weeknav .label { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.2; padding: 1px 2px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .weeknav .label small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions > .btn.small { padding: 6px 7px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
   .top-actions > .btn-week-pick { display: none; }
   .maassubbar { flex-direction: column; align-items: stretch; gap: 6px; }
   .maassubtabs { flex: 1 1 auto; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; }
@@ -3989,7 +3989,7 @@ function bkRestore(i){
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v182';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v183';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);

@@ -6,7 +6,7 @@
 
 ---
 
-## v182 (`2026-12-25-shiftpay-v182`) — **Antigravity** — Mobil hafta çubuğu, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı ve PDF eşliği
+## v182–v183 (`2026-12-25-shiftpay-v183`) — **Antigravity** — Mobil hafta çubuğu, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı ve PDF eşliği
 
 - **Mobil üst çubuk:** `.top-actions` (`max-width: 720px`) tek satıra sığdırıldı ve `.weeknav .label` `flex: 1` yapıldı; `⚙️ Ayarlar` alt satıra düşmez, `›` sağında boşluk kalmaz, oklar kaymaz.
 - **Çevrimdışı Bulgarca (`sw.js`):** `./fonts/onest-cyrillic-wght-normal.woff2` Service Worker `FILES` listesine eklendi.
