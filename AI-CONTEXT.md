@@ -1,12 +1,21 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v189`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v190`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v190 Değişiklikleri (Tüm verilerimi sil)
+
+- Ayarlar › Yedek ve Diğerleri’nin sonunda `wipeCardHTML()`; pencere `#ovWipe`, durum `WIPE`, akış `wipeRun(force)` → `wipeNtf()` → `wipeServer()` → `wipeLocal()`.
+- **Sırayı bozma:** önce sunucu (bildirim kaydı `/api/off`, şifreli kopya `syncWipe` + tekrar okuyup boş mu diye bakma), sonra cihaz. Cihaz önce silinirse eşitleme kodu kaybolur, sunucudaki kopyayı kimse silemez. Sunucuya ulaşılamazsa hiçbir şey silinmez; kişi “Yine de bu cihazdan sil” diyebilir.
+- Eşitleme açıksa iki seçenek: “Cihaz + sunucu” ya da “Yalnız bu cihaz” (önce son değişiklikler gönderilir, kod ve kopya kalır).
+- Cihazda silinenler: `maas-takip*` / `shiftpay*` ile başlayan bütün localStorage + sessionStorage anahtarları, `shiftpay-sec-db`, önbellekler, service worker ve push aboneliği. **Yeni anahtar eklerken bu öneklerden birini kullan**, yoksa silinmeden kalır.
+- `WIPED = true` olunca sayfa hiçbir şey kaydetmez (`saveLocal`, `commit`, `syncNow`, `ntfSync` bakar; ayrıca `Storage.prototype.setItem` boşaltılır). Açık başka sekme `storage` olayıyla yenilenir.
+- Silinmeyen: kişinin gönderdiği sorun bildiriminin yazısı ve adı (`r:` en çok 7 gün, `ra:` arşivi 365 gün); bildirimle cihaz arasında bağ tutulmadığı için eşlenemez, pencerede yazıyor.
 
 ## v189 Değişiklikleri (Günlük araç eki €5 olmayan kişi)
 

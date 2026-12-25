@@ -908,6 +908,21 @@ body:has(#ov2:not([hidden])){overflow:hidden}
 
 /* v32: Ayar Değişikliği Onay Penceresi */
 #ovSetConfirm{z-index:65}
+#ovWipe{z-index:66}
+#ovWipe .sheet{max-width:460px;height:auto !important;max-height:88dvh !important;border-radius:18px !important;padding:18px 18px 16px;background:var(--surface) !important;border:1.5px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.45) !important}
+#ovWipe h2{margin:0 0 6px;font-size:18px;font-family:var(--display);outline:0}
+#ovWipe .sub{margin:0}
+#ovWipe .wp-seg{display:flex;width:100%;margin:0 0 8px}#ovWipe .wp-seg button{flex:1 1 0;min-width:0;min-height:40px}
+#ovWipe .wp-n{display:block;margin:0 0 8px}#ovWipe .sc-row{padding:0}
+#ovWipe .wp-bk{width:100%;margin:4px 0 10px}
+#ovWipe .wp-ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+#ovWipe .wp-ck input{width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:var(--bad)}
+#ovWipe .wp-go{background:var(--bad);border-color:var(--bad);color:#fff}html[data-theme=dark] #ovWipe .wp-go{color:#1b0a0a}
+#ovWipe .btn:disabled{opacity:.45;cursor:default}
+#ovWipe .wp-err{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--bad)}
+#ovWipe.done{z-index:2000;background:var(--bg);align-items:center;justify-content:center;padding:20px}
+#ovWipe.done .sheet{text-align:center;padding:28px 20px 22px}#ovWipe.done .sub{margin:0 0 16px}
+#ovWipe .wp-ok{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--good);border:2px solid var(--good)}
 #ovSetConfirm .sheet{max-width:460px;height:auto !important;max-height:85dvh !important;border-radius:18px !important;padding:18px 18px 16px;background:var(--surface) !important;border:1.5px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.45) !important}
 .sc-list{list-style:none;margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto}
 .sc-list li{font-size:13px;line-height:1.35;color:var(--text);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:6px}
@@ -2058,6 +2073,10 @@ try { if (localStorage.getItem('maas-takip-v1-look') === 'old') lookApply(true);
 </div>
 
 <!-- Ayar değişikliği onayı -->
+<div class="overlay" id="ovWipe" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wipeT" translate="no"><div id="wipeBody"></div></div>
+</div>
+
 <div class="overlay" id="ovSetConfirm" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="scTitle">
     <h2 id="scTitle" style="margin:0 0 6px;font-size:18px;font-family:var(--display)">⚠️ Ayar Değişikliği Onayı</h2>
@@ -2805,6 +2824,7 @@ function pcStrip(o){
   return c;
 }
 function saveLocal(){
+  if (WIPED) return;
   var ok = false;
   try { var j = JSON.stringify(pcStrip(state)); localStorage.setItem(LS, j); ok = localStorage.getItem(LS) === j; } catch (e) { ok = false; }
   if (STANDALONE && ok !== localOk){ localOk = ok; setSync(syncMode); renderHello(); }
@@ -3143,7 +3163,7 @@ async function syncPut(){
 }
 function stableStr(o){ if (o === null || typeof o !== 'object') return JSON.stringify(o); if (Array.isArray(o)) return '[' + o.map(stableStr).join(',') + ']'; return '{' + Object.keys(o).sort().map(function(k){ return JSON.stringify(k) + ':' + stableStr(o[k]); }).join(',') + '}'; }
 async function syncNow(){
-  if (!syncOn() || sync.busy) return;
+  if (WIPED || !syncOn() || sync.busy) return;
   if (navigator.onLine === false){ sync.err = 'offline'; setSync(syncMode); return; }
   sync.busy = true; setSync(syncMode);
   try {
@@ -3165,7 +3185,7 @@ async function syncNow(){
   sync.busy = false; setSync(syncMode);
   if (setTabSel === 'sync' && !$('ov2').hidden) renderSettings();
 }
-function syncSoon(){ if (!syncOn()) return; clearTimeout(sync.timer); sync.timer = setTimeout(syncNow, 2500); }
+function syncSoon(){ if (WIPED || !syncOn()) return; clearTimeout(sync.timer); sync.timer = setTimeout(syncNow, 2500); }
 async function syncStart(){
   sync.msg = '';
   try { await syncSetCode(syncNewCode()); sync.upd = ''; sync.fresh = true; localStorage.setItem(LS + '-sync', sync.code); sync.show = true; await syncNow(); if (sync.err) sync.msg = 'Eşitleme başlatılamadı: ' + sync.err; }
@@ -3280,7 +3300,7 @@ function ntfPlan(){
 function ntfPost(path, body){ return fetch(NTF_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json().catch(function(){ return { ok: false }; }).then(function(j){ j.http = r.status; return j; }); }); }
 function ntfBody(sub){ return { id: NTF.id, sub: sub, tz: (function(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Amsterdam'; } catch (e) { return 'Europe/Amsterdam'; } })(), lang: LANG, days: NTF.days, at: NTF.at, rel: NTF.rel ? 1 : 0, plan: ntfPlan(), ownerToken: (isOwner() && typeof ownerTokGet === 'function') ? ownerTokGet() : '', ve: (typeof vacEndDay === 'function' ? vacEndDay() : '') }; }
 function ntfSync(force){
-  if (!NTF.on || !ntfOk() || Notification.permission !== 'granted') return Promise.resolve();
+  if (WIPED || !NTF.on || !ntfOk() || Notification.permission !== 'granted') return Promise.resolve();
   var b0 = ntfBody(null), sig = JSON.stringify([b0.plan, b0.days, b0.at, b0.rel, b0.lang, b0.tz, b0.ve]);
   if (!force && sig === NTF.sig && Date.now() - NTF.t < 120000) return Promise.resolve();
   return navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
@@ -3288,7 +3308,7 @@ function ntfSync(force){
     return ntfPost('/api/sync', ntfBody(sub.toJSON())).then(function(j){ if (j && j.ok){ NTF.sig = sig; NTF.t = Date.now(); } });
   }).catch(function(){});
 }
-function ntfSoon(){ if (!NTF.on) return; clearTimeout(NTF.timer); NTF.timer = setTimeout(function(){ ntfSync(false); }, 2500); }
+function ntfSoon(){ if (WIPED || !NTF.on) return; clearTimeout(NTF.timer); NTF.timer = setTimeout(function(){ ntfSync(false); }, 2500); }
 function ntfRedraw(){ var o = $('ov2'); if (o && !o.hidden) renderSettings(); }
 async function ntfOn(){
   if (!ntfOk() || NTF.busy) return;
@@ -3758,6 +3778,7 @@ function HELLO_PRIVACY_LOCAL(){
         '<b>PDF фишът остава на телефона ти:</b> Чете се на твоето устройство и се пазят само сумите; името, адресът, BSN и IBAN не се записват.',
         '<b>Ако съобщиш за проблем:</b> Добавените снимки и числа се изпращат със закрити лични данни и се изтриват най-късно след 1 седмица.',
         '<b>Ако включиш известията:</b> Изпращат се само датите и часовете на смените и почивните дни; името и заплатата – не.',
+        '<b>Ако спреш да ползваш приложението:</b> <b>Настройки › Копие и друго › Изтрий всичките ми данни</b> изтрива всичко.',
         '<b>Запомни:</b> Сумите преди фиша са приблизителни; окончателен е винаги официалният фиш.']);
   }
   if (LANG === 'pl'){
@@ -3776,6 +3797,7 @@ function HELLO_PRIVACY_LOCAL(){
         '<b>Pasek PDF zostaje w telefonie:</b> Jest czytany na Twoim urządzeniu i zapisujemy tylko kwoty; imię, adres, BSN i IBAN nie są zapisywane.',
         '<b>Jeśli zgłosisz problem:</b> Dodane obrazy i liczby są wysyłane z zasłoniętymi danymi osobowymi i usuwane najpóźniej po 1 tygodniu.',
         '<b>Jeśli włączysz powiadomienia:</b> Wysyłane są tylko daty i godziny zmian oraz dni wolnych; imię i wypłata nie.',
+        '<b>Jeśli kończysz z aplikacją:</b> <b>Ustawienia › Kopia i inne › Usuń wszystkie moje dane</b> usuwa wszystko.',
         '<b>Pamiętaj:</b> Kwoty przed przyjściem paska to szacunki; ostateczny jest zawsze oficjalny pasek.']);
   }
   if (LANG === 'nl'){
@@ -3794,6 +3816,7 @@ function HELLO_PRIVACY_LOCAL(){
         '<b>Je pdf-loonstrook blijft op je telefoon:</b> Hij wordt op je eigen toestel gelezen en alleen de bedragen worden bewaard; je naam, adres, BSN en IBAN niet.',
         '<b>Als je een probleem meldt:</b> Toegevoegde afbeeldingen en cijfers worden verstuurd met je persoonlijke gegevens afgedekt en uiterlijk na 1 week verwijderd.',
         '<b>Als je meldingen aanzet:</b> Alleen de dagen en tijden van je diensten en vrije dagen worden verstuurd; je naam en loon niet.',
+        '<b>Stop je met de app:</b> <b>Instellingen › Back-up &amp; meer › Al mijn gegevens wissen</b> wist alles.',
         '<b>Onthoud:</b> Bedragen vóór je loonstrook zijn schattingen; je officiële loonstrook is altijd leidend.']);
   }
   if (LANG === 'en'){
@@ -3812,6 +3835,7 @@ function HELLO_PRIVACY_LOCAL(){
         '<b>Your payslip PDF stays on your phone:</b> It is read on your device and only the amounts are saved; your name, address, BSN and IBAN are not.',
         '<b>If you report a problem:</b> The images and figures you add are sent with your personal details covered and deleted after 1 week at the latest.',
         '<b>If you turn on notifications:</b> Only the dates and times of your shifts and days off are sent; your name and pay are not.',
+        '<b>If you stop using the app:</b> <b>Settings › Backup &amp; Other › Delete all my data</b> removes everything.',
         '<b>Remember:</b> Figures shown before a payslip arrives are estimates; your official payslip is always final.']);
   }
   return hlSec('💾 Kayıtlarım kaybolmasın diye ne yapmalıyım?', [
@@ -3829,6 +3853,7 @@ function HELLO_PRIVACY_LOCAL(){
       '<b>Bordro PDF’in cihazından çıkmaz:</b> Telefonunda okunur ve sadece tutarlar kaydedilir; adın, adresin, BSN ve IBAN numaran kaydedilmez.',
       '<b>Sorun bildirirsen:</b> Eklediğin görüntü ve rakamlar kişisel bilgilerin kapatılarak gönderilir, en geç 1 hafta sonra silinir.',
       '<b>Bildirimleri açarsan:</b> Yalnızca vardiya ve izin günlerin ile saatleri gönderilir; adın ve maaşın gönderilmez.',
+      '<b>Uygulamayı bırakırsan:</b> <b>Ayarlar › Yedek ve Diğerleri › Tüm verilerimi sil</b> ile her şeyi silebilirsin.',
       '<b>Unutma:</b> Bordro gelmeden önceki rakamlar tahmindir; kesin tutar her zaman resmî bordrondur.']);
 }
 function HELLO_PRIVACY_CLOUD(){
@@ -4056,8 +4081,96 @@ function bkRestore(i){
   nw.del = del; var now = Date.now(); nw.entries.forEach(function(e){ e.u = now; }); nw.setU = now;
   state = nw; commit(); bkMsg = 'Yedek geri yüklendi.'; renderSettings();
 }
+/* ---------- Tüm verilerimi sil (v190) ----------
+   Sıra bilerek böyle: önce sunucudaki kayıtlar (bildirim kaydı, şifreli eşitleme kopyası), sonra bu cihaz. Cihaz önce silinirse eşitleme kodu kaybolur ve
+   sunucudaki kopyayı kimse silemez. Sunucuya ulaşılamazsa hiçbir şey silinmez; kişi isterse yalnız bu cihazı siler.
+   WIPED = 1 olunca bu sayfa artık hiçbir şey kaydetmez (açık zamanlayıcılar silinen kaydı geri yazmasın). */
+var WIPED = false, WIPE = { all: true, ok: false, busy: false, err: '', bk: 0, done: false, left: false };
+function wipeOpen(){ WIPE = { all: true, ok: false, busy: false, err: '', bk: 0, done: false, left: false }; wipeDraw(); $('ovWipe').hidden = false; var s = document.querySelector('#ovWipe .sheet'); if (s) s.scrollTop = 0; }
+function wipeClose(){ if (WIPE.busy || WIPE.done) return; $('ovWipe').hidden = true; }
+function wipeName(){ return L('Tüm verilerimi sil', 'Delete all my data', 'Al mijn gegevens wissen', 'Usuń wszystkie moje dane', 'Изтрий всичките ми данни'); }
+function wipeCardHTML(){
+  return '<div class="syncbox" style="margin-top:12px"><div class="subhead">🗑️ ' + L('Verilerimi sil', 'Delete my data', 'Mijn gegevens wissen', 'Usuń moje dane', 'Изтриване на данните') + '</div><small class="fh">'
+    + L('Uygulamayı kullanmayı bırakıyorsan bütün kayıtlarını buradan silebilirsin. Geri alınamaz.', 'If you stop using the app, you can delete all your records here. This cannot be undone.', 'Stop je met de app? Dan kun je hier al je gegevens wissen. Dit kan niet ongedaan worden gemaakt.', 'Jeśli przestajesz używać aplikacji, możesz tu usunąć wszystkie swoje dane. Tego nie można cofnąć.', 'Ако спираш да ползваш приложението, тук можеш да изтриеш всичките си данни. Това е необратимо.')
+    + '</small><button type="button" class="btn small danger" data-act="wipeOpen" style="margin-top:8px">🗑️ ' + wipeName() + '</button></div>';
+}
+function wipeHasPb(){ try { return !!(localStorage.getItem(LS + '-pbu') || (state.settings && state.settings.pbCreds && state.settings.pbCreds.u)); } catch (e) { return false; } }
+function wipeDraw(){
+  var b = $('wipeBody'); if (!b) return; var on = syncOn(), row = function(t, v){ return '<li><b>' + t + '</b><span class="num">' + v + '</span></li>'; }, h;
+  $('ovWipe').classList.toggle('done', WIPE.done);
+  if (WIPE.done){
+    b.innerHTML = '<div class="wp-ok" aria-hidden="true">✓</div><h2 id="wipeT" tabindex="-1">' + L('Verilerin silindi', 'Your data has been deleted', 'Je gegevens zijn gewist', 'Twoje dane zostały usunięte', 'Данните ти са изтрити') + '</h2><p class="sub">'
+      + L('Artık uygulamayı ana ekranından kaldırabilirsin. Yeniden kullanmak istersen sıfırdan başlarsın.', 'You can now remove the app from your home screen. If you use it again, you start from scratch.', 'Je kunt de app nu van je startscherm verwijderen. Gebruik je hem weer, dan begin je opnieuw.', 'Możesz teraz usunąć aplikację z ekranu głównego. Jeśli wrócisz, zaczniesz od zera.', 'Вече можеш да махнеш приложението от началния екран. Ако го ползваш отново, започваш от нулата.') + '</p>'
+      + (WIPE.left ? '<p class="wp-err">' + L('Sunucudaki şifreli kopya silinemedi. Eşitleme kodun olmadan kimse okuyamaz.', 'The encrypted copy on the server could not be deleted. Nobody can read it without your sync code.', 'De versleutelde kopie op de server kon niet worden gewist. Zonder je synchronisatiecode kan niemand die lezen.', 'Nie udało się usunąć zaszyfrowanej kopii z serwera. Bez Twojego kodu nikt jej nie odczyta.', 'Криптираното копие на сървъра не можа да се изтрие. Без твоя код никой не може да го прочете.') + '</p>' : '')
+      + '<button type="button" class="btn small" data-act="wipeRestart">' + L('Baştan başla', 'Start over', 'Opnieuw beginnen', 'Zacznij od nowa', 'Започни отначало') + '</button>';
+    try { $('wipeT').focus(); } catch (e) {} return;
+  }
+  var nE = (state.entries || []).length, nS = Object.keys(state.slips || {}).length, nJ = Object.keys((state.jaar && state.jaar.docs) || {}).length, was = ''; try { was = localStorage.getItem(LS + '-syncwas') || ''; } catch (e) {}
+  h = '<h2 id="wipeT">🗑️ ' + wipeName() + '</h2><div class="sub">' + L('Bunlar kalıcı olarak silinecek:', 'This will be permanently deleted:', 'Dit wordt definitief gewist:', 'To zostanie trwale usunięte:', 'Това ще бъде изтрито завинаги:') + '</div><ul class="sc-list">'
+    + row(L('Vardiya ve izin kayıtların', 'Your shifts and days off', 'Je diensten en vrije dagen', 'Twoje zmiany i dni wolne', 'Твоите смени и почивни дни'), nE) + (nS ? row(L('Bordroların', 'Your payslips', 'Je loonstroken', 'Twoje paski', 'Твоите фишове'), nS) : '') + (nJ ? row('Jaaropgaaf', nJ) : '')
+    + row(L('Ayarların, birikimin ve hedeflerin', 'Your settings, savings and goals', 'Je instellingen, spaargeld en doelen', 'Ustawienia, oszczędności i cele', 'Настройки, спестявания и цели'), '✓')
+    + (wipeHasPb() ? row(L('Planbition girişin', 'Your Planbition login', 'Je Planbition-inlog', 'Logowanie do Planbition', 'Входът ти в Planbition'), '✓') : '') + (NTF.id ? row(L('Bildirim kaydın', 'Your notification registration', 'Je aanmelding voor meldingen', 'Rejestracja powiadomień', 'Регистрацията за известия'), '✓') : '')
+    + (on && WIPE.all ? row(L('Sunucudaki şifreli kopya', 'The encrypted copy on the server', 'De versleutelde kopie op de server', 'Zaszyfrowana kopia na serwerze', 'Криптираното копие на сървъра'), '✓') : '') + '</ul>';
+  if (on) h += '<div class="seg wp-seg" role="group"><button type="button" data-act="wipeWhere" data-v="all" aria-pressed="' + WIPE.all + '"' + (WIPE.busy ? ' disabled' : '') + '>' + L('Cihaz + sunucu', 'Device + server', 'Toestel + server', 'Urządzenie + serwer', 'Тук + сървър') + '</button><button type="button" data-act="wipeWhere" data-v="here" aria-pressed="' + !WIPE.all + '"' + (WIPE.busy ? ' disabled' : '') + '>' + L('Yalnız bu cihaz', 'Only this device', 'Alleen dit toestel', 'Tylko urządzenie', 'Само тук') + '</button></div><small class="fh wp-n">'
+    + (WIPE.all ? L('Eşitleme kodun da iptal olur. Öbür cihazındaki kayıtlar orada kalır; istersen orada da sil.', 'Your sync code stops working too. Records on your other device stay there; delete them there as well if you want.', 'Je synchronisatiecode vervalt ook. Gegevens op je andere toestel blijven daar staan; wis ze daar ook als je dat wilt.', 'Twój kod synchronizacji też przestanie działać. Dane na drugim urządzeniu tam zostają; jeśli chcesz, usuń je także tam.', 'Кодът за синхронизация също спира да работи. Данните на другото ти устройство остават там; ако искаш, изтрий ги и там.')
+      : L('Sunucudaki şifreli kopya ve eşitleme kodun kalır; öbür cihazında kullanmaya devam edebilirsin.', 'The encrypted copy and your sync code stay, so you can keep using the app on your other device.', 'De versleutelde kopie en je code blijven bestaan, dus op je andere toestel kun je gewoon verder.', 'Zaszyfrowana kopia i kod pozostają, więc na drugim urządzeniu możesz dalej korzystać z aplikacji.', 'Криптираното копие и кодът остават, така че на другото устройство можеш да продължиш.')) + '</small>';
+  else h += '<small class="fh wp-n">' + L('Uygulamayı başka telefonda, bilgisayarda ya da tarayıcıda da kullandıysan orada da sil.', 'If you also used the app on another phone, computer or browser, delete it there too.', 'Heb je de app ook op een andere telefoon, computer of browser gebruikt, wis die daar dan ook.', 'Jeśli używasz aplikacji także na innym telefonie, komputerze lub w innej przeglądarce, usuń dane również tam.', 'Ако ползваш приложението и на друг телефон, компютър или браузър, изтрий данните и там.')
+    + (was ? ' ' + L('Eşitlemeyi yalnız burada kapattıysan sunucudaki şifreli kopya, eşitlemenin açık olduğu cihazdan silinir.', 'If you only turned sync off here, delete the encrypted server copy from the device where sync is still on.', 'Heb je synchronisatie alleen hier uitgezet, wis de versleutelde kopie dan op het toestel waar die nog aan staat.', 'Jeśli synchronizację wyłączono tylko tutaj, zaszyfrowaną kopię usuń na urządzeniu, na którym nadal działa.', 'Ако синхронизацията е спряна само тук, изтрий криптираното копие от устройството, на което още е включена.') : '') + '</small>';
+  h += '<small class="fh wp-n">' + L('Gönderdiğin sorun bildirimlerinin yazısı bununla silinmez.', 'The text of problem reports you sent is not deleted by this.', 'De tekst van meldingen die je hebt gestuurd, wordt hiermee niet gewist.', 'Treść wysłanych zgłoszeń nie zostanie w ten sposób usunięta.', 'Текстът на изпратените от теб сигнали не се изтрива с това.') + '</small>'
+    + '<button type="button" class="btn small wp-bk" data-act="wipeBk"' + (WIPE.busy ? ' disabled' : '') + '>📥 ' + L('Önce yedek indir', 'Download a backup first', 'Eerst back-up downloaden', 'Najpierw pobierz kopię', 'Първо изтегли копие') + (WIPE.bk === 1 ? ' ✓' : WIPE.bk === 2 ? ' ✕' : '') + '</button>'
+    + '<label class="wp-ck"><input type="checkbox" data-act="wipeOk"' + (WIPE.ok ? ' checked' : '') + (WIPE.busy ? ' disabled' : '') + '><span>' + L('Geri alınamayacağını anladım', 'I understand this cannot be undone', 'Ik begrijp dat dit niet ongedaan kan worden gemaakt', 'Rozumiem, że tego nie można cofnąć', 'Разбирам, че това е необратимо') + '</span></label>'
+    + (WIPE.err ? '<p class="wp-err" role="alert">' + (WIPE.err === 'late' ? L('Son değişikliklerin öbür cihazına gönderilemedi, hiçbir şey silinmedi. İnternetini kontrol edip tekrar dene.', 'Your latest changes could not be sent to your other device, so nothing was deleted. Check your connection and try again.', 'Je laatste wijzigingen konden niet naar je andere toestel, er is niets gewist. Controleer je verbinding en probeer het opnieuw.', 'Nie udało się wysłać ostatnich zmian na drugie urządzenie, nic nie usunięto. Sprawdź internet i spróbuj ponownie.', 'Последните промени не можаха да се изпратят на другото устройство и нищо не е изтрито. Провери интернета и опитай пак.')
+      : L('Sunucuya ulaşılamadı, hiçbir kaydın silinmedi. İnternetini kontrol edip tekrar dene.', 'The server could not be reached, so none of your records were deleted. Check your connection and try again.', 'De server is niet bereikbaar, er is niets gewist. Controleer je verbinding en probeer het opnieuw.', 'Brak połączenia z serwerem, nic nie usunięto. Sprawdź internet i spróbuj ponownie.', 'Няма връзка със сървъра и нищо не е изтрито. Провери интернета и опитай пак.')) + '</p><button type="button" class="btn small danger wp-bk" data-act="wipeForce"' + (WIPE.ok && !WIPE.busy ? '' : ' disabled') + '>' + L('Yine de bu cihazdan sil', 'Delete from this device anyway', 'Toch van dit toestel wissen', 'Mimo to usuń z tego urządzenia', 'Изтрий от това устройство въпреки това') + '</button>' : '')
+    + '<div class="sc-btns"><div class="sc-row"><button type="button" class="btn" data-act="wipeNo"' + (WIPE.busy ? ' disabled' : '') + '>' + L('Vazgeç', 'Cancel', 'Annuleren', 'Anuluj', 'Отказ') + '</button><button type="button" class="btn wp-go" data-act="wipeGo"' + (WIPE.ok && !WIPE.busy ? '' : ' disabled') + '>' + (WIPE.busy ? L('Siliniyor…', 'Deleting…', 'Bezig met wissen…', 'Usuwanie…', 'Изтриване…') : L('Evet, hepsini sil', 'Yes, delete all', 'Ja, alles wissen', 'Tak, usuń wszystko', 'Да, изтрий всичко')) + '</button></div></div>';
+  b.innerHTML = h;
+}
+function wipeWait(p, ms){ return Promise.race([p, new Promise(function(r, j){ setTimeout(function(){ j(new Error('süre doldu')); }, ms || 12000); })]); }
+/* bildirim sunucusundaki kayıt; bildirimler zaten kapalıysa hata sayılmaz */
+async function wipeNtf(){
+  if (!NTF.id || !STANDALONE || NTF_URL.indexOf('PLACEHOLDER') >= 0) return; var on = NTF.on; NTF.on = false; clearTimeout(NTF.timer);
+  try { var j = await wipeWait(ntfPost('/api/off', { id: NTF.id })); if (!j || !j.ok) throw new Error('off'); } catch (e) { NTF.on = on; if (on) throw e; }
+}
+/* sunucudaki şifreli kopya: hiç yoksa ya da zaten silinmişse tamam; silindikten sonra gerçekten boş mu diye bakılır */
+async function wipeServer(){
+  var look = async function(){ var r = await wipeWait(fetch(fbUrl(), { cache: 'no-store' })); if (r.status === 404) return ''; if (!r.ok) throw new Error('Sunucu yanıtı ' + r.status); var j = await r.json(); return (j.fields && j.fields.c && j.fields.c.stringValue) || ''; };
+  if (!(await look())) return; await wipeWait(syncWipe(sync.id)); if (await look()) throw new Error('kopya duruyor');
+}
+async function wipeLocal(){
+  WIPED = true; clearTimeout(sync.timer); clearTimeout(NTF.timer); NTF.on = false; NTF.id = ''; sync.key = null; sync.code = ''; sync.id = ''; sync.upd = ''; window.__SET_SNAP = null; BK_PEND = null;
+  [window.localStorage, window.sessionStorage].forEach(function(st){ try {
+    var ks = []; for (var i = 0; i < st.length; i++) ks.push(st.key(i)); ks = ks.filter(function(k){ return /^(maas-takip|shiftpay)/i.test(k || ''); });
+    ks.sort(function(a, b){ return (a === LS ? 1 : 0) - (b === LS ? 1 : 0); }).forEach(function(k){ st.removeItem(k); }); /* asıl kayıt en son: açık başka sekme bunu görüp yenilenir */
+  } catch (e) {} });
+  try { Storage.prototype.setItem = function(){}; } catch (e) {}
+  try { await wipeWait(pbKeyDb().then(function(db){ return new Promise(function(res){ var tx = db.transaction('k', 'readwrite'); tx.objectStore('k').clear(); tx.oncomplete = tx.onerror = tx.onabort = function(){ db.close(); try { indexedDB.deleteDatabase('shiftpay-sec-db'); } catch (e) {} res(); }; }); }), 4000); } catch (e) {}
+  PB_KEY_P = null;
+  try { var reg = navigator.serviceWorker ? await wipeWait(navigator.serviceWorker.getRegistration(), 4000) : null;
+    if (reg){ try { var sub = reg.pushManager ? await wipeWait(reg.pushManager.getSubscription(), 4000) : null; if (sub) await wipeWait(sub.unsubscribe(), 4000); } catch (e1) {}
+      if (navigator.onLine !== false) await wipeWait(reg.unregister(), 4000); }
+  } catch (e) {}
+  try { if (window.caches){ var cs = await wipeWait(caches.keys(), 4000); for (var i = 0; i < cs.length; i++) if (navigator.onLine !== false || cs[i] === 'sp-flags') await caches.delete(cs[i]); } } catch (e) {}
+  state = normalize(null); state.updated = 0; snapTake();
+  ['ov', 'ov2', 'ov3', 'ov4', 'ov5'].forEach(function(id){ if ($(id)) $(id).hidden = true; });
+  try { renderAll(); } catch (e) {}
+}
+async function wipeRun(force){
+  if (WIPE.busy || WIPE.done || !WIPE.ok) return;
+  WIPE.busy = true; WIPE.err = ''; wipeDraw(); var on = syncOn(), all = WIPE.all, left = false;
+  for (var i = 0; sync.busy && i < 50; i++) await new Promise(function(r){ setTimeout(r, 200); });
+  try {
+    if (on && !all){ clearTimeout(sync.timer); await syncNow(); if (sync.err) throw new Error('late'); }
+    await wipeNtf();
+    if (on && all) await wipeServer();
+  } catch (e) {
+    if (!force){ WIPE.busy = false; WIPE.err = e && e.message === 'late' ? 'late' : 'net'; wipeDraw(); if (NTF.on) ntfSync(true); return; }
+    left = on && all;
+  }
+  await wipeLocal(); WIPE.busy = false; WIPE.left = left; WIPE.done = true; wipeDraw();
+}
+/* başka sekmede silindiyse bu sekme eski kaydı geri yazmasın */
+window.addEventListener('storage', function(e){ if (STANDALONE && !WIPED && e && e.key === LS && e.newValue === null){ WIPED = true; try { Storage.prototype.setItem = function(){}; } catch (x) {} window.location.reload(); } });
 /* ---------- Hata kaydı: kişisel veri yok, sadece hata metni ---------- */
-var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v189';
+var ERR_RECENT = [], errRef = null, errQ = [], errSent = {}, errTimer = 0, APP_VER = '2026-12-25-shiftpay-v190';
 function errPush(msg, where){
   try {
     msg = String(msg || '').replace(/\d{4,}/g, '#').slice(0, 300); where = String(where || '').slice(0, 120);
@@ -4128,6 +4241,7 @@ async function initDb(){
   } catch (e) { setSync('local'); }
 }
 function commit(){
+  if (WIPED) return;
   stampChanges(); state.updated = Date.now(); saveLocal(); renderAll();
   if (STANDALONE){ syncSoon(); ntfSoon(); }
   if (docRef && !noWrite){ clearTimeout(saveTimer); setSync('saving'); saveTimer = setTimeout(dbSave, 700); }
@@ -9008,6 +9122,7 @@ function renderSettings(){
       + '<div class="langrow lg4" style="margin:6px 0 8px"><span>Dil / Language</span><div class="seg" role="group"><button type="button" data-act="lang" data-v="tr" aria-pressed="' + (LANG === 'tr') + '">Türkçe</button><button type="button" data-act="lang" data-v="en" aria-pressed="' + (LANG === 'en') + '">English</button><button type="button" data-act="lang" data-v="nl" aria-pressed="' + (LANG === 'nl') + '">Nederlands</button><button type="button" data-act="lang" data-v="pl" aria-pressed="' + (LANG === 'pl') + '">Polski</button><button type="button" data-act="lang" data-v="bg" aria-pressed="' + (LANG === 'bg') + '">Български</button></div></div>'
       + '<div class="langrow" style="margin:0 0 8px"><span>' + L('Tema (Beyaz / Siyah)', 'Theme (Light / Dark)', 'Thema (licht / donker)', 'Motyw (jasny / ciemny)', 'Тема (светла / тъмна)') + '</span><div class="seg" role="group"><button type="button" data-act="themeSet" data-v="light" aria-pressed="' + (THEME === 'light') + '">☀️ ' + L('Açık', 'Light', 'Licht', 'Jasny', 'Светла') + '</button><button type="button" data-act="themeSet" data-v="dark" aria-pressed="' + (THEME === 'dark') + '">🌙 ' + L('Koyu', 'Dark', 'Donker', 'Ciemny', 'Тъмна') + '</button><button type="button" data-act="themeSet" data-v="auto" aria-pressed="' + (THEME === 'auto') + '">💻 ' + L('Sistem', 'System', 'Systeem', 'System', 'Системна') + '</button></div></div>'
       + '<small class="fh">' + L('Kategori sekmeli görünüm ile tüm kartların alt alta sıralandığı görünüm arasında tek dokunuşla geçiş yapabilirsin.', 'Switch anytime between the category-tabbed layout and the sequential all-in-one layout with one tap.', 'Wissel met één tik tussen de indeling met tabbladen en alles onder elkaar.', 'Jednym dotknięciem przełączasz układ z zakładkami i układ „wszystko po kolei”.', 'Превключвай по всяко време с едно докосване между изглед с раздели и всичко на една страница.') + '</small><div class="seg" role="group" style="margin-top:6px"><button type="button" data-act="uiVer" data-v="v2" aria-pressed="' + (UI_VER !== 'classic') + '">✨ ' + L('Kategori Tasarımı', 'Category Layout', 'Met tabbladen', 'Z zakładkami', 'Изглед с раздели') + '</button><button type="button" data-act="uiVer" data-v="classic" aria-pressed="' + (UI_VER === 'classic') + '">📋 ' + L('Sıralamalı Tasarım', 'Sequential Layout', 'Onder elkaar', 'Po kolei', 'Изглед на една страница') + '</button></div></div>';
+    if (STANDALONE) h += wipeCardHTML();
     if (isOwner()){
       h += '<div class="syncbox" style="margin-top:12px"><div class="subhead">🤖 ' + L('Yapay Zeka (Claude / GPT / Gemini / Antigravity) Köprüsü (Özel)', 'Universal AI Continuation Bridge (Private)', 'Universele AI-overdracht (privé)', 'Uniwersalny most AI (prywatne)', 'Мост за продължаване (само за теб)') + '</div><small class="fh">' + L('Sadece senin şifreleme kodunla görünür. Telefondan veya bilgisayardan herhangi bir yapay zekada projeye kaldığın yerden sıfır veri ve sürüm kaybıyla devam etmek için kopyalayıp yapıştır.', 'Private to owner. Copy the universal AI context prompt to continue development from any AI assistant.', 'Alleen voor de eigenaar. Kopieer de AI-context om verder te bouwen met een andere AI-assistent.', 'Tylko dla właściciela. Skopiuj kontekst AI, aby kontynuować pracę z innym asystentem AI.', 'Само за собственика. Копирай обобщението, за да продължиш разработката от друго място.') + '</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-act="copyAiCtx">📋 ' + L('AI Devam Kodunu Kopyala', 'Copy AI Context Prompt', 'AI-context kopiëren', 'Kopiuj kontekst AI', 'Копирай обобщението') + '</button><a class="btn small" href="https://github.com/okanozgur16/maas-takip" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a><span id="aiCtxMsg" class="sub"></span></div></div>';
     }
@@ -9342,11 +9457,11 @@ function tourBoot(){
 
 /* ---------- v110: Güncelleme notları (Yenilikler) & Sorun bildir ---------- */
 var REL = [
-  { n: '3.4', d: '2026-12-25', tr: ['[new] Jaaropgaaf eklenebiliyor: bordrolarınla farkı, yaklaşık vergi iaden ve başvuru tarihleri Özet & Birikim’de', '[new] Bordro ekleyince kullandığın ve kalan tatil saatin gösteriliyor', '[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[calc] Araç eki: günlük tutarın €5 değilse artık bordrolarından doğru bulunuyor, araç günlerin de düzeliyor', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor', '[fix] Bordro farkı: haftan tatil saatinle 40 saate tamamlandıysa artık sebep olarak yazıyor'],
-    bg: ['[new] Можеш да добавиш jaaropgaaf: разлика с фишовете, очаквано връщане на данък и срокове в „Суми и цел“', '[new] При добавяне на фиш се виждат използваните и оставащите часове отпуск', '[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[calc] Добавка за кола: ако дневната сума не е €5, вече се намира правилно от фишовете, дните с кола също се поправят', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш', '[fix] Разлика във фиша: ако седмицата е допълнена до 40 часа с отпуск, вече пише, че това е причината'],
-    en: ['[new] You can add your jaaropgaaf: difference with your payslips, estimated tax refund and filing dates under Summary & Savings', '[new] Adding a payslip now shows the holiday hours you used and have left', '[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[calc] Vehicle allowance: if your daily amount is not €5, it is now read correctly from your payslips and your car days are fixed too', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get', '[fix] Payslip gap: if your week was topped up to 40 with holiday hours, it now says so'],
-    nl: ['[new] Je kunt je jaaropgaaf toevoegen: verschil met je loonstroken, geschatte teruggave en data bij Totaal & sparen', '[new] Na het toevoegen van een loonstrook zie je je opgenomen en resterende vakantie-uren', '[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[calc] Autotoeslag: is je dagbedrag geen €5, dan wordt het nu goed uit je loonstroken gehaald en kloppen je autodagen ook', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt', '[fix] Loonstrookverschil: is je week met vakantie-uren aangevuld tot 40 uur, dan staat dat er nu bij'],
-    pl: ['[new] Można dodać jaaropgaaf: różnica względem pasków, szacowany zwrot podatku i terminy w zakładce Bilans i cel', '[new] Po dodaniu paska widać wykorzystane i pozostałe godziny urlopu', '[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[calc] Dodatek za auto: jeśli dzienna kwota to nie €5, jest teraz poprawnie odczytywana z pasków, a dni z autem też się zgadzają', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz', '[fix] Różnica na pasku: jeśli tydzień uzupełniono do 40 godzin z urlopu, jest to teraz podane jako przyczyna'] },
+  { n: '3.4', d: '2026-12-25', tr: ['[new] Ayarlar › Yedek ve Diğerleri: “Tüm verilerimi sil” düğmesi eklendi', '[new] Jaaropgaaf eklenebiliyor: bordrolarınla farkı, yaklaşık vergi iaden ve başvuru tarihleri Özet & Birikim’de', '[new] Bordro ekleyince kullandığın ve kalan tatil saatin gösteriliyor', '[new] Burayı oku: tarayıcıdan açtıysan ana ekrana ekleme düğmesi ve faydaları burada', '[calc] Araç eki: günlük tutarın €5 değilse artık bordrolarından doğru bulunuyor, araç günlerin de düzeliyor', '[ui] Burayı oku baştan yazıldı: her konu adım adım “nasıl yapılır” diye anlatılıyor; bayram ödemesi ve bordro farkı da eklendi', '[ui] Burayı oku: en alta kapatma düğmesi eklendi, yukarı kaydırmak gerekmiyor', '[ui] Üstteki görsel: köprü ve ağaçlar artık kartın altında kalmıyor, ağaçlar Ayarlar düğmesiyle hizalı', '[fix] Ayarlar › Bildirimler: hangi bildirimlerin geldiği artık doğru yazıyor', '[fix] Bordro farkı: haftan tatil saatinle 40 saate tamamlandıysa artık sebep olarak yazıyor'],
+    bg: ['[new] Настройки › Копие и друго: добавен е бутон „Изтрий всичките ми данни“', '[new] Можеш да добавиш jaaropgaaf: разлика с фишовете, очаквано връщане на данък и срокове в „Суми и цел“', '[new] При добавяне на фиш се виждат използваните и оставащите часове отпуск', '[new] Прочети: ако си в браузъра, тук има бутон за добавяне на началния екран и ползите от това', '[calc] Добавка за кола: ако дневната сума не е €5, вече се намира правилно от фишовете, дните с кола също се поправят', '[ui] „Прочети“ е написано наново: всяка тема е обяснена стъпка по стъпка; добавени са плащането за празник и разликата във фиша', '[ui] Прочети: най-долу има бутон за затваряне, не е нужно да превърташ нагоре', '[ui] Картината горе: мостът и дърветата вече не се крият под картата, дърветата са под бутона Настройки', '[fix] Настройки › Известия: вече пише точно какви известия получаваш', '[fix] Разлика във фиша: ако седмицата е допълнена до 40 часа с отпуск, вече пише, че това е причината'],
+    en: ['[new] Settings › Backup & Other: added a “Delete all my data” button', '[new] You can add your jaaropgaaf: difference with your payslips, estimated tax refund and filing dates under Summary & Savings', '[new] Adding a payslip now shows the holiday hours you used and have left', '[new] Read this: if you are in the browser, it now shows a button to add the app to your home screen and why', '[calc] Vehicle allowance: if your daily amount is not €5, it is now read correctly from your payslips and your car days are fixed too', '[ui] “Read this” rewritten: every topic now explains how to do it step by step; holiday pay and payslip gaps added', '[ui] Read this: added a close button at the bottom, no need to scroll back up', '[ui] Top picture: the bridge and trees no longer hide behind the card, trees line up with the Settings button', '[fix] Settings › Notifications: now correctly says which alerts you get', '[fix] Payslip gap: if your week was topped up to 40 with holiday hours, it now says so'],
+    nl: ['[new] Instellingen › Back-up & meer: knop “Al mijn gegevens wissen” toegevoegd', '[new] Je kunt je jaaropgaaf toevoegen: verschil met je loonstroken, geschatte teruggave en data bij Totaal & sparen', '[new] Na het toevoegen van een loonstrook zie je je opgenomen en resterende vakantie-uren', '[new] Lees dit: gebruik je de browser, dan staat hier nu een knop om de app op je startscherm te zetten en waarom', '[calc] Autotoeslag: is je dagbedrag geen €5, dan wordt het nu goed uit je loonstroken gehaald en kloppen je autodagen ook', '[ui] “Lees dit” is opnieuw geschreven: bij elk onderwerp staat nu stap voor stap hoe het werkt; feestdaggeld en loonstrookverschil zijn toegevoegd', '[ui] Lees dit: onderaan staat nu een knop om het te sluiten, terugscrollen hoeft niet', '[ui] Afbeelding bovenaan: de brug en bomen verdwijnen niet meer achter de kaart, de bomen staan onder Instellingen', '[fix] Instellingen › Meldingen: er staat nu precies welke meldingen je krijgt', '[fix] Loonstrookverschil: is je week met vakantie-uren aangevuld tot 40 uur, dan staat dat er nu bij'],
+    pl: ['[new] Ustawienia › Kopia i inne: dodano przycisk „Usuń wszystkie moje dane”', '[new] Można dodać jaaropgaaf: różnica względem pasków, szacowany zwrot podatku i terminy w zakładce Bilans i cel', '[new] Po dodaniu paska widać wykorzystane i pozostałe godziny urlopu', '[new] Przeczytaj: w przeglądarce jest teraz przycisk dodania aplikacji do ekranu głównego i opis korzyści', '[calc] Dodatek za auto: jeśli dzienna kwota to nie €5, jest teraz poprawnie odczytywana z pasków, a dni z autem też się zgadzają', '[ui] „Przeczytaj” napisane od nowa: każdy temat jest opisany krok po kroku; dodano dodatek świąteczny i różnice na pasku', '[ui] Przeczytaj: na dole jest przycisk zamykania, nie trzeba przewijać w górę', '[ui] Obrazek u góry: most i drzewa nie chowają się już pod kartą, drzewa są pod przyciskiem Ustawienia', '[fix] Ustawienia › Powiadomienia: teraz dokładnie widać, jakie powiadomienia dostajesz', '[fix] Różnica na pasku: jeśli tydzień uzupełniono do 40 godzin z urlopu, jest to teraz podane jako przyczyna'] },
   { n: '3.3', d: '2026-12-24', tr: ['[new] Bulgarca eklendi: üstteki bayrağa dokununca bütün uygulama Bulgarca olur', '[new] Bordro farkı: 24 ve 31 Aralık akşamı ya da bütün gün ek ücretli ödendiyse sebep olarak yazılıyor', '[new] Sonradan gelen bayram ödemesinin hangi güne ait olduğu gösteriliyor', '[new] Üst görseldeki ve kazanç kartındaki yel değirmenleri artık dönüyor', '[ui] Günlük Vardiyalar: bugünü gösteren ok daha büyük, yeşil ve parlıyor', '[calc] Tablosu ikinci sayfaya taşan bordrolar artık okunuyor', '[calc] Tek seferlik prim sonraki haftanın tahminini değiştirmiyor', '[calc] Kıyafet ve yemek parası gibi ödemeler araç eki sayılmıyor', '[calc] Mahsup satırları ve eksisi farklı yazılan kesintiler doğru okunuyor', '[new] Bordro farkı: prim, hastalık parası gibi ek satırlar artık adıyla yazılıyor', '[new] Telefonun geri tuşu artık açık pencereyi kapatıyor, uygulamadan çıkarmıyor', '[ui] Ayarlar › Dil: düğmeler telefonda kutunun dışına taşmıyor', '[ui] Birikimim ve vardiya düğmeleri: dar ekranlarda yarım kalan yazılar düzeldi', '[fix] Hafta ve ay okları artık yerinden kaymıyor, hızlı dokununca ekran yakınlaşmıyor', '[fix] Yazım ve çeviri düzeltmeleri (Türkçe, İngilizce, Felemenkçe, Lehçe)'],
     bg: ['[new] Нов език: докосни българското знаме горе и цялото приложение минава на български', '[new] Разлика с фиша: добавката за вечерта или целия ден на 24 и 31 декември вече се посочва като причина', '[new] При по-късно платен празник се вижда за кой ден се отнася', '[new] Вятърните мелници горе и в картата със заплатата вече се въртят', '[ui] Смени по дни: стрелката за днешния ден е по-голяма, зелена и светеща', '[calc] Вече се четат и фишове, чиято таблица продължава на втора страница', '[calc] Еднократна премия вече не променя прогнозата за следващата седмица', '[calc] Пари за дрехи или храна вече не се броят като добавка за кола', '[calc] Прихващанията и удръжките с различно изписан минус се четат правилно', '[new] Разлика с фиша: допълнителните редове като премия или болнични вече се посочват по име', '[new] Бутонът „Назад“ на телефона вече затваря отворения прозорец, вместо да излиза от приложението', '[ui] Настройки › Език: бутоните вече не излизат извън полето на телефон', '[ui] Моите спестявания и бутоните за смени: отрязаните надписи на тесен екран са поправени', '[fix] Стрелките за седмица и месец вече не се местят и бързото докосване не увеличава екрана', '[fix] Поправени правописни и преводни грешки'],
     en: ['[new] Bulgarian added: tap the flag at the top to see the whole app in Bulgarian', '[new] Payslip gap: extra pay for the evening or whole day of 24 and 31 December is now named as the cause', '[new] Holiday pay that arrives later now shows which day it belongs to', '[new] The windmills in the top picture and the earnings card now turn', '[ui] Daily shifts: the arrow marking today is bigger, green and glowing', '[calc] Payslips with a table that runs onto page two can now be read', '[calc] A one-off bonus no longer changes next week’s estimate', '[calc] Payments such as clothing or meal money are no longer counted as vehicle allowance', '[calc] Settlement lines and deductions with a different minus notation are read correctly', '[new] Payslip gap: extra lines such as a bonus or sick pay are now named', '[new] The phone’s back button now closes the open window instead of leaving the app', '[ui] Settings › Language: buttons no longer run outside the box on phones', '[ui] My Savings and shift buttons: cut-off texts on narrow screens are fixed', '[fix] The week and month arrows no longer move, and quick taps no longer zoom the screen', '[fix] Spelling and translation fixes (Turkish, English, Dutch, Polish)'],
@@ -10152,6 +10267,7 @@ document.addEventListener('click', function(ev){
   var el = ev.target.closest('[data-act]');
   if (!el){
     if (ev.target.id === 'ov') closeSheet();
+    if (ev.target.id === 'ovWipe'){ wipeClose(); return; }
     if (ev.target.id === 'ovSetConfirm') $('ovSetConfirm').hidden = true;
     else if (ev.target.id === 'ov2'){ var csB = document.querySelector('#ov2 [data-act="closeSet"]'); if (csB) csB.click(); else $('ov2').hidden = true; }
     if (ev.target.id === 'ov3') $('ov3').hidden = true;
@@ -10658,6 +10774,14 @@ document.addEventListener('click', function(ev){
   else if (a === 'bkPendMerge'){ bkApplyPending('merge'); }
   else if (a === 'bkPendReplace'){ bkApplyPending('replace'); }
   else if (a === 'bkPendCancel'){ bkApplyPending('cancel'); }
+  else if (a === 'wipeOpen'){ wipeOpen(); }
+  else if (a === 'wipeNo'){ wipeClose(); }
+  else if (a === 'wipeWhere'){ WIPE.all = el.getAttribute('data-v') === 'all'; WIPE.err = ''; wipeDraw(); }
+  else if (a === 'wipeBk'){ bkDownload(); WIPE.bk = BK_STATUS.err ? 2 : 1; wipeDraw(); }
+  else if (a === 'wipeOk'){ WIPE.ok = !!el.checked; wipeDraw(); }
+  else if (a === 'wipeGo'){ wipeRun(false); }
+  else if (a === 'wipeForce'){ wipeRun(true); }
+  else if (a === 'wipeRestart'){ window.location.replace(window.location.pathname); }
   else if (a === 'syncStart'){ el.disabled = true; el.textContent = 'Başlatılıyor…'; syncStart(); }
   else if (a === 'syncJoin'){ var cv = $('syncCode') ? $('syncCode').value : ''; el.disabled = true; el.textContent = 'Bağlanıyor…'; syncJoin(cv); }
   else if (a === 'syncShow'){ sync.show = !sync.show; renderSettings(); clearTimeout(sync.hideT); if (sync.show) sync.hideT = setTimeout(function(){ sync.show = false; if (setTabSel === 'sync' && !$('ov2').hidden) renderSettings(); }, 60000); }
@@ -10775,6 +10899,7 @@ document.addEventListener('change', function(ev){
 document.addEventListener('keydown', function(ev){
   if ($('ovTour') && !$('ovTour').hidden){ tourKey(ev); return; }
   if (ev.key === 'Escape'){
+    if ($('ovWipe') && !$('ovWipe').hidden){ wipeClose(); return; }
     if ($('ovSetConfirm') && !$('ovSetConfirm').hidden){ $('ovSetConfirm').hidden = true; return; }
     if ($('ov2') && !$('ov2').hidden){ var csB2 = document.querySelector('#ov2 [data-act="closeSet"]'); if (csB2) csB2.click(); else $('ov2').hidden = true; return; }
     if ($('wz') && !$('wz').hidden){ try { sessionStorage.setItem(LS + '-wzlater', '1'); if (hasData()) localStorage.setItem(LS + '-wzlater-ts', String(Date.now())); } catch (e) {} wzClose(); return; }

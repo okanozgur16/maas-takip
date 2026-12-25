@@ -1146,7 +1146,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(T.includes('<b>' + tx('Döküm') + ' › ' + tx('Bordro kontrolü') + '</b>'), `v177 ${l}: help names the payslip check table`);
     for (const x of ['Fark nereden geliyor?', 'Planlanan vardiyalara göre bildirim', 'Sorun bildir']) ok(T.includes(lab(x, l)), `v177 ${l}: help names "${lab(x, l)}"`);
     ok(T.includes(lab('Ayarlar', l) === 'YOK:Ayarlar' ? tx('Ayarlar') : lab('Ayarlar', l)) && T.includes(lab('Bildirimler', l)), `v177 ${l}: help names Settings and Notifications`);
-    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))), `v177 ${l}: privacy covers Planbition`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 59, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
+    ok(/Planbition/.test(T.slice(T.indexOf('🔒'))), `v177 ${l}: privacy covers Planbition`); eq((T.match(/<li>/g) || []).length, (T.match(/<\/li>/g) || []).length, `v177 ${l}: list tags balanced`); eq((T.match(/<b>/g) || []).length, (T.match(/<\/b>/g) || []).length, `v177 ${l}: bold tags balanced`); eq((T.match(/<li>/g) || []).length, 60, `v177 ${l}: same number of items in every language`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v177 ${l}: no Turkish letters`);
   }
   const card = plain.slice(plain.indexOf('function ntfCardHTML'), plain.indexOf('var OWNER_HASH')); ok(/isOwner\(\) \? L\('Vardiya & Planbition/.test(card) && (card.match(/Planbition/g) || []).length <= 5, 'v177: Planbition alerts are only promised to the owner');
 }
@@ -1351,6 +1351,17 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   mk(sp, seq.map(([n, d]) => [n, d, d.length * 7.5])); sp.autoFromSlips(false); { const w = WK(1), re = JSON.parse(JSON.stringify(sp.getState().slips[w])); delete re.drvU; delete re.drvPer; sp.applySlip({ ws: w, slip: re, cum: {} }); const x = sp.getState().slips[w]; eq(x.drvU.length + '|' + x.drvPer, '3|7.5', 'v189: re-upload keeps the evidence'); sp.drvFromSlip(w); near(sp.weekResult(w, 'done').est.driver, 22.5, 0.005, 'v189: re-upload keeps the week'); }
   // eksik ödeme kutusu günlük tutarı ayara bağlar, beş dilde temiz
   for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) { const q = makeSandbox(l, '2026-12-25').sp; mk(q, [[5, [0, 1, 2, 3, 4], 25], [5, [0, 1, 2, 3, 4], 25], [5, [0, 1, 2, 3, 4], 15]]); q.drvFromSlip(WK(2)); const d = q.slipDiagnose(WK(2)); ok(d && /5/.test(d.title) && /3/.test(d.title) && /5[.,]00/.test(d.act) && !/undefined|NaN/.test(d.title + d.body + d.act), `v189 ${l}: short vehicle allowance box`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(d.title + d.body + d.act), `v189 ${l}: no Turkish left`); }
+}
+// v190: "Tüm verilerimi sil" — önce sunucu sonra cihaz; bütün anahtarlar silinecek önekle başlar; beş dilde kart ve yardım maddesi
+{
+  const run = html.slice(html.indexOf('async function wipeRun('), html.indexOf("window.addEventListener('storage'")), at = (k) => run.indexOf(k);
+  ok(at('await wipeNtf()') > 0 && at('await wipeNtf()') < at('await wipeServer()') && at('await wipeServer()') < at('await wipeLocal()'), 'v190: server records are deleted before the device');
+  ok(/if \(!force\)\{[^}]*return; \}/.test(run), 'v190: nothing is deleted when the server cannot be reached');
+  for (const f of ['saveLocal', 'commit', 'syncNow', 'syncSoon', 'ntfSync', 'ntfSoon']) { const i = html.search(new RegExp('function ' + f + '\\(')); ok(i > 0 && html.slice(i, i + 160).includes('WIPED'), `v190: ${f} never writes after a wipe`); }
+  const keys = [...html.matchAll(/(?:localStorage|sessionStorage)\.setItem\(([^,]+),/g)].map((m) => m[1].trim()), known = { k: 1, FX_LS_KEY: 1, LAYK: 1, OWNER_LS: 1 };
+  ok(keys.length > 20 && keys.every((k) => /^LS\b/.test(k) || /^'(maas-takip|shiftpay)/i.test(k) || known[k]), 'v190: every storage key is covered by the wipe: ' + keys.filter((k) => !(/^LS\b/.test(k) || /^'(maas-takip|shiftpay)/i.test(k) || known[k])).join(' '));
+  ok(/var FX_LS_KEY = LS \+/.test(html) && /var LAYK = LS \+/.test(html) && /var OWNER_LS = LS \+/.test(html), 'v190: aliased keys use the shared prefix'); eq([...html.matchAll(/indexedDB\.open\('([^']+)'/g)].map((m) => m[1]).join(), 'shiftpay-sec-db', 'v190: the only database is cleared by the wipe');
+  for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) { const { sp } = makeSandbox(l, '2026-12-25'), T = sp.wipeCardHTML(); ok(/data-act="wipeOpen"/.test(T) && !/undefined|NaN/.test(T), `v190 ${l}: settings card`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(T), `v190 ${l}: no Turkish letters`); }
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);

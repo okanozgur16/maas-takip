@@ -6,6 +6,11 @@
 
 ---
 
+## v190 (`2026-12-25-shiftpay-v190`) — **Claude Pro** — Ayarlar’a “Tüm verilerimi sil” eklendi
+
+- Kayıtlar, ayarlar, Planbition girişi, bildirim kaydı ve isteğe göre sunucudaki şifreli kopya tek yerden silinir; onay kutusu ve “Önce yedek indir” var. Ayrıntı `AI-CONTEXT.md` v190.
+- Hesap değişmedi.
+
 ## v189 (`2026-12-25-shiftpay-v189`) — **Claude Pro** — Günlük araç eki €5 olmayan kişide yanlış öğrenme düzeltildi
 
 - v188’de “açık” yazılan konu kapandı. Ayrıntı ve yeni alanlar (`drvU`, `drvPer`, `settings.drvV`): `AI-CONTEXT.md` v189.
