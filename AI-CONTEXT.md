@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v192`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v193`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v193 Değişiklikleri (Haftalık net grafiği Döküm'ün en üstünde ve bütün haftalar)
+
+- `#month` kartı `brk` sekmesinde artık `#brk`'nin **üstünde** (DOM, `LAY_DEF`, eski kayıtlı sıra için bir kerelik taşıma `layS.maas.m193`).
+- Son 16 hafta sınırı kalktı: `allWeekList()`'teki ilk haftadan başlar. Sığmazsa `#wkBox` yana kayar (`.wkb`, çubuk en az 24 px); `wkScroll(force)` seçili haftayı görünür yapar, aynı hafta yeniden çizilince kişinin kaydırdığı yer korunur. İki takvim yılı varsa yılın ilk haftasının altında yıl yazar.
+- `state.ui.mode === 'all'` iken bordrosu olmayan haftanın çubuğu alttaki dökümle aynı tutarı gösterir (yalnız görüntü).
+- Maaş Dökümü başlığının altında hafta adı yazar (`.brk-w`, `wkRng`). Yazı: “Bir haftaya dokun, paranın nereye gittiğini aşağıda gör.”
+- Hesap değişmedi.
 
 ## v192 Değişiklikleri (Haftalık net grafiği Döküm'de, Aylık Özet kartı kalktı, otopark sütunu, jaaropgaaf başvuru tarihleri)
 

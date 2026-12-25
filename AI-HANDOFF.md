@@ -6,6 +6,10 @@
 
 ---
 
+## v193 (`2026-12-25-shiftpay-v193`) — **Claude Pro** — Haftalık net grafiği Döküm’ün en üstünde, bütün haftalar görünüyor
+
+- Ayrıntı `AI-CONTEXT.md` v193. Hesap değişmedi.
+
 ## v192 (`2026-12-25-shiftpay-v192`) — **Claude Pro** — Haftalık net grafiği Döküm’e taşındı, Aylık Özet kartı kalktı, jaaropgaaf başvuru tarihleri duruma göre
 
 - Ayrıntı `AI-CONTEXT.md` v192. Aylık bilgiler Gelir gider özetinin “Aylık” görünümünde; otopark ayrı sütun.
