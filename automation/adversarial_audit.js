@@ -1207,7 +1207,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 {
   const swTxt = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   ok(swTxt.includes('./fonts/onest-cyrillic-wght-normal.woff2'), 'v182: sw.js caches Cyrillic font for offline Bulgarian');
-  const pyTxt = fs.readFileSync(path.join(ROOT, 'automation', 'pdf_parser.py'), 'utf8');
+  const pyTxt = fs.readFileSync(path.join(ROOT, 'automation', 'pdf_parser.py'), 'utf8').replace(/\r/g, '');
   ok(pyTxt.includes('Inhoudinge? aanvullende verzekering') && pyTxt.includes('Wagenvergoeding'), 'v182: pdf_parser.py matches expanded driver and extraIns patterns');
   const { sp: spNl, els: elsNl } = makeSandbox('nl', '2026-12-25');
   spNl.setState({ entries: [], slips: {}, settings: {}, ui: {}, updated: 1 }); spNl.setToday('2026-12-25'); spNl.renderHol();
@@ -1220,6 +1220,31 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   const rsFn = new Function('return (' + /function rateSame\([^\n]+\}/.exec(html)[0] + ');')();
   eq(rsFn('vacPct', 0.081622, 0.08), false, 'v182: rateSame detects +2.03% upward shift');
   eq(rsFn('vacPct', 0.08, 0.081622), false, 'v182: rateSame symmetrically detects return to 8.00% (no hysteresis trap)');
+}
+// v184: Genel Çapraz Tuzaklar (tüm yerel font/lib dosyaları sw.js'de, 4 yabancı sözlükte 0 Türkçe harf, JS<->Python SLIP_ROWS eşliği, 5 dilde tekrarsız başlık, mobil Hollanda silüeti koruma kilidi)
+{
+  const swTxt = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  for (const dir of ['fonts', 'lib']) {
+    for (const f of fs.readdirSync(path.join(ROOT, dir))) {
+      if (/\.(woff2|js|css|wasm)$/i.test(f)) ok(swTxt.includes(`./${dir}/${f}`), `v184: ${dir}/${f} must be cached in sw.js for offline mode`);
+    }
+  }
+  for (const m of html.matchAll(/(?:url\(['"]?|src=['"]|href=['"])(\.?\/?(?:fonts|lib)\/[^'")?\s]+)/g)) {
+    const rel = './' + m[1].replace(/^\.\//, '');
+    ok(fs.existsSync(path.join(ROOT, rel.slice(2))) && swTxt.includes(rel), `v184: referenced asset ${rel} exists on disk and in sw.js`);
+  }
+  for (const dn of ['I18N_EN', 'I18N_NL', 'I18N_PL', 'I18N_BG']) {
+    const dm = new RegExp('var ' + dn + ' = (\\{.*?\\});\\r?\\n').exec(html);
+    ok(!!dm, `v184: ${dn} exists`);
+    const d = JSON.parse(dm[1]);
+    eq(Object.keys(d).filter(k => /[ğşıİĞŞ]/.test(d[k])).join(','), '', `v184: zero Turkish letters in ${dn}`);
+  }
+  const pyTxt = fs.readFileSync(path.join(ROOT, 'automation', 'pdf_parser.py'), 'utf8').replace(/\r/g, '');
+  const jsKeys = Array.from(html.slice(html.indexOf('var SLIP_ROWS = ['), html.indexOf('];', html.indexOf('var SLIP_ROWS = ['))).matchAll(/\['([A-Za-z]+)'/g)).map(m => m[1]).join(',');
+  const pyKeys = Array.from(pyTxt.slice(pyTxt.indexOf('SLIP_ROWS = ['), pyTxt.indexOf(']\n', pyTxt.indexOf('SLIP_ROWS = ['))).matchAll(/\('([A-Za-z]+)'/g)).map(m => m[1]).join(',');
+  eq(jsKeys, pyKeys, 'v184: index.html and pdf_parser.py SLIP_ROWS keys match 1:1');
+  ok(/\.weeknav\s*\{\s*flex:\s*0\s+1\s+auto/.test(html) && /\.top-actions\s*>\s*\.btn-week-pick\s*\{\s*display:\s*block;\s*flex:\s*0\s+0\s+100%/.test(html), 'v184: mobile weeknav is compact and Settings stays on row 2 so Holland skyline stays visible');
+  ok(fs.existsSync(path.join(ROOT, 'automation', 'army_100k.js')) && fs.existsSync(path.join(ROOT, '.claude', 'settings.json')) && fs.existsSync(path.join(ROOT, '.claude', 'skills', 'antigravity-mastery', 'SKILL.md')), 'v184: 100k army + Claude Stop hook + Antigravity skill installed');
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);

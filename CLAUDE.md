@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-25-shiftpay-v183`  
+> **Aktif Sürüm:** `2026-12-25-shiftpay-v184`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -35,10 +35,14 @@ Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmışt�
 6. **Tam Birleşik Cümle & İki Dil (`TR` + `EN`) Çıktı Denetimi ("Komik Hata" Yasağı):**
    - `önEk + yardımcıFonksiyon(x) + sonEk` şeklinde kurulan her cümleyi `x = 0, 1, 2, 5, 7, 14, 30` değerleri için **birleşmiş tam metin olarak** hem Türkçe hem İngilizce (`tx()` çevirisi uygulandıktan sonra!) üretip oku.
    - `"5 gün sonra sonra"`, `"Bugün sonra hedefe ulaşırsın"`, `"in in 1 day"`, `"in Today"`, `"1 wks"`, `"1 days"`, `+-€`, `--€`, `NaN`, `undefined` veya İngilizce modda Türkçe kalan buton/etiket (`"Sonra sor"`, `"Kutsal Friday"` vb.) **asla** bulunamaz.
-7. **Zorunlu Otomatik Çapraz Denetim Motoru (`automation/adversarial_audit.js`):**
-   - Depodaki `automation/adversarial_audit.js` tüm `index.html` kodunu gerçek bir V8 sanal DOM içinde yükleyip yukarıdaki 7 boyutta **4.680+ gerçek çalışma zamanı testini** koşturur ve GitHub Actions (`Pre-Deploy Safety Guard`) içinde **her push'ta zorunlu çalışır** (tek hata bile yayını durdurur!).
-   - Kabuk/Node erişimin varsa push öncesi mutlaka `node automation/adversarial_audit.js` çalıştır; yeni bir özellik veya hata düzeltmesi yaptığında **aynı hatanın bir daha dönmemesi için `automation/adversarial_audit.js` içine genel test senaryosunu da ekle**.
-   - Uzak MCP (`github_edit_and_push`) ile gönderdiysen `github_ci_status` **yeşil (`success`)** dönmeden ve `live_site_visual_check` (`desktop` + `mobile`) ile canlı sayfayı bizzat gözünle kontrol etmeden kullanıcıya **asla** *"tamam, düzeldi"* deme; CI kırmızıysa hatayı okuyup anında düzelt.
+7. **Zorunlu Otomatik Çapraz Denetim Motoru & 110.000 Kişilik Ordu (`adversarial_audit.js` + `army_100k.js` + `.claude/` Stop Hook):**
+   - Depoda **`.claude/settings.json` (`Stop` kancası → `automation/claude_stop_guard.js`)** ve **`.claude/skills/antigravity-mastery/SKILL.md`** aktif olarak kuruludur: bir özelliği (ör. yeni dil/font, yeni bordro satırı, üst çubuk/tema değişikliği) yaparken **offline `sw.js` önbelleğini**, **5 dilin tamamında (`tr/en/nl/pl/bg`) canlı DOM çıktısını ve tekrarsız başlıkları**, **simetrik oran öğrenmeyi (histerezis/takılı kalma yokluğunu)**, **`index.html` ↔ `automation/pdf_parser.py` eşliğini** ve **mobil `390×844` Hollanda silüeti/köprü/değirmen görünürlüğünü** kontrol etmeden işi bitiremezsin!
+   - **Tek tohumla (`simulate_lines.js 1`) test etmek YASAKTIR!** Kabuk/Node erişimin olduğunda işi bitirmeden önce mutlaka:
+     1. `node automation/adversarial_audit.js` (**6.980+ çapraz çalışma zamanı & offline/5-dil/tema kilidi**)
+     2. `node automation/army_100k.js` (**110.000 asker × 5 tümen**: çift motor maaş matematiği, gece yarısı/gizli izin vardiyaları, PDF okuyucu + histerezis + geçmiş dokunulmazlığı, birikim/yıl devri, 5 dil DOM & offline PWA)
+     3. `node automation/simulate_lines.js` (varsayılan çoklu tohum `REP=2`, 4.848 satır askeri), `node automation/simulate_days.js` ve `node automation/simulate_users.js 60 1`
+     komutlarını çalıştırıp **0 hata** kanıtla. Yeni bir hata düzelttiğinde genel tuzağını `adversarial_audit.js` içine de ekle.
+   - Uzak MCP (`github_edit_and_push`) ile gönderdiysen `github_ci_status` **yeşil (`success`)** dönmeden ve `live_site_visual_check` (`desktop` + `mobile`) ile canlı sayfayı (arka plan Hollanda silüetinin kartlar altında ezilmediği dahil!) bizzat gözünle kontrol etmeden kullanıcıya **asla** *"tamam, düzeldi"* deme; CI kırmızıysa hatayı okuyup anında düzelt.
 
 ---
 

@@ -6,6 +6,12 @@
 
 ---
 
+## v184 (`2026-12-25-shiftpay-v184`) — **Antigravity** — Mobil Hollanda silüeti düzeni geri alındı + 110.000 kişilik test ordusu & Claude otomatik kanca/yetenek sistemi
+
+- **Mobil üst çubuk & Hollanda silüeti:** `⚙️ Ayarlar` tekrar temanın kendi 2. satır sol konumuna alındı (`.btn-week-pick` gizli satır kırıcı ile 5 dilin tamamında sabit) ve `.weeknav` içindeki ~70 px boşluk kaldırılarak kompakt (`flex: 0 1 auto`) yapıldı; böylece arka plandaki binalar, Rotterdam köprüsü ve dönen yel değirmeni mobilde tamamen açık ve görünür kaldı.
+- **110.000 Kişilik Ordu (`automation/army_100k.js`):** 5 tümende 110.000 sanal asker (45K çift motor maaş/vergi/park, 25K vardiya/gece yarısı/gizli izin/mesai, 20K PDF/histerezis/geçmiş dokunulmazlığı, 10K birikim/yıl devri, 10K 5 dil canlı DOM + çevrimdışı `sw.js` + tema kilidi). CI'da her push'ta `--fast` (27.500 asker) otomatik koşar.
+- **Claude Otomatik Eğitim & Engel Sistemi:** `.claude/settings.json` (`Stop` hook → `automation/claude_stop_guard.js`), `.claude/skills/antigravity-mastery/SKILL.md`, `server/shiftpay-mcp-worker.js` (otomatik `sw.js` offline font/asset ve 5 dil Türkçe sızıntı engeli) ve `adversarial_audit.js` `v184` çapraz tuzakları eklendi. **Claude için kural:** Her değişiklikten sonra `node automation/army_100k.js` ve varsayılan `node automation/simulate_lines.js` (tek tohum değil!) çalıştır.
+
 ## v182–v183 (`2026-12-25-shiftpay-v183`) — **Antigravity** — Mobil hafta çubuğu, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı ve PDF eşliği
 
 - **Mobil üst çubuk:** `.top-actions` (`max-width: 720px`) tek satıra sığdırıldı ve `.weeknav .label` `flex: 1` yapıldı; `⚙️ Ayarlar` alt satıra düşmez, `›` sağında boşluk kalmaz, oklar kaymaz.

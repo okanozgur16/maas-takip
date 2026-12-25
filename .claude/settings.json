@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node automation/claude_stop_guard.js"
+          }
+        ]
+      }
+    ]
+  }
+}

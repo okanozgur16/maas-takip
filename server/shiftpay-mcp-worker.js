@@ -229,11 +229,11 @@ const TOOLS = [
             },
             bilingual_full_sentence_check: {
               type: "string",
-              description: "0, 1, 2, 5, 7, 30 ve uç değerler için TR ve EN tam birleşik cümlelerde tekrarlı kelime ('sonra sonra'), tekil/çoğul ('1 wks'), NaN ve EN'de Türkçe sızıntı olmadığını nasıl doğruladın?"
+              description: "BEŞ DİLDE (tr, en, nl, pl, bg) tam birleşik cümlelerde tekrarlı kelime/alt başlık (ör. NL Eerste Kerstdag tekrarı), Bugün/Yarın uyumu, NaN ve yabancı dilde Türkçe harf sızıntısı olmadığını nasıl doğruladın?"
             },
             regression_test_coverage: {
               type: "string",
-              description: "automation/adversarial_audit.js bu değişikliği nasıl kapsıyor veya hangi yeni genel test senaryosunu ekledin?"
+              description: "1) Offline sw.js font/dosya önbelleği, 2) Mobil 390px Hollanda silüeti/tema görünürlüğü, 3) pdf_parser.py eşliği ve 4) adversarial_audit.js + army_100k.js + çok tohumlu simulate_lines.js kapsamını nasıl doğruladın?"
             }
           },
           required: [
@@ -430,7 +430,7 @@ async function validatePrePushIntegrity(env, latestCommitSha, fileMap, allowSame
     if (missingVer.length) {
       throw new Error(`PRE-PUSH SÜRÜM EŞİTLEME ENGELİ: APP_VER='${newVer}' ancak şu dosyalarda bu sürüm etiketi yok: ${missingVer.join(", ")}. Tüm 7 dosyayı aynı atomik commit içinde güncelle!`);
     }
-    // Check I18N_EN JSON & Turkish character leak in English values
+    // Check I18N_EN JSON & Turkish character leak in English values + NL/PL/BG dictionaries
     const i18nM = /var I18N_EN = (\{[\s\S]*?\});\s*\r?\n/.exec(newHtml);
     if (!i18nM) throw new Error("PRE-PUSH ENGELİ: index.html içinde 'var I18N_EN = {...};' bulunamadı!");
     let dict;
@@ -438,6 +438,27 @@ async function validatePrePushIntegrity(env, latestCommitSha, fileMap, allowSame
     const trLeaks = Object.keys(dict).filter(k => /[ğşıİöüçĞŞÖÜÇ]/.test(dict[k]));
     if (trLeaks.length) {
       throw new Error(`PRE-PUSH I18N_EN ENGELİ: İngilizce çeviri değerlerinde Türkçe karakter bulundu (ilk örnekler: ${trLeaks.slice(0, 4).map(k => `${k} -> ${dict[k]}`).join(" | ")})!`);
+    }
+    for (const dn of ["I18N_NL", "I18N_PL", "I18N_BG"]) {
+      const dm = new RegExp("var " + dn + " = (\\{[\\s\\S]*?\\});\\s*\\r?\\n").exec(newHtml);
+      if (dm) {
+        let d2;
+        try { d2 = JSON.parse(dm[1]); } catch (e) { throw new Error(`PRE-PUSH ENGELİ: ${dn} geçerli JSON değil: ${e.message}`); }
+        const lk2 = Object.keys(d2).filter(k => /[ğşıİĞŞ]/.test(d2[k]));
+        if (lk2.length) throw new Error(`PRE-PUSH ${dn} ENGELİ: Çeviri değerlerinde Türkçe harf sızıntısı bulundu: ${lk2.slice(0, 4).join(", ")}`);
+      }
+    }
+    // Check offline PWA cache parity: every local fonts/ or lib/ asset referenced in index.html MUST be in sw.js FILES
+    const swContent = fileMap.has("sw.js") ? fileMap.get("sw.js") : await readRawGitHubFile(env, "sw.js", latestCommitSha);
+    const missingSw = [];
+    let assetM;
+    const assetRx = /(?:url\(['"]?|src=['"]|href=['"])(\.?\/?(?:fonts|lib)\/[^'")?\s]+)/g;
+    while ((assetM = assetRx.exec(newHtml))) {
+      const rel = "./" + assetM[1].replace(/^\.\//, "");
+      if (!swContent.includes(rel) && !missingSw.includes(rel)) missingSw.push(rel);
+    }
+    if (missingSw.length) {
+      throw new Error(`PRE-PUSH ÇEVRİMDIŞI (OFFLINE PWA) ENGELİ: index.html içinde kullanılan şu yerel font/kütüphane dosyaları sw.js 'FILES' önbellek listesine eklenmemiş: ${missingSw.join(", ")}! Çevrimdışı modun bozulmaması için sw.js dosyasını da aynı commit içinde güncelle!`);
     }
     // Check duplicate static HTML IDs outside <script>
     const staticHtml = newHtml.replace(/<script[\s\S]*?<\/script>/gi, "");

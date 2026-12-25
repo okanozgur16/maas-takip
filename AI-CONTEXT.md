@@ -1,12 +1,18 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v183`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v184`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v184 Değişiklikleri (Mobil Hollanda silüeti düzeni + 110.000 Kişilik Ordu & Claude Otomatik Denetim Kancaları)
+
+- **Mobil üst çubuk & manzara görünürlüğü:** `@media (max-width: 720px)` içinde `.weeknav` kompakt (`flex: 0 1 auto`, içi boş uzamaz) bırakıldı ve `.btn-week-pick` gizli sıfır yükseklikli satır kırıcı (`flex: 0 0 100%; height: 0`) yapılarak `⚙️ Ayarlar` düğmesi 5 dilin tamamında temanın kendi 2. satır sol konumuna sabitlendi; böylece `--sil-ph` Hollanda gece silüeti, Rotterdam köprüsü ve `#millTop` dönen yel değirmeni (`y = 128px`) üstteki kartın altında kalmaz.
+- **110.000 Kişilik Çapraz Denetim Ordusu (`automation/army_100k.js`):** 5 tümen (45K çift motor maaş/vergi/park, 25K vardiya/gece yarısı/gizli izin/mesai, 20K PDF okuyucu/histerezis/geçmiş dokunulmazlığı, 10K birikim/yıl devri, 10K 5 dil canlı DOM + çevrimdışı `sw.js` + JS↔Python kalıp eşliği). GitHub Actions ve Claude Stop Hook içinde `--fast` (27.500 asker) otomatik koşar.
+- **Claude Otomatik Kanca & Yetenek Sistemi:** `.claude/settings.json` (`Stop` hook → `automation/claude_stop_guard.js`), `.claude/skills/antigravity-mastery/SKILL.md` ve `server/shiftpay-mcp-worker.js` `validatePrePushIntegrity` (çevrimdışı `sw.js` yerel font/dosya ve `I18N_NL/PL/BG` Türkçe harf sızıntısı ön-itme engeli) eklendi.
 
 ## v182 Değişiklikleri (Antigravity Denetim Düzeltmeleri: mobil üst çubuk, çevrimdışı Kiril fontu, simetrik oran öğrenme, tatil kartı, Python PDF eşliği)
 
