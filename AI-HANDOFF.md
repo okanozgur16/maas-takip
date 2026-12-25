@@ -6,6 +6,11 @@
 
 ---
 
+## v192 (`2026-12-25-shiftpay-v192`) — **Claude Pro** — Haftalık net grafiği Döküm’e taşındı, Aylık Özet kartı kalktı, jaaropgaaf başvuru tarihleri duruma göre
+
+- Ayrıntı `AI-CONTEXT.md` v192. Aylık bilgiler Gelir gider özetinin “Aylık” görünümünde; otopark ayrı sütun.
+- Hesap değişmedi. Mart 2027’de M-aangifte açılış tarihi belastingdienst.nl’den kontrol edilip `jaarDatesHTML` güncellenmeli.
+
 ## v191 (`2026-12-25-shiftpay-v191`) — **Claude Pro** — Yıl kartına gelir gider özeti (yıl/ay/hafta), haftanın yılı düzeltmesi
 
 - Ayrıntı `AI-CONTEXT.md` v191. Haftalık net hesabı değişmedi; değişen yalnız yıla atama ve aylık kiranın yıl kutusu.

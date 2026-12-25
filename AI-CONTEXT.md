@@ -1,12 +1,21 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v191`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v192`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v192 Değişiklikleri (Haftalık net grafiği Döküm'de, Aylık Özet kartı kalktı, otopark sütunu, jaaropgaaf başvuru tarihleri)
+
+- **Kart yerleri:** `#month` kartı artık yalnız “Haftalık net” grafiği (son 16 hafta) ve `brk` sekmesinde, `#brk` ile `#slipChk` arasında. `yr` sekmesinde gizli. `LAY_DEF` sırası değişti; eski kayıtlı sıra (`LAYK`) açılışta bir kez düzeltilir (`layS.maas.m192`). `wkSel` artık `view.week`'i değiştirir: üstteki döküm o haftaya geçer, sayfa yerinde kalır.
+- **Kaldırılanlar:** Aylık Özet ay listesi, `renderWeekNets` / `#ov5` / `openWn` haftalık net penceresi, yıl kartındaki “Bordroya göre” ve “Sonraki haftalar” para kutuları. Yerlerini Gelir gider özeti aldı.
+- **Gelir gider özeti:** aylık ve haftalık satırlarda otopark ayrı sütun (`.sg-m.p4`, yalnız otopark alan kişide), saat (`o.min`), ay rozeti (“4/5 bordro · 1 tahmin”, arada hiç girilmemiş hafta varsa “1 eksik” = `gap`), `sgMeta` (haftalık ortalama; yılda en yüksek hafta, yalnız bordrolu haftalardan), haftada “Haftayı aç”. `sgYtd`: bordronun kendi yıl toplamı; yüklenmemiş hafta varsa ya da hiç hafta girilmemişse gösterilir. Tatil saati tek satır (`.vl`).
+- **Jaaropgaaf tarihleri (`jaarDatesHTML(y, m, fold)`):** belge eklenmeden de görünür (`jaarFileYr`: kasımdan itibaren biten yıl). Normal beyan ve C-aangifte 1 Mart; **M-aangifte (yılın bir kısmı) mayıs** (2025 yılınınki 1 Mayıs 2026'da açıldı, 1 Temmuz'a kadardı; 2026 için tarih henüz duyurulmadı, “≈” ile yazılır). Son günler: mektup 30 Nisan, erteleme 31 Ağustos, mektupsuz ödeme 13 Temmuz, iade 5 yıl. v188'de yılın bir kısmında yaşayana da “1 Mart” yazıyordu, düzeltildi. Kaynak belastingdienst.nl; **mart 2027'de M-aangifte tarihi yeniden kontrol edilmeli.**
+- Maaş hesabına dokunulmadı: `calcPay`, `weekResult`, `parkOf` ve öğrenme fonksiyonları v191 ile bayt bayt aynı.
+- Denetim: `adversarial_audit.js` ay toplamlarını artık uygulamadan bağımsız hesaplayıp karşılaştırır (kalkan kartın yerine), v192 bölümleri eklendi.
 
 ## v191 Değişiklikleri (Gelir gider özeti: yıl / ay / hafta)
 
