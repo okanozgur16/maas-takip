@@ -415,8 +415,8 @@ for (let i = 0; i < N4; i++) {
     if (leak.length) fail('Tümen-5-Dil', `${dn} içinde Türkçe harf sızıntısı: ${leak.slice(0, 3).join(', ')}`);
   }
   /* C. Mobil Hollanda silüeti düzen kilidi: Ayarlar alt satırda kalmalı, silüeti örtmemeli */
-  if (!/\.top-actions\s*>\s*\.btn-week-pick\s*\{\s*display:\s*block;\s*flex:\s*0\s+0\s+100%/.test(html) || !/\.weeknav\s*\{\s*flex:\s*0\s+1\s+auto/.test(html)) {
-    fail('Tümen-5-Tema', 'Mobil üst çubuk düzeni bozuldu: .weeknav kompakt olmalı ve Ayarlar kendi satırında kalarak Hollanda silüetini açık bırakmalı!');
+  if (!/\.top-actions\s*>\s*\.btn-week-pick\s*\{\s*display:\s*block;\s*flex:\s*0\s+0\s+100%/.test(html) || !/\.weeknav \{ flex: 1 1 0;[^}]*\}/.test(html) || !/\.weeknav \.label \{ flex: 1 1 0;/.test(html) || !/function skyFit\(\)/.test(html)) {
+    fail('Tümen-5-Tema', 'Mobil üst çubuk düzeni bozuldu: oklar hafta kutusunun iki ucunda, Ayarlar kendi satırında olmalı ve manzara skyFit() ile karta bağlı kalmalı!');
   }
   /* D. JS <-> Python SLIP_ROWS anahtar eşliği */
   const jsKeys = Array.from(html.slice(html.indexOf('var SLIP_ROWS = ['), html.indexOf('];', html.indexOf('var SLIP_ROWS = ['))).matchAll(/\['([A-Za-z]+)'/g)).map(m => m[1]);

@@ -996,11 +996,12 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 // v166: üst manzara ve maaş kartı çizimleri geçerli, üç tema bloğunda da var, kart çizimi değişmedi
 {
   const pick = (re) => [...html.matchAll(re)].map((m) => decodeURIComponent(m[1]));
-  const top = pick(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g), phone = pick(/--sil-ph:url\('data:image\/svg\+xml,(.*?)'\)/g), card = pick(/--sil:url\('data:image\/svg\+xml,(.*?)'\)/g);
+  const top = pick(/--sil-top:url\('data:image\/svg\+xml,(.*?)'\)/g), phone = [(/<svg class="skyph" id="skyPh"[\s\S]*?<\/svg>/.exec(html) || [''])[0]], card = pick(/--sil:url\('data:image\/svg\+xml,(.*?)'\)/g);
   ok(top.length === 3 && card.length === 3 && top[1] === top[2] && card[1] === card[2], 'v166: both pictures exist for light, dark and auto dark');
   for (const s of top.concat(phone, card)) ok(/^<svg /.test(s) && /<\/svg>$/.test(s) && (s.match(/<g[ >]/g) || []).length === (s.match(/<\/g>/g) || []).length && !/NaN|undefined|<script|https?:\/\/(?!www\.w3\.org)/.test(s) && s.length < 16000, 'v166: picture is valid, small and self-contained');
-  ok(phone.length === 3 && phone[1] === phone[2] && /@media \(max-width:480px\)\{:root\{--sil-top:var\(--sil-ph\)!important\}/.test(html), 'v167: phones have their own picture');
-  for (const s of top.concat(phone)) eq((s.match(/href="#m"/g) || []).length, 1, 'v167: exactly one windmill per picture');
+  ok(phone[0].length > 2000 && /@media \(max-width:480px\)\{:root\{--sil-top:none!important;--mx:355px\}\.skyph\{display:block\}\}/.test(html) && !/--sil-ph:/.test(html), 'v167/v186: phones have their own picture');
+  eq((phone[0].match(/class="sk-[tscrld]3?"/g) || []).sort().join(), 'class="sk-c",class="sk-d",class="sk-l",class="sk-r",class="sk-s",class="sk-s3",class="sk-t"', 'v186: one of each landmark on phones');
+  for (const s of top) eq((s.match(/href="#m"/g) || []).length, 1, 'v167: exactly one windmill per picture');
   for (const s of top.concat(phone)) for (const id of [...s.matchAll(/href="#(\w+)"/g)].map((m) => m[1])) ok(s.includes('id="' + id + '"'), 'v166: picture reference #' + id + ' exists');
 }
 // v169: genel tarama düzeltmeleri (dil satırı, tatil kartı, hedef cümlesi, geri tuşu)
@@ -1072,7 +1073,7 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
 // v172: dönen yel değirmenleri
 {
   const css = html.slice(html.indexOf('<style id="cssModern">'), html.indexOf('</style>', html.indexOf('<style id="cssModern">'))), base = html.slice(0, html.indexOf('<style id="cssModern">'));
-  ok(/\.mill\{display:none\}/.test(base) && /\.mill\{display:block/.test(css), 'v172: windmill blades exist only in the modern design');
+  ok(/\.mill(,\.skyph)?\{display:none\}/.test(base) && /\.mill\{display:block/.test(css), 'v172: windmill blades exist only in the modern design');
   ok(/@media \(prefers-reduced-motion:no-preference\)\{\.mill-top\{animation:millT/.test(css) && (css.match(/animation:mill/g) || []).length === 2, 'v172: no rotation when reduced motion is set');
   eq((css.match(/--mlt:#/g) || []).length, 3, 'v172: blade colours in every theme'); eq((html.match(/id="millTop"/g) || []).length, 1, 'v172: one top windmill');
   for (const s of [...html.matchAll(/--sil(?:-top|-ph):url\('data:image\/svg\+xml,(.*?)'\)/g)].map((m) => decodeURIComponent(m[1]))) ok(!/rotate\(24\)|id="v"/.test(s), 'v172: static blades are removed from the picture');
@@ -1243,8 +1244,29 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
   const jsKeys = Array.from(html.slice(html.indexOf('var SLIP_ROWS = ['), html.indexOf('];', html.indexOf('var SLIP_ROWS = ['))).matchAll(/\['([A-Za-z]+)'/g)).map(m => m[1]).join(',');
   const pyKeys = Array.from(pyTxt.slice(pyTxt.indexOf('SLIP_ROWS = ['), pyTxt.indexOf(']\n', pyTxt.indexOf('SLIP_ROWS = ['))).matchAll(/\('([A-Za-z]+)'/g)).map(m => m[1]).join(',');
   eq(jsKeys, pyKeys, 'v184: index.html and pdf_parser.py SLIP_ROWS keys match 1:1');
-  ok(/\.weeknav\s*\{\s*flex:\s*0\s+1\s+auto/.test(html) && /\.top-actions\s*>\s*\.btn-week-pick\s*\{\s*display:\s*block;\s*flex:\s*0\s+0\s+100%/.test(html), 'v184: mobile weeknav is compact and Settings stays on row 2 so Holland skyline stays visible');
+  ok(/\.weeknav \{ flex: 1 1 0;/.test(html) && /\.weeknav \.label \{ flex: 1 1 0;/.test(html) && /\.top-actions\s*>\s*\.btn-week-pick\s*\{\s*display:\s*block;\s*flex:\s*0\s+0\s+100%/.test(html), 'v184/v186: arrows sit at both ends of the week box and Settings stays on row 2');
   ok(fs.existsSync(path.join(ROOT, 'automation', 'army_100k.js')) && fs.existsSync(path.join(ROOT, '.claude', 'settings.json')) && fs.existsSync(path.join(ROOT, '.claude', 'skills', 'antigravity-mastery', 'SKILL.md')), 'v184: 100k army + Claude Stop hook + Antigravity skill installed');
+}
+// v186: manzara sayfaya bağlıdır (sabit piksel yok); yer çizgisi ilk kartın üst kenarında, ağaçlar Ayarlar'ın altında; telefonda parçalar üst üste binmez
+{
+  const k = html.indexOf('<style id="cssModern">'), css = html.slice(k, html.indexOf('</style>', k)).replace(/\r/g, ''), base = html.slice(0, k);
+  ok(/var\(--sil-top\) var\(--silx,50%\) calc\(var\(--gy\) - 150px\)/.test(css) && /\.skyph\{[^}]*top:calc\(var\(--gy\) - 150px\)/.test(css) && (css.match(/\.mill-top\{[^}]*\}/g) || []).every(x => !/top:/.test(x) || /top:calc\(var\(--gy\)/.test(x)), 'v186: picture and blades follow the first card, no fixed pixels');
+  ok(!/body::before\{background-position:[^;}]*\s-?\d+px,/.test(css), 'v186: no fixed picture offset in media queries'); ok(/\.mill,\.skyph\{display:none\}/.test(base), 'v186: old design has no phone picture');
+  for (const v of ['--skb:#', '--skw:.', '--skh:#']) eq(css.split(v).length - 1, 3, `v186: ${v} set for light, dark and auto dark`); eq((html.match(/id="skyPh"/g) || []).length, 1, 'v186: one phone picture');
+  const num = (re, t) => { const m = re.exec(t); return m ? m.slice(1).map(Number) : null; };
+  const at = q => { const i = css.indexOf(q); return css.slice(i, css.indexOf('}}', i) + 2); }, all = css.slice(css.indexOf('.sk-t{'), css.indexOf('@media (max-width:480px){:root{--sil-top:none'));
+  for (const [nm, t, mx, s, s3, wMin] of [['wide', all, num(/--mx:([\d.]+)px/, at('@media (max-width:480px){:root{--sil-top:none'))[0], 1, 1, 385], ['384', at('@media (max-width:384px){:root{--mx'), num(/--mx:([\d.]+)px/, at('@media (max-width:384px){:root{--mx'))[0], 1, 0, 356], ['355', at('@media (max-width:355px){:root{--mx'), num(/--mx:([\d.]+)px/, at('@media (max-width:355px){:root{--mx'))[0], 0, 0, 320]]) {
+    const c = num(/\.sk-c\{transform:translateX\(([\d.]+)px/, t)[0], [r, sc] = num(/\.sk-r\{transform:translate\(([\d.]+)px,150px\) scale\(([\d.]+)\)/, t);
+    const housesR = s ? 111 + (s3 ? 51 : 32.5) * 1.02 : 78 + 29, churchL = c - 9.5 * .58, churchR = c + 78 * .58, brL = r - 52 * sc, brR = r + 138 * sc, millL = mx - 14.6;
+    ok(housesR <= churchL + .5 && churchR <= brL + .5 && brR <= millL + .6 && mx + 14.6 <= wMin - 10, `v186: ${nm} phone picture parts do not overlap (${[housesR, churchL, churchR, brL, brR, millL].map(x => x.toFixed(1)).join(' ')})`);
+  }
+  const src = html.replace(/\r/g, ''), f = src.slice(src.indexOf('function skyFit(){'), src.indexOf('\n}\n', src.indexOf('function skyFit(){')) + 2);
+  for (const [topY, scroll, l, w, wantG, wantT] of [[171.6, 0, 25, 76.7, 172.5, 63.5], [164.4, 0, 25, 80.7, 165.5, 65.5], [-228.4, 400, 25, 105, 172.5, 77.5], [117.1, 0, 1157, 84, 118, 78], [194.6, 0, 25, 20, 195.5, 60]]) {
+    const set = {}, el = (o) => Object.assign({ offsetHeight: 10, nextElementSibling: null, getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, width: 0 }) }, o);
+    const card = el({ getBoundingClientRect: () => ({ top: topY }) }), fixed = el({ fx: 1, nextElementSibling: card }), hid = el({ offsetHeight: 0, nextElementSibling: fixed }), top = el({ nextElementSibling: hid }), btn = el({ getBoundingClientRect: () => ({ left: l, width: w }) });
+    new Function('document', 'window', 'getComputedStyle', f + 'skyFit();')({ querySelector: q => /btn-settings/.test(q) ? btn : top, documentElement: { style: { getPropertyValue: () => '', setProperty: (a, b) => { set[a] = b; } } } }, { scrollY: scroll }, e => ({ position: e.fx ? 'fixed' : 'static' }));
+    eq(set['--gy'], wantG + 'px', 'v186: ground line sits on the first visible card'); eq(set['--tx'], wantT + 'px', 'v186: trees follow the Settings button');
+  }
 }
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);

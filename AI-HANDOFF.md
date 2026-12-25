@@ -6,6 +6,12 @@
 
 ---
 
+## v186 (`2026-12-25-shiftpay-v186`) — **Claude Pro** — Üst manzara kartın altında kalmıyor, ağaçlar Ayarlar ile hizalı
+
+- Kullanıcı isteği: köprünün üstüne kart biniyordu, ağaçlar Ayarlar ile hizalı değildi (telefon + bilgisayar). Manzara artık `skyFit()` ile karta ve Ayarlar düğmesine bağlı; üst çubuğun yüksekliğini değiştirmek görseli bozmaz.
+- Telefon üst çubuğu v181 ölçülerine döndü; v184’teki “kompakt kutu” kilidi `adversarial_audit.js` ve `army_100k.js` içinde yeni kurala çevrildi (oklar kutunun ucunda, Ayarlar 2. satırda).
+- v182–v185’in hesap/PDF değişiklikleri kontrol edildi, olduğu gibi duruyor. Ayrıntı `AI-CONTEXT.md` v186.
+
 ## v184–v185 (`2026-12-25-shiftpay-v185`) — **Antigravity** — Mobil Hollanda silüeti düzeni geri alındı + 110.000 kişilik test ordusu & Claude otomatik kanca/yetenek sistemi
 
 - **Mobil üst çubuk & Hollanda silüeti:** `⚙️ Ayarlar` tekrar temanın kendi 2. satır sol konumuna alındı (`.btn-week-pick` gizli satır kırıcı ile 5 dilin tamamında sabit) ve `.weeknav` içindeki ~70 px boşluk kaldırılarak kompakt (`flex: 0 1 auto`) yapıldı; böylece arka plandaki binalar, Rotterdam köprüsü ve dönen yel değirmeni mobilde tamamen açık ve görünür kaldı.

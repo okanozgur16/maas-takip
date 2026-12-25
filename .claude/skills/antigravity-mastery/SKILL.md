@@ -29,8 +29,8 @@ Yeni bir dil, font (`.woff2`), kütüphane (`lib/*.js`), ikon veya statik dosya 
 - Bildirim metinleri veya dil kodları değiştiğinde **`server/bildirim-worker.js`** (`TXT.tr/en/nl/pl/bg`) karşılığını da kontrol et.
 
 ## 5. Tema, Arka Plan Manzara & Görsel Katman Kontrolü (`390×844` Mobil + `1360×880` Masaüstü)
-- Üst çubukta (`.top`, `.top-actions`, `.weeknav`, `.btn-settings`) bir genişlik veya satır düzeni değiştirdiğinde **arka plandaki Hollanda silüetinin (`body::before` `--sil-ph` / `--sil-top`, köprü, binalar ve `#millTop` dönen yel değirmeni `y=128px`) kartların altında kalıp görünmez olmadığını** gerçek mobil (`390×844`) ekran görüntüsüne bakarak doğrula!
-- Mobilde `.weeknav` içindeki `<` `>` oklarının sağında boş karanlık kutu kalmamalı (`flex: 0 1 auto`) ve `⚙️ Ayarlar` kendi alt satırında (`.btn-week-pick` satır kırıcı ile) kalarak sağdaki köprü + değirmen manzarasını açık bırakmalıdır.
+- Üst çubukta (`.top`, `.top-actions`, `.weeknav`, `.btn-settings`) bir genişlik veya satır düzeni değiştirdiğinde **arka plandaki Hollanda silüetinin (telefonda `#skyPh`, bilgisayarda `body::before` `--sil-top`, köprü, binalar ve `#millTop` dönen yel değirmeni; hepsi `skyFit()` ile ölçülen `--gy` / `--tx` değerlerine bağlıdır, sabit piksel yazma) kartların altında kalıp görünmez olmadığını** gerçek mobil (`390×844`) ekran görüntüsüne bakarak doğrula!
+- Mobilde `.weeknav` içindeki `<` `>` oklarının sağında boş karanlık kutu kalmamalı (`flex: 1 1 0`, etiket boşluğu doldurur, oklar kutunun iki ucunda) ve `⚙️ Ayarlar` kendi alt satırında (`.btn-week-pick` satır kırıcı ile) kalarak sağdaki köprü + değirmen manzarasını açık bırakmalıdır.
 
 ## 6. Zorunlu Komut Ordusu (Bitirmeden Önce Hepsi `0 Hata` Geçmeli!)
 Kabuk erişimin olduğunda işi bitirmeden önce şu 5 komutu eksiksiz çalıştır:

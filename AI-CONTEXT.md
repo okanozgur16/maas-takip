@@ -1,12 +1,20 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v185`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v186`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v186 Değişiklikleri (Üst manzara sayfaya bağlandı)
+
+- **Sebep:** manzara sabit piksele (`24px`, `-24px`, `128px`) oturuyordu; üst bölümün yüksekliği değişince (v182–v185: 8 px kısaldı) ilk kart köprünün ve ağaçların üstüne biniyordu.
+- **`skyFit()`:** `--gy` = ilk görünen kartın üst kenarı (yer çizgisi tam oraya oturur), `--tx` = `⚙️ Ayarlar` düğmesinin ortası (ağaçlar onun altında). `ResizeObserver` ile dil, yazı boyutu, sekme ve ekran değişince yeniden ölçer. **Manzara veya kanat için yeniden sabit piksel yazma;** `body::before`, `#skyPh`, `.mill-top` hepsi `--gy` kullanır.
+- **Telefon görseli artık tek çizim:** `#skyPh` (sayfadaki SVG; 3 temada 3 kopya `--sil-ph` kaldırıldı). Renkler `--skb/--skw/--skh/--mlt`. Sol taraf Ayarlar’a göre durur; ≤384 px’te bir ev, ≤355 px’te evler gizlenir ki binalar üst üste binmesin.
+- **Bilgisayar:** Ayarlar’ın altındaki evler iki yana alındı, yerine ağaçlar geldi (`--sil-top`, merkez x≈1556).
+- **Telefon üst çubuğu:** v181 ölçüleri geri geldi; hafta kutusu satırı doldurur, `‹ ›` kutunun iki ucunda (boşluk yok), Ayarlar 5 dilde de 2. satırda. Hesaplamaya dokunulmadı.
 
 ## v184 Değişiklikleri (Mobil Hollanda silüeti düzeni + 110.000 Kişilik Ordu & Claude Otomatik Denetim Kancaları)
 
