@@ -6,35 +6,22 @@
 
 ---
 
-## 🚨 AÇIK DENETİM BULGULARI (`v193` Sonrası **Antigravity** Salt-Okunur Denetimi — **Claude Önce Bunları Gözden Geçirsin**)
+## ✅ `v193` SONRASI DENETİM BULGULARI — HEPSİ SONUÇLANDI (`v194`)
 
-> **Claude için Not (Sahip Talimatı):** Kullanıcı senden yeni bir iş veya düzeltme istediğinde **önce aşağıdaki 5 kanıtlanmış mantık/hesap/eşitleme bulgusunu (+ 1 mobil UX notunu) gözden geçir** ve gerekeni eksiksiz uygula. Uygulama koduna (`v193`) Antigravity tarafından hiç dokunulmadı. Her maddeyi çözdüğünde `adversarial_audit.js`, `army_100k.js` ve (bordro/hesap maddeleri için) `bug_memory.js` içine kalıcı regresyon testi ekle:
+> Bulguları Antigravity yazdı, Claude tek tek yeniden üretip denedi. Yeni bulgu eklenince bu başlığı yeniden `🚨 AÇIK DENETİM BULGULARI` yap.
 
-1. **[HESAP / TUTARLILIK] Özel Ev Kirası (`housingMode: 'none'`, `homeRent > 0`) Olan Kişide `Gelir gider özeti → Aylık` Görünümü Geçmiş Yarım Aylarda Tam Kira Düşüp Eksi Çıkarıyor (`index.html` → `sgData`, ~satır 7169):**
-   - **Kök neden:** `var part = q.o.n < tot && +q.k >= cur, t = part ? r2(hx.t * q.o.n / tot) : hx.t;` yalnızca **içinde bulunulan veya gelecek ayda** (`+q.k >= cur`) aylık özel kira/sigortayı (`hx.t`) hafta sayısına oranlıyor. Uygulamaya geçmiş bir ayın ortasında başlayıp o ayda 1–2 hafta giren kullanıcıda (ör. Kasım'da 1 hafta `€480` net, `€950/ay` özel kira) **`Yıl` görünümü `+€260,77` net** gösterirken **`Aylık` görünümü tam `€950` düşüp `-€470,00` gösteriyor** (`sum(Aylar.net) !== Yıl.net`, `€730,77` fark!).
-   - **Gereken:** Geçmiş kısmi aylarda (`q.o.n < tot`) `Yıl` neti ile `Aylık` satırların toplamının (`sgData` yıl ↔ ay mutabakatı) birbiriyle çelişmemesini sağla; gerçekten arada boş bırakılmış hafta (`gap`) varsa da yıl ve ay kuralını tutarlı kur.
-
-2. **[TAKVİM / YIL SONU] Yıl Sonu Erken Yatan Bordroda (`slip.date = 31 Aralık`) `2025 toplamları → Aylık` İçinde `"Ocak 2026"` Satırı Çıkıyor (`index.html` → `sgData`, ~satır 7161 vs `payYrOf`, ~satır 3922):**
-   - **Kök neden:** `payYrOf` haftanın yılını `slip.date` üzerinden (`2025-12-31` → `2025`) belirlerken, `sgData` bordronun gerçek ödeme tarihini yok sayıp sabit `pd = parseISO(addDays(r.w, 10))` (`2026-01-01`) kullanıyor.
-   - **Gereken:** `sgData` ay atamasında o haftanın gerçek ödeme tarihini (`r.slip && r.slip.date` varsa onu, yoksa `addDays(r.w, 10)`) kullansın ki `2025` yıl kartının `Aylık` sekmesinde `"Ocak 2026"` görünmesin (ve özel kira açıksa o sahte aya fazladan 1 aylık kira yazılmasın).
-
-3. **[VERGİ YILI / KASSTELSEL] Ocakta Yatan Ayrı Ek Bordro (`addOn`, örn. `08-01-2027` Bayram / 24 Aralık Ek Ödemesi) `2026` Brütüne, Zorgtoeslag Sınırına ve Jaaropgaaf Karşılaştırmasına Sızıyor (`index.html` → `mergeSlip` ~satır 4299, `renderYear` ~7102, `sgWeek` ~7144, `jaarMine` ~7327, `zorgYearHTML` ~8018 + `automation/pdf_parser.py`):**
-   - **Kök neden:** `v191` ile `payYrOf` haftayı ilk bordronun tarihine (`31-12-2026` → `2026`) bağladı; ana bordro için bu doğru. Ancak `mergeSlip` içindeki `addOn[]` elemanları kendi `date` alanını saklamadığı için, **`08-01-2027` tarihinde ödenen ayrı ek bordronun** `gross` / `tax` / `payable` / `extraTravel` / `driver` tutarları da **2026** yılına toplanıyor ve **2027** yılından eksik kalıyor. Hollanda *kasstelsel* (nakit esası) vergi kuralına ve Carrière Jaaropgaaf'ına göre `08-01-2027` ödemesi **2027** yılının Jaaropgaaf ve Zorgtoeslag `toetsingsinkomen` brütüne aittir.
-   - **Gereken:** `mergeSlip` (ve `pdf_parser.py`) her `addOn` parçasında kendi ödeme tarihini (`date`) korusun; hafta içi toplamda (`Haftalık Plan` / `Döküm` o haftanın toplam ödemesi olarak) yine o haftada görünürken, **takvim/vergi yılı bazlı toplamlarda** (`renderYear`, `sgData`/`sgWeek`, `zorgYearHTML`, `jaarMine`) başka yılda ödenmiş `addOn` kalemleri kendi ödeme yılına (`date` yılına) yazılsın (eski `date`'siz kayıtlar için geriye dönük güvenli yedek korunsun).
-
-4. **[EŞİTLEME / YEDEK] `"Yedekle değiştir"` (`bkRestore` & `bkApplyPending('replace')`) `state.jaar` Mezartaşlarını (`del['jaar:...']`) Temizlemiyor (`index.html` ~satır 4031–4037 ve ~6283–6299):**
-   - **Kök neden:** İki `"Yedekle değiştir"` akışı da `entries` ve `slips` için `del[...]` kayıtlarını temizleyip `u = now` basıyor ama `v188`’de eklenen `state.jaar.docs` ve `state.jaar.res` unutulmuş.
-   - **Gereken:** Kullanıcı bir Jaaropgaaf sildikten sonra eski yedeğini geri yüklediğinde `del['jaar:' + id]` temizlensin ve `doc.u` / `res[y].u` güncellensin ki ilk bulut eşitlemesinde geri yüklenen Jaaropgaaf tekrar silinmesin; tersine mevcuttaki bir Jaaropgaaf yedekte yoksa `"Yedekle değiştir"` sırasında `del['jaar:' + id] = now` mezartaşı yazılsın ki buluttan hortlamasın.
-
-5. **[JAAROPGAAF VERGİ HESABI & PDF OKUMA] Çift İşveren (`D.length > 1`), Kısmi Yıl (`f < 1`) ve Parantezli Satır Kodu (`(1)`) Hataları (`index.html` → `jaarTax` ~satır 7275–7276, `jaarParse` ~7305, `jaarRefund` ~7334):**
-   - **5a — İki işverende birden `loonheffingskorting` açıkken (`D.length > 1`):** `jaarRefund`, yüklenen tüm Jaaropgaaf'ların `d.ak` değerlerini topluyor (`s.ak`), `jaarTax` ise `+akEmp > ak` olduğunda `ak = Math.min(+akEmp, T.am)` ile bunu hak edilmiş indirim tabanı kabul ediyor. Tek işverendeki tablo yuvarlama toleransı (`Art. 8.11 lid 2`) **asla iki işverenden alınan çifte `arbeidskorting`’i hak kazandırmaz!** (Örn. `€15.000 + €15.000` iki işte `s.ak = €5.600` vs gerçek hak `€5.304` → kişinin ödeyeceği vergi borcu `-€675` yerine `-€380` hesaplanıyor, `~€295–€500` sapma). `akEmp` taban koruması yalnızca **tek işveren (`D.length === 1`)** ve tam yıl (`f >= 1`) için geçerli olmalı.
-   - **5b — Kısmi yıl (`M-aangifte`, `f < 1`) çifte oranlama:** 4 aylık Jaaropgaaf üzerindeki `akEmp` zaten kısmi dönemin indirimiyken satır 7276 `ak * (st + sp * f)` ile ikinci kez küçültüyor.
-   - **5c — `jaarParse` parantez içi kutu/dipnot numarası:** `Loon voor de loonbelasting/volksverzekeringen (1) € 28.450,00` gibi yaygın şablonlarda `jaarNums` önce `(1)` içindeki `1` sayısını yakalayıp `v[0]` olarak brüt maaşı `1` okuyabiliyor (veya `lw < 10` kontrolüne takılıp belgeyi reddediyor). Satır etiketlerindeki `(1)`, `[2]` gibi referans numaraları sayı ayrıştırmadan önce ayıklanmalı.
-
-6. **[MOBİL UX — `390×844`] `Döküm` Sekmesinde Yeni `📊 Haftalık net` Grafiğinin İlk Ekranda Aşağı İtilmesi:**
-   - Telefonda üstteki `#hello`, yıl sonu bilgi kartı (`#nyNote`) ve 25–26 Aralık tatil soruları (`#holAsk`) bütün alt sekmelerde açık kaldığı için kullanıcı `Döküm` sekmesine geçtiğinde `📊 Haftalık net` grafiği `y ≈ 977px`’ten başlıyor (ekranı aşağı kaydırmadan hiç görünmüyor). `#holAsk` ve `#nyNote` kartlarının yalnızca `Plan` (`wk`) sekmesinde gösterilip `Döküm` (`brk`) ve `Özet & Birikim` (`yr`) sekmelerinde gizlenmesi ekranı ciddi şekilde ferahlatır.
+1. **[ÇÖZÜLDÜ — v194] Özel kirada yarım ay:** kira payı her ayda `girilen hafta / aydaki maaş perşembesi`.
+2. **[ÇÖZÜLDÜ — v194] 31 Aralık'ta yatan bordro:** ay yine maaş perşembesinin ayıdır; bordronun kendi günü yalnız perşembe başka yıla düşerse kullanılır. **Dikkat:** ay her zaman `slip.date`'ten alınmaz; bordro tarihi çoğunlukla çarşambadır, ay sonlarında haftayı yanlış aya koyar.
+3. **[ÇÖZÜLDÜ — v194] Ocakta yatan ek ödeme:** yalnız `addOn` değil, haftayı baştan yazan fark bordrosu da (gerçek ek bordroların çoğu böyle) ikiye ayrılır: `slip.pre`.
+4. **[ÇÖZÜLDÜ — v194] Yedekten dönme:** `bkStamp`; aynı hata bordrolarda da vardı, o da düzeldi.
+5. **[ÇÖZÜLDÜ — v194] 5c Jaaropgaaf'ta `(1)` gibi satır numarası.** **[UYGULANMADI — sahibin kararı] 5a ve 5b:** art. 8.11 lid 2 Wet IB, işverenin uyguladığı arbeidskorting'i alt sınır sayar (tek işveren şartı yok; yıl içinde ajans değiştireni bozar) ve göç yılında kortingin prim kısmı süreye göre azalır (belastingdienst.nl). Bu iki yer değiştirilmesin.
+6. **[UYGULANMADI — sahibin kararı] Uyarı kartlarının yalnız Plan'da görünmesi:** sahip "düzeni elleme" dedi.
 
 ---
+
+## v194 (`2026-12-25-shiftpay-v194`) — **Claude Pro** — Yıl toplamları yatış gününe göre, yedekten dönme ve jaaropgaaf okuma düzeltmeleri
+
+- Ayrıntı `AI-CONTEXT.md` v194. Haftalık net hesabı ve ekran düzeni değişmedi. `mergeSlip` / `weekResult` imzası ve `slip.pre` alanı `pdf_parser.py` ile eş.
 
 ## v193 (`2026-12-25-shiftpay-v193`) — **Claude Pro** — Haftalık net grafiği Döküm’ün en üstünde, bütün haftalar görünüyor
 

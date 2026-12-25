@@ -1,6 +1,6 @@
 # CLAUDE.md — ShiftPay %100 Web Tabanlı Geliştirme Rehberi (Claude Pro / Claude Code Web & Antigravity)
 
-> **Aktif Sürüm:** `2026-12-25-shiftpay-v193`  
+> **Aktif Sürüm:** `2026-12-25-shiftpay-v194`  
 > **Canlı PWA (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`  
 > **Canlı API & Push Sunucusu (Cloudflare Worker):** `https://summer-mode-6176.okan-counter.workers.dev`  
 > **Canlı Şifreli Eşitleme Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules` + `firebase.json` + `.firebaserc`)  
@@ -9,7 +9,7 @@
 Bu depo **%100 bulut/web tabanlı** çalışacak şekilde yapılandırılmıştır. Yerel bilgisayardaki hiçbir klasöre erişim gerekmez: tüm önyüz (`index.html`, `sw.js`), sunucu (`server/bildirim-worker.js`), otomasyon botları (`automation/*.py`) ve otomatik yayın hattı (`.github/workflows/deploy-cloudflare.yml`) doğrudan bu GitHub deposundadır.
 
 > **🚨 HER İŞTEN ÖNCE ZORUNLU KONTROL (`AI-HANDOFF.md` EN ÜSTTEKİ AÇIK DENETİM NOTU):**  
-> Kullanıcı senden herhangi bir özellik, düzeltme veya inceleme istediğinde **önce `AI-HANDOFF.md` ve `AI-CONTEXT.md` en üstündeki `🚨 AÇIK DENETİM BULGULARI` bölümünü oku!** Orada Antigravity denetiminden kalan açık maddeler varsa (`v193` sonrası 5 hesap/eşitleme/Jaaropgaaf bulgusu + 1 mobil `Döküm` UX notu) önce onları gözden geçir, ne gerekiyorsa kök nedenleriyle birlikte çöz, `adversarial_audit.js` + `army_100k.js` + `bug_memory.js` içine kalıcı test olarak ekle ve çözdüğün maddeleri `AI-HANDOFF.md` içinde `[ÇÖZÜLDÜ — v19X]` olarak işaretle.
+> Kullanıcı senden herhangi bir özellik, düzeltme veya inceleme istediğinde **önce `AI-HANDOFF.md` ve `AI-CONTEXT.md` en üstündeki `🚨 AÇIK DENETİM BULGULARI` bölümünü oku!** Orada Antigravity denetiminden kalan açık maddeler varsa (`v193` sonrası bulguların hepsi `v194`'te sonuçlandı) önce onları gözden geçir, ne gerekiyorsa kök nedenleriyle birlikte çöz, `adversarial_audit.js` + `army_100k.js` + `bug_memory.js` içine kalıcı test olarak ekle ve çözdüğün maddeleri `AI-HANDOFF.md` içinde `[ÇÖZÜLDÜ — v19X]` olarak işaretle.
 
 ---
 

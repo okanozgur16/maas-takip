@@ -53,6 +53,7 @@ function play(c, lang) {
     if (b.tahminGibi !== undefined) { const d = r2(pre[b.h] - pre[b.tahminGibi]); if (Math.abs(d) > (b.pay || 0.6)) bad(`${id}tahmini ${b.tahminGibi}. haftadan ${d} saptı (aynı vardiyalar)`); }
     if (b.tahmin !== undefined) { const d = r2(pre[b.h] - real$[b.h]); if (!(Math.abs(d) <= b.tahmin)) bad(`${id}bordrodan önceki tahmin ${d} saptı, en çok ${b.tahmin} olmalı`); }
     if (b.araclı !== undefined) { const n = sp.getState().entries.filter(e => e.driver && e.date >= ws && e.date <= day(ws, 6)).length; if (n !== b.araclı) bad(`${id}araçlı gün ${n}, olması gereken ${b.araclı}`); }
+    if (b.yilYatan) Object.keys(b.yilYatan).forEach(y => { const o = sp.sgData(y, sp.yrWeeks(y)).y, v = r2(o.net + o.park); if (Math.abs(v - b.yilYatan[y]) > 0.011) bad(`${y} yılında yatan ${v}, olması gereken ${b.yilYatan[y]}`); });
     if (b.tatil !== undefined) { const u = sp.vacUse ? sp.vacUse(ws) : null; if (!u || Math.abs(u.ex - b.tatil) > 0.05) bad(`${id}kullanılan tatil saati ${u && u.ex}, olması gereken ${b.tatil}`); }
   });
   return err;

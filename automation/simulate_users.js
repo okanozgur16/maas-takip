@@ -140,8 +140,10 @@ function live(P, D) {
   Object.keys(books).forEach(y => { const b = S.ytdByYear && S.ytdByYear[y], B = books[y]; if (!b || !b.asOf) { bad('Yıl toplamı yok', P.id, y); return; } if (Math.abs(b.gross - B.gross) > 0.011 || Math.abs(b.tax - B.tax) > 0.011) bad('Yıl toplamı yanlış', P.id, `${y} uygulama ${b.gross}, gerçek ${B.gross}`); });
   /* v191: gelir gider özeti — kazanılan − kesilen = net; haftalar, aylar ve yıl aynı toplamı verir; brüt ve vergi bağımsız defterle tutar */
   guard('gelir gider özeti', () => {
-    const all = sp.allWeekListX(), ys = [...new Set(all.map(q => sp.payYrOf(q.w, S.slips[q.w])))]; let G = 0, V = 0;
-    ys.forEach(y => { const aw = all.filter(q => sp.payYrOf(q.w, S.slips[q.w]) === y), D = sp.sgData(y, aw), sum = (l, k) => r2(l.reduce((s, q) => s + q.o[k], 0)); G += D.y.gross; V += D.y.tax;
+    const all = sp.allWeekListX(), ys = [...new Set(all.map(q => sp.payYrOf(q.w, S.slips[q.w])).concat(Object.keys(books)))]; let G = 0, V = 0;
+    ys.forEach(y => { const aw = sp.yrWeeks(y, all), D = sp.sgData(y, aw, all), sum = (l, k) => r2(l.reduce((s, q) => s + q.o[k], 0)); G += D.y.gross; V += D.y.tax;
+      /* v194: her yıl kendi defteriyle tutar (ocakta yatan fark ve ek bordro yeni yıla yazılır) */
+      const eY = aw.filter(q => !q.slip), B = books[y] || { gross: 0, tax: 0 }; [['gross', 'brüt'], ['tax', 'vergi']].forEach(([k, ad]) => { const want = r2(B[k] + eY.reduce((s, q) => s + q.p[k], 0)); if (Math.abs(D.y[k] - want) > 0.05) bad('Özet: yılın ' + ad + ' toplamı defterle tutmuyor', P.id, `${y} ${D.y[k]} / ${want}`); });
       [D.y].concat(D.m.map(q => q.o), D.w.map(q => q.o)).forEach(o => { if (Math.abs(sp.sgIn(o) - sp.sgOut(o) - o.net) > 0.006) bad('Özet: kazanılan − kesilen net değil', P.id, `${y} ${sp.sgIn(o)} − ${sp.sgOut(o)} ≠ ${o.net}`); });
       ['gross', 'tax', 'rent', 'ins', 'net', 'park'].forEach(k => { if (Math.abs(sum(D.w, k) - D.y[k]) > 0.006) bad('Özet: haftalar yılı vermiyor', P.id, `${y} ${k}`); if (P.house !== 'none' && Math.abs(sum(D.m, k) - D.y[k]) > 0.006) bad('Özet: aylar yılı vermiyor', P.id, `${y} ${k} ${sum(D.m, k)} / ${D.y[k]}`); });
     });

@@ -588,7 +588,47 @@ def _merge_slip0(old: dict, nw: dict) -> dict:
     return out
 
 
+def slip_dates(x: dict) -> list:
+    """Bordro parçalarının yatış günleri, eskiden yeniye (index.html slipDates)."""
+    if not x:
+        return []
+    ds = [x.get('date')] + [(q or {}).get('date') for q in (x.get('parts') or [])]
+    return sorted(d for d in ds if isinstance(d, str) and re.match(r'^\d{4}-\d\d-\d\d$', d))
+
+
+def _slip_pre(x: dict, y: str):
+    d = slip_dates(x)
+    if not x or not x.get('lines') or not d or d[0][:4] != y:
+        return None
+    if d[-1][:4] == y:
+        return x
+    pre = x.get('pre')
+    return pre if pre and pre.get('lines') else None
+
+
 def merge_slip(old: dict, nw: dict) -> dict:
+    """v194: haftanın parası iki takvim yılında yattıysa ilk yılda yatan hali 'pre' alanında saklanır (vergi yılı yatış gününe göredir)."""
+    out = _merge_slip1(old, nw)
+    if not old or not out or not out.get('lines'):
+        return out
+    d = slip_dates(out)
+    p = None
+    if d and d[-1][:4] != d[0][:4]:
+        a, b = _slip_pre(old, d[0][:4]), _slip_pre(nw, d[0][:4])
+        p = _merge_slip1(a, b) if a and b else (a or b)
+    if not p and not out.get('pre'):
+        return out
+    out = dict(out)
+    out.pop('pre', None)
+    if p:
+        p = copy.deepcopy(p)
+        for k in ('pre', 'notes', 'u'):
+            p.pop(k, None)
+        out['pre'] = p
+    return out
+
+
+def _merge_slip1(old: dict, nw: dict) -> dict:
     out = _merge_slip0(old, nw)
     if not old or old.get('source') == 'elle' or not old.get('parts'):
         return out
