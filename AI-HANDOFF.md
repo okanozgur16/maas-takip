@@ -6,6 +6,10 @@
 
 ---
 
+## v181 (`2026-12-25-shiftpay-v181`) — **Claude Pro** — Burayı oku: en alta "Sekmeyi daralt" düğmesi
+
+- Uzun yardım metninin sonunda kapatma düğmesi; basınca metin kapanır ve sayfa başa döner (5 dil). Hesaplama değişmedi.
+
 ## v180 (`2026-12-25-shiftpay-v180`) — **Claude Pro** — Burayı oku: ana ekrana ekleme tavsiyesi + düğmesi
 
 - Tarayıcıdan açan kullanıcıya "Burayı oku" içinde ana ekrana ekleme tavsiyesi, hangi özelliklerin çalıştığı ve düğme gösterilir; ana ekrandan açılmışsa görünmez (5 dil).

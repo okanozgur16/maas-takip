@@ -1191,6 +1191,18 @@ console.log('[7/7] General "Komik Hata", NaN/undefined & English-mode Turkish le
     ok(all[0].into.indexOf('id="pwaTip"') > all[0].into.indexOf('<p>b</p>') && all[0].into.indexOf('id="pwaTip"') < all[0].into.indexOf('<h4>c</h4>') && /id="pwaTip" hidden/.test(run(l, { ios: 1, app: 1 }).into), `v180 ${l}: tip sits after the first topic`);
   }
 }
+// v181: "Burayı oku" en alttan kapatılabilir; aç/kapat tek fonksiyondan geçer
+{
+  const plain = html.replace(/\r/g, '');
+  eq(plain.split("FB_NOTE + hlCloseBtn() + '</div>'").length - 1, 2, 'v181: close button at the end of both help boxes');
+  const f = plain.slice(plain.indexOf('function hlCloseBtn(){'), plain.indexOf('function renderHelloLocal(el){'));
+  for (const l of ['tr', 'en', 'nl', 'pl', 'bg']) {
+    const mk = () => ({ hidden: false, a: {}, c: new Set(['pulse']), setAttribute(k, v) { this.a[k] = v; }, classList: { remove() {}, add() {} }, focus() { this.f = 1; }, getBoundingClientRect: () => ({ top: -2800 }) }), box = mk(), bt = mk(), hello = mk(), sc = [];
+    const r = new Function('L', '$', 'document', 'window', 'var READ_NOW = false, READ_OPEN = true;' + f + "return { b: hlCloseBtn(), close: helloTipsClose, set: helloTipsSet, st: function(){ return READ_OPEN; } };")((a, b, c, d, e) => ({ tr: a, en: b, nl: c, pl: d, bg: e })[l], id => ({ helloTipsBox: box, hello })[id], { querySelector: () => bt }, { scrollY: 2973, innerHeight: 844, scrollTo: (x, y) => sc.push(y) });
+    ok(/data-act="helloTipsClose"/.test(r.b) && !/undefined/.test(r.b), `v181 ${l}: button`); if (l !== 'tr') ok(!/[ğşıİĞŞ]/.test(r.b), `v181 ${l}: no Turkish letters`);
+    r.close(); ok(box.hidden && !r.st() && bt.a['aria-expanded'] === 'false' && sc.join() === '0' && bt.f, `v181 ${l}: closes and returns to the top`); r.set(true); ok(!box.hidden && r.st() && bt.a['aria-expanded'] === 'true', `v181 ${l}: opens again`);
+  }
+}
 if (failures > 0) {
   console.error(`\n[ADVERSARIAL AUDIT FAILED] ${failures} failure(s) out of ${checks} assertions.`);
   process.exit(1);

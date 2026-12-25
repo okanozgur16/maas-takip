@@ -1,12 +1,16 @@
 # ShiftPay · Teknik Mimari & Kod Haritası (`AI-CONTEXT.md`)
 
-- **Aktif Sürüm:** `2026-12-25-shiftpay-v180`
+- **Aktif Sürüm:** `2026-12-25-shiftpay-v181`
 - **Canlı Uygulama (Cloudflare Pages):** `https://shiftpay-app.pages.dev/`
 - **Canlı Worker (Cloudflare Workers):** `https://summer-mode-6176.okan-counter.workers.dev` (`server/bildirim-worker.js`)
 - **Canlı Şifreli Veritabanı (Firebase Firestore):** `maas-takip-sync` (`firestore.rules`, `firebase.json`, `.firebaserc` — GitHub Actions ile otomatik yayınlanır)
 - **GitHub Tek Doğru Kaynak:** `https://github.com/okanozgur16/maas-takip` (`main` dalı)
 
 ---
+
+## v181 Değişiklikleri (Burayı oku: alttan kapatma)
+
+- "Burayı oku"nun en altında "▲ Sekmeyi daralt" düğmesi (`hlCloseBtn`, `helloTipsClose`): kutuyu kapatır, sayfanın başına döner. Aç/kapat mantığı tek yerde: `helloTipsSet(open)`. "Sekmeyi kapat" yazılmadı, tarayıcı sekmesi sanılmasın diye.
 
 ## v180 Değişiklikleri (Burayı oku: ana ekrana ekleme tavsiyesi)
 
